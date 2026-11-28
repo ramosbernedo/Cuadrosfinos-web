@@ -32,7 +32,7 @@ const MUNDO = [["París", "Paris, Francia", ["Paris"]], ["Madrid", "Madrid, Espa
 
 const LUGARES = [
   ["Lima", "Lima, Perú", ["Lima Metropolitana", "Lima, Peru"]],
-  ["Cercado de Lima", "Lima, Lima, Perú", ["Cercado"]],
+  ["Cercado de Lima", "R1944756", ["Cercado"]],
   ...LIMA.map(d => [d + ", Lima", d + ", Lima, Perú", [d, ...(ALIAS_LIMA[d] || [])]]),
   ...CALLAO.map(d => [d === "Callao" ? "Callao" : d + ", Callao", (d === "Callao" ? "Callao, Callao" : d + ", Callao") + ", Perú", d === "Callao" ? [] : [d]]),
   ...PERU.map(c => [c, c + ", Perú", ALIAS_PERU[c] || []]),

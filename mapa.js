@@ -21,11 +21,16 @@ function radioCiudad(tipo, poblacion) {
 }
 
 export async function buscarLugar(q, headers = {}) {
-  const u = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&extratags=1&polygon_geojson=1&polygon_threshold=0.0003&accept-language=es&q=" + encodeURIComponent(q);
+  // «R1944756» = un lugar exacto de OpenStreetMap por su número (para casos ambiguos como el Cercado de Lima)
+  const op = "format=jsonv2&addressdetails=1&extratags=1&polygon_geojson=1&polygon_threshold=0.0003&accept-language=es";
+  const u = /^[RNW]\d+$/.test(q) ? `https://nominatim.openstreetmap.org/lookup?${op}&osm_ids=${q}` : `https://nominatim.openstreetmap.org/search?${op}&limit=5&q=` + encodeURIComponent(q);
   const r = await conTiempo(u, { headers: { Accept: "application/json", ...headers } }, 9000);
   if (!r.ok) throw new Error("lugar HTTP " + r.status);
   const j = await r.json(); if (!j.length) throw new Error("no encontrado");
-  const x = j[0], tipo = x.addresstype || x.type, g = x.geojson || {};
+  // «Piura», «Ica»… también son regiones: si el primero es una región y hay una ciudad con el mismo nombre, va la ciudad
+  const REGION = /^(state|region|province|state_district|country)$/, tipoDe = y => y.addresstype || y.type;
+  const ciudad = REGION.test(tipoDe(j[0])) && j.find(y => !REGION.test(tipoDe(y)) && /^(city|town|village|municipality|suburb|city_district)$/.test(tipoDe(y)) && y.name === j[0].name);
+  const x = ciudad || j[0], tipo = x.addresstype || x.type, g = x.geojson || {};
   const base = { nombre: x.name, pais: (x.address || {}).country || "", tipo };
   const anillos = g.type === "Polygon" ? g.coordinates : g.type === "MultiPolygon" ? g.coordinates.flat() : null;
   if (anillos && anillos.length) {
