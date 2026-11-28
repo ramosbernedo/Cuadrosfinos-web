@@ -21,19 +21,21 @@ const LIMA = ["Ancón", "Ate", "Barranco", "Breña", "Carabayllo", "Chaclacayo",
   "Santa Rosa", "Santiago de Surco", "Surquillo", "Villa El Salvador", "Villa María del Triunfo"];
 const ALIAS_LIMA = { "Santiago de Surco": ["Surco"], "San Juan de Lurigancho": ["SJL"], "San Juan de Miraflores": ["SJM"], "San Martín de Porres": ["SMP"],
   "Magdalena del Mar": ["Magdalena"], "Villa El Salvador": ["VES"], "Villa María del Triunfo": ["VMT"], "Lurigancho": ["Chosica", "Lurigancho-Chosica"] };
+// Balnearios: el distrito es casi todo desierto; se dibuja el pueblo (punto del distrito, sin límite)
+const BALNEARIO = { "Punta Hermosa": "~R1944789", "Punta Negra": "~R1944790", "San Bartolo": "~R1944800", "Santa María del Mar": "~R1944839", "Pucusana": "~R1944787" };
 const CALLAO = ["Callao", "Bellavista", "La Perla", "La Punta", "Carmen de la Legua", "Ventanilla"];
 const PERU = ["Arequipa", "Cusco", "Trujillo", "Chiclayo", "Piura", "Iquitos", "Huancayo", "Tacna", "Puno", "Ica", "Cajamarca", "Chimbote",
   "Ayacucho", "Huánuco", "Pucallpa", "Tarapoto", "Juliaca", "Huaraz", "Tumbes", "Moquegua", "Puerto Maldonado", "Chachapoyas", "Abancay",
   "Huancavelica", "Cerro de Pasco", "Moyobamba"];
 const ALIAS_PERU = { Cusco: ["Cuzco"] };
 const MUNDO = [["París", "Paris, Francia", ["Paris"]], ["Madrid", "Madrid, España"], ["Barcelona", "Barcelona, España"], ["Roma", "Roma, Italia", ["Rome"]],
-  ["Londres", "London, United Kingdom", ["London"]], ["Nueva York", "Manhattan, New York", ["New York", "NY", "Manhattan"]], ["Miami", "Miami, Florida"],
-  ["Buenos Aires", "Buenos Aires, Argentina"], ["Santiago de Chile", "Santiago, Chile"], ["Bogotá", "Bogotá, Colombia"], ["Ciudad de México", "Ciudad de México, México", ["CDMX", "Mexico DF"]]];
+  ["Londres", "N107775", ["London"]], ["Nueva York", "Manhattan, New York", ["New York", "NY", "Manhattan"]], ["Miami", "Miami, Florida"],
+  ["Buenos Aires", "Buenos Aires, Argentina"], ["Santiago de Chile", "Santiago, Chile"], ["Bogotá", "Bogotá, Colombia"], ["Ciudad de México", "Cuauhtémoc, Ciudad de México", ["CDMX", "Mexico DF", "México DF"]]];
 
 const LUGARES = [
   ["Lima", "Lima, Perú", ["Lima Metropolitana", "Lima, Peru"]],
   ["Cercado de Lima", "R1944756", ["Cercado"]],
-  ...LIMA.map(d => [d + ", Lima", d + ", Lima, Perú", [d, ...(ALIAS_LIMA[d] || [])]]),
+  ...LIMA.map(d => [d + ", Lima", BALNEARIO[d] || d + ", Lima, Perú", [d, ...(ALIAS_LIMA[d] || [])]]),
   ...CALLAO.map(d => [d === "Callao" ? "Callao" : d + ", Callao", (d === "Callao" ? "Callao, Callao" : d + ", Callao") + ", Perú", d === "Callao" ? [] : [d]]),
   ...PERU.map(c => [c, c + ", Perú", ALIAS_PERU[c] || []]),
   ...MUNDO.map(([n, q, a = []]) => [n, q, a]),

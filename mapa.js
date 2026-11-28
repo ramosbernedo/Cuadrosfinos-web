@@ -15,12 +15,14 @@ const conTiempo = (url, op, ms) => { const c = new AbortController(); const t = 
 function radioCiudad(tipo, poblacion) {
   if (poblacion >= 3e6) return 10000;
   if (poblacion >= 5e5) return 6000;
-  if (poblacion >= 1e5) return 4000;
+  if (poblacion >= 1e5) return 3500;   // ciudad mediana: todas sus calles (en la selva casi todas son «residential»)
   if (poblacion > 0) return 2500;
   return /^(city|state|county|state_district|province|region)$/.test(tipo) ? 5000 : /^(town|municipality)$/.test(tipo) ? 3000 : 1500;
 }
 
 export async function buscarLugar(q, headers = {}) {
+  // «~R1944789»: el lugar sin su límite, centrado en su punto (balnearios cuyo distrito es casi todo desierto)
+  const sinLimite = q.startsWith("~"); if (sinLimite) q = q.slice(1);
   // «R1944756» = un lugar exacto de OpenStreetMap por su número (para casos ambiguos como el Cercado de Lima)
   const op = "format=jsonv2&addressdetails=1&extratags=1&polygon_geojson=1&polygon_threshold=0.0003&accept-language=es";
   const u = /^[RNW]\d+$/.test(q) ? `https://nominatim.openstreetmap.org/lookup?${op}&osm_ids=${q}` : `https://nominatim.openstreetmap.org/search?${op}&limit=5&q=` + encodeURIComponent(q);
@@ -33,7 +35,7 @@ export async function buscarLugar(q, headers = {}) {
   const x = ciudad || j[0], tipo = x.addresstype || x.type, g = x.geojson || {};
   const base = { nombre: x.name, pais: (x.address || {}).country || "", tipo };
   const anillos = g.type === "Polygon" ? g.coordinates : g.type === "MultiPolygon" ? g.coordinates.flat() : null;
-  if (anillos && anillos.length) {
+  if (anillos && anillos.length && !sinLimite) {
     // Encuadra el lugar entero: centro de sus límites y tamaño para que entre con margen (arriba del nombre)
     let a = 90, b = -90, c = 180, d = -180;
     for (const ring of anillos) for (const [lo, la] of ring) { if (la < a) a = la; if (la > b) b = la; if (lo < c) c = lo; if (lo > d) d = lo; }
