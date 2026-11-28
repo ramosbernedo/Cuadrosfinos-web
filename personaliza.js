@@ -127,10 +127,14 @@ const DISENOS = {
       `<text x="590" y="772" text-anchor="end" font-family="${SANS}" font-size="9" fill="#6f6a62">© OpenStreetMap</text>`;
     else if (!clave) fondo = `<image href="/img/cuadros/base/tu-ciudad.webp" x="0" y="-20" width="600" height="816" preserveAspectRatio="xMidYMid slice"/>`;
     else {
-      // Mientras llega (o si falla) el mapa: muestra difuminada y aviso
-      const msg = m && m.error ? "Te mandamos el mapa por WhatsApp" : "Dibujando el mapa de " + city + "…";
-      fondo = `<image href="/img/cuadros/base/tu-ciudad.webp" x="0" y="-20" width="600" height="816" preserveAspectRatio="xMidYMid slice" filter="url(#${id}b)" opacity=".55"/>` +
-        T(300, 330, msg, { size: fit(msg, 500, 20, .6, .12), track: .12, font: SANS, weight: 500, fill: "#ffffff" });
+      // Mientras llega el mapa: muestra tenue, aviso y una barra que se mueve; si falla, qué hacer
+      const err = m && m.error, noHay = err === "no encontrado";
+      const msg = noHay ? "No encontramos ese lugar" : err ? "Te mandamos el mapa por WhatsApp" : "Dibujando las calles de " + city;
+      const sub2 = noHay ? "Prueba así: Miraflores, Lima" : err ? "Lo dibujamos a mano antes de imprimir" : "Unos segundos…";
+      fondo = `<image href="/img/cuadros/base/tu-ciudad.webp" x="0" y="-20" width="600" height="816" preserveAspectRatio="xMidYMid slice" filter="url(#${id}b)" opacity=".35"/>` +
+        T(300, 318, msg, { size: fit(msg, 500, 20, .6, .12), track: .12, font: SANS, weight: 500, fill: "#ffffff" }) +
+        T(300, 350, sub2, { size: 14, font: SANS, fill: "#bdb6aa" }) +
+        (err ? "" : `<rect x="210" y="378" width="180" height="2" fill="#ffffff" opacity=".18"/><rect x="210" y="378" width="54" height="2" fill="#ffffff"><animate attributeName="x" values="210;336;210" dur="1.6s" repeatCount="indefinite"/></rect>`);
     }
     return svg(fondo +
       `<rect x="0" y="540" width="600" height="240" fill="url(#${id})"/>` +
@@ -143,7 +147,11 @@ const DISENOS = {
 
 /* ---------- Mapas reales: lugar → coordenadas (Nominatim) → calles (Overpass) → SVG ---------- */
 const MAPAS = new Map();          // clave → { ok, svg, lat, lon, nombre } | { error } | { cargando: Promise }
-const claveMapa = lugar => { const v = norm(lugar || "").replace(/\s+/g, " ").trim(); return v.length >= 3 ? v : ""; };
+const claveMapa = lugar => { const v = norm(lugar || "").replace(/\s*,\s*/g, ", ").replace(/\s+/g, " ").replace(/,$/, "").trim(); return v.length >= 3 ? v : ""; };
+// Mapas listos (tools/mapas.mjs): Lima, sus distritos, capitales y algunas ciudades del mundo salen al instante
+let INDICE = null;
+const indiceMapas = () => INDICE ||= fetch("/mapas/indice.json").then(r => r.ok ? r.json() : []).catch(() => [])
+  .then(l => ({ lista: l, por: new Map(l.flatMap(e => e.k.map(k => [k, e.s]))) }));
 const conTiempo = (url, op, ms) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms); return fetch(url, { ...op, signal: c.signal }).finally(() => clearTimeout(t)); };
 // Camino rápido: nuestro servidor busca, descarga y adelgaza el mapa (y lo guarda para la próxima vez)
 async function mapaServidor(lugar) {
@@ -155,6 +163,11 @@ function cargarMapa(lugar) {
   const clave = claveMapa(lugar); if (!clave || typeof fetch !== "function") return Promise.resolve(false);
   const ya = MAPAS.get(clave); if (ya) return ya.cargando || Promise.resolve(false);
   const cargando = (async () => {
+    const listo = (await indiceMapas()).por.get(clave);
+    if (listo) try {
+      const j = await (await conTiempo("/mapas/" + listo + ".json", {}, 15000)).json();
+      MAPAS.set(clave, { ok: true, svg: j.svg, lat: j.lat, lon: j.lon, nombre: j.nombre, pais: j.pais }); return true;
+    } catch {}
     try { const j = await mapaServidor(lugar); MAPAS.set(clave, { ok: true, svg: j.svg, lat: j.lat, lon: j.lon, nombre: j.nombre, pais: j.pais }); }
     catch (e0) {
       if (String(e0.message) === "no encontrado") { MAPAS.set(clave, { error: "no encontrado" }); return true; }
@@ -179,6 +192,8 @@ window.CFPersonal = {
   svg: (slug, valores = []) => DISENOS[slug](valores),
   nota: slug => NOTAS[slug] || "",
   // Carga lo que el diseño necesite de internet (el mapa real); resuelve true cuando hay algo nuevo que dibujar
+  // Sugerencias para el primer campo (los lugares con mapa listo)
+  sugerencias: slug => slug === "tu-ciudad" ? indiceMapas().then(i => i.lista.map(e => e.n)) : Promise.resolve([]),
   cargar: (slug, valores = []) => slug === "tu-ciudad" ? cargarMapa(valores[0]) : Promise.resolve(false),
   // Datos extra para el pedido (coordenadas del mapa, para imprimir exactamente lo que vio)
   extra: (slug, valores = []) => { if (slug !== "tu-ciudad") return null; const m = MAPAS.get(claveMapa(valores[0])); return m && m.ok ? ["Ubicación del mapa", `${m.lat.toFixed(5)}, ${m.lon.toFixed(5)} (${m.nombre})`] : null; },

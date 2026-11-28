@@ -26,7 +26,7 @@ export async function buscarLugar(q, headers = {}) {
   if (!r.ok) throw new Error("lugar HTTP " + r.status);
   const j = await r.json(); if (!j.length) throw new Error("no encontrado");
   const x = j[0], tipo = x.addresstype || x.type, g = x.geojson || {};
-  const base = { nombre: x.name, pais: (x.address || {}).country || "" };
+  const base = { nombre: x.name, pais: (x.address || {}).country || "", tipo };
   const anillos = g.type === "Polygon" ? g.coordinates : g.type === "MultiPolygon" ? g.coordinates.flat() : null;
   if (anillos && anillos.length) {
     // Encuadra el lugar entero: centro de sus límites y tamaño para que entre con margen (arriba del nombre)
@@ -121,5 +121,5 @@ export function dibujar(ways, loc) {
 export async function armarMapa(q, headers = {}) {
   const loc = await buscarLugar(q, headers);
   const ways = await bajarCalles(loc, headers);
-  return { ok: true, lat: loc.lat, lon: loc.lon, nombre: loc.nombre, pais: loc.pais, svg: dibujar(ways, loc) };
+  return { ok: true, lat: loc.lat, lon: loc.lon, nombre: loc.nombre, pais: loc.pais, tipo: loc.tipo, delimitado: !!loc.anillos, svg: dibujar(ways, loc) };
 }
