@@ -269,6 +269,12 @@ function openProduct(slug, tab, { push = true } = {}) {
     if ($("#pPage")) $("#pPage").href = purl(x);
     $("#pViews").innerHTML = viewsHtml(x);
   }
+  // Lugares sugeridos mientras escribes (los que tienen mapa listo y salen al instante)
+  if (personal(x) && CFPersonal.sugerencias) CFPersonal.sugerencias(x.s).then(l => {
+    const inp = $("#pFieldList input"); if (!l.length || !inp || S.x !== x) return;
+    $("#pSug")?.remove(); inp.insertAdjacentHTML("afterend", `<datalist id="pSug">${l.map(n => `<option value="${esc(n)}">`).join("")}</datalist>`);
+    inp.setAttribute("list", "pSug"); inp.autocomplete = "off";
+  });
   $("#pMeasure").textContent = x.o === "triptico" ? "≈ 98 cm de ancho" : x.o === "diptico" ? "≈ 64 cm de ancho" : esH(x) ? "37 × 30 cm" : "30 × 37 cm";
   $("#pSize").textContent = medida(x);
   $("#pRooms").textContent = x.a.map(r => r[0].toUpperCase() + r.slice(1)).join(", ");
@@ -395,7 +401,7 @@ function livePreview() {
       // Si la vista ampliada está abierta, también se actualiza (antes se quedaba en «Dibujando el mapa…»)
       const zs = $("#zoom").open && $("#zoomSvg"); if (zs) zs.innerHTML = CFPersonal.svg(x.s, vals);
       if (S.tab === "3d") { mvFor = null; open3D(); }
-    }), 700);
+    }), 450);
   }
 }
 /* ---------- 3D y realidad aumentada (model-viewer, se carga solo al usarlo) ---------- */

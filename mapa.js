@@ -15,20 +15,27 @@ const conTiempo = (url, op, ms) => { const c = new AbortController(); const t = 
 function radioCiudad(tipo, poblacion) {
   if (poblacion >= 3e6) return 10000;
   if (poblacion >= 5e5) return 6000;
-  if (poblacion >= 1e5) return 4000;
+  if (poblacion >= 1e5) return 3500;   // ciudad mediana: todas sus calles (en la selva casi todas son «residential»)
   if (poblacion > 0) return 2500;
   return /^(city|state|county|state_district|province|region)$/.test(tipo) ? 5000 : /^(town|municipality)$/.test(tipo) ? 3000 : 1500;
 }
 
 export async function buscarLugar(q, headers = {}) {
-  const u = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&extratags=1&polygon_geojson=1&polygon_threshold=0.0003&accept-language=es&q=" + encodeURIComponent(q);
+  // «~R1944789»: el lugar sin su límite, centrado en su punto (balnearios cuyo distrito es casi todo desierto)
+  const sinLimite = q.startsWith("~"); if (sinLimite) q = q.slice(1);
+  // «R1944756» = un lugar exacto de OpenStreetMap por su número (para casos ambiguos como el Cercado de Lima)
+  const op = "format=jsonv2&addressdetails=1&extratags=1&polygon_geojson=1&polygon_threshold=0.0003&accept-language=es";
+  const u = /^[RNW]\d+$/.test(q) ? `https://nominatim.openstreetmap.org/lookup?${op}&osm_ids=${q}` : `https://nominatim.openstreetmap.org/search?${op}&limit=5&q=` + encodeURIComponent(q);
   const r = await conTiempo(u, { headers: { Accept: "application/json", ...headers } }, 9000);
   if (!r.ok) throw new Error("lugar HTTP " + r.status);
   const j = await r.json(); if (!j.length) throw new Error("no encontrado");
-  const x = j[0], tipo = x.addresstype || x.type, g = x.geojson || {};
-  const base = { nombre: x.name, pais: (x.address || {}).country || "" };
+  // «Piura», «Ica»… también son regiones: si el primero es una región y hay una ciudad con el mismo nombre, va la ciudad
+  const REGION = /^(state|region|province|state_district|country)$/, tipoDe = y => y.addresstype || y.type;
+  const ciudad = REGION.test(tipoDe(j[0])) && j.find(y => !REGION.test(tipoDe(y)) && /^(city|town|village|municipality|suburb|city_district)$/.test(tipoDe(y)) && y.name === j[0].name);
+  const x = ciudad || j[0], tipo = x.addresstype || x.type, g = x.geojson || {};
+  const base = { nombre: x.name, pais: (x.address || {}).country || "", tipo };
   const anillos = g.type === "Polygon" ? g.coordinates : g.type === "MultiPolygon" ? g.coordinates.flat() : null;
-  if (anillos && anillos.length) {
+  if (anillos && anillos.length && !sinLimite) {
     // Encuadra el lugar entero: centro de sus límites y tamaño para que entre con margen (arriba del nombre)
     let a = 90, b = -90, c = 180, d = -180;
     for (const ring of anillos) for (const [lo, la] of ring) { if (la < a) a = la; if (la > b) b = la; if (lo < c) c = lo; if (lo > d) d = lo; }
@@ -121,5 +128,5 @@ export function dibujar(ways, loc) {
 export async function armarMapa(q, headers = {}) {
   const loc = await buscarLugar(q, headers);
   const ways = await bajarCalles(loc, headers);
-  return { ok: true, lat: loc.lat, lon: loc.lon, nombre: loc.nombre, pais: loc.pais, svg: dibujar(ways, loc) };
+  return { ok: true, lat: loc.lat, lon: loc.lon, nombre: loc.nombre, pais: loc.pais, tipo: loc.tipo, delimitado: !!loc.anillos, svg: dibujar(ways, loc) };
 }
