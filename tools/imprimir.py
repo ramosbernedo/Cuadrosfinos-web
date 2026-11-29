@@ -14,7 +14,8 @@ Qué hace con cada cuadro (lo mismo que se hizo a mano el 28/11/2026 con los 12 
   3. Arma el archivo de la medida pedida a 300 dpi:
      - fondo oscuro y parejo -> motivo centrado con margen de seguridad (2.5 cm por defecto)
        rellenado con el mismo fondo, para que el marco solo tape fondo;
-     - escena (paisaje, selva, dunas...) -> la escena llega hasta el borde, sin franjas.
+     - escena (paisaje, dunas...) -> la imagen completa también queda a 2.5 cm del borde
+       y alrededor se continúa la misma escena desenfocada, sin franjas lisas.
   4. Guarda impresion/<nombre>-<medida>cm-300dpi.jpg y una vista previa chica.
 
 El ampliador se instala solo la primera vez (en ~/.cache/cuadrosfinos-ia). Sin tarjeta
@@ -112,10 +113,22 @@ def recortar_motivo(im, bg):
     return im.crop((max(0, xs.min() - p), max(0, ys.min() - p), min(im.width, xs.max() + p), min(im.height, ys.max() + p)))
 
 
-def difuminado(tam):
+def extender(im, W, H, x0, y0):
+    """Escena: la imagen completa queda en la zona segura y el espacio de alrededor
+    se rellena continuando la misma escena (espejo desenfocado), sin franjas lisas."""
+    a = np.asarray(im)
+    e = np.pad(a, ((y0, H - y0 - im.height), (x0, W - x0 - im.width), (0, 0)), mode='symmetric')
+    ext = Image.fromarray(e)
+    borroso = ext.filter(ImageFilter.GaussianBlur(max(4, round(min(W, H) * 0.03))))
+    mask = Image.new('L', (W, H), 0)
+    mask.paste(difuminado(im.size, 0.025), (x0, y0))
+    return Image.composite(ext, borroso, mask)
+
+
+def difuminado(tam, frac=0.08):
     """Máscara que funde los bordes con el fondo, para que no se note el recuadro."""
     w, h = tam
-    d = max(2, round(min(w, h) * 0.08))
+    d = max(2, round(min(w, h) * frac))
     x = np.clip(np.minimum(np.arange(w), np.arange(w)[::-1]) / d, 0, 1)
     y = np.clip(np.minimum(np.arange(h), np.arange(h)[::-1]) / d, 0, 1)
     m = np.outer(y, x)
@@ -126,16 +139,18 @@ def difuminado(tam):
 def preparar(src, nombre, medida, margen, ia, gpu, motivo):
     t0 = time.time()
     im = Image.open(src).convert('RGB')
+    b = max(2, round(min(im.size) * 0.006))  # algunas imágenes traen una línea clara en el borde
+    im = im.crop((b, b, im.width - b, im.height - b))
     ancho_cm, alto_cm = medida
     if (im.width > im.height) != (ancho_cm > alto_cm):  # la medida sigue la orientación del cuadro
         ancho_cm, alto_cm = alto_cm, ancho_cm
     W, H = round(ancho_cm / 2.54 * DPI), round(alto_cm / 2.54 * DPI)
     bg, liso = fondo(im)
-    # el margen solo va en fondos lisos: en una escena dejaría franjas
-    m = (2.5 if margen is None else margen) if liso else 0
+    # espacio de seguridad: nada del cuadro original a menos de 2.5 cm del borde
+    m = 2.5 if margen is None else margen
     nota = ''
     if m:
-        if motivo:
+        if liso and motivo:
             im = recortar_motivo(im, bg)
         mp = round(m / 2.54 * DPI)
         caja = (W - 2 * mp, H - 2 * mp)
@@ -157,8 +172,12 @@ def preparar(src, nombre, medida, margen, ia, gpu, motivo):
     im = im.resize(final, Image.LANCZOS)
     if nitidez:
         im = im.filter(nitidez)
-    out = Image.new('RGB', (W, H), bg)
-    out.paste(im, ((W - final[0]) // 2, (H - final[1]) // 2), difuminado(final) if m else None)
+    x0, y0 = (W - final[0]) // 2, (H - final[1]) // 2
+    if m and not liso:
+        out = extender(im, W, H, x0, y0)
+    else:
+        out = Image.new('RGB', (W, H), bg)
+        out.paste(im, (x0, y0), difuminado(final) if m else None)
     SALIDA.mkdir(exist_ok=True)
     f = SALIDA / f'{nombre}-{medida[0]:g}x{medida[1]:g}cm-300dpi.jpg'
     out.save(f, quality=95, dpi=(DPI, DPI), subsampling=0)

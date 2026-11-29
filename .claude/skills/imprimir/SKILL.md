@@ -22,7 +22,7 @@ La herramienta es `tools/imprimir.py`. Repite lo que se hizo a mano el 28/11/202
 ## Cómo decide
 
 - **Fondo oscuro y parejo** (León de Judá, Gorila, Themis…): motivo centrado con 2.5 cm de margen del mismo fondo y bordes fundidos. Otro margen: `--margen 3`.
-- **Escena** (Dunas, Olivo, Jaguar, Elefanta…): llega hasta el borde. Las fotos de la web son 2:3 y la medida 30×40 es 3:4, así que pierde ~11% arriba y abajo. Si el script avisa del recorte y el motivo queda apretado, pídele a ChatGPT una versión vertical 3:4 con aire en los bordes y pásala como ruta: `python3 tools/imprimir.py version-chatgpt.png --nombre jaguar-en-la-selva`.
+- **Escena** (Dunas, Olivo, Virgen, Elefanta…): también respeta los 2.5 cm. La imagen completa queda dentro de la zona segura y alrededor se continúa la escena desenfocada (sin franjas lisas), que es lo que tapa el marco. `--margen 0` = escena hasta el borde, recortando. Para un acabado más natural, pídele a ChatGPT una versión vertical 3:4 con aire en los bordes y pásala como ruta: `python3 tools/imprimir.py version-chatgpt.png --nombre jaguar-en-la-selva`.
 - **Diseños geométricos o de texto** (Cubo de Metatrón, Cruz): lo ideal es redibujarlos en vector (SVG renderizado con Playwright a 3543×4724), nitidez perfecta sin ampliar.
 
 ## Consejos para el dueño
