@@ -227,10 +227,11 @@ def footer():
       </div>
       <nav aria-label="Colecciones"><h2 class="footer__h">Colecciones</h2>{cols}<a href="/cuadros-personalizados/">Personalizados</a><a href="/mas-pedidos/">Más pedidos</a><a href="/nuevos/">Nuevos</a></nav>
       <nav aria-label="Ambientes"><h2 class="footer__h">Por ambiente</h2>{amb}</nav>
+      <nav aria-label="Ideas"><h2 class="footer__h">Ideas</h2><a href="/mapa/">Mapas de tu ciudad</a><a href="/regalos/">Cuadros para regalar</a><a href="/cuadros-para-abogados/">Por profesión</a><a href="/guias/">Guías</a><a href="/guias/que-tamano-de-cuadro-elegir/">Calculadora de tamaño</a></nav>
       <div><h2 class="footer__h">Ayuda</h2>
         <a href="/#como">Cómo se pide y envíos</a>
         <a href="/#faq">Preguntas frecuentes</a>
-        <a href="#" data-wa="Hola, quiero cotizar cuadros para mi empresa u oficina.">Ventas corporativas</a>
+        <a href="/empresas/">Empresas y oficinas</a>
         <a href="#" data-wa="Hola, quiero hacer un pedido de cuadros.">WhatsApp {C['whatsappVisible']}</a>
         <span>Lima, Perú · envío gratis a todo el país</span>
       </div>
@@ -824,6 +825,9 @@ def build_data_js():
     write("data.js", "/* Generado por tools/build.py desde data/catalogo.json: no editar a mano. */\nwindow.CATALOGO=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
 
 
+LLMS_MAS = []  # secciones extra de llms.txt (las arma build_mas.py)
+
+
 def build_seo(paths):
     urls = []
     for p, imgs in paths:
@@ -873,10 +877,12 @@ Sitemap: {h('/sitemap.xml')}
 ## Colecciones
 """ + "\n".join(f"- [{c['h1']}]({h('/' + c['url'] + '/')}): {c['seoDesc']}" for c in COLS) + "\n" + \
         "\n".join(f"- [{v['h1']}]({h('/' + v['url'] + '/')}): {v['seoDesc']}" for v in VIRT) + "\n\n## Por ambiente\n" + \
-        "\n".join(f"- [{a['h1']}]({h('/' + a['url'] + '/')}): {a['seoDesc']}" for a in AMB) + "\n"
+        "\n".join(f"- [{a['h1']}]({h('/' + a['url'] + '/')}): {a['seoDesc']}" for a in AMB) + "\n" + \
+        "".join(f"\n## {t}\n" + "\n".join(ls if t != "Mapas de ciudades y distritos" else ls[:1]) + "\n" for t, ls in LLMS_MAS)
     write("llms.txt", facts + f"\n## Más\n- [Catálogo completo con descripciones]({h('/llms-full.txt')})\n- [Preguntas frecuentes]({h('/#faq')})\n")
     full = facts + "\n## Catálogo completo\n" + "\n".join(
         f"- [{x['n']}]({h(purl(x))}) — {'Cotizar' if precio_total(x) is None else soles(precio_total(x))} — {descripcion(x)}" for x in sorted(PRODS, key=rank)) + \
+        "".join(f"\n\n## {t} (todos)\n" + "\n".join(ls) for t, ls in LLMS_MAS if t == "Mapas de ciudades y distritos") + \
         "\n\n## Preguntas frecuentes\n" + "\n".join(f"### {q}\n{a}\n" for q, a in FAQ)
     write("llms-full.txt", full)
     write("manifest.webmanifest", json.dumps({"name": C["marca"], "short_name": C["marca"], "lang": "es-PE", "start_url": "/", "display": "standalone",
@@ -984,6 +990,12 @@ def main():
         paths.append((landing("amb", a, [x for x in PRODS if a["id"] in x["a"]]), [h(img_main(BY[a["img"]]))]))
     for x in PRODS:
         paths.append((build_product(x), [h(img_main(x))] if x.get("i") else []))
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import build_mas
+    mas_paths, mas_llms = build_mas.run(sys.modules[__name__])
+    paths += mas_paths
+    LLMS_MAS.extend(mas_llms.items())
     build_404()
     # Plantilla que usa el servidor para los cuadros creados en el panel (no se indexa)
     build_product({"s": "_plantilla", "c": COLS[0]["id"], "u": COLS[0]["subs"][0][0] if COLS[0]["subs"] else "", "n": "Cuadro", "f": "",
