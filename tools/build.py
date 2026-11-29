@@ -187,12 +187,10 @@ PERS = next(v for v in VIRT if v["id"] == "personalizados")
 def nav_menu():
     """Menú: «Por ambiente» y «Por tema» se despliegan (en el celular se ven abiertos, en dos grupos)."""
     li = lambda u, n, k=None: f'<a href="{u}">{e(n)}{f"<small>{k}</small>" if k is not None else ""}</a>'
-    amb = "".join(li(f'/{a["url"]}/', a["nombre"], n_amb(a)) for a in AMB)
     tem = "".join(li(f'/{c["url"]}/', c["nombre"], n_col(c)) for c in COLS) + li(f'/{PERS["url"]}/', "Personalizados", len([x for x in PRODS if x.get("p")]))
     dd = lambda i, t, h, links, extra="": (f'<div class="nav__grp"><button class="nav__dd" aria-expanded="false" aria-controls="dd{i}">{t}</button>'
                                          f'<div class="nav__panel nav__panel--{i.lower()}" id="dd{i}"><p class="nav__ph">{h}</p><div class="nav__list">{links}</div>{extra}</div></div>')
     return (f'<button class="nav__search" data-open-search aria-label="Buscar cuadros"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Busca: león, Jesús, abogado…</button>'
-            + dd("Amb", "Por ambiente", "¿Dónde lo vas a colgar?", amb)
             + dd("Tem", "Por tema", "¿Qué te gusta?", tem)
             + '<a class="nav__top" href="/mas-pedidos/">Más pedidos</a><a class="nav__top" href="/nuevos/">Nuevos</a><a class="nav__top" href="/#catalogo">Todos los cuadros</a>'
             + '<div class="nav__help"><a href="/#como">Cómo se pide</a><a href="/#faq">Preguntas</a></div>')
@@ -226,8 +224,7 @@ def footer():
         <p>Cuadros en blanco y negro con marco, hechos a pedido en Lima y enviados a todo el Perú.</p>
       </div>
       <nav aria-label="Colecciones"><h2 class="footer__h">Colecciones</h2>{cols}<a href="/cuadros-personalizados/">Personalizados</a><a href="/mas-pedidos/">Más pedidos</a><a href="/nuevos/">Nuevos</a></nav>
-      <nav aria-label="Ambientes"><h2 class="footer__h">Por ambiente</h2>{amb}</nav>
-      <nav aria-label="Ideas"><h2 class="footer__h">Ideas</h2><a href="/mapa/">Mapas de tu ciudad</a><a href="/regalos/">Cuadros para regalar</a><a href="/cuadros-para-abogados/">Por profesión</a><a href="/guias/">Guías</a><a href="/guias/que-tamano-de-cuadro-elegir/">Calculadora de tamaño</a></nav>
+      <nav aria-label="Ideas"><h2 class="footer__h">Ideas</h2>{amb}<a href="/mapa/">Mapas de tu ciudad</a><a href="/regalos/">Cuadros para regalar</a><a href="/cuadros-para-abogados/">Por profesión</a><a href="/guias/">Guías</a><a href="/guias/que-tamano-de-cuadro-elegir/">Calculadora de tamaño</a></nav>
       <div><h2 class="footer__h">Ayuda</h2>
         <a href="/#como">Cómo se pide y envíos</a>
         <a href="/#faq">Preguntas frecuentes</a>
@@ -444,8 +441,6 @@ def chips_tema(items_all, preset_col):
 
 def catalog_section(title, kicker, items, preset_col="", preset_room="", h_tag="h2", limite=12):
     items = sorted(items, key=rank)
-    rooms = [("", "Todos", len(PRODS))] + [(a["id"], a["nombre"], n_amb(a)) for a in AMB]
-    room_html = "".join(f'<button class="chip" data-room="{i}" aria-pressed="{"true" if i == preset_room else "false"}">{e(n)}<small>{k}</small></button>' for i, n, k in rooms)
     sugerencias = "".join(f'<a class="pill" href="/{c["url"]}/">{e(c["nombre"])}</a>' for c in COLS[:6])
     cards = "".join(card(x).replace('<article class="card rv"', '<article class="card rv" hidden', 1) if i >= limite else card(x) for i, x in enumerate(items))
     resto = max(0, len(items) - limite)
@@ -459,7 +454,6 @@ def catalog_section(title, kicker, items, preset_col="", preset_room="", h_tag="
           <div class="filters__more" id="filtersMore">
           <div class="filters__grp"><span class="filters__lbl" id="lblTema">Tema</span><div class="filters__row" id="colFilters" role="tablist" aria-labelledby="lblTema">{chips_tema(PRODS, preset_col)}</div></div>
           <div class="filters__row filters__row--sub" id="subFilters" aria-label="Subtema"></div>
-          <div class="filters__grp"><span class="filters__lbl" id="lblRoom">Dónde</span><div class="filters__row" id="roomFilters" role="group" aria-labelledby="lblRoom">{room_html}</div></div>
           <button class="btn btn--light btn--sm filters__done" id="filtersDone" type="button">Ver <span id="filtersDoneN">{len(items)}</span> cuadros</button>
           </div>
           <div class="filters__foot">
@@ -481,17 +475,12 @@ def catalog_section(title, kicker, items, preset_col="", preset_room="", h_tag="
 def explorar():
     """Bloque de la portada para encontrar el cuadro: buscador, ambientes y temas, todo a la vista."""
     tile = lambda u, src, n, k: f'<a class="tile" href="{u}"><span class="tile__img"><img src="{src}" alt="" loading="lazy" width="56" height="56"></span><span class="tile__txt"><b>{e(n)}</b><small>{k} cuadros</small></span></a>'
-    # ambientes con foto de la habitación (las paredes de «En tu pared»); temas con su cuadro más representativo
-    foto = {"sala": "pared-sala", "dormitorio": "pared-dormitorio", "oficina": "pared-oficina", "comedor": "col-fe"}
-    amb = "".join(tile(f'/{a["url"]}/', f'/img/ambiente/t/{foto[a["id"]]}.webp' if a["id"] in foto else f'/img/cuadros/t/{a["img"]}.webp', a["nombre"], n_amb(a)) for a in AMB)
     tem = "".join(tile(f'/{c["url"]}/', f'/img/cuadros/t/{c["img"]}.webp', c["nombre"], n_col(c)) for c in COLS)
     return f'''
     <section class="sec explore" id="colecciones" aria-labelledby="expTitle">
       <div class="wrap">
         <header class="sec__head sec__head--stack"><p class="kicker">Encuentra tu cuadro</p><h2 id="expTitle">¿Qué cuadro buscas?</h2></header>
         <button class="explore__search" data-open-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Busca: león, Jesús, abogado…</span></button>
-        <h3 class="explore__h">¿Dónde lo vas a colgar?</h3>
-        <div class="tiles tiles--amb">{amb}</div>
         <h3 class="explore__h">¿Qué te gusta?</h3>
         <div class="tiles">{tem}</div>
         <div class="explore__more"><a class="pill" href="/mas-pedidos/">Más pedidos</a><a class="pill" href="/nuevos/">Nuevos</a><a class="pill" href="/{PERS["url"]}/">Personalizados</a><a class="pill" href="#catalogo">Ver los {len(PRODS)} cuadros</a><button class="pill pill--light" data-open-quiz>Ayúdame a elegir</button></div>

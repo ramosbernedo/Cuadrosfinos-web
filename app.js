@@ -176,7 +176,7 @@ function renderFilters() {
     $("small", b).textContent = n; b.classList.toggle("is-zero", !n && b.dataset.room !== F.room); });
   $("#sort").value = F.sort;
   if ($("#q").value !== F.q) $("#q").value = F.q;
-  const nCol = F.col && ((colDe(F.col) || VIRTUALES.find(v => v.id === F.col) || {}).nombre || F.col), nRoom = F.room && $(`#roomFilters [data-room="${F.room}"]`)?.firstChild?.textContent;
+  const nCol = F.col && ((colDe(F.col) || VIRTUALES.find(v => v.id === F.col) || {}).nombre || F.col), nRoom = F.room && (AMBS.find(a => a.id === F.room) || {}).nombre;
   $("#filtersSum").textContent = [nCol, nRoom].filter(Boolean).join(" · ") || "Todos";
   $("#resetFilters").hidden = !(F.q || F.sub || F.col !== F0.col || F.room !== F0.room || (PAGE === "home" && (F.col || F.room)));
 }
@@ -222,7 +222,7 @@ function bindCatalog() {
   });
   $("#subFilters").addEventListener("click", e => { const b = e.target.closest("[data-sub]"); if (b) setFilter({ sub: b.dataset.sub }); });
   let t; $("#q").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => setFilter({ q: e.target.value.trim() }), 140); });
-  $("#roomFilters").addEventListener("click", e => { const b = e.target.closest("[data-room]"); if (b) setFilter({ room: b.dataset.room }); });
+  $("#roomFilters")?.addEventListener("click", e => { const b = e.target.closest("[data-room]"); if (b) setFilter({ room: b.dataset.room }); });
   $("#resetFilters").addEventListener("click", () => setFilter({ col: PAGE === "home" ? "" : F0.col, sub: "", q: "", room: PAGE === "home" ? "" : F0.room }));
   $("#more").addEventListener("click", () => { const desde = lim; lim += LIM0 * 2; renderGrid(); $$("#grid .card")[desde]?.querySelector(".card__open")?.focus({ preventScroll: true }); T("ver_mas", { lista: listaNombre(), mostrados: lim }); });
   $("#sort").addEventListener("change", e => setFilter({ sort: e.target.value }));
