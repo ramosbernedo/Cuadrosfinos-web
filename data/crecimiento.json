@@ -1,184 +1,678 @@
 {
-  "profesiones": [
-    {"id": "abogados", "nombre": "Abogados", "h1": "Cuadros para abogados", "kw": "abogado abogada estudio jurídico",
-     "bajada": "Para el estudio, el despacho o el regalo de colegiatura: la justicia, la ley y la estrategia en blanco y negro.",
-     "intro": "Un estudio de abogados transmite orden y criterio antes de que hables. Themis y el mazo dicen a qué te dedicas; el rey de ajedrez y el búho, cómo trabajas. Para la sala de reuniones, un tríptico de 98 cm llena la pared detrás de la mesa.",
-     "regalo": "Para la colegiatura o el grado de bachiller en Derecho, Themis · Justicia es el clásico. Si quieres algo más personal, el apellido de la familia o la ciudad donde estudió también funcionan.",
-     "s": ["themis-justicia", "mazo-y-codigos", "rey-de-ajedrez", "buho-del-saber", "leon-fuerza", "disciplina-ejecucion-foco", "triptico-fuerza-vision-lealtad", "marmol-negro"]},
-    {"id": "medicos", "nombre": "Médicos", "h1": "Cuadros para médicos y consultorios", "kw": "médico doctora consultorio clínica",
-     "bajada": "La vara de Esculapio para el consultorio y piezas tranquilas para la sala de espera.",
-     "intro": "En un consultorio el cuadro tiene dos trabajos: decir que estás en manos de un profesional y bajar la tensión del paciente. La vara de Esculapio cumple el primero; las texturas, el olivo y la monstera, el segundo.",
-     "regalo": "Para la graduación de Medicina o el inicio del residentado, la vara de Esculapio con marco es un regalo que se queda en el consultorio por años.",
-     "s": ["vara-de-esculapio", "mente", "olivo-en-la-niebla", "piedra-01", "monstera", "horizonte", "duna-textura", "niebla-diptico"]},
-    {"id": "psicologos", "nombre": "Psicólogos", "h1": "Cuadros para psicólogos y consultorios de terapia", "kw": "psicólogo psicóloga terapia consultorio",
-     "bajada": "Calma visual para el consultorio: piezas que no distraen y ayudan a conversar.",
-     "intro": "En terapia el espacio también habla. Conviene evitar imágenes agresivas o con mucho detalle y elegir formas suaves, horizontes y texturas. Mente es la pieza pensada para la profesión; el resto acompaña sin robar atención.",
-     "regalo": "Para la colegiatura en Psicología, Mente es la elección más directa; un díptico abstracto queda bien en un consultorio recién armado.",
-     "s": ["mente", "niebla-diptico", "horizonte", "fluir-turquesa", "horizonte-musgo", "olivo-en-la-niebla", "piedras-de-rio", "mujer-en-linea"]},
-    {"id": "dentistas", "nombre": "Dentistas", "h1": "Cuadros para consultorio dental", "kw": "dentista odontólogo consultorio dental",
-     "bajada": "Para la sala de espera y el box: piezas limpias y claras que transmiten higiene y calma.",
-     "intro": "El paciente de un consultorio dental llega tenso. Funcionan las paredes limpias con cuadros de mucho blanco, texturas suaves y botánicos, que asocian el lugar con orden y frescura. Mejor varias piezas iguales en fila que una sola recargada.",
-     "regalo": "Para quien abre su primer consultorio, un juego de tres botánicos o abstractos claros para la sala de espera es útil desde el primer día.",
-     "s": ["monstera", "ave-del-paraiso", "olivo-en-la-niebla", "piedra-01", "duna-textura", "horizonte", "niebla-diptico", "piedras-de-rio"]},
-    {"id": "enfermeras", "nombre": "Enfermeras", "h1": "Cuadros para enfermeras: regalo de graduación", "kw": "enfermera enfermero enfermería graduación",
-     "bajada": "La vara de Esculapio, frases y piezas de fe para quien cuida a los demás.",
-     "intro": "La enfermería es vocación y aguante. Por eso además del símbolo de la salud funcionan las frases de disciplina y las piezas de fe que acompañan en los turnos largos.",
-     "regalo": "Para la graduación o la colegiatura en Enfermería, la vara de Esculapio o Nunca fue suerte son dos regalos que se entienden solos.",
-     "s": ["vara-de-esculapio", "nunca-fue-suerte", "mente", "manos-en-oracion", "la-escalera", "corazon-de-maria", "olivo-en-la-niebla", "leon-fuerza"]},
-    {"id": "nutricionistas", "nombre": "Nutricionistas", "h1": "Cuadros para nutricionistas", "kw": "nutricionista nutrición consultorio",
-     "bajada": "Botánicos y texturas naturales para un consultorio fresco y verde.",
-     "intro": "El consultorio de nutrición pide naturaleza: hojas, plantas y tonos tierra que conecten con la alimentación sana. La monstera y el ave del paraíso encajan bien en este tipo de espacio.",
-     "regalo": "Para la colegiatura en Nutrición, una pareja de botánicos (monstera y ave del paraíso) es un regalo que se usa al día siguiente.",
-     "s": ["monstera", "ave-del-paraiso", "olivo-en-la-niebla", "horizonte-musgo", "arcos-terracota", "piedras-de-rio", "fluir-turquesa", "mente"]},
-    {"id": "arquitectos", "nombre": "Arquitectos", "h1": "Cuadros para arquitectos", "kw": "arquitecto arquitecta estudio de arquitectura",
-     "bajada": "Planos, construcción y arte en línea para el estudio de quien diseña espacios.",
-     "intro": "Un estudio de arquitectura se juzga por cómo se ve. El plano del arquitecto y En construcción hablan del oficio; el arte en línea y el mapa de la ciudad donde trabajas dicen el resto con pocos trazos.",
-     "regalo": "Para el título de Arquitectura, el plano del arquitecto o el mapa de la ciudad donde estudió (con sus calles reales) son regalos con significado.",
-     "s": ["plano-del-arquitecto", "en-construccion", "tu-ciudad", "trazo-negro", "mujer-en-linea", "la-escalera", "marmol-negro", "horizonte"]},
-    {"id": "ingenieros", "nombre": "Ingenieros", "h1": "Cuadros para ingenieros", "kw": "ingeniero ingeniera ingeniería civil obra",
-     "bajada": "Construcción, estrategia y constancia para la oficina técnica o la obra.",
-     "intro": "Para ingenieros funcionan las piezas que hablan de proceso: planos, construcción, la escalera que se sube un escalón a la vez y el rey de ajedrez que piensa antes de mover.",
-     "regalo": "Para la colegiatura en Ingeniería, En construcción con su frase «Todo lo grande empezó en planos» encaja bien.",
-     "s": ["en-construccion", "plano-del-arquitecto", "la-escalera", "rey-de-ajedrez", "disciplina-ejecucion-foco", "aguila-vision", "la-cima", "foco-disciplina-ejecucion"]},
-    {"id": "contadores", "nombre": "Contadores", "h1": "Cuadros para contadores", "kw": "contador contadora contabilidad estudio contable",
-     "bajada": "Finanzas, orden y constancia para el estudio contable.",
-     "intro": "El estudio contable transmite confianza con orden. El toro de mercado y La cima hablan de números que crecen; las frases de disciplina recuerdan que se llega paso a paso.",
-     "regalo": "Para el título de Contabilidad, el toro de mercado o La cima son regalos que van directo a la oficina.",
-     "s": ["toro-de-mercado", "la-cima", "la-escalera", "disciplina-ejecucion-foco", "rey-de-ajedrez", "buho-del-saber", "nunca-fue-suerte", "marmol-negro"]},
-    {"id": "emprendedores", "nombre": "Emprendedores", "h1": "Cuadros para emprendedores y empresarios", "kw": "emprendedor empresario negocio oficina",
-     "bajada": "Fuerza, visión y disciplina para la oficina de quien construye algo propio.",
-     "intro": "Para la oficina de un negocio propio: el tríptico Fuerza · Visión · Lealtad para la pared principal, frases de disciplina frente al escritorio y el chimpancé que celebra lo construido.",
-     "regalo": "Para la inauguración de un negocio, el tríptico Fuerza · Visión · Lealtad llena la pared de la recepción y se recuerda.",
-     "s": ["triptico-fuerza-vision-lealtad", "foco-disciplina-ejecucion", "nunca-fue-suerte", "chimpance-con-vino", "gorila-respeto", "toro-de-mercado", "la-escalera", "leon-fuerza"]},
-    {"id": "docentes", "nombre": "Docentes", "h1": "Cuadros para profesores y docentes", "kw": "profesor profesora docente maestro colegio",
-     "bajada": "Sabiduría, esfuerzo y constancia: piezas para el aula, la biblioteca o el regalo del Día del Maestro.",
-     "intro": "Para un aula o una oficina académica funcionan los símbolos de aprendizaje: el búho del saber, la escalera de los pequeños pasos y Nunca fue suerte, para recordar que todo logro cuesta.",
-     "regalo": "Para el Día del Maestro (6 de julio) o una jubilación, el búho del saber es un regalo con sentido; si es de todo el salón, el tríptico rinde más.",
-     "s": ["buho-del-saber", "la-escalera", "nunca-fue-suerte", "arbol-de-la-vida", "olivo-en-la-niebla", "disciplina-ejecucion-foco", "manos-en-oracion", "la-cima"]},
-    {"id": "veterinarios", "nombre": "Veterinarios", "h1": "Cuadros para veterinarias", "kw": "veterinario veterinaria clínica veterinaria",
-     "bajada": "Animales en blanco y negro para la clínica veterinaria y la sala de espera.",
-     "intro": "En una veterinaria los animales son el tema natural. Elegimos los que transmiten cuidado y familia (la elefanta y su cría, la familia de leones, el caballo) más que fiereza.",
-     "regalo": "Para quien abre su veterinaria, la elefanta y su cría o la familia de leones encajan bien.",
-     "s": ["elefanta-y-su-cria", "familia-de-leones", "caballo-negro", "lobo-lealtad", "aguila-vision", "jaguar-en-la-selva", "condor-de-los-andes", "tigre-en-el-agua"]},
-    {"id": "gimnasios", "nombre": "Gimnasios", "h1": "Cuadros para gimnasios", "kw": "gimnasio gym entrenador crossfit deporte",
-     "bajada": "Disciplina, fuerza y respeto: las paredes que empujan a hacer una serie más.",
-     "intro": "Un gimnasio necesita paredes que motiven. Funcionan las frases cortas de disciplina y los animales de fuerza, en piezas repetidas a lo largo de la pared o en trípticos grandes.",
-     "regalo": "Para un entrenador o la apertura de un gym, Foco · Disciplina · Ejecución es el tríptico indicado.",
-     "s": ["foco-disciplina-ejecucion", "disciplina-ejecucion-foco", "gorila-respeto", "leon-fuerza", "nunca-fue-suerte", "la-escalera", "tigre-en-el-agua", "jaguar-en-la-selva"]},
-    {"id": "spa-yoga", "nombre": "Spa y yoga", "h1": "Cuadros para spa, yoga y centros de bienestar", "kw": "spa yoga meditación bienestar masajes",
-     "bajada": "Geometría sagrada, luna y texturas para espacios de calma.",
-     "intro": "Un espacio de bienestar pide pocas piezas y muy tranquilas: la flor de la vida, las fases de la luna, texturas de piedra y arena. Funcionan bien en pares o en fila a la altura de los ojos de quien está sentado.",
-     "regalo": "Para quien abre su estudio de yoga, la flor de la vida o el árbol de la vida son los más significativos.",
-     "s": ["flor-de-la-vida", "arbol-de-la-vida", "fases-de-la-luna", "cubo-de-metatron", "duna-textura", "piedra-01", "fluir-turquesa", "circulo-de-transmutacion"]},
-    {"id": "restaurantes", "nombre": "Restaurantes", "h1": "Cuadros para restaurantes y cafés", "kw": "restaurante café cafetería bar comedor",
-     "bajada": "Perú, mar, botánicos y la mesa más famosa: piezas para el salón de un restaurante o café.",
-     "intro": "En un restaurante los cuadros se ven desde la mesa: conviene repetir un mismo tema en varias piezas para que el salón se vea pensado. Lo nuestro (Machu Picchu, el cóndor, el mar) y los botánicos funcionan bien.",
-     "regalo": "Para la apertura de un restaurante o café, una serie de tres a seis piezas del mismo tema arma la pared principal.",
-     "s": ["machu-picchu-niebla", "condor-de-los-andes", "acantilados", "luna-sobre-el-mar", "monstera", "ave-del-paraiso", "chimpance-con-vino", "ultima-cena"]}
-  ],
-  "ocasiones": [
-    {"id": "dia-de-la-madre", "nombre": "Día de la Madre", "h1": "Cuadros para regalar el Día de la Madre", "cuando": "segundo domingo de mayo",
-     "bajada": "Su apellido, su fe o el lugar donde empezó la familia: un regalo que se queda colgado en su casa.",
-     "intro": "Para mamá funcionan los cuadros con significado: el apellido de la familia, Bendice este hogar con su nombre, la Virgen o el mapa del distrito donde crió a sus hijos. Los personalizados llevan vista previa por WhatsApp antes de imprimir.",
-     "s": ["familia-apellido", "bendice-este-hogar", "virgen-con-el-nino", "corazon-de-maria", "tu-ciudad", "elefanta-y-su-cria", "sagrado-corazon", "olivo-en-la-niebla"]},
-    {"id": "dia-del-padre", "nombre": "Día del Padre", "h1": "Cuadros para regalar el Día del Padre", "cuando": "tercer domingo de junio",
-     "bajada": "Fuerza, familia y estrategia para la oficina o el escritorio de papá.",
-     "intro": "Para papá funcionan los animales de fuerza y familia (León Fuerza, la familia de leones), el rey de ajedrez y las frases de disciplina para su oficina. Si es más de casa, el apellido de la familia.",
-     "s": ["leon-fuerza", "familia-de-leones", "rey-de-ajedrez", "nunca-fue-suerte", "triptico-fuerza-vision-lealtad", "familia-apellido", "aguila-vision", "chimpance-con-vino"]},
-    {"id": "aniversario", "nombre": "Aniversario", "h1": "Cuadros para regalar en un aniversario", "cuando": "la fecha que es solo de ustedes",
-     "bajada": "El cielo de esa noche, el lugar donde se conocieron o la fecha con sus coordenadas.",
-     "intro": "Para un aniversario el regalo es la fecha: Tu cielo dibuja las estrellas de esa noche, Nuestra fecha pone nombres, día y coordenadas, y Tu ciudad el mapa con las calles del lugar donde empezó todo.",
-     "s": ["tu-cielo", "nuestra-fecha", "tu-ciudad", "fases-de-la-luna", "luna-sobre-el-mar", "mujer-en-linea", "niebla-diptico", "caballo-negro"]},
-    {"id": "san-valentin", "nombre": "San Valentín", "h1": "Cuadros para regalar en San Valentín", "cuando": "14 de febrero",
-     "bajada": "Su fecha, su cielo y su lugar, con vista previa antes de imprimir.",
-     "intro": "En San Valentín funcionan mejor los personalizados. Pide con tiempo: se hacen en 4 a 6 días hábiles en Lima, y a provincia se suma el tiempo de la agencia.",
-     "s": ["tu-cielo", "nuestra-fecha", "tu-ciudad", "luna-sobre-el-mar", "fases-de-la-luna", "mujer-en-linea", "virgen-en-linea", "arcos-terracota"]},
-    {"id": "matrimonio", "nombre": "Matrimonio", "h1": "Cuadros para regalar en un matrimonio", "cuando": "boda civil o religiosa",
-     "bajada": "Para la casa nueva de los novios: su apellido, su fecha o la mesa que reúne a la familia.",
-     "intro": "Un cuadro es de los pocos regalos de boda que se usan todos los días. Para los novios funcionan Nuestra fecha, el nuevo apellido de la familia, Bendice este hogar y La Última Cena para el comedor.",
-     "s": ["nuestra-fecha", "familia-apellido", "bendice-este-hogar", "ultima-cena", "tu-cielo", "tu-ciudad", "abrazo-de-cristo", "horizonte"]},
-    {"id": "casa-nueva", "nombre": "Casa nueva", "h1": "Cuadros para regalar por casa nueva", "cuando": "mudanza o inauguración de casa",
-     "bajada": "Bendición, apellido y protección para la entrada de la casa nueva.",
-     "intro": "Para una casa nueva lo tradicional en el Perú es la bendición del hogar: Bendice este hogar con el apellido, San Miguel Arcángel en la entrada o La Última Cena en el comedor. Si son de diseño, el mapa del distrito nuevo.",
-     "s": ["bendice-este-hogar", "familia-apellido", "san-miguel-arcangel", "ultima-cena", "tu-ciudad", "sagrado-corazon", "arbol-de-la-vida", "monstera"]},
-    {"id": "graduacion", "nombre": "Graduación", "h1": "Cuadros para regalar en una graduación", "cuando": "bachillerato, título o colegiatura",
-     "bajada": "El símbolo de su profesión, con marco, listo para colgar en su primera oficina.",
-     "intro": "Para una graduación el regalo clásico es el símbolo de la carrera: Themis para Derecho, la vara de Esculapio para Medicina y Enfermería, el plano para Arquitectura, el toro para Contabilidad y Economía, Mente para Psicología.",
-     "s": ["themis-justicia", "vara-de-esculapio", "plano-del-arquitecto", "toro-de-mercado", "mente", "en-construccion", "nunca-fue-suerte", "buho-del-saber"]},
-    {"id": "inauguracion-de-negocio", "nombre": "Inauguración de negocio", "h1": "Cuadros para regalar en la inauguración de un negocio", "cuando": "apertura de oficina, tienda o local",
-     "bajada": "Fuerza, visión y éxito para la pared de la recepción.",
-     "intro": "Para la apertura de un negocio funcionan los trípticos grandes (98 cm) para la recepción y las frases de disciplina para la oficina del dueño. Si el pedido es de varias piezas, escríbenos y lo armamos como propuesta.",
-     "s": ["triptico-fuerza-vision-lealtad", "foco-disciplina-ejecucion", "chimpance-con-vino", "toro-de-mercado", "la-cima", "gorila-respeto", "nunca-fue-suerte", "leon-de-juda"]},
-    {"id": "navidad", "nombre": "Navidad", "h1": "Cuadros para regalar en Navidad", "cuando": "25 de diciembre",
-     "bajada": "Fe, familia y personalizados: pide antes del 15 de diciembre para llegar a tiempo.",
-     "intro": "En Navidad funcionan sobre todo cuadros de fe y personalizados para la familia. Como se hacen a pedido, conviene pedir con una semana y media de anticipación en Lima y algo más para provincia.",
-     "s": ["virgen-con-el-nino", "familia-apellido", "bendice-este-hogar", "ultima-cena", "buen-pastor", "tu-cielo", "sagrado-corazon", "jesus-sobre-las-aguas"]}
-  ],
-  "guias": [
-    {"id": "que-tamano-de-cuadro-elegir", "titulo": "Qué tamaño de cuadro elegir para tu pared", "h1": "¿Qué tamaño de cuadro va en mi pared?",
-     "desc": "La regla de los dos tercios, cuántos cuadros poner sobre el sofá o la cama y cuándo conviene un tríptico. Con calculadora.",
-     "resumen": "El cuadro o grupo de cuadros debe ocupar unos dos tercios del ancho del mueble que tiene debajo. Sobre un sofá de 2 m, eso es unos 130 cm: un tríptico (98 cm) o cuatro piezas en fila.",
-     "calc": true,
-     "secciones": [
-       ["La regla de los dos tercios", "Mide el mueble que va debajo (sofá, cama, aparador, escritorio). El cuadro o el grupo de cuadros debería ocupar entre la mitad y dos tercios de ese ancho. Si ocupa menos, se ve perdido; si ocupa más, la pared se siente apretada."],
-       ["Sobre el sofá", "Un sofá de 2 m pide un grupo de 100 a 135 cm: un tríptico de 98 cm es la medida justa. Para un sofá de 1,5 m basta un díptico (unos 64 cm) o dos piezas sueltas con 8 cm de separación."],
-       ["Sobre la cama", "Para una cama de 2 plazas (1,40 a 1,60 m) funcionan un tríptico o dos piezas. Para una cama de plaza y media, una sola pieza vertical centrada."],
-       ["En el escritorio o la oficina", "Frente al escritorio basta una pieza de 30 × 37 cm a la altura de los ojos de quien está sentado. Detrás del escritorio, donde la ve quien entra, un tríptico o tres piezas iguales."],
-       ["Paredes sin mueble", "En un pasillo o una pared libre, cuenta con unos 40 cm por pieza (37 cm del cuadro más la separación) y deja al menos 30 cm libres a cada lado."]
-     ],
-     "s": ["triptico-fuerza-vision-lealtad", "niebla-diptico", "horizonte", "foco-disciplina-ejecucion"]},
-    {"id": "a-que-altura-colgar-un-cuadro", "titulo": "A qué altura colgar un cuadro", "h1": "¿A qué altura se cuelga un cuadro?",
-     "desc": "La medida de 1,50 m al centro, cuánto dejar sobre el sofá y la cama y cómo colgar varios cuadros en línea.",
-     "resumen": "El centro del cuadro va a unos 1,50 m del piso (la altura de los ojos). Sobre un sofá o una cama, deja entre 20 y 30 cm entre el respaldo y el borde inferior del marco.",
-     "secciones": [
-       ["La medida base: 1,50 m al centro", "En una pared libre, el centro del cuadro va a 1,45–1,55 m del piso. Para varios cuadros, ese es el centro del grupo, no de cada pieza."],
-       ["Sobre muebles", "Sobre un sofá, la cabecera o un aparador, deja 20 a 30 cm entre el mueble y el borde inferior del marco. Así se leen juntos y no parece que el cuadro flota."],
-       ["Varios cuadros en fila", "Alinea todos por el centro (una línea imaginaria a 1,50 m) y deja la misma separación entre piezas: entre 5 y 8 cm para un tríptico, 8 a 10 cm para piezas sueltas."],
-       ["En oficinas y comedores", "Donde la gente está sentada, baja un poco: el centro a 1,30–1,40 m se ve mejor desde la silla."]
-     ],
-     "s": ["triptico-fuerza-vision-lealtad", "ultima-cena", "leon-fuerza", "monstera"]},
-    {"id": "como-colgar-un-cuadro-sin-taladro", "titulo": "Cómo colgar un cuadro sin taladro", "h1": "Cómo colgar un cuadro sin taladrar la pared",
-     "desc": "Tiras adhesivas, ganchos de clavo fino y rieles: qué funciona para un cuadro con marco de 30 × 37 cm y qué no.",
-     "resumen": "Un cuadro de 30 × 37 cm con marco pesa poco: se puede colgar con tiras adhesivas para cuadros (las de velcro, que se retiran sin dañar la pintura) o con un clavo fino de acero en pared de ladrillo o drywall.",
-     "secciones": [
-       ["Tiras adhesivas para cuadros", "Son la opción más limpia en departamentos alquilados. Limpia la pared con alcohol, usa dos pares por cuadro (uno en cada esquina inferior y superior) y presiona 30 segundos. Espera una hora antes de colgar."],
-       ["Clavo fino o gancho de yeso", "Los ganchos con clavos de acero muy finos entran a mano con un martillo pequeño y dejan un agujero casi invisible. Sirven para ladrillo tarrajeado y drywall."],
-       ["Paredes de drywall", "En drywall evita los clavos comunes en piezas grandes; para un cuadro de 30 × 37 cm basta un gancho de drywall o tiras adhesivas."],
-       ["Lo que no conviene", "La cinta doble faz común, la silicona y los clavos de pared sin taco en concreto: o se caen o dañan la pared al retirarlos."]
-     ],
-     "s": ["leon-fuerza", "monstera", "piedra-01", "nunca-fue-suerte"]},
-    {"id": "que-cuadro-poner-en-la-sala", "titulo": "Qué cuadro poner en la sala", "h1": "¿Qué cuadro poner en la sala?",
-     "desc": "Cómo elegir el cuadro de la sala según el estilo, el color de la pared y el sofá. Ideas de trípticos, abstractos y botánicos.",
-     "resumen": "En la sala manda la pared del sofá. Para paredes claras funcionan los cuadros en blanco y negro con marco negro: contrastan sin pelearse con los colores del sofá y los cojines.",
-     "secciones": [
-       ["Empieza por la pared del sofá", "Es la pared que más se ve. Un tríptico de 98 cm sobre un sofá de 2 m resuelve la sala de una vez; si prefieres algo más ligero, un díptico abstracto."],
-       ["Elige por el estilo de la casa", "Moderna o minimalista: texturas, mármol, arte en línea. Cálida o con plantas: botánicos y abstractos con color tierra. Clásica o familiar: La Última Cena, la Virgen o el apellido de la familia."],
-       ["El color de la pared", "En blanco y negro todo combina, pero en paredes oscuras se ven mejor las piezas con mucho blanco (botánicos, piedra) y en paredes claras las de fondo negro (animales, mármol negro)."],
-       ["Cuántos poner", "Mejor un grupo bien hecho que muchos cuadros sueltos. Una pared principal con tríptico y, como mucho, una pieza más en otra pared."]
-     ],
-     "s": ["triptico-fuerza-vision-lealtad", "horizonte", "niebla-diptico", "monstera", "marmol-negro", "ultima-cena"]},
-    {"id": "cuadros-segun-el-feng-shui", "titulo": "Cuadros según el feng shui", "h1": "Cuadros según el feng shui: qué poner en cada ambiente",
-     "desc": "Lo que suele recomendar el feng shui sobre cuadros para la sala, el dormitorio, la entrada y la oficina, con ejemplos.",
-     "resumen": "El feng shui es una tradición, no una ciencia, pero sus recomendaciones sobre cuadros coinciden con buen diseño: imágenes tranquilas en el dormitorio, paisajes amplios en la sala y símbolos de fuerza detrás del escritorio.",
-     "secciones": [
-       ["Dormitorio", "Se recomiendan imágenes tranquilas, en pareja o simétricas (un díptico, la luna), y se evitan las escenas de agua agitada o animales agresivos sobre la cama."],
-       ["Sala", "Paisajes amplios y horizontes, que \"abren\" la pared. El mar en calma, las dunas o un horizonte abstracto son opciones típicas."],
-       ["Entrada", "Símbolos de protección y bienvenida: el árbol de la vida o, en la tradición católica peruana, San Miguel Arcángel."],
-       ["Oficina", "Una imagen de fuerza o montaña detrás de la silla (\"respaldo\") y algo que inspire al frente. El águila, el león o La cima encajan con esa idea."]
-     ],
-     "s": ["arbol-de-la-vida", "niebla-diptico", "dunas-al-atardecer", "la-cima", "fases-de-la-luna", "san-miguel-arcangel"]},
-    {"id": "que-regalar-a-un-abogado", "titulo": "Qué regalar a un abogado", "h1": "¿Qué regalarle a un abogado que se gradúa?",
-     "desc": "Ideas de regalo para la colegiatura o el título en Derecho: cuadros de Themis, el mazo, el rey de ajedrez y personalizados.",
-     "resumen": "El regalo más clásico para un abogado es un cuadro de Themis, la diosa de la justicia, para su primera oficina. Otras opciones: el mazo con los códigos, el rey de ajedrez (estrategia) o un personalizado con su apellido.",
-     "secciones": [
-       ["Para la oficina", "Themis · Justicia y Mazo y códigos son las dos piezas pensadas para el estudio jurídico. Juntas forman una pareja para la pared detrás del escritorio."],
-       ["Si busca algo menos literal", "El rey de ajedrez (cada jugada cuenta) y el búho del saber hablan del oficio sin mostrar la balanza."],
-       ["Para que no lo olvide", "Un personalizado con su apellido o con el mapa de la ciudad donde estudió. Te mandamos la vista previa por WhatsApp antes de imprimir."]
-     ],
-     "s": ["themis-justicia", "mazo-y-codigos", "rey-de-ajedrez", "buho-del-saber", "familia-apellido", "tu-ciudad"]}
-  ],
-  "empresas": {
-    "rubros": ["Oficina", "Consultorio o clínica", "Restaurante o café", "Hotel u hospedaje", "Gimnasio", "Tienda o local", "Colegio o instituto", "Otro"],
-    "estilos": ["Motivacionales y animales", "Abstractos y minimalistas", "Botánicos", "Perú y ciudades", "Religiosos", "Para profesionales", "No sé, recomiéndenme"]
+ "profesiones": [
+  {
+   "id": "abogados",
+   "nombre": "Abogados",
+   "h1": "Cuadros para abogados",
+   "kw": "abogado abogada estudio jurídico",
+   "bajada": "Para el estudio, el despacho o el regalo de colegiatura: la justicia, la ley y la estrategia en blanco y negro.",
+   "intro": "Un estudio de abogados transmite orden y criterio antes de que hables. Themis y el mazo dicen a qué te dedicas; el rey de ajedrez y el búho, cómo trabajas. Para la sala de reuniones, un tríptico de 98 cm llena la pared detrás de la mesa.",
+   "regalo": "Para la colegiatura o el grado de bachiller en Derecho, Themis · Justicia es el clásico. Si quieres algo más personal, el apellido de la familia o la ciudad donde estudió también funcionan.",
+   "s": [
+    "themis-justicia",
+    "mazo-y-codigos",
+    "rey-de-ajedrez",
+    "buho-del-saber",
+    "leon-fuerza",
+    "disciplina-ejecucion-foco",
+    "triptico-fuerza-vision-lealtad",
+    "marmol-negro"
+   ]
+  },
+  {
+   "id": "medicos",
+   "nombre": "Médicos",
+   "h1": "Cuadros para médicos y consultorios",
+   "kw": "médico doctora consultorio clínica",
+   "bajada": "La vara de Esculapio para el consultorio y piezas tranquilas para la sala de espera.",
+   "intro": "En un consultorio el cuadro tiene dos trabajos: decir que estás en manos de un profesional y bajar la tensión del paciente. La vara de Esculapio cumple el primero; las texturas, el olivo y la monstera, el segundo.",
+   "regalo": "Para la graduación de Medicina o el inicio del residentado, la vara de Esculapio con marco es un regalo que se queda en el consultorio por años.",
+   "s": [
+    "vara-de-esculapio",
+    "mente",
+    "olivo-en-la-niebla",
+    "piedra-01",
+    "monstera",
+    "horizonte",
+    "duna-textura",
+    "niebla-diptico"
+   ]
+  },
+  {
+   "id": "psicologos",
+   "nombre": "Psicólogos",
+   "h1": "Cuadros para psicólogos y consultorios de terapia",
+   "kw": "psicólogo psicóloga terapia consultorio",
+   "bajada": "Calma visual para el consultorio: piezas que no distraen y ayudan a conversar.",
+   "intro": "En terapia el espacio también habla. Conviene evitar imágenes agresivas o con mucho detalle y elegir formas suaves, horizontes y texturas. Mente es la pieza pensada para la profesión; el resto acompaña sin robar atención.",
+   "regalo": "Para la colegiatura en Psicología, Mente es la elección más directa; un díptico abstracto queda bien en un consultorio recién armado.",
+   "s": [
+    "mente",
+    "niebla-diptico",
+    "horizonte",
+    "fluir-turquesa",
+    "horizonte-musgo",
+    "olivo-en-la-niebla",
+    "piedras-de-rio",
+    "mujer-en-linea"
+   ]
+  },
+  {
+   "id": "dentistas",
+   "nombre": "Dentistas",
+   "h1": "Cuadros para consultorio dental",
+   "kw": "dentista odontólogo consultorio dental",
+   "bajada": "Para la sala de espera y el box: piezas limpias y claras que transmiten higiene y calma.",
+   "intro": "El paciente de un consultorio dental llega tenso. Funcionan las paredes limpias con cuadros de mucho blanco, texturas suaves y botánicos, que asocian el lugar con orden y frescura. Mejor varias piezas iguales en fila que una sola recargada.",
+   "regalo": "Para quien abre su primer consultorio, un juego de tres botánicos o abstractos claros para la sala de espera es útil desde el primer día.",
+   "s": [
+    "monstera",
+    "ave-del-paraiso",
+    "olivo-en-la-niebla",
+    "piedra-01",
+    "duna-textura",
+    "horizonte",
+    "niebla-diptico",
+    "piedras-de-rio"
+   ]
+  },
+  {
+   "id": "enfermeras",
+   "nombre": "Enfermeras",
+   "h1": "Cuadros para enfermeras: regalo de graduación",
+   "kw": "enfermera enfermero enfermería graduación",
+   "bajada": "La vara de Esculapio, frases y piezas de fe para quien cuida a los demás.",
+   "intro": "La enfermería es vocación y aguante. Por eso además del símbolo de la salud funcionan las frases de disciplina y las piezas de fe que acompañan en los turnos largos.",
+   "regalo": "Para la graduación o la colegiatura en Enfermería, la vara de Esculapio o Nunca fue suerte son dos regalos que se entienden solos.",
+   "s": [
+    "vara-de-esculapio",
+    "nunca-fue-suerte",
+    "mente",
+    "manos-en-oracion",
+    "la-escalera",
+    "corazon-de-maria",
+    "olivo-en-la-niebla",
+    "leon-fuerza"
+   ]
+  },
+  {
+   "id": "nutricionistas",
+   "nombre": "Nutricionistas",
+   "h1": "Cuadros para nutricionistas",
+   "kw": "nutricionista nutrición consultorio",
+   "bajada": "Botánicos y texturas naturales para un consultorio fresco y verde.",
+   "intro": "El consultorio de nutrición pide naturaleza: hojas, plantas y tonos tierra que conecten con la alimentación sana. La monstera y el ave del paraíso encajan bien en este tipo de espacio.",
+   "regalo": "Para la colegiatura en Nutrición, una pareja de botánicos (monstera y ave del paraíso) es un regalo que se usa al día siguiente.",
+   "s": [
+    "monstera",
+    "ave-del-paraiso",
+    "olivo-en-la-niebla",
+    "horizonte-musgo",
+    "arcos-terracota",
+    "piedras-de-rio",
+    "fluir-turquesa",
+    "mente"
+   ]
+  },
+  {
+   "id": "arquitectos",
+   "nombre": "Arquitectos",
+   "h1": "Cuadros para arquitectos",
+   "kw": "arquitecto arquitecta estudio de arquitectura",
+   "bajada": "Planos, construcción y arte en línea para el estudio de quien diseña espacios.",
+   "intro": "Un estudio de arquitectura se juzga por cómo se ve. El plano del arquitecto y En construcción hablan del oficio; el arte en línea y el mapa de la ciudad donde trabajas dicen el resto con pocos trazos.",
+   "regalo": "Para el título de Arquitectura, el plano del arquitecto o el mapa de la ciudad donde estudió (con sus calles reales) son regalos con significado.",
+   "s": [
+    "plano-del-arquitecto",
+    "en-construccion",
+    "tu-ciudad",
+    "trazo-negro",
+    "mujer-en-linea",
+    "la-escalera",
+    "marmol-negro",
+    "horizonte"
+   ]
+  },
+  {
+   "id": "ingenieros",
+   "nombre": "Ingenieros",
+   "h1": "Cuadros para ingenieros",
+   "kw": "ingeniero ingeniera ingeniería civil obra",
+   "bajada": "Construcción, estrategia y constancia para la oficina técnica o la obra.",
+   "intro": "Para ingenieros funcionan las piezas que hablan de proceso: planos, construcción, la escalera que se sube un escalón a la vez y el rey de ajedrez que piensa antes de mover.",
+   "regalo": "Para la colegiatura en Ingeniería, En construcción con su frase «Todo lo grande empezó en planos» encaja bien.",
+   "s": [
+    "en-construccion",
+    "plano-del-arquitecto",
+    "la-escalera",
+    "rey-de-ajedrez",
+    "disciplina-ejecucion-foco",
+    "aguila-vision",
+    "la-cima",
+    "foco-disciplina-ejecucion"
+   ]
+  },
+  {
+   "id": "contadores",
+   "nombre": "Contadores",
+   "h1": "Cuadros para contadores",
+   "kw": "contador contadora contabilidad estudio contable",
+   "bajada": "Finanzas, orden y constancia para el estudio contable.",
+   "intro": "El estudio contable transmite confianza con orden. El toro de mercado y La cima hablan de números que crecen; las frases de disciplina recuerdan que se llega paso a paso.",
+   "regalo": "Para el título de Contabilidad, el toro de mercado o La cima son regalos que van directo a la oficina.",
+   "s": [
+    "toro-de-mercado",
+    "la-cima",
+    "la-escalera",
+    "disciplina-ejecucion-foco",
+    "rey-de-ajedrez",
+    "buho-del-saber",
+    "nunca-fue-suerte",
+    "marmol-negro"
+   ]
+  },
+  {
+   "id": "emprendedores",
+   "nombre": "Emprendedores",
+   "h1": "Cuadros para emprendedores y empresarios",
+   "kw": "emprendedor empresario negocio oficina",
+   "bajada": "Fuerza, visión y disciplina para la oficina de quien construye algo propio.",
+   "intro": "Para la oficina de un negocio propio: el tríptico Fuerza · Visión · Lealtad para la pared principal, frases de disciplina frente al escritorio y el chimpancé que celebra lo construido.",
+   "regalo": "Para la inauguración de un negocio, el tríptico Fuerza · Visión · Lealtad llena la pared de la recepción y se recuerda.",
+   "s": [
+    "triptico-fuerza-vision-lealtad",
+    "foco-disciplina-ejecucion",
+    "nunca-fue-suerte",
+    "chimpance-con-vino",
+    "gorila-respeto",
+    "toro-de-mercado",
+    "la-escalera",
+    "leon-fuerza"
+   ]
+  },
+  {
+   "id": "docentes",
+   "nombre": "Docentes",
+   "h1": "Cuadros para profesores y docentes",
+   "kw": "profesor profesora docente maestro colegio",
+   "bajada": "Sabiduría, esfuerzo y constancia: piezas para el aula, la biblioteca o el regalo del Día del Maestro.",
+   "intro": "Para un aula o una oficina académica funcionan los símbolos de aprendizaje: el búho del saber, la escalera de los pequeños pasos y Nunca fue suerte, para recordar que todo logro cuesta.",
+   "regalo": "Para el Día del Maestro (6 de julio) o una jubilación, el búho del saber es un regalo con sentido; si es de todo el salón, el tríptico rinde más.",
+   "s": [
+    "buho-del-saber",
+    "la-escalera",
+    "nunca-fue-suerte",
+    "arbol-de-la-vida",
+    "olivo-en-la-niebla",
+    "disciplina-ejecucion-foco",
+    "manos-en-oracion",
+    "la-cima"
+   ]
+  },
+  {
+   "id": "veterinarios",
+   "nombre": "Veterinarios",
+   "h1": "Cuadros para veterinarias",
+   "kw": "veterinario veterinaria clínica veterinaria",
+   "bajada": "Animales en blanco y negro para la clínica veterinaria y la sala de espera.",
+   "intro": "En una veterinaria los animales son el tema natural. Elegimos los que transmiten cuidado y familia (la elefanta y su cría, la familia de leones, el caballo) más que fiereza.",
+   "regalo": "Para quien abre su veterinaria, la elefanta y su cría o la familia de leones encajan bien.",
+   "s": [
+    "elefanta-y-su-cria",
+    "familia-de-leones",
+    "caballo-negro",
+    "lobo-lealtad",
+    "aguila-vision",
+    "jaguar-en-la-selva",
+    "condor-de-los-andes",
+    "tigre-en-el-agua"
+   ]
+  },
+  {
+   "id": "gimnasios",
+   "nombre": "Gimnasios",
+   "h1": "Cuadros para gimnasios",
+   "kw": "gimnasio gym entrenador crossfit deporte",
+   "bajada": "Disciplina, fuerza y respeto: las paredes que empujan a hacer una serie más.",
+   "intro": "Un gimnasio necesita paredes que motiven. Funcionan las frases cortas de disciplina y los animales de fuerza, en piezas repetidas a lo largo de la pared o en trípticos grandes.",
+   "regalo": "Para un entrenador o la apertura de un gym, Foco · Disciplina · Ejecución es el tríptico indicado.",
+   "s": [
+    "foco-disciplina-ejecucion",
+    "disciplina-ejecucion-foco",
+    "gorila-respeto",
+    "leon-fuerza",
+    "nunca-fue-suerte",
+    "la-escalera",
+    "tigre-en-el-agua",
+    "jaguar-en-la-selva"
+   ]
+  },
+  {
+   "id": "spa-yoga",
+   "nombre": "Spa y yoga",
+   "h1": "Cuadros para spa, yoga y centros de bienestar",
+   "kw": "spa yoga meditación bienestar masajes",
+   "bajada": "Geometría sagrada, luna y texturas para espacios de calma.",
+   "intro": "Un espacio de bienestar pide pocas piezas y muy tranquilas: la flor de la vida, las fases de la luna, texturas de piedra y arena. Funcionan bien en pares o en fila a la altura de los ojos de quien está sentado.",
+   "regalo": "Para quien abre su estudio de yoga, la flor de la vida o el árbol de la vida son los más significativos.",
+   "s": [
+    "flor-de-la-vida",
+    "arbol-de-la-vida",
+    "fases-de-la-luna",
+    "cubo-de-metatron",
+    "duna-textura",
+    "piedra-01",
+    "fluir-turquesa",
+    "circulo-de-transmutacion"
+   ]
+  },
+  {
+   "id": "restaurantes",
+   "nombre": "Restaurantes",
+   "h1": "Cuadros para restaurantes y cafés",
+   "kw": "restaurante café cafetería bar comedor",
+   "bajada": "Perú, mar, botánicos y la mesa más famosa: piezas para el salón de un restaurante o café.",
+   "intro": "En un restaurante los cuadros se ven desde la mesa: conviene repetir un mismo tema en varias piezas para que el salón se vea pensado. Lo nuestro (Machu Picchu, el cóndor, el mar) y los botánicos funcionan bien.",
+   "regalo": "Para la apertura de un restaurante o café, una serie de tres a seis piezas del mismo tema arma la pared principal.",
+   "s": [
+    "machu-picchu-niebla",
+    "condor-de-los-andes",
+    "acantilados",
+    "luna-sobre-el-mar",
+    "monstera",
+    "ave-del-paraiso",
+    "chimpance-con-vino",
+    "ultima-cena"
+   ]
   }
+ ],
+ "ocasiones": [
+  {
+   "id": "dia-de-la-madre",
+   "nombre": "Día de la Madre",
+   "h1": "Cuadros para regalar el Día de la Madre",
+   "cuando": "segundo domingo de mayo",
+   "bajada": "Su apellido, su fe o el lugar donde empezó la familia: un regalo que se queda colgado en su casa.",
+   "intro": "Para mamá funcionan los cuadros con significado: el apellido de la familia, Bendice este hogar con su nombre, la Virgen o el mapa del distrito donde crió a sus hijos. Los personalizados llevan vista previa por WhatsApp antes de imprimir.",
+   "s": [
+    "familia-apellido",
+    "bendice-este-hogar",
+    "virgen-con-el-nino",
+    "corazon-de-maria",
+    "tu-ciudad",
+    "elefanta-y-su-cria",
+    "sagrado-corazon",
+    "olivo-en-la-niebla"
+   ],
+   "kw": "mamá madre"
+  },
+  {
+   "id": "dia-del-padre",
+   "nombre": "Día del Padre",
+   "h1": "Cuadros para regalar el Día del Padre",
+   "cuando": "tercer domingo de junio",
+   "bajada": "Fuerza, familia y estrategia para la oficina o el escritorio de papá.",
+   "intro": "Para papá funcionan los animales de fuerza y familia (León Fuerza, la familia de leones), el rey de ajedrez y las frases de disciplina para su oficina. Si es más de casa, el apellido de la familia.",
+   "s": [
+    "leon-fuerza",
+    "familia-de-leones",
+    "rey-de-ajedrez",
+    "nunca-fue-suerte",
+    "triptico-fuerza-vision-lealtad",
+    "familia-apellido",
+    "aguila-vision",
+    "chimpance-con-vino"
+   ],
+   "kw": "papá padre"
+  },
+  {
+   "id": "aniversario",
+   "nombre": "Aniversario",
+   "h1": "Cuadros para regalar en un aniversario",
+   "cuando": "la fecha que es solo de ustedes",
+   "bajada": "El cielo de esa noche, el lugar donde se conocieron o la fecha con sus coordenadas.",
+   "intro": "Para un aniversario el regalo es la fecha: Tu cielo dibuja las estrellas de esa noche, Nuestra fecha pone nombres, día y coordenadas, y Tu ciudad el mapa con las calles del lugar donde empezó todo.",
+   "s": [
+    "tu-cielo",
+    "nuestra-fecha",
+    "tu-ciudad",
+    "fases-de-la-luna",
+    "luna-sobre-el-mar",
+    "mujer-en-linea",
+    "niebla-diptico",
+    "caballo-negro"
+   ],
+   "kw": "pareja aniversario amor"
+  },
+  {
+   "id": "san-valentin",
+   "nombre": "San Valentín",
+   "h1": "Cuadros para regalar en San Valentín",
+   "cuando": "14 de febrero",
+   "bajada": "Su fecha, su cielo y su lugar, con vista previa antes de imprimir.",
+   "intro": "En San Valentín funcionan mejor los personalizados. Pide con tiempo: se hacen en 4 a 6 días hábiles en Lima, y a provincia se suma el tiempo de la agencia.",
+   "s": [
+    "tu-cielo",
+    "nuestra-fecha",
+    "tu-ciudad",
+    "luna-sobre-el-mar",
+    "fases-de-la-luna",
+    "mujer-en-linea",
+    "virgen-en-linea",
+    "arcos-terracota"
+   ],
+   "kw": "enamorados pareja amor novia novio"
+  },
+  {
+   "id": "matrimonio",
+   "nombre": "Matrimonio",
+   "h1": "Cuadros para regalar en un matrimonio",
+   "cuando": "boda civil o religiosa",
+   "bajada": "Para la casa nueva de los novios: su apellido, su fecha o la mesa que reúne a la familia.",
+   "intro": "Un cuadro es de los pocos regalos de boda que se usan todos los días. Para los novios funcionan Nuestra fecha, el nuevo apellido de la familia, Bendice este hogar y La Última Cena para el comedor.",
+   "s": [
+    "nuestra-fecha",
+    "familia-apellido",
+    "bendice-este-hogar",
+    "ultima-cena",
+    "tu-cielo",
+    "tu-ciudad",
+    "abrazo-de-cristo",
+    "horizonte"
+   ],
+   "kw": "boda novios matrimonio"
+  },
+  {
+   "id": "casa-nueva",
+   "nombre": "Casa nueva",
+   "h1": "Cuadros para regalar por casa nueva",
+   "cuando": "mudanza o inauguración de casa",
+   "bajada": "Bendición, apellido y protección para la entrada de la casa nueva.",
+   "intro": "Para una casa nueva lo tradicional en el Perú es la bendición del hogar: Bendice este hogar con el apellido, San Miguel Arcángel en la entrada o La Última Cena en el comedor. Si son de diseño, el mapa del distrito nuevo.",
+   "s": [
+    "bendice-este-hogar",
+    "familia-apellido",
+    "san-miguel-arcangel",
+    "ultima-cena",
+    "tu-ciudad",
+    "sagrado-corazon",
+    "arbol-de-la-vida",
+    "monstera"
+   ],
+   "kw": "mudanza casa nueva hogar departamento"
+  },
+  {
+   "id": "graduacion",
+   "nombre": "Graduación",
+   "h1": "Cuadros para regalar en una graduación",
+   "cuando": "bachillerato, título o colegiatura",
+   "bajada": "El símbolo de su profesión, con marco, listo para colgar en su primera oficina.",
+   "intro": "Para una graduación el regalo clásico es el símbolo de la carrera: Themis para Derecho, la vara de Esculapio para Medicina y Enfermería, el plano para Arquitectura, el toro para Contabilidad y Economía, Mente para Psicología.",
+   "s": [
+    "themis-justicia",
+    "vara-de-esculapio",
+    "plano-del-arquitecto",
+    "toro-de-mercado",
+    "mente",
+    "en-construccion",
+    "nunca-fue-suerte",
+    "buho-del-saber"
+   ],
+   "kw": "graduación título colegiatura bachiller"
+  },
+  {
+   "id": "inauguracion-de-negocio",
+   "nombre": "Inauguración de negocio",
+   "h1": "Cuadros para regalar en la inauguración de un negocio",
+   "cuando": "apertura de oficina, tienda o local",
+   "bajada": "Fuerza, visión y éxito para la pared de la recepción.",
+   "intro": "Para la apertura de un negocio funcionan los trípticos grandes (98 cm) para la recepción y las frases de disciplina para la oficina del dueño. Si el pedido es de varias piezas, escríbenos y lo armamos como propuesta.",
+   "s": [
+    "triptico-fuerza-vision-lealtad",
+    "foco-disciplina-ejecucion",
+    "chimpance-con-vino",
+    "toro-de-mercado",
+    "la-cima",
+    "gorila-respeto",
+    "nunca-fue-suerte",
+    "leon-de-juda"
+   ],
+   "kw": "negocio apertura inauguración local tienda"
+  },
+  {
+   "id": "navidad",
+   "nombre": "Navidad",
+   "h1": "Cuadros para regalar en Navidad",
+   "cuando": "25 de diciembre",
+   "bajada": "Fe, familia y personalizados: pide antes del 15 de diciembre para llegar a tiempo.",
+   "intro": "En Navidad funcionan sobre todo cuadros de fe y personalizados para la familia. Como se hacen a pedido, conviene pedir con una semana y media de anticipación en Lima y algo más para provincia.",
+   "s": [
+    "virgen-con-el-nino",
+    "familia-apellido",
+    "bendice-este-hogar",
+    "ultima-cena",
+    "buen-pastor",
+    "tu-cielo",
+    "sagrado-corazon",
+    "jesus-sobre-las-aguas"
+   ],
+   "kw": "navidad"
+  }
+ ],
+ "guias": [
+  {
+   "id": "que-tamano-de-cuadro-elegir",
+   "titulo": "Qué tamaño de cuadro elegir para tu pared",
+   "h1": "¿Qué tamaño de cuadro va en mi pared?",
+   "desc": "La regla de los dos tercios, cuántos cuadros poner sobre el sofá o la cama y cuándo conviene un tríptico. Con calculadora.",
+   "resumen": "El cuadro o grupo de cuadros debe ocupar unos dos tercios del ancho del mueble que tiene debajo. Sobre un sofá de 2 m, eso es unos 130 cm: un tríptico (98 cm) o cuatro piezas en fila.",
+   "calc": true,
+   "secciones": [
+    [
+     "La regla de los dos tercios",
+     "Mide el mueble que va debajo (sofá, cama, aparador, escritorio). El cuadro o el grupo de cuadros debería ocupar entre la mitad y dos tercios de ese ancho. Si ocupa menos, se ve perdido; si ocupa más, la pared se siente apretada."
+    ],
+    [
+     "Sobre el sofá",
+     "Un sofá de 2 m pide un grupo de 100 a 135 cm: un tríptico de 98 cm es la medida justa. Para un sofá de 1,5 m basta un díptico (unos 64 cm) o dos piezas sueltas con 8 cm de separación."
+    ],
+    [
+     "Sobre la cama",
+     "Para una cama de 2 plazas (1,40 a 1,60 m) funcionan un tríptico o dos piezas. Para una cama de plaza y media, una sola pieza vertical centrada."
+    ],
+    [
+     "En el escritorio o la oficina",
+     "Frente al escritorio basta una pieza de 30 × 37 cm a la altura de los ojos de quien está sentado. Detrás del escritorio, donde la ve quien entra, un tríptico o tres piezas iguales."
+    ],
+    [
+     "Paredes sin mueble",
+     "En un pasillo o una pared libre, cuenta con unos 40 cm por pieza (37 cm del cuadro más la separación) y deja al menos 30 cm libres a cada lado."
+    ]
+   ],
+   "s": [
+    "triptico-fuerza-vision-lealtad",
+    "niebla-diptico",
+    "horizonte",
+    "foco-disciplina-ejecucion"
+   ]
+  },
+  {
+   "id": "a-que-altura-colgar-un-cuadro",
+   "titulo": "A qué altura colgar un cuadro",
+   "h1": "¿A qué altura se cuelga un cuadro?",
+   "desc": "La medida de 1,50 m al centro, cuánto dejar sobre el sofá y la cama y cómo colgar varios cuadros en línea.",
+   "resumen": "El centro del cuadro va a unos 1,50 m del piso (la altura de los ojos). Sobre un sofá o una cama, deja entre 20 y 30 cm entre el respaldo y el borde inferior del marco.",
+   "secciones": [
+    [
+     "La medida base: 1,50 m al centro",
+     "En una pared libre, el centro del cuadro va a 1,45–1,55 m del piso. Para varios cuadros, ese es el centro del grupo, no de cada pieza."
+    ],
+    [
+     "Sobre muebles",
+     "Sobre un sofá, la cabecera o un aparador, deja 20 a 30 cm entre el mueble y el borde inferior del marco. Así se leen juntos y no parece que el cuadro flota."
+    ],
+    [
+     "Varios cuadros en fila",
+     "Alinea todos por el centro (una línea imaginaria a 1,50 m) y deja la misma separación entre piezas: entre 5 y 8 cm para un tríptico, 8 a 10 cm para piezas sueltas."
+    ],
+    [
+     "En oficinas y comedores",
+     "Donde la gente está sentada, baja un poco: el centro a 1,30–1,40 m se ve mejor desde la silla."
+    ]
+   ],
+   "s": [
+    "triptico-fuerza-vision-lealtad",
+    "ultima-cena",
+    "leon-fuerza",
+    "monstera"
+   ]
+  },
+  {
+   "id": "como-colgar-un-cuadro-sin-taladro",
+   "titulo": "Cómo colgar un cuadro sin taladro",
+   "h1": "Cómo colgar un cuadro sin taladrar la pared",
+   "desc": "Tiras adhesivas, ganchos de clavo fino y rieles: qué funciona para un cuadro con marco de 30 × 37 cm y qué no.",
+   "resumen": "Un cuadro de 30 × 37 cm con marco pesa poco: se puede colgar con tiras adhesivas para cuadros (las de velcro, que se retiran sin dañar la pintura) o con un clavo fino de acero en pared de ladrillo o drywall.",
+   "secciones": [
+    [
+     "Tiras adhesivas para cuadros",
+     "Son la opción más limpia en departamentos alquilados. Limpia la pared con alcohol, usa dos pares por cuadro (uno en cada esquina inferior y superior) y presiona 30 segundos. Espera una hora antes de colgar."
+    ],
+    [
+     "Clavo fino o gancho de yeso",
+     "Los ganchos con clavos de acero muy finos entran a mano con un martillo pequeño y dejan un agujero casi invisible. Sirven para ladrillo tarrajeado y drywall."
+    ],
+    [
+     "Paredes de drywall",
+     "En drywall evita los clavos comunes en piezas grandes; para un cuadro de 30 × 37 cm basta un gancho de drywall o tiras adhesivas."
+    ],
+    [
+     "Lo que no conviene",
+     "La cinta doble faz común, la silicona y los clavos de pared sin taco en concreto: o se caen o dañan la pared al retirarlos."
+    ]
+   ],
+   "s": [
+    "leon-fuerza",
+    "monstera",
+    "piedra-01",
+    "nunca-fue-suerte"
+   ]
+  },
+  {
+   "id": "que-cuadro-poner-en-la-sala",
+   "titulo": "Qué cuadro poner en la sala",
+   "h1": "¿Qué cuadro poner en la sala?",
+   "desc": "Cómo elegir el cuadro de la sala según el estilo, el color de la pared y el sofá. Ideas de trípticos, abstractos y botánicos.",
+   "resumen": "En la sala manda la pared del sofá. Para paredes claras funcionan los cuadros en blanco y negro con marco negro: contrastan sin pelearse con los colores del sofá y los cojines.",
+   "secciones": [
+    [
+     "Empieza por la pared del sofá",
+     "Es la pared que más se ve. Un tríptico de 98 cm sobre un sofá de 2 m resuelve la sala de una vez; si prefieres algo más ligero, un díptico abstracto."
+    ],
+    [
+     "Elige por el estilo de la casa",
+     "Moderna o minimalista: texturas, mármol, arte en línea. Cálida o con plantas: botánicos y abstractos con color tierra. Clásica o familiar: La Última Cena, la Virgen o el apellido de la familia."
+    ],
+    [
+     "El color de la pared",
+     "En blanco y negro todo combina, pero en paredes oscuras se ven mejor las piezas con mucho blanco (botánicos, piedra) y en paredes claras las de fondo negro (animales, mármol negro)."
+    ],
+    [
+     "Cuántos poner",
+     "Mejor un grupo bien hecho que muchos cuadros sueltos. Una pared principal con tríptico y, como mucho, una pieza más en otra pared."
+    ]
+   ],
+   "s": [
+    "triptico-fuerza-vision-lealtad",
+    "horizonte",
+    "niebla-diptico",
+    "monstera",
+    "marmol-negro",
+    "ultima-cena"
+   ]
+  },
+  {
+   "id": "cuadros-segun-el-feng-shui",
+   "titulo": "Cuadros según el feng shui",
+   "h1": "Cuadros según el feng shui: qué poner en cada ambiente",
+   "desc": "Lo que suele recomendar el feng shui sobre cuadros para la sala, el dormitorio, la entrada y la oficina, con ejemplos.",
+   "resumen": "El feng shui es una tradición, no una ciencia, pero sus recomendaciones sobre cuadros coinciden con buen diseño: imágenes tranquilas en el dormitorio, paisajes amplios en la sala y símbolos de fuerza detrás del escritorio.",
+   "secciones": [
+    [
+     "Dormitorio",
+     "Se recomiendan imágenes tranquilas, en pareja o simétricas (un díptico, la luna), y se evitan las escenas de agua agitada o animales agresivos sobre la cama."
+    ],
+    [
+     "Sala",
+     "Paisajes amplios y horizontes, que \"abren\" la pared. El mar en calma, las dunas o un horizonte abstracto son opciones típicas."
+    ],
+    [
+     "Entrada",
+     "Símbolos de protección y bienvenida: el árbol de la vida o, en la tradición católica peruana, San Miguel Arcángel."
+    ],
+    [
+     "Oficina",
+     "Una imagen de fuerza o montaña detrás de la silla (\"respaldo\") y algo que inspire al frente. El águila, el león o La cima encajan con esa idea."
+    ]
+   ],
+   "s": [
+    "arbol-de-la-vida",
+    "niebla-diptico",
+    "dunas-al-atardecer",
+    "la-cima",
+    "fases-de-la-luna",
+    "san-miguel-arcangel"
+   ]
+  },
+  {
+   "id": "que-regalar-a-un-abogado",
+   "titulo": "Qué regalar a un abogado",
+   "h1": "¿Qué regalarle a un abogado que se gradúa?",
+   "desc": "Ideas de regalo para la colegiatura o el título en Derecho: cuadros de Themis, el mazo, el rey de ajedrez y personalizados.",
+   "resumen": "El regalo más clásico para un abogado es un cuadro de Themis, la diosa de la justicia, para su primera oficina. Otras opciones: el mazo con los códigos, el rey de ajedrez (estrategia) o un personalizado con su apellido.",
+   "secciones": [
+    [
+     "Para la oficina",
+     "Themis · Justicia y Mazo y códigos son las dos piezas pensadas para el estudio jurídico. Juntas forman una pareja para la pared detrás del escritorio."
+    ],
+    [
+     "Si busca algo menos literal",
+     "El rey de ajedrez (cada jugada cuenta) y el búho del saber hablan del oficio sin mostrar la balanza."
+    ],
+    [
+     "Para que no lo olvide",
+     "Un personalizado con su apellido o con el mapa de la ciudad donde estudió. Te mandamos la vista previa por WhatsApp antes de imprimir."
+    ]
+   ],
+   "s": [
+    "themis-justicia",
+    "mazo-y-codigos",
+    "rey-de-ajedrez",
+    "buho-del-saber",
+    "familia-apellido",
+    "tu-ciudad"
+   ]
+  }
+ ],
+ "empresas": {
+  "rubros": [
+   "Oficina",
+   "Consultorio o clínica",
+   "Restaurante o café",
+   "Hotel u hospedaje",
+   "Gimnasio",
+   "Tienda o local",
+   "Colegio o instituto",
+   "Otro"
+  ],
+  "estilos": [
+   "Motivacionales y animales",
+   "Abstractos y minimalistas",
+   "Botánicos",
+   "Perú y ciudades",
+   "Religiosos",
+   "Para profesionales",
+   "No sé, recomiéndenme"
+  ]
+ }
 }

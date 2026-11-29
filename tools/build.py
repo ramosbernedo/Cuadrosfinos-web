@@ -755,7 +755,12 @@ def build_product(x, robots="index,follow"):
     path = purl(x)
     col = COL[x["c"]]
     crumbs = [("Inicio", "/"), (col["nombre"], f"/{col['url']}/"), (x["n"], path)]
-    misma = sorted([y for y in PRODS if y["c"] == x["c"] and y["s"] != x["s"] and y.get("i")], key=rank)
+    # Combinan con este: misma persona u ocasión (etiquetas) pesa más que solo la misma colección
+    por = etiquetas()[1]
+    tx = por.get(x["s"], {})
+    comun = lambda a, b: len(set(a or []) & set(b or []))
+    af = lambda y: comun(por.get(y["s"], {}).get("pa"), tx.get("pa")) * 3 + comun(por.get(y["s"], {}).get("oc"), tx.get("oc")) + (2 if y["c"] == x["c"] else 0) + comun(y["a"], x["a"]) * .5
+    misma = sorted([y for y in PRODS if y["s"] != x["s"] and y.get("i") and not y.get("q") and af(y) >= 3], key=lambda y: (-af(y), rank(y)))
     rel = misma[:4]
     if len(rel) < 4:
         rel += [y for y in sorted(PRODS, key=rank) if y not in rel and y["s"] != x["s"] and y.get("i")][:4 - len(rel)]
@@ -780,7 +785,8 @@ def build_product(x, robots="index,follow"):
     combina = [y for y in rel if not y.get("p") and y.get("i")][:4]
     combo = (f'<div class="pd__combo"><h2 class="label">Combínalo{" · 3 por " + soles(P["triptico"]) if not x.get("p") and piezas(x) == 1 else ""}</h2>'
              f'<div class="cards cards--scroll cards--combo">{"".join(card(y, mini=True, add=True) for y in combina)}</div></div>') if combina else ""
-    mas = (misma[4:8] if len(misma) >= 8 else [y for y in sorted(PRODS, key=rank) if y["s"] != x["s"] and y not in rel and y.get("i")][:4])
+    misma_col = sorted([y for y in PRODS if y["c"] == x["c"] and y["s"] != x["s"] and y.get("i") and y not in combina], key=rank)
+    mas = (misma_col + [y for y in sorted(PRODS, key=rank) if y["s"] != x["s"] and y not in rel and y not in misma_col and y.get("i")])[:4]
     body = f'''
   <main id="main">
     {crumbs_html(crumbs)}
@@ -824,9 +830,28 @@ def build_404():
     write("404.html", head("Página no encontrada", "La página no existe. Mira los cuadros más pedidos de Cuadros Finos.", "/404", robots="noindex,follow") + header({"tipo": "404"}) + body + footer() + overlays())
 
 
+_ETQ = []
+
+
+def etiquetas():
+    """Etiquetas internas «para quién» y «regalo para…» (de data/crecimiento.json). No son filtros visibles:
+    alimentan el buscador, las sugerencias de la ficha y llevan a la página corta de cada búsqueda."""
+    if _ETQ: return _ETQ[0]
+    D = json.load(open(os.path.join(ROOT, "data", "crecimiento.json"), encoding="utf-8"))
+    para = [{"id": p["id"], "n": p["nombre"], "h1": p["h1"], "kw": p["kw"], "url": f"/cuadros-para-{p['id']}/", "s": p["s"]} for p in D["profesiones"]]
+    reg = [{"id": o["id"], "n": o["nombre"], "h1": o["h1"], "kw": "regalo regalar " + o["nombre"].lower() + " " + o.get("kw", ""), "url": f"/regalos/{o['id']}/", "s": o["s"]} for o in D["ocasiones"]]
+    por = {}
+    for k, lst in (("pa", para), ("oc", reg)):
+        for t in lst:
+            for s in t["s"]: por.setdefault(s, {}).setdefault(k, []).append(t["id"])
+    _ETQ.append(({"para": [{k: v for k, v in t.items() if k != "s"} for t in para], "regalos": [{k: v for k, v in t.items() if k != "s"} for t in reg]}, por))
+    return _ETQ[0]
+
+
 def build_data_js():
-    out = {"config": C, "colecciones": COLS, "virtuales": VIRT, "ambientes": AMB, "paredes": PAREDES,
-           "productos": [{k: v for k, v in x.items() if k != "idx"} for x in PRODS]}
+    et, por = etiquetas()
+    out = {"config": C, "colecciones": COLS, "virtuales": VIRT, "ambientes": AMB, "paredes": PAREDES, "etiquetas": et,
+           "productos": [{**{k: v for k, v in x.items() if k != "idx"}, **por.get(x["s"], {})} for x in PRODS]}
     write("data.js", "/* Generado por tools/build.py desde data/catalogo.json: no editar a mano. */\nwindow.CATALOGO=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
 
 
