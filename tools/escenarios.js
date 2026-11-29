@@ -183,7 +183,7 @@ async function llegadaFicha(r, slug, dev = PHONE) {
     const sug = await p.$$eval("#sRes a.s-item--sug", a => a.length);
     F(r, !k && !sug, `«${q}»: 0 cuadros y ninguna sugerencia → callejón sin salida`);
     if (!k && sug) r.ok.push(`«${q}»: sin coincidencia exacta, pero ofrece ${sug} cuadros más pedidos`);
-    if (k) { await p.keyboard.press("Enter"); await p.waitForTimeout(500); F(r, !/\/cuadro\/|cuadros-/.test(p.url()) && !(await p.$("#product[open]")), "Enter no lleva a ningún lado"); }
+    if (k) { await p.keyboard.press("Enter"); await p.waitForTimeout(500); F(r, !/\/cuadro\/|cuadros-|\/regalos\/|\/mapa\//.test(p.url()) && !(await p.$("#product[open]")), "Enter no lleva a ningún lado"); }
     await p.ctx.close();
   });
 

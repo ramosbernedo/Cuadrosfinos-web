@@ -60,11 +60,15 @@ const imgSrc = (x, { thumb = false, panel = 0 } = {}) => x.m
 const medida = x => x.o === "triptico" ? "Tríptico 3 × (30 × 37 cm) con marco" : x.o === "diptico" ? "Díptico 2 × (30 × 37 cm) con marco" : esH(x) ? "37 × 30 cm con marco (horizontal)" : "30 × 37 cm con marco";
 const AMBS = CAT.ambientes, PERS = VIRTUALES.find(v => v.id === "personalizados") || {};
 const subClaves = x => (colDe(x.c)?.subClaves || {})[x.u] || "";
+// Etiquetas internas «para quién» y «regalo para…» (no son filtros: ayudan a buscar y sugerir)
+const ET = CAT.etiquetas || { para: [], regalos: [] };
+const etiq = x => [...(x.pa || []).map(id => ET.para.find(t => t.id === id)), ...(x.oc || []).map(id => ET.regalos.find(t => t.id === id))].filter(Boolean);
 // Texto donde se busca: nombre (pesa más), colección, subtema, palabras clave del tema y del ambiente
 DATA.forEach(x => {
   x._n = norm(x.n);
+  x._p = norm([x.f, subNombre(x), subClaves(x), x.p ? "personalizado " + (PERS.claves || "") : ""].join(" "));
   x._q = norm([x.n, x.f, colDe(x.c)?.nombre, colDe(x.c)?.claves, subNombre(x), subClaves(x),
-    x.a.map(a => (AMBS.find(m => m.id === a) || {}).claves || a).join(" "), x.p ? "personalizado " + (PERS.claves || "") : "", x.o].join(" "));
+    x.a.map(a => (AMBS.find(m => m.id === a) || {}).claves || a).join(" "), x.p ? "personalizado " + (PERS.claves || "") : "", x.o, etiq(x).map(t => t.n + " " + t.kw).join(" ")].join(" "));
 });
 // cuadros «Nuevo» creados/editados desde el panel: el más reciente primero (x.m = fecha de la imagen en base 36)
 const fresco = x => x.nw && x.m ? parseInt(x.m, 36) || 0 : 0;
@@ -78,7 +82,9 @@ const tokHit = (txt, t) => variantes(t).some(v => v.length <= 2 ? new RegExp(`(^
 const fon = s => s.replace(/qu/g, "k").replace(/c([ei])/g, "s$1").replace(/j([ei])/g, "g$1").replace(/ll/g, "y").replace(/h/g, "").replace(/v/g, "b").replace(/z/g, "s").replace(/y/g, "i").replace(/([a-z])\1+/g, "$1");
 const tokFon = (x, t) => { x._f ??= fon(x._q); x._c ??= x._f.replace(/[^a-z0-9ñ]/g, ""); const f = fon(t); return tokHit(x._f, f) || (f.length >= 6 && x._c.includes(f)); };
 const matches = (x, q) => { const ts = tokens(q); return ts.length ? ts.every(t => tokHit(x._q, t) || tokFon(x, t)) : true; };
-const relevancia = (x, q) => tokens(q).reduce((a, t) => a + (tokHit(x._n, t) ? 3 : 0), 0);
+// Nombre del cuadro (3) > sus propias palabras: frase, tema, subtema (1) > solo por etiqueta (0): lo específico va primero
+const porNombre = (x, q) => tokens(q).reduce((a, t) => a + (tokHit(x._n, t) ? 3 : 0), 0);
+const relevancia = (x, q) => tokens(q).reduce((a, t) => a + (tokHit(x._n, t) ? 3 : tokHit(x._p, t) ? 1 : 0), 0);
 
 /* ---------- medición (medicion.js) ---------- */
 const T = (name, params) => { try { window.CFTrack && CFTrack.track(name, params); } catch {} };
@@ -148,7 +154,7 @@ const pasa = (x, f) => { const vf = VFILTRO[f.col];
   return (!f.col || (vf ? vf(x) : x.c === f.col)) && (!f.sub || x.u === f.sub) && (!f.room || x.a.includes(f.room)) && (!f.q || matches(x, f.q)); };
 function filtered() {
   let list = DATA.filter(x => pasa(x, F));
-  if (F.q && !F.sort) list.sort((a, b) => relevancia(b, F.q) - relevancia(a, F.q) || rank(a) - rank(b));
+  if (F.q && !F.sort) list.sort((a, b) => porNombre(b, F.q) - porNombre(a, F.q) || rank(a) - rank(b));
   else if (F.sort === "az") list.sort((a, b) => a.n.localeCompare(b.n, "es"));
   else if (F.sort === "nuevo") list.sort((a, b) => (b.nw ? 1 : 0) - (a.nw ? 1 : 0) || fresco(b) - fresco(a) || rank(a) - rank(b));
   else if (F.sort === "precio") list.sort((a, b) => (precioBase(a) ?? 1e9) - (precioBase(b) ?? 1e9) || rank(a) - rank(b));
@@ -268,7 +274,9 @@ function openProduct(slug, tab, { push = true } = {}) {
     $("#pSceneArt").innerHTML = pf(x, { lazy: false, scene: true });
     $("#pFieldList").innerHTML = (x.k || []).map(([label, ph], i) =>
       `<label class="field"><span>${esc(label)}</span><input name="f${i}" data-label="${esc(label)}" placeholder="${esc(ph)}" maxlength="60"${/opcional/i.test(label) ? "" : " required"}></label>`).join("");
-    const rel = DATA.filter(y => y.c === x.c && y.s !== x.s && y.i).sort((a, b) => rank(a) - rank(b)).slice(0, 4);
+    const comun = (a, b) => (a || []).filter(v => (b || []).includes(v)).length;
+    const af = y => comun(y.pa, x.pa) * 3 + comun(y.oc, x.oc) + (y.c === x.c ? 2 : 0) + comun(y.a, x.a) * .5;
+    const rel = DATA.filter(y => y.s !== x.s && y.i && !y.q && af(y) >= 3).sort((a, b) => af(b) - af(a) || rank(a) - rank(b)).slice(0, 4);
     if ($("#pRelated")) $("#pRelated").innerHTML = rel.map(y => card(y, { mini: true })).join("");
     if ($("#pPage")) $("#pPage").href = purl(x);
     $("#pViews").innerHTML = viewsHtml(x);
@@ -766,10 +774,10 @@ function syncAddButtons() {
 /* ---------- ayúdame a elegir ---------- */
 const QUIZ = [
   { t: "¿Para qué pared es?", k: "room", o: [["sala", "Sala", "Sobre el sofá o el aparador"], ["dormitorio", "Dormitorio", "Sobre la cama o la cómoda"], ["oficina", "Oficina", "Despacho, consultorio o escritorio"], ["comedor", "Comedor", "Junto a la mesa"]] },
-  { t: "¿Qué quieres que diga?", k: "style", o: [["poder", "Fuerza", "Animales, ambición y disciplina"], ["fe", "Fe", "Arte sacro y bendiciones"], ["calma", "Calma", "Abstractos y botánicos"], ["lugares", "Lugares", "Perú, el mar, el cielo"], ["oficio", "Mi profesión", "Abogados, salud, arquitectura"], ["pers", "Algo solo mío", "Con nombre, fecha o ciudad"]] },
+  { t: "¿Qué quieres que diga?", k: "style", o: [["poder", "Fuerza", "Animales, ambición y disciplina"], ["fe", "Fe", "Arte sacro y bendiciones"], ["calma", "Calma", "Abstractos y botánicos"], ["lugares", "Lugares", "Perú, el mar, el cielo"], ["oficio", "Mi profesión", "Abogados, salud, arquitectura"], ["pers", "Un regalo", "Con nombre, fecha o ciudad, o para una ocasión"]] },
   { t: "¿Una pieza o un conjunto?", k: "fmt", o: [["uno", "Una pieza", `${soles(P.pieza)} · 30 × 37 cm`], ["set", "Tríptico", `${soles(P.triptico)} · ≈ 98 cm de ancho`], ["any", "Me da igual", "Muéstrame lo mejor"]] },
 ];
-const STYLE = { poder: x => x.c === "poder", fe: x => x.c === "fe" || x.c === "papa", calma: x => x.c === "abstracto" || x.c === "botanico", lugares: x => x.c === "lugares" || x.c === "cosmos", oficio: x => x.c === "oficio", pers: x => !!x.p };
+const STYLE = { poder: x => x.c === "poder", fe: x => x.c === "fe" || x.c === "papa", calma: x => x.c === "abstracto" || x.c === "botanico", lugares: x => x.c === "lugares" || x.c === "cosmos", oficio: x => x.c === "oficio", pers: x => !!x.p || !!(x.oc || []).length };
 const STYLE_COL = { poder: "poder", fe: "fe", calma: "abstracto", lugares: "lugares", oficio: "oficio", pers: "personalizados" };
 let QA = {};
 const quiz = $("#quiz");
@@ -790,7 +798,7 @@ function quizStep(i) {
 }
 function quizResult() {
   const score = x => (x.a.includes(QA.room) ? 4 : 0) + (STYLE[QA.style](x) ? 8 : 0) +
-    (QA.fmt === "set" ? (piezas(x) > 1 ? 6 : 0) : QA.fmt === "uno" ? (piezas(x) === 1 ? 2 : -4) : 0) + (x.t ? 2 : 0) + (x.i ? 3 : -10) + (x.q ? -3 : 0);
+    (QA.fmt === "set" ? (piezas(x) > 1 ? 6 : 0) : QA.fmt === "uno" ? (piezas(x) === 1 ? 2 : -4) : 0) + (x.t ? 2 : 0) + (x.i ? 3 : -10) + (x.q ? -3 : 0) + (QA.style === "pers" && x.p ? 6 : 0);
   let res = DATA.filter(x => STYLE[QA.style](x)).sort((a, b) => score(b) - score(a) || a.idx - b.idx).slice(0, 6);
   if (QA.fmt === "set" && !res.some(x => piezas(x) > 1)) res = [...DATA.filter(x => piezas(x) > 1 && x.i && x.a.includes(QA.room)).sort((a, b) => rank(a) - rank(b)).slice(0, 2), ...res].slice(0, 6);
   T("ayuda_resultado", { ambiente: QA.room, estilo: QA.style, formato: QA.fmt });
@@ -817,18 +825,19 @@ function renderSearch(q) {
   }
   list = list.slice(0, 8);
   // Enter abre el cuadro si su nombre coincide con lo buscado (p. ej. «machu»); si no, el primer tema.
-  sdlg.dataset.top = q.trim() && list[0] && relevancia(list[0], q) > 0 ? "cuadro" : "";
+  sdlg.dataset.top = q.trim() && list[0] && relevancia(list[0], q) >= 3 ? "cuadro" : "";
   const head = !q.trim() ? `<p class="search__hint">${store.get("cf_vistos", []).length ? "Vistos recientemente" : "Los más pedidos"}</p>` : "";
   // Temas y subtemas que coinciden (p. ej. «médico» → Profesionales · Salud)
   const temas = [];
   if (q.trim()) {
+    [...ET.para, ...ET.regalos].forEach(t => { if (matches({ _q: norm(t.n + " " + t.h1 + " " + t.kw) }, q)) temas.push({ url: t.url, t: t.h1, k: DATA.filter(x => (x.pa || []).includes(t.id) || (x.oc || []).includes(t.id)).length }); });
     COLECCIONES.forEach(c => (c.subs || []).forEach(([id, n]) => { if (matches({ _q: norm(n + " " + ((c.subClaves || {})[id] || "")) }, q)) temas.push({ url: `/${c.url}/?sub=${id}#catalogo`, t: `${c.nombre} · ${n}`, k: DATA.filter(x => x.c === c.id && x.u === id).length }); }));
     [...COLECCIONES, ...VIRTUALES, ...AMBS].forEach(c => { if (matches({ _q: norm([c.nombre, c.h1, c.claves].join(" ")) }, q)) temas.push({ url: `/${c.url}/`, t: c.h1Corto || c.h1 || c.nombre, k: 0 }); });
   }
   const cols = temas.filter((c, i) => temas.findIndex(o => o.url.split("?")[0] === c.url.split("?")[0]) === i || c.url.includes("?")).slice(0, 3);
   // Si el nombre de un cuadro coincide (p. ej. «león»), esos cuadros van antes que los temas
   const itemHtml = x => `<a class="s-item" role="listitem" href="${purl(x)}">${pf(x, { thumb: true })}<span><b>${esc(x.n)}</b><small>${esc(colDe(x.c).nombre)} · ${esc(x.f)}</small></span><em>${precioTxt(x)}</em></a>`;
-  const primeros = q.trim() ? list.filter(x => relevancia(x, q) > 0).slice(0, 3) : [];
+  const primeros = q.trim() ? list.filter(x => relevancia(x, q) >= 3).slice(0, 3) : [];
   list = list.filter(x => !primeros.includes(x));
   $("#sRes").innerHTML = head + primeros.map(itemHtml).join("") + cols.map(c => `<a class="s-item s-item--col" role="listitem" href="${c.url}"><span class="s-ico">→</span><span><b>${esc(c.t)}</b><small>${c.k ? c.k + " cuadros" : "Ver todos"}</small></span><em></em></a>`).join("") +
     (list.length || primeros.length ? list.map(itemHtml).join("")

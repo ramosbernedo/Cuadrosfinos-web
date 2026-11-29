@@ -210,6 +210,11 @@ def tema_page(path, obj, kicker, crumbs, extra_txt, hermanos, faqs, cta_html="")
     return pagina(path, obj["h1"], desc, body, ld, og=B.img_og(items[0]))
 
 
+def parecidos(obj, todos, n=4):
+    """Pocas salidas: solo las 4 páginas hermanas que comparten más cuadros (para no abrumar)."""
+    return sorted([x for x in todos if x["id"] != obj["id"]], key=lambda x: -len(set(x["s"]) & set(obj["s"])))[:n]
+
+
 CTA_EMP = '''
     <section class="cta"><div class="wrap cta__in"><h2>¿Es para tu consultorio, oficina o local?</h2><p>Para 5 piezas o más te armamos una propuesta con los cuadros en fotos de tu pared.</p>
       <div class="hero__cta"><a class="btn btn--light" href="/empresas/">Cotizar para mi negocio</a></div></div></section>'''
@@ -221,7 +226,7 @@ def build_profesiones(D):
     for p in todos:
         path = f"/cuadros-para-{p['id']}/"
         n = p["nombre"].lower()
-        hermanos = [(f"Para {x['nombre'].lower()}", f"/cuadros-para-{x['id']}/") for x in todos if x["id"] != p["id"]] + [("Para profesionales", "/cuadros-para-profesionales/"), ("Para oficina", "/cuadros-para-oficina/")]
+        hermanos = [(f"Para {x['nombre'].lower()}", f"/cuadros-para-{x['id']}/") for x in parecidos(p, todos)] + [("Para profesionales", "/cuadros-para-profesionales/")]
         faqs = [(f"¿Qué cuadro poner en un espacio de {n}?", p["intro"]),
                 (f"¿Qué regalar por la graduación o la apertura?", p["regalo"]),
                 ("¿Hacen pedidos de varias piezas?", "Sí. Para 5 piezas o más te armamos una propuesta y te mostramos los cuadros en fotos de tu pared antes de producir."),
@@ -236,7 +241,7 @@ def build_ocasiones(D):
     todos = D["ocasiones"]
     for o in todos:
         path = f"/regalos/{o['id']}/"
-        hermanos = [(x["nombre"], f"/regalos/{x['id']}/") for x in todos if x["id"] != o["id"]] + [("Personalizados", "/cuadros-personalizados/")]
+        hermanos = [(x["nombre"], f"/regalos/{x['id']}/") for x in parecidos(o, todos)] + [("Todos los regalos", "/regalos/")]
         faqs = [(f"¿Qué cuadro regalar por {o['nombre']}?", o["intro"]),
                 ("¿Llega a tiempo?", f"Se hace a pedido en 4 a 6 días hábiles en Lima; a provincia se suma el tiempo de la agencia. Para {o['nombre']} ({o['cuando']}) pide con una semana y media de anticipación."),
                 ("¿Puedo mandarlo directo a la persona?", "Sí. Al pedir por WhatsApp danos la dirección de quien lo recibe y marca que es para regalo."),
