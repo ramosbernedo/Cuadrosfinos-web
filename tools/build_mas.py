@@ -106,8 +106,8 @@ def build_mapa(l, lugares):
                    f"para recordar la luna de miel o un viaje, o como regalo para quien se va a vivir allá.")
         ideas = [f"Nuestro viaje", f"Donde dijimos sí", f"Volveremos", coord(l["lat"], l["lon"])]
     title = f"Cuadro con el mapa de {l['corto']}"
-    desc = (f"Cuadro con el mapa de {l['n']}: sus calles reales en blanco y negro, con marco negro de 30 × 37 cm y tu texto. "
-            f"{soles(precio)}, vista previa por WhatsApp y envío gratis{' en Lima' if l['g'] == 'lima' else ' a todo el Perú'}.")
+    desc = (f"Cuadro con el mapa de {l['n']}: calles reales en blanco y negro, marco negro y tu texto. "
+            f"{soles(precio)}, vista previa por WhatsApp y envío gratis.")
     faqs = [
         (f"¿El mapa de {l['corto']} tiene las calles reales?", f"Sí. Se dibuja con las calles de OpenStreetMap, centrado en {l['n']} ({coord(l['lat'], l['lon'])}). Lo que ves en la vista previa es lo que se imprime."),
         ("¿Puedo centrarlo en mi calle o mi barrio?", "Sí. Al personalizar escribe la dirección o el barrio, o pídelo por WhatsApp: ajustamos el encuadre y te mandamos la vista previa antes de imprimir."),
@@ -187,13 +187,17 @@ def tema_page(path, obj, kicker, crumbs, extra_txt, hermanos, faqs, cta_html="")
     items = prods(obj["s"])
     desde = min(B.precio(x) for x in items if B.precio(x))
     desc = f"{obj['h1']}: {obj['bajada'].rstrip('.')}. Con marco negro desde {soles(desde)}, hechos en Lima y con envío gratis a todo el Perú."
-    if len(desc) > 165: desc = f"{obj['h1']} con marco negro desde {soles(desde)}: {', '.join(x['n'] for x in items[:3])}. Hechos en Lima, envío gratis a todo el Perú."
+    for k in (3, 2, 1):
+        if len(desc) <= 158: break
+        desc = f"{obj['h1']} con marco negro desde {soles(desde)}: {', '.join(x['n'] for x in items[:k])}. Hechos en Lima, envío gratis a todo el Perú."
+    if len(desc) > 158: desc = f"{obj['h1']} con marco negro desde {soles(desde)}. Hechos en Lima, envío gratis a todo el Perú."
     body = f'''
   <main id="main">
     {B.crumbs_html(crumbs)}
     {hero(kicker, obj["h1"], obj["bajada"], arte(items))}
     <section class="sec"><div class="wrap">
       <p class="lead-txt">{e(obj["intro"])}</p>
+      <h2 class="sub-h sub-h--top">{len(items)} cuadros para elegir</h2>
       {grid(items)}
       {f'<div class="tip"><h2 class="sub-h">{e(extra_txt[0])}</h2><p>{e(extra_txt[1])}</p></div>' if extra_txt else ""}
     </div></section>
@@ -242,7 +246,7 @@ def build_ocasiones(D):
     path = "/regalos/"
     title = "Cuadros para regalar"
     desc = "Ideas de cuadros para regalar: Día de la Madre, Día del Padre, aniversario, matrimonio, casa nueva, graduación y más. Personalizados con vista previa."
-    tiles = "".join(f'<a class="tile" href="/regalos/{o["id"]}/"><span class="tile__img"><img src="/img/cuadros/t/{prods(o["s"])[0]["s"]}.webp" alt="" loading="lazy" width="56" height="56"></span>'
+    tiles = "".join(f'<a class="tile" href="/regalos/{o["id"]}/"><span class="tile__img"><img src="{B.img_main(prods(o["s"])[0]).replace("/img/cuadros/", "/img/cuadros/t/")}" alt="" loading="lazy" width="56" height="56"></span>'
                     f'<span class="tile__txt"><b>{e(o["nombre"])}</b><small>{e(o["cuando"])}</small></span></a>' for o in todos)
     crumbs = [("Inicio", "/"), ("Regalos", path)]
     body = f'''
@@ -350,7 +354,7 @@ def build_empresas(D):
     ejemplos = prods(["triptico-fuerza-vision-lealtad", "vara-de-esculapio", "machu-picchu-niebla", "monstera", "themis-justicia", "foco-disciplina-ejecucion", "horizonte", "toro-de-mercado"])
     profs = [(p["nombre"], f"/cuadros-para-{p['id']}/") for p in D["profesiones"]]
     title = "Cuadros para empresas, oficinas y consultorios"
-    desc = f"Cuadros con marco para oficinas, consultorios, restaurantes, hoteles y gimnasios. Propuesta con fotos de tu pared, desde {soles(B.P['pieza'])} por pieza. Hechos en Lima, envío gratis."
+    desc = f"Cuadros con marco para oficinas, consultorios, restaurantes y hoteles. Propuesta con fotos de tu pared, desde {soles(B.P['pieza'])} por pieza. Hechos en Lima, envío gratis."
     faqs = [("¿Desde cuántas piezas es un pedido para empresa?", "Desde 5 piezas te armamos una propuesta. Para pedidos de 3 piezas iguales aplica el precio de tríptico."),
             ("¿Me muestran cómo quedan antes de producir?", "Sí. Mándanos fotos de las paredes y te devolvemos los cuadros puestos a escala sobre tus fotos."),
             ("¿Cuánto demora un pedido grande?", "Se hace a pedido en Lima. El plazo depende de la cantidad; te lo confirmamos en la propuesta. El envío es gratis a todo el Perú."),
@@ -362,6 +366,7 @@ def build_empresas(D):
     {hero("Empresas", title, "Oficinas, consultorios, restaurantes, hoteles y gimnasios: te armamos la propuesta con los cuadros puestos en fotos de tus paredes.", arte(ejemplos[:3]),
           '<div class="hero__cta"><a class="btn btn--light" href="#cotizar">Pedir propuesta</a></div>')}
     <section class="sec"><div class="wrap">
+      <h2 class="sub-h sub-h--top">Cómo funciona</h2>
       <ol class="steps"><li><span>01</span><h3>Nos cuentas</h3><p>El rubro, cuántas paredes y el estilo que buscas.</p></li><li><span>02</span><h3>Te mandamos la propuesta</h3><p>Con los cuadros puestos a escala en fotos de tu espacio.</p></li><li><span>03</span><h3>Producimos y enviamos</h3><p>Hechos en Lima, con envío gratis a todo el Perú.</p></li></ol>
     </div></section>
     <section class="sec sec--alt" id="cotizar"><div class="wrap emp">

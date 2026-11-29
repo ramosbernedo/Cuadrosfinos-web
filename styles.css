@@ -670,7 +670,8 @@ html.lock{overflow:hidden}
   .wa-float svg{width:22px;height:22px}
   .drawer__foot{padding:16px 20px calc(16px + env(safe-area-inset-bottom))}
 }
-.faq__list summary{overflow-wrap:anywhere}
+.faq__list summary{overflow-wrap:anywhere;display:grid;grid-template-columns:minmax(0,1fr) auto}
+.faq__list summary::after{width:1em;text-align:center}
 @media (max-width:900px){
   .wall-teaser,.pers{grid-template-columns:1fr}
   .faq{grid-template-columns:minmax(0,1fr);gap:20px}
@@ -1027,3 +1028,4 @@ body.escribiendo .wa-float{display:none}
   .mapa__info,.emp,.calc__row,.emp__form{grid-template-columns:1fr;gap:20px}
   .emp__form{gap:0}
 }
+.sub-h--top{margin-top:8px}
