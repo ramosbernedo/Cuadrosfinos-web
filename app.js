@@ -161,6 +161,7 @@ function renderFilters() {
   const c = colDe(F.col);
   $("#subFilters").innerHTML = c && c.subs.length > 1 ? [["", "Todo " + c.nombre], ...c.subs].map(([id, n]) =>
     `<button class="chip${F.sub === id ? " is-on" : ""}" data-sub="${id}" aria-pressed="${F.sub === id}">${esc(n)}</button>`).join("") : "";
+  $(".filters").classList.toggle("has-sub", !!$("#subFilters").innerHTML);
   $$("#roomFilters [data-room]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.room === F.room)));
   // Conteos en vivo: cuántos quedan si tocas ese tema o ese ambiente (con lo demás que ya elegiste)
   $$("#colFilters [data-col]").forEach(b => { const n = DATA.filter(x => pasa(x, { ...F, col: b.dataset.col, sub: "" })).length;
@@ -942,4 +943,6 @@ bindCatalog();
 bindProduct();
 bindBag();
 reveal();
+// Sin internet, la web sigue mostrando lo que ya se vio (sw.js)
+if ("serviceWorker" in navigator && isSecureContext) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 })();

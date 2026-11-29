@@ -591,6 +591,10 @@ def resenas_html():
 def build_home():
     top = [x for x in sorted(PRODS, key=lambda x: x["idx"]) if x.get("t")] + [x for x in PRODS if x.get("nw") and x.get("i")][:4]
     slides = "".join(f'<img class="hero__slide{" is-on" if i == 0 else ""}" src="/img/ambiente/{sl["img"]}.webp" alt="{e(sl["alt"])}" style="--pos:{sl["pos"]}" data-pie="{e(sl["pie"])}" data-url="{sl["url"]}"{" fetchpriority=\"high\"" if i == 0 else " loading=\"lazy\""}>' for i, sl in enumerate(PORTADA))
+    # Escritorio: los más pedidos a la vista sin bajar (miniatura, nombre y precio)
+    estante = "".join(f'<article class="card card--hero" data-s="{x["s"]}"><span class="card__thumb">{pf(x, thumb=True)}</span>'
+                      f'<span class="card__txt"><b>{e(x["n"].split(" · ")[0])}</b><span class="card__price">{precio_txt(x)}</span></span>'
+                      f'<a class="card__open" href="{purl(x)}" aria-label="Ver {e(x["n"])}"></a></article>' for x in [y for y in top if y.get("i")][:4])
     dots = "".join(f'<button role="tab" aria-selected="{"true" if i == 0 else "false"}" aria-label="Foto {i + 1}: {e(sl["pie"])}" data-i="{i}"></button>' for i, sl in enumerate(PORTADA))
     en_casa = "".join(f'<a class="home-shot rv" href="/cuadro/foco-disciplina-ejecucion/"><img src="/img/ambiente/t/{f}.webp" alt="{e(dict((k, v) for k, v in BY["foco-disciplina-ejecucion"]["fotos"]).get(f, "Cuadros en una casa"))}" loading="lazy"></a>' for f in CAT["enCasa"])
     website = {"@context": "https://schema.org", "@type": "WebSite", "@id": h("/#web"), "name": C["marca"], "url": h("/"), "inLanguage": "es-PE",
@@ -609,6 +613,7 @@ def build_home():
           <div class="hero__cta"><a href="#top" class="btn btn--light">Ver los más pedidos</a><button class="btn btn--line" data-open-quiz>Ayúdame a elegir</button></div>
         </div>
         <div class="hero__foot">
+          <div class="cards cards--hero" aria-label="Los más pedidos">{estante}</div>
           <a class="hero__cap" id="heroCap" href="{PORTADA[0]["url"]}"><span>En la foto</span><b id="heroCapTxt">{e(PORTADA[0]["pie"])}</b> →</a>
           <div class="hero__dots" role="tablist" aria-label="Fotos de portada">{dots}</div>
         </div>
@@ -910,6 +915,8 @@ Sitemap: {h('/sitemap.xml')}
   Cache-Control: public, max-age=31536000, immutable
 /data.js
   Cache-Control: public, max-age=30, stale-while-revalidate=600
+/sw.js
+  Cache-Control: no-cache
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
 /3d/*
