@@ -191,7 +191,7 @@ def nav_menu():
     tem = "".join(li(f'/{c["url"]}/', c["nombre"], n_col(c)) for c in COLS) + li(f'/{PERS["url"]}/', "Personalizados", len([x for x in PRODS if x.get("p")]))
     dd = lambda i, t, h, links, extra="": (f'<div class="nav__grp"><button class="nav__dd" aria-expanded="false" aria-controls="dd{i}">{t}</button>'
                                          f'<div class="nav__panel nav__panel--{i.lower()}" id="dd{i}"><p class="nav__ph">{h}</p><div class="nav__list">{links}</div>{extra}</div></div>')
-    return (f'<button class="nav__search" data-open-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Busca: león, Jesús, abogado…</button>'
+    return (f'<button class="nav__search" data-open-search aria-label="Buscar cuadros"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Busca: león, Jesús, abogado…</button>'
             + dd("Amb", "Por ambiente", "¿Dónde lo vas a colgar?", amb)
             + dd("Tem", "Por tema", "¿Qué te gusta?", tem)
             + '<a class="nav__top" href="/mas-pedidos/">Más pedidos</a><a class="nav__top" href="/nuevos/">Nuevos</a><a class="nav__top" href="/#catalogo">Todos los cuadros</a>'
@@ -382,7 +382,7 @@ def overlays(with_product_dialog=False):
   <dialog class="modal" id="product" aria-labelledby="pTitle">
     <button class="modal__close" data-close aria-label="Cerrar">×</button>
     {pd_markup()}
-    <div class="pd__related"><p class="kicker">Combinan con este</p><div class="cards cards--mini" id="pRelated"></div><a class="link-arrow" id="pPage" href="/">Ver la página del cuadro</a></div>
+    <div class="pd__related"><h2 class="kicker">Combinan con este</h2><div class="cards cards--mini" id="pRelated"></div><a class="link-arrow" id="pPage" href="/">Ver la página del cuadro</a></div>
   </dialog>''' if with_product_dialog else ""
     return f'''
   <a class="wa-float" href="#" data-wa="Hola, quiero ayuda con un cuadro." aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" class="fill"><path d="M16 3C9 3 3.3 8.7 3.3 15.7c0 2.5.7 4.8 2 6.9L3 29l6.6-2.2c2 1.1 4.2 1.7 6.4 1.7 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.2c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1.3 1.3-3.8-.3-.4a10.4 10.4 0 1 1 9 4.7zm5.7-7.8c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.5 8.5 0 0 1-4.2-3.7c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.5 1.1 2.9 1.2 3.1 2.1 3.2 5.1 4.5c1.9.8 2.6.9 3.6.7.6-.1 1.8-.7 2-1.4s.3-1.3.2-1.4l-.5-.3z"/></svg></a>
@@ -772,7 +772,7 @@ def build_product(x, robots="index,follow"):
             ("¿Cuánto demora?", "Se hace a pedido en 4 a 6 días hábiles en Lima. A provincia se suma el tiempo de la agencia. El envío es gratis."),
             ("¿Cómo lo pido?", "Agrégalo a tu selección o pídelo directo por WhatsApp; ahí confirmamos dirección y pago (Yape, Plin, transferencia o tarjeta).")]
     combina = [y for y in rel if not y.get("p") and y.get("i")][:4]
-    combo = (f'<div class="pd__combo"><p class="label">Combínalo{" · 3 por " + soles(P["triptico"]) if not x.get("p") and piezas(x) == 1 else ""}</p>'
+    combo = (f'<div class="pd__combo"><h2 class="label">Combínalo{" · 3 por " + soles(P["triptico"]) if not x.get("p") and piezas(x) == 1 else ""}</h2>'
              f'<div class="cards cards--scroll cards--combo">{"".join(card(y, mini=True, add=True) for y in combina)}</div></div>') if combina else ""
     mas = (misma[4:8] if len(misma) >= 8 else [y for y in sorted(PRODS, key=rank) if y["s"] != x["s"] and y not in rel and y.get("i")][:4])
     body = f'''
@@ -812,7 +812,7 @@ def build_404():
       <p class="kicker">Error 404</p><h1>Este cuadro ya no cuelga aquí</h1>
       <p class="hero__lead">La página que buscas no existe o cambió de lugar. Busca otro cuadro o mira los más pedidos.</p>
       <div class="hero__cta"><a class="btn btn--light" href="/#catalogo">Ver todos los cuadros</a><button class="btn btn--line" id="nfSearch">Buscar</button></div>
-      <div class="cards" style="margin-top:56px">{"".join(card(x) for x in top)}</div>
+      <h2 class="kicker" style="margin-top:56px">Los más pedidos</h2><div class="cards">{"".join(card(x) for x in top)}</div>
     </div>
   </main>'''
     write("404.html", head("Página no encontrada", "La página no existe. Mira los cuadros más pedidos de Cuadros Finos.", "/404", robots="noindex,follow") + header({"tipo": "404"}) + body + footer() + overlays())
@@ -882,9 +882,11 @@ Sitemap: {h('/sitemap.xml')}
     write("manifest.webmanifest", json.dumps({"name": C["marca"], "short_name": C["marca"], "lang": "es-PE", "start_url": "/", "display": "standalone",
                                               "background_color": "#0b0b0b", "theme_color": "#0b0b0b",
                                               "icons": [{"src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png"},
-                                                        {"src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False, indent=1))
+                                                        {"src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png"},
+                                                        {"src": "/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, ensure_ascii=False, indent=1))
     write("_headers", """/*
   X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: SAMEORIGIN
