@@ -108,8 +108,8 @@ const lista = (a, n = 5) => a.slice(0, n).join(", ") + (a.length > n ? ` y ${a.l
     const p = await page(DESK); await go(p, "/?amb=sala#catalogo"); const ss = await p.$$eval("#grid .card a[href^='/cuadro/']", a => a.map(e => e.getAttribute("href").split("/")[2]));
     const no = ss.filter(s => BY[s] && !BY[s].a.includes("sala")); F(r, !ss.length, "No hay cuadros"); F(r, no.length, "No son para sala: " + lista(no)); await p.ctx.close(); });
   await esc("Comparte un enlace con filtro", "el filtro llega en la URL y se aplica al abrir", async r => {
-    const p = await page(DESK); await go(p, "/#catalogo"); await p.click("#roomFilters [data-room='oficina']").catch(() => p.click("#filtersToggle").then(() => p.click("#roomFilters [data-room='oficina']")));
-    await p.waitForTimeout(300); F(r, !/amb=oficina/.test(p.url()), "La URL no guarda el filtro"); await p.ctx.close(); });
+    const p = await page(DESK); await go(p, "/#catalogo"); await p.click("#colFilters [data-col='fe']").catch(() => p.click("#filtersToggle").then(() => p.click("#colFilters [data-col='fe']")));
+    await p.waitForTimeout(300); F(r, !/c=fe/.test(p.url()), "La URL no guarda el filtro"); await p.ctx.close(); });
   await esc("Ordena por precio menor", "los precios van de menor a mayor", async r => {
     const p = await page(DESK); await go(p, "/#catalogo"); const ops = await p.$$eval("#sort option", o => o.map(e => e.value)); const v = ops.find(o => /precio|asc|barato|menor/i.test(o));
     if (!v) { F(r, true, "No hay orden por precio: " + ops.join(", ")); return p.ctx.close(); }
