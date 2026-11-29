@@ -74,7 +74,10 @@ const VACIAS = new Set(["de", "del", "la", "las", "el", "los", "y", "e", "o", "p
 const tokens = q => norm(q).replace(/[^a-z0-9ñ ]/g, " ").split(/\s+/).filter(t => t && !VACIAS.has(t));
 const variantes = t => [...new Set([t, t.length > 4 ? t.replace(/es$/, "") : t, t.length > 3 ? t.replace(/s$/, "") : t])];
 const tokHit = (txt, t) => variantes(t).some(v => v.length <= 2 ? new RegExp(`(^|[^a-z0-9ñ])${v}([^a-z0-9ñ]|$)`).test(txt) : new RegExp(`(^|[^a-z0-9ñ])${v}`).test(txt));
-const matches = (x, q) => { const ts = tokens(q); return ts.length ? ts.every(t => tokHit(x._q, t)) : true; };
+// Si no coincide tal cual, prueba por sonido (virjen → virgen, cruces → cruz, machupichu → machu picchu)
+const fon = s => s.replace(/qu/g, "k").replace(/c([ei])/g, "s$1").replace(/j([ei])/g, "g$1").replace(/ll/g, "y").replace(/h/g, "").replace(/v/g, "b").replace(/z/g, "s").replace(/y/g, "i").replace(/([a-z])\1+/g, "$1");
+const tokFon = (x, t) => { x._f ??= fon(x._q); x._c ??= x._f.replace(/[^a-z0-9ñ]/g, ""); const f = fon(t); return tokHit(x._f, f) || (f.length >= 6 && x._c.includes(f)); };
+const matches = (x, q) => { const ts = tokens(q); return ts.length ? ts.every(t => tokHit(x._q, t) || tokFon(x, t)) : true; };
 const relevancia = (x, q) => tokens(q).reduce((a, t) => a + (tokHit(x._n, t) ? 3 : 0), 0);
 
 /* ---------- medición (medicion.js) ---------- */
@@ -263,7 +266,7 @@ function openProduct(slug, tab, { push = true } = {}) {
     $("#pStage").innerHTML = pf(x, { lazy: false });
     $("#pSceneArt").innerHTML = pf(x, { lazy: false, scene: true });
     $("#pFieldList").innerHTML = (x.k || []).map(([label, ph], i) =>
-      `<label class="field"><span>${esc(label)}</span><input name="f${i}" data-label="${esc(label)}" placeholder="${esc(ph)}"${/opcional/i.test(label) ? "" : " required"}></label>`).join("");
+      `<label class="field"><span>${esc(label)}</span><input name="f${i}" data-label="${esc(label)}" placeholder="${esc(ph)}" maxlength="60"${/opcional/i.test(label) ? "" : " required"}></label>`).join("");
     const rel = DATA.filter(y => y.c === x.c && y.s !== x.s && y.i).sort((a, b) => rank(a) - rank(b)).slice(0, 4);
     if ($("#pRelated")) $("#pRelated").innerHTML = rel.map(y => card(y, { mini: true })).join("");
     if ($("#pPage")) $("#pPage").href = purl(x);
@@ -381,14 +384,16 @@ function openZoom([src, alt, html]) {
   if (html) st.insertAdjacentHTML("beforeend", `<div class="zoom__svg" id="zoomSvg" role="img" aria-label="${esc(alt)}">${html}</div>`);
   else { img.src = src; img.alt = alt; }
   z.classList.remove("is-z");
-  z.showModal(); abrirCapa("zoom");
+  z.showModal(); abrirCapa("zoom"); if (html) encoger(st);
 }
 /* Vista previa en vivo de los personalizados */
 const personal = x => !!(x && window.CFPersonal && CFPersonal.tiene(x.s));
+// Textos muy largos: se angostan para que nunca se salgan del cuadro (el SVG mide 600 de ancho)
+const encoger = el => el.querySelectorAll("svg text").forEach(t => { try { if (t.getComputedTextLength() > 560) { t.setAttribute("textLength", 560); t.setAttribute("lengthAdjust", "spacingAndGlyphs"); } } catch {} });
 function livePreview() {
   const x = S.x; if (!personal(x)) return;
   const vals = $$("#pFieldList input").map(i => i.value.trim());
-  const draw = el => { if (el) { el.classList.remove("pf--h"); el.innerHTML = CFPersonal.svg(x.s, vals); } };
+  const draw = el => { if (el) { el.classList.remove("pf--h"); el.innerHTML = CFPersonal.svg(x.s, vals); encoger(el); } };
   draw($("#pStage .pf")); draw($("#pSceneArt .pf"));
   const nota = CFPersonal.nota(x.s);
   $("#pPersNote").textContent = (nota ? nota + " " : "") + "Te mandamos la final por WhatsApp antes de imprimir.";
@@ -399,7 +404,7 @@ function livePreview() {
       if (!nuevo || S.x !== x || $$("#pFieldList input").map(i => i.value.trim()).join("|") !== vals.join("|")) return;
       livePreview(); updateProductWa();
       // Si la vista ampliada está abierta, también se actualiza (antes se quedaba en «Dibujando el mapa…»)
-      const zs = $("#zoom").open && $("#zoomSvg"); if (zs) zs.innerHTML = CFPersonal.svg(x.s, vals);
+      const zs = $("#zoom").open && $("#zoomSvg"); if (zs) { zs.innerHTML = CFPersonal.svg(x.s, vals); encoger(zs); }
       if (S.tab === "3d") { mvFor = null; open3D(); }
     }), 450);
   }
