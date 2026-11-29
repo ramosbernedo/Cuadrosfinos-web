@@ -35,6 +35,12 @@ Con al menos una, la portada muestra la sección «Lo que dicen nuestros cliente
 
 **Pasar al dominio propio:** cambia `config.sitio` a `https://cuadrosfinos.pe` en `data/catalogo.json`, actualiza la redirección del `<head>` en `tools/build.py` y `admin/index.html`, ejecuta `build.py` y súbelo.
 
+## Páginas para atraer tráfico (`tools/build_mas.py`)
+`build.py` también genera, desde `data/crecimiento.json` y `mapas/`:
+- **88 páginas de mapas** (`/mapa/` y `/mapa/<lugar>/`) con su vista previa. Si agregas mapas en `mapas/`, genera las imágenes con `node tools/mapas-previa.js` (no necesita servidor).
+- **15 por profesión o rubro** (`/cuadros-para-abogados/`, `-dentistas/`, `-restaurantes/`…), **9 de regalos** (`/regalos/<ocasión>/`), **cruces ambiente × tema** (`/cuadros-para-sala/abstractos/`…), **6 guías** (`/guias/`, una con calculadora de tamaño) y **`/empresas/`** con cotizador (llega por WhatsApp y al panel como pedido `via: empresa`).
+- `/cuadro/tu-ciudad/?f0=Arequipa` abre el personalizado con el lugar ya escrito.
+
 ## Probar
 ```bash
 python3 -m http.server 8765 &

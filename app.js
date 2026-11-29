@@ -339,6 +339,8 @@ function fieldValues() { return $$("#pFieldList input").map(i => [i.dataset.labe
 function restoreFields() {
   const saved = store.get(fieldKey(), {});
   $$("#pFieldList input").forEach(i => { if (saved[i.name]) i.value = saved[i.name]; });
+  // Enlaces con datos ya puestos (p. ej. /cuadro/tu-ciudad/?f0=Miraflores, Lima desde /mapa/…)
+  if (inline) { const q = new URLSearchParams(location.search); $$("#pFieldList input").forEach(i => { const v = q.get(i.name); if (v) i.value = v.slice(0, 60); }); }
 }
 function productMsg(code = "") {
   const x = S.x;
