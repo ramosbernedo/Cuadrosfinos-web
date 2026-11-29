@@ -402,6 +402,20 @@ def build_empresas(D):
     return pagina(path, title, desc, body, ld, og=B.img_og(ejemplos[0]))
 
 
+def build_sin_conexion():
+    """La muestra el service worker (sw.js) cuando no hay internet y la página no estaba guardada."""
+    path = "/sin-conexion/"
+    body = f'''
+  <main id="main"><section class="sec nf"><div class="wrap">
+    <p class="kicker">Sin conexión</p><h1>Parece que se fue el internet</h1>
+    <p class="muted">Las páginas que ya viste siguen disponibles. Cuando vuelva la conexión, recarga para ver el catálogo completo.</p>
+    <div class="hero__cta"><button class="btn btn--light" onclick="location.reload()">Volver a intentar</button><a class="btn btn--line" href="/">Ir al inicio</a>
+      <a class="btn btn--line" href="#" data-wa="Hola, quiero hacer un pedido de cuadros.">WhatsApp {B.C["whatsappVisible"]}</a></div>
+  </div></section></main>'''
+    B.write(path + "index.html", B.head("Sin conexión", "Sin conexión a internet. Las páginas que ya viste siguen disponibles.", path, robots="noindex,follow")
+            + B.header({"tipo": "sin-conexion"}) + body + B.footer() + B.overlays())
+
+
 def run(build):
     """Genera todas las páginas y devuelve [(path, [imágenes])] para el sitemap, más las líneas para llms.txt."""
     global B
@@ -423,5 +437,6 @@ def run(build):
     for p in build_guias(D): paths.append((p, []))
     llms["Guías"] = [f"- [{g['titulo']}]({B.h('/guias/' + g['id'] + '/')}): {g['resumen']}" for g in D["guias"]]
     paths.append((build_empresas(D), []))
+    build_sin_conexion()
     llms["Empresas"] = [f"- [Cuadros para empresas]({B.h('/empresas/')}): propuesta para oficinas, consultorios, restaurantes, hoteles y gimnasios desde 5 piezas, con los cuadros en fotos de tu pared."]
     return paths, llms
