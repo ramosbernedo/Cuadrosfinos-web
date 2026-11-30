@@ -599,7 +599,7 @@ def build_home():
           <p class="kicker">Desde {soles(P['pieza'])} con marco · Envío gratis</p>
           <h1><b class="l">Cuadros que dicen</b> <span class="l">quién vive aquí</span></h1>
           <p class="hero__lead">Cuadros en blanco y negro con marco para la sala, el despacho y el dormitorio. Hechos a pedido en Lima, listos para colgar y enviados a todo el Perú.</p>
-          <div class="hero__cta"><a href="#catalogo" class="btn btn--light">Ver los {len(PRODS)} cuadros</a><button class="btn btn--line" data-open-quiz>Ayúdame a elegir</button></div>
+          <div class="hero__cta"><a href="#catalogo" class="btn btn--light">Ver todos los cuadros</a><button class="btn btn--line" data-open-quiz>Ayúdame a elegir</button></div>
         </div>
         <div class="hero__foot">
           <div class="cards cards--hero" aria-label="Los más pedidos">{estante}</div>
