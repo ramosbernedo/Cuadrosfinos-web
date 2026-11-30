@@ -460,6 +460,31 @@ html.lock{overflow:hidden}
 .search__hint{font:500 .62rem/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:12px 10px 6px}
 .s-ico{width:44px;text-align:center;font-size:1.2rem;color:var(--fg-2)}
 .quiz__back{grid-column:1/-1;justify-self:start;margin-top:8px}
+.quiz__hint{grid-column:1/-1;color:var(--fg-2);font-size:.88rem;line-height:1.6;margin:-14px 0 8px}
+.quiz__opt.is-on{border-color:var(--fg)}
+.modal--quiz.is-res{width:min(980px,100% - 32px)}
+.quiz__prop{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start}
+.quiz__scene{width:100%}
+.qset{list-style:none;display:grid;gap:10px}
+.qset li{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
+.qset__img .pf{width:100%;display:block}
+.qset b{display:block;font-weight:500;font-size:.88rem}
+.qset small{display:block;color:var(--muted);font-size:.76rem;line-height:1.4;margin-top:2px}
+.quiz__price{margin-top:18px;font-size:.84rem;color:var(--fg-2);line-height:1.7}
+.quiz__price b{font-family:var(--display);font-stretch:112%;font-weight:400;font-size:1.4rem;color:var(--fg)}
+.quiz__price s{color:var(--muted)}
+.quiz__price small{color:var(--muted)}
+.quiz__prop .quiz__actions{margin-top:16px}
+.quiz__prop .quiz__actions .btn{flex:1}
+.quiz__h{margin:32px 0 12px}
+.quiz__tips{list-style:none;display:grid;gap:10px;margin-bottom:14px}
+.quiz__tips li{position:relative;padding-left:22px;color:var(--fg-2);font-size:.88rem;line-height:1.6}
+.quiz__tips li::before{content:"";position:absolute;left:2px;top:.5em;width:9px;height:5px;border-left:1.5px solid var(--fg);border-bottom:1.5px solid var(--fg);transform:rotate(-45deg)}
+.quiz__res > .cards{margin-top:6px}
+.quiz__help{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line-2);padding:16px 18px;margin-top:24px;font-size:.86rem;color:var(--fg-2)}
+.quiz__help b{color:var(--fg);font-weight:500}
+.quiz__help p{flex:1 1 260px}
+@media (max-width:760px){.quiz__prop{grid-template-columns:1fr;gap:18px}}
 .nf{padding:80px 0 40px;min-height:60vh}
 .nf h1{margin-bottom:8px}
 @media (max-width:1080px){.ambs{grid-template-columns:repeat(2,1fr)}}

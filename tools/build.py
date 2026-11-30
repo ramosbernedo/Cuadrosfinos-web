@@ -408,7 +408,7 @@ def overlays(with_product_dialog=False):
   </aside>
   <dialog class="modal modal--quiz" id="quiz" aria-labelledby="qTitle">
     <button class="modal__close" data-close aria-label="Cerrar">×</button>
-    <div class="quiz"><p class="kicker" id="qStep">Paso 1 de 3</p><h2 id="qTitle">¿Para qué pared es?</h2><div class="quiz__opts" id="qOpts"></div><div class="quiz__res" id="qRes" hidden></div></div>
+    <div class="quiz"><p class="kicker" id="qStep">Te ayudo a elegir</p><h2 id="qTitle">¿Para dónde es el cuadro?</h2><div class="quiz__opts" id="qOpts"></div><div class="quiz__res" id="qRes" hidden></div></div>
   </dialog>
   <dialog class="modal modal--search" id="search" aria-label="Buscar cuadros">
     <form class="search search--big" role="search" action="/" method="get">
