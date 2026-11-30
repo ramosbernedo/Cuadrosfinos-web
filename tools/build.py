@@ -230,9 +230,11 @@ def footer():
         <a href="/#faq">Preguntas frecuentes</a>
         <a href="/empresas/">Empresas y oficinas</a>
         <a href="#" data-wa="Hola, quiero hacer un pedido de cuadros.">WhatsApp {C['whatsappVisible']}</a>
+        <a href="mailto:{C['correo']}">{C['correo']}</a>
         <span>Lima, Perú · envío gratis a todo el país</span>
       </div>
     </div>
+    <div class="wrap footer__legal"><a class="footer__libro" href="/libro-de-reclamaciones/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6M8 11h6"/></svg>Libro de Reclamaciones</a><a href="/privacidad/">Política de privacidad</a></div>
     <div class="wrap footer__bottom"><span>© {datetime.date.today().year} {C['marca']}</span><span class="pay"><b>Visa</b><b>Mastercard</b><b>Yape</b><b>Plin</b></span></div>
   </footer>'''
 
@@ -1038,6 +1040,8 @@ def main():
     mas_paths, mas_llms = build_mas.run(sys.modules[__name__])
     paths += mas_paths
     LLMS_MAS.extend(mas_llms.items())
+    import legal
+    paths += [(p, []) for p in legal.run(sys.modules[__name__])]
     build_404()
     # Plantilla que usa el servidor para los cuadros creados en el panel (no se indexa)
     build_product({"s": "_plantilla", "c": COLS[0]["id"], "u": COLS[0]["subs"][0][0] if COLS[0]["subs"] else "", "n": "Cuadro", "f": "",
