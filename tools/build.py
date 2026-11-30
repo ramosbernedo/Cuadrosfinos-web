@@ -533,7 +533,7 @@ def itemlist_ld(items, name):
 
 def cta():
     return '''
-    <section class="cta"><div class="wrap cta__in"><h2>¿No sabes cuál elegir?</h2><p>Dinos para qué pared es y te recomendamos seis en un minuto.</p>
+    <section class="cta"><div class="wrap cta__in"><h2>¿No sabes cuál elegir?</h2><p>Si es para tu pared, te armo la combinación y te digo a qué altura colgarla. Si es regalo, te digo cuál según la persona.</p>
       <div class="hero__cta"><button class="btn btn--light" data-open-quiz>Ayúdame a elegir</button><a class="btn btn--line" href="#" data-wa="Hola, quiero ayuda para elegir un cuadro.">Hablar con un asesor</a></div></div></section>'''
 
 

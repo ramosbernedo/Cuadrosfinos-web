@@ -706,6 +706,19 @@ function closeBag() {
 }
 function bindBag() {
   $("#openBag").addEventListener("click", openBag);
+  // Barra fija con el total y «Enviar pedido» mientras el botón grande no se ve (la selección se desplaza entera)
+  const panel = $("#bag .drawer__panel"), wa = $("#bagWa");
+  if (panel && wa && "IntersectionObserver" in window) {
+    const bar = document.createElement("button");
+    bar.type = "button"; bar.className = "bag-bar"; bar.hidden = true;
+    panel.appendChild(bar);
+    const pintar = () => { bar.innerHTML = `<span>Total <b>${esc($("#bagTotal").textContent)}</b></span><span>Enviar pedido →</span>`; };
+    let visto = true;
+    const ver = () => { bar.hidden = visto || $("#bagFoot").hidden; if (!bar.hidden) pintar(); };
+    new IntersectionObserver(([e]) => { visto = e.isIntersecting; ver(); }, { root: panel }).observe(wa);
+    new MutationObserver(ver).observe($("#bagTotal"), { childList: true, characterData: true, subtree: true });
+    bar.addEventListener("click", () => wa.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "end" }));
+  }
   drawer.addEventListener("click", e => {
     const q = e.target.closest("[data-q]");
     if (q && +q.dataset.d > 0 && bag[+q.dataset.q].qty >= MAX_QTY) { toast(`Para más de ${MAX_QTY} cuadros iguales, escríbenos por WhatsApp`); return; }

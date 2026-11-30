@@ -1074,3 +1074,20 @@ body.escribiendo .wa-float{display:none}
   .card--hero .card__open{position:absolute;inset:0}
   .hero__dots{order:3}
 }
+
+/* Selección: todo el panel se desplaza junto (antes la lista quedaba en una ventanita y escondía cuadros) */
+.drawer__panel{overflow-y:auto;overscroll-behavior:contain}
+.drawer__head{position:sticky;top:0;z-index:2;background:var(--bg-2)}
+.drawer__body{flex:none;overflow:visible}
+.drawer__foot{margin-top:auto}
+.bag-det summary .muted{margin:0 auto 0 6px}
+.bag-form input,.bag-form select{height:46px}
+@media (max-width:620px){
+  .bag-form{grid-template-columns:1fr}
+  .bag-form .field span{font-size:.74rem}
+  .drawer__head{padding:18px 20px}
+  .drawer__body{padding:4px 20px}
+}
+.bag-bar{position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-top:auto;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:var(--wa);color:#04210f;font:500 .72rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;box-shadow:0 -10px 24px rgba(0,0,0,.45)}
+.bag-bar b{font-family:var(--display);font-stretch:112%;font-weight:500;font-size:1.05rem;letter-spacing:.04em;margin-left:6px}
+.bag-bar[hidden]{display:none}
