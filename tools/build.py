@@ -709,8 +709,8 @@ def build_todos():
 {faq_html(faqs)}
 {cta()}
   </main>'''
-    desc = (f"Todos los cuadros en blanco y negro con marco: animales, religiosos, abstractos, Perú, profesiones y personalizados. "
-            f"{soles(P['pieza'])} con marco, 3 por {soles(P['triptico'])}. Hechos a pedido en Lima, envío gratis a todo el Perú.")
+    desc = (f"Cuadros con marco en blanco y negro: animales, religiosos, abstractos, Perú y personalizados. "
+            f"{soles(P['pieza'])}, 3 por {soles(P['triptico'])}. Envío gratis a todo el Perú.")
     ld = [crumbs_ld(crumbs), {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Todos los cuadros", "url": h(path), "description": desc,
                               "isPartOf": {"@id": h("/#web")}, "about": {"@id": h("/#tienda")}}, itemlist_ld(items, "Todos los cuadros"), faq_ld(faqs)]
     page = head(f"Todos los cuadros con marco · {C['marca']}", desc, path, ld=ld)
