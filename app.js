@@ -808,16 +808,31 @@ const QROOM = {
   oficina: { pared: "oficina", bajo: "el escritorio", alto: "Detrás de tu silla, con el centro a unos 1,50 m del piso: así salen también en tus videollamadas." },
 };
 const QREGALO = {
-  pareja: ["Un regalo para tu pareja", "Lo que más se regala: un cuadro con su fecha, sus nombres o el cielo de esa noche. Escribes los datos y ves cómo queda al instante.", PERS],
-  familia: ["Un regalo para su casa nueva", "Un cuadro con el apellido de la familia es el regalo que se queda para siempre en la entrada.", PERS],
-  fe: ["Un regalo para alguien de fe", "El Señor de los Milagros y el Sagrado Corazón son los que más se regalan a mamás y abuelas.", colDe("fe")],
-  profesional: ["Un regalo para un profesional", "Para su oficina o consultorio: uno que hable de su carrera sin ser obvio.", colDe("oficio")],
-  lider: ["Un regalo para un jefe o emprendedor", "Los animales en blanco y negro son los más pedidos para oficinas: fuerza, visión y lealtad.", colDe("poder")],
-  lejos: ["Un regalo para quien extraña el Perú", "Un pedazo de casa para su pared: Machu Picchu, el mar o su ciudad, con el texto que quieras.", colDe("lugares")],
+  pareja: { t: "Un regalo para tu pareja", pared: "dormitorio", col: PERS, picks: [
+    ["tu-cielo", "Las estrellas exactas de la noche que se conocieron o se casaron. Es el que más se regala por aniversario."],
+    ["nuestra-fecha", "Sus nombres, la fecha y el lugar: sencillo, elegante y para siempre."],
+    ["tu-ciudad", "El mapa de la ciudad donde empezó todo, con la frase que quieras."]] },
+  familia: { t: "Un regalo para su casa nueva", pared: "sala", col: PERS, picks: [
+    ["familia-apellido", "Su apellido grande y en paz, con el año en que empezaron: se queda para siempre en la entrada."],
+    ["bendice-este-hogar", "Una bendición con el apellido de la familia, si son de fe."],
+    ["tu-ciudad", "El mapa del barrio de su casa nueva."]] },
+  fe: { t: "Un regalo para alguien de fe", pared: "sala", col: colDe("fe"), picks: [
+    ["senor-de-los-milagros", "La devoción de octubre, todo el año: no falla con mamás y abuelas."],
+    ["sagrado-corazon", "Un clásico de las casas peruanas, en versión limpia y actual."],
+    ["ultima-cena", "Si es para su comedor: la mesa de Leonardo, en claroscuro."]] },
+  profesional: { t: "Un regalo para su oficina", pared: "oficina", col: colDe("oficio"), picks: [] },
+  lider: { t: "Un regalo para un jefe o emprendedor", pared: "oficina", col: colDe("poder"), picks: [
+    ["triptico-fuerza-vision-lealtad", "León, águila y lobo: el regalo grande que más se pide para oficinas, los 3 por " + soles(P.triptico) + "."],
+    ["leon-fuerza", "Si prefieres uno solo: el que no necesita rugir."],
+    ["disciplina-ejecucion-foco", "Las tres palabras para la pared del despacho."]] },
+  lejos: { t: "Un regalo para quien extraña el Perú", pared: "sala", col: colDe("lugares"), picks: [
+    ["tu-ciudad", "Su ciudad o su barrio, con el texto que quieras: el que más emociona a quien vive lejos."],
+    ["machu-picchu-niebla", "Lo nuestro, en blanco y negro: va con cualquier casa."],
+    ["condor-de-los-andes", "Vuela alto sobre lo nuestro."]] },
 };
 let QA = {}, QH = [], QS = null;
 const quiz = $("#quiz");
-const qPasos = () => QFLOW[QA.para] || QFLOW.casa;
+const qPasos = () => QA.para === "regalo" && QA.quien === "profesional" ? [...QFLOW.regalo, "oficio"] : QFLOW[QA.para] || QFLOW.casa;
 function openQuiz() { QA = {}; QH = []; quizStep("para"); quiz.showModal(); abrirCapa("quiz"); T("ayuda_inicio", { lista: LISTA }); }
 function quizStep(k) {
   $("#qRes").hidden = true; $("#qOpts").hidden = false; quiz.classList.remove("is-res");
@@ -838,7 +853,7 @@ function quizStep(k) {
 }
 const qRoom = () => QA.para === "oficina" ? "oficina" : QA.room;
 const qScore = x => (qRoom() && x.a.includes(qRoom()) ? 4 : 0) + (x.t ? 3 : 0) + (NUEVO_TAG.has(x.s) ? 1 : 0) - (x.c === "papa" ? 2 : 0) - x.idx / 1000;
-const qPool = () => QA.para === "oficina" ? QPOOL.oficio[QA.oficio] : QA.para === "regalo" ? QPOOL.quien[QA.quien] : QPOOL.style[QA.style];
+const qPool = () => QA.para === "oficina" || QA.quien === "profesional" ? QPOOL.oficio[QA.oficio] : QA.para === "regalo" ? QPOOL.quien[QA.quien] : QPOOL.style[QA.style];
 const qTxt = (k, v) => ((QZ[k].o.find(o => o[0] === v) || [])[1] || "").toLowerCase();
 // Elige n cuadros que se lean como un conjunto: del mismo subtema si se puede, si no del mismo tema
 function armar(pool, n) {
@@ -920,22 +935,42 @@ function renderPropuesta() {
   };
 }
 function regaloResult(r) {
-  const [titulo, idea, col] = QREGALO[QA.quien];
-  const pool = qPool();
-  const lista = DATA.filter(x => !x.q && (x.i || x.p) && pool(x)).sort((a, b) => (b.p ? 6 : 0) - (a.p ? 6 : 0) + qScore(b) - qScore(a)).slice(0, 6);
+  const g = QREGALO[QA.quien], pool = qPool();
+  const vale = x => x && !x.q && (x.i || x.p);
+  let picks = g.picks.map(([s, why]) => [BY[s], why]).filter(([x]) => vale(x));
+  const extra = DATA.filter(x => vale(x) && pool(x) && !picks.some(([y]) => y === x)).sort((a, b) => qScore(b) - qScore(a));
+  picks = [...picks, ...extra.map(x => [x, x.f])].slice(0, 3);
+  const [[x0, why0], ...otros] = picks, w = PAREDES[g.pared];
   $("#qStep").textContent = "Mi recomendación";
-  $("#qTitle").textContent = titulo;
-  const tips = [idea, "Si no conoces su pared, uno solo de 30 × 37 cm va en cualquier lado. Para su oficina, el tríptico luce más.",
+  $("#qTitle").textContent = g.t;
+  const accion = x => x.p ? `<a class="btn btn--light" href="${purl(x)}">Personalizarlo</a>` : `<button class="btn btn--light" data-add-one="${x.s}">Agregar a mi selección</button>`;
+  const tips = [
+    x0.p ? "Escribes los nombres, la fecha o la frase y ves cómo queda al instante, antes de pedirlo." : "Va con marco negro y listo para colgar en su pared.",
+    "Si no conoces su pared, uno solo de 30 × 37 cm va en cualquier lado.",
     `Llega ${eta()} con envío gratis a todo el Perú. Al pedir, marca «Es para regalo».`];
-  r.innerHTML = `<ul class="quiz__tips">${tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-    <div class="cards">${lista.map(x => card(x, { mini: true, add: true })).join("")}</div>
-    <div class="quiz__help"><p><b>¿No te decides?</b> Cuéntanos a quién se lo regalas y te recomendamos uno.</p><a class="btn btn--line btn--sm" href="${waLink(`Hola, quiero regalar un cuadro a ${qTxt("quien", QA.quien)}. ¿Qué me recomiendan?`)}" target="_blank" rel="noopener" data-qwa>Pedir consejo por WhatsApp</a></div>
-    <div class="quiz__actions">${col && col.url ? `<a class="btn btn--light" href="/${col.url}/">Ver más ideas</a>` : ""}<button class="btn btn--line" id="qAgain">Empezar de nuevo</button></div>`;
+  const msg = `Hola, quiero regalar un cuadro a ${qTxt("quien", QA.quien)}${QA.oficio ? ` (${qTxt("oficio", QA.oficio)})` : ""}. Estaba viendo «${x0.n}». ¿Qué me recomiendan?`;
+  r.innerHTML = `<div class="quiz__prop">
+      <div class="scene quiz__scene" style="--cx:${w.cx};--cy:${w.cy};--cm:${w.cm};--gap:${w.gap}"><img class="scene__bg" src="/img/ambiente/${w.img}.webp" alt="${esc(x0.n)} a escala en una pared de ${w.nombre.toLowerCase()}"><div class="scene__art">${pf(x0, { scene: true })}</div><span class="scene__measure">${medida(x0).replace(" con marco", "")}</span></div>
+      <div class="quiz__side">
+        <p class="label">El que te recomiendo</p>
+        <h3 class="quiz__pick"><a href="${purl(x0)}">${esc(x0.n)}</a></h3>
+        <p class="quiz__why">${esc(why0)}</p>
+        <p class="quiz__price"><b>${precioTxt(x0)}</b> con marco${x0.p ? " y personalizado" : ""}<br><small>Envío gratis · llega ${eta()}</small></p>
+        <div class="quiz__actions">${accion(x0)}</div>
+      </div>
+    </div>
+    ${otros.length ? `<h3 class="label quiz__h">Otras ideas</h3><ol class="qset">${otros.map(([x, why]) => `<li><a class="qset__img" href="${purl(x)}">${pf(x, { thumb: true })}</a><span><a href="${purl(x)}"><b>${esc(x.n)}</b></a><small>${esc(why)}</small></span><span class="qset__p">${precioTxt(x)}</span></li>`).join("")}</ol>` : ""}
+    <h3 class="label quiz__h">Para que sea un buen regalo</h3>
+    <ul class="quiz__tips">${tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+    <div class="quiz__help"><p><b>¿No te decides?</b> Cuéntanos a quién se lo regalas y te recomendamos uno.</p><a class="btn btn--line btn--sm" href="${waLink(msg)}" target="_blank" rel="noopener" data-qwa>Pedir consejo por WhatsApp</a></div>
+    <div class="quiz__actions">${g.col && g.col.url ? `<a class="btn btn--line" href="/${g.col.url}/">Ver más ideas</a>` : ""}<button class="btn btn--line" id="qAgain">Empezar de nuevo</button></div>`;
   r.onclick = e => {
+    const one = e.target.closest("[data-add-one]");
+    if (one) { if (!bag.some(b => b.s === one.dataset.addOne)) addToBag(one.dataset.addOne); T("ayuda_agregar", { piezas: piezas(BY[one.dataset.addOne]) }); quiz.close(); openBag(); return; }
     if (e.target.closest("[data-qwa]")) T("contacto_whatsapp", { ubicacion: "ayuda" });
     if (e.target.closest("#qAgain")) { QA = {}; QH = []; quizStep("para"); }
   };
-  T("view_item_list", { item_list_id: "ayuda", items: lista.map(x => item(x)) });
+  T("view_item_list", { item_list_id: "ayuda", items: picks.map(([x]) => item(x)) });
 }
 
 /* ---------- búsqueda rápida ---------- */

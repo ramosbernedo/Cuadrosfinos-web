@@ -477,6 +477,9 @@ html.lock{overflow:hidden}
 .quiz__prop .quiz__actions{margin-top:16px}
 .quiz__prop .quiz__actions .btn{flex:1}
 .quiz__h{margin:32px 0 12px}
+.quiz__pick{font-size:1.15rem;margin:4px 0 8px}
+.quiz__why{color:var(--fg-2);font-size:.9rem;line-height:1.6}
+.qset__p{font-size:.84rem;color:var(--fg-2);white-space:nowrap}
 .quiz__tips{list-style:none;display:grid;gap:10px;margin-bottom:14px}
 .quiz__tips li{position:relative;padding-left:22px;color:var(--fg-2);font-size:.88rem;line-height:1.6}
 .quiz__tips li::before{content:"";position:absolute;left:2px;top:.5em;width:9px;height:5px;border-left:1.5px solid var(--fg);border-bottom:1.5px solid var(--fg);transform:rotate(-45deg)}

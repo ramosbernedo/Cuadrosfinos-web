@@ -246,6 +246,9 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     await q.click('#qRes [data-swap="0"]');
     ok("Guía: «Cambiar» reemplaza un cuadro", antes !== (await q.$$eval("#qRes .qset b", b => b.map(x => x.textContent).join("|"))));
     ok("Guía: dice a qué altura colgarlos y sugiere más", (await q.textContent("#qRes .quiz__tips")).includes("sofá") && (await q.$$eval("#qRes .card", c => c.length)) > 0);
+    await q.click("#qAgain"); await q.click('#qOpts [data-v="regalo"]'); await q.click('#qOpts [data-v="pareja"]');
+    ok("Guía de regalo: recomienda uno con el porqué y dos ideas más", (await q.textContent("#qRes .quiz__pick")).length > 0 && (await q.$$eval("#qRes .qset li", c => c.length)) === 2);
+    await q.click("#qAgain"); await q.click('#qOpts [data-v="casa"]'); await q.click('#qOpts [data-v="sala"]'); await q.click('#qOpts [data-v="3"]'); await q.click('#qOpts [data-v="fe"]');
     await Promise.all([q.waitForURL("**/cuadro/**"), q.click("#qRes .card__open >> nth=0")]);
     ok("Guía: tocar una recomendación abre su página", q.url().includes("/cuadro/"));
     await q.goto(BASE + "/#cuadro/tigre-en-el-agua", { waitUntil: "networkidle" });
