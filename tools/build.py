@@ -616,7 +616,6 @@ def build_home():
       </div>
     </section>
     <ul class="trust" aria-label="Por qué comprar aquí">
-      <li><b>{soles(P['pieza'])}</b><span>con marco · 3 por {soles(P['triptico'])}</span></li>
       <li><b>4–6 días</b><span>hecho a pedido en Lima</span></li>
       <li><b>Envío gratis</b><span>a todo el Perú, con esquineros</span></li>
       <li><b>Yape · Plin · tarjeta</b><span>pagas al confirmar</span></li>

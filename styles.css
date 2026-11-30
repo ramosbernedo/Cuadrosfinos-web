@@ -502,7 +502,7 @@ html.lock{overflow:hidden}
 .hero__dots [aria-selected=true]::after{background:var(--fg)}
 
 /* Franja de confianza */
-.trust{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line);background:var(--bg-2)}
+.trust{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);background:var(--bg-2)}
 .trust li{padding:20px 22px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
 .trust li:last-child{border-right:0}
 .trust b{font-family:var(--display);font-stretch:112%;font-weight:400;font-size:.86rem;letter-spacing:.08em;text-transform:uppercase}
@@ -594,9 +594,9 @@ html.lock{overflow:hidden}
 ::selection{background:var(--fg);color:var(--bg)}
 
 @media (max-width:1080px){
-  .trust{grid-template-columns:repeat(3,1fr)}
-  .trust li:nth-child(3){border-right:0}
-  .trust li:nth-child(-n+3){border-bottom:1px solid var(--line)}
+  .trust{grid-template-columns:repeat(2,1fr)}
+  .trust li:nth-child(2n){border-right:0}
+  .trust li:nth-child(-n+2){border-bottom:1px solid var(--line)}
 }
 @media (max-width:900px){
   .hero{min-height:92svh}
@@ -934,7 +934,7 @@ h1,h2,h3{text-wrap:balance}
   .trust{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
   .trust li{padding:12px 16px;border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important}
   .trust li:nth-child(2n){border-right:0!important}
-  .trust li:last-child{grid-column:1/-1;border-bottom:0!important}
+  .trust li:nth-last-child(-n+2){border-bottom:0!important}
   /* «Así se ven en casa» en carrusel */
   .home-shots{display:grid;grid-auto-flow:column;grid-auto-columns:72%;grid-template-columns:none;grid-template-rows:none;grid-auto-rows:auto;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:8px;margin-right:-16px;padding-right:16px}
   .home-shots::-webkit-scrollbar{display:none}
