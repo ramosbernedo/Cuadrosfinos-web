@@ -785,8 +785,8 @@ const QZ = {
     o: [["pareja", "Mi pareja", "Aniversario, boda, San Valentín"], ["familia", "Una familia o casa nueva", "Mudanza o estreno de hogar"], ["fe", "Alguien de fe", "Mamá, abuela, padrinos"], ["profesional", "Un profesional", "Graduación, consultorio u oficina nueva"], ["lider", "Un jefe o emprendedor", "Ascenso, negocio nuevo"], ["lejos", "Alguien que extraña el Perú", "Vive lejos o se va de viaje"]] },
   style: { t: "¿Qué quieres sentir al verlo?",
     o: [["fe", "Fe", "Jesús, la Virgen, bendiciones"], ["poder", "Fuerza", "Animales y frases en blanco y negro"], ["calma", "Calma", "Abstractos suaves y plantas"], ["lugares", "Perú y naturaleza", "Machu Picchu, el mar, las dunas"], ["cosmos", "Energía", "Geometría sagrada, luna y estrellas"], ["todo", "No sé todavía", "Muéstrame lo que más se pide"]] },
-  ancho: { t: "¿Cuánto mide lo que va debajo?", h: "El sofá, la cama, la mesa o el escritorio. Si no hay mueble, el ancho de pared que quieres llenar.",
-    o: [["1", "Menos de 1 m", "Mesa de noche, escritorio chico, pasillo"], ["2", "De 1 a 1,5 m", "Cómoda, aparador, cama de 1½ plaza"], ["3", "Más de 1,5 m", "Sofá, cama de 2 plazas, mesa de comedor"], ["?", "No sé", "Te recomiendo lo más seguro"]] },
+  ancho: { t: "¿Qué hay debajo de esa pared?", h: "Con eso sé cuántos cuadros poner para que no se vea vacío ni recargado. No necesitas medir.",
+    o: [["3", "Un sofá o una cama grande", "O una mesa de comedor (más de 1,5 m)"], ["2", "Una cómoda o un aparador", "O una cama de 1½ plaza (1 a 1,5 m)"], ["1", "Algo chico o nada", "Mesa de noche, escritorio, pasillo (menos de 1 m)"], ["?", "Todavía no sé", "Te recomiendo lo que queda bien casi siempre"]] },
 };
 const QFLOW = { casa: ["para", "room", "ancho", "style"], oficina: ["para", "oficio", "ancho"], regalo: ["para", "quien"] };
 const esS = (...ss) => x => ss.includes(x.s);
@@ -837,7 +837,7 @@ function openQuiz() { QA = {}; QH = []; quizStep("para"); quiz.showModal(); abri
 function quizStep(k) {
   $("#qRes").hidden = true; $("#qOpts").hidden = false; quiz.classList.remove("is-res");
   const q = QZ[k], i = QH.length;
-  $("#qStep").textContent = QA.para ? `Paso ${i + 1} de ${qPasos().length}` : "Te ayudo a elegir";
+  $("#qStep").textContent = !QA.para ? "Te ayudo a elegir" : k === "quien" ? "Paso 2" : `Paso ${i + 1} de ${qPasos().length}`;
   $("#qTitle").textContent = q.t;
   $("#qOpts").innerHTML = (q.h ? `<p class="quiz__hint">${q.h}</p>` : "") +
     q.o.map(([v, n, d]) => `<button class="quiz__opt${QA[k] === v ? " is-on" : ""}" data-v="${v}"><strong>${n}</strong><span>${d}</span></button>`).join("") +
@@ -888,9 +888,9 @@ function renderPropuesta() {
   const r = $("#qRes"), { set, n } = QS, k = set.length, rm = QROOM[qRoom()], w = PAREDES[rm.pared];
   const ancho = k * 30 + (k - 1) * 6, total = k === 1 ? P.pieza : packPrecio(k), suelto = k * P.pieza;
   const porque = {
-    "1": "Para menos de 1 m, uno solo de 30 × 37 cm llena sin saturar.",
-    "2": "Para 1 a 1,5 m, dos juntos ocupan unos 66 cm: la proporción justa sobre el mueble.",
-    "3": "Sobre más de 1,5 m un cuadro solo se pierde. Tres en fila suman ≈ 1,02 m, cerca de los 2/3 del mueble, que es la medida que se ve bien.",
+    "1": "En un espacio chico, uno solo de 30 × 37 cm llena sin recargar.",
+    "2": "Sobre una cómoda o un aparador, dos juntos (unos 66 cm) quedan en la proporción justa.",
+    "3": "Sobre un sofá o una cama grande, un cuadro solo se ve perdido. Tres en fila suman ≈ 1 m: la medida que se ve bien sobre ese mueble.",
     "?": `Como no sabemos la medida, te propongo ${k === 1 ? "uno solo, que va en cualquier pared" : "tres en fila (≈ 1,02 m), lo que mejor queda sobre un sofá, una cama o una mesa"}. Si nos mandas una foto, te confirmamos.`,
   }[QA.ancho];
   const sub = k > 1 && set.every(x => x.u === set[0].u) ? subNombre(set[0]) : "";
@@ -899,7 +899,7 @@ function renderPropuesta() {
     sub && `Los ${k} son de «${sub}»: se leen como un solo conjunto. ¿Uno no te convence? Tócale «Cambiar».`].filter(Boolean);
   const nombres = set.map(x => "• " + x.n).join("\n");
   const msg = `Hola, usé «Ayúdame a elegir» en la web. Es para ${QA.para === "oficina" ? "mi oficina" : "la " + qTxt("room", QA.room).replace("entrada o pasillo", "entrada")}` +
-    (QA.ancho && QA.ancho !== "?" ? ` y lo de abajo mide ${qTxt("ancho", QA.ancho)}` : "") + `.\nMe recomendó:\n${nombres}\n¿Me ayudan a confirmar? Les mando una foto de mi pared.`;
+    (QA.ancho && QA.ancho !== "?" ? ` y debajo hay ${qTxt("ancho", QA.ancho).replace(/^algo chico o nada$/, "algo chico")}` : "") + `.\nMe recomendó:\n${nombres}\n¿Me ayudan a confirmar? Les mando una foto de mi pared.`;
   const otras = DATA.filter(x => !x.q && x.i && qPool()(x) && !set.includes(x)).sort((a, b) => qScore(b) - qScore(a) - (b.p ? 1 : 0) + (a.p ? 1 : 0)).slice(0, 6);
   const col = colDe(set[0].c);
   r.innerHTML = `<div class="quiz__prop">
