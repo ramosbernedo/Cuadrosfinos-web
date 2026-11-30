@@ -349,6 +349,138 @@
  ],
  "productos": [
   {
+   "s": "triptico-santisima-trinidad",
+   "c": "fe",
+   "u": "simbolos",
+   "n": "Tríptico Santísima Trinidad",
+   "f": "León, cordero y paloma: Padre, Hijo y Espíritu Santo, en blanco y negro con un toque de oro.",
+   "a": [
+    "sala",
+    "comedor"
+   ],
+   "o": "triptico",
+   "i": 1,
+   "nw": 1,
+   "set": [
+    "trinidad-padre",
+    "trinidad-hijo",
+    "trinidad-espiritu-santo"
+   ]
+  },
+  {
+   "s": "sagrado-corazon-de-fuego",
+   "c": "fe",
+   "u": "jesus",
+   "n": "Sagrado Corazón de fuego",
+   "f": "Todo en blanco y negro; solo arde el corazón, en rojo vivo.",
+   "a": [
+    "sala",
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1
+  },
+  {
+   "s": "leon-rey-corona-dorada",
+   "c": "poder",
+   "u": "animales",
+   "n": "León Rey · Corona dorada",
+   "f": "Blanco y negro con un solo brillo: la corona del que manda.",
+   "a": [
+    "oficina",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1
+  },
+  {
+   "s": "virgen-del-rosario",
+   "c": "fe",
+   "u": "virgen-santos",
+   "n": "Virgen del Rosario",
+   "f": "En oración, con el halo y el rosario en oro.",
+   "a": [
+    "dormitorio",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1
+  },
+  {
+   "s": "pastor-y-su-oveja",
+   "c": "fe",
+   "u": "jesus",
+   "n": "El Pastor y su oveja",
+   "f": "La oveja que volvió, iluminada en oro sobre sus hombros.",
+   "a": [
+    "sala",
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1
+  },
+  {
+   "s": "sagrada-familia",
+   "c": "fe",
+   "u": "hogar",
+   "n": "Sagrada Familia",
+   "f": "Tres halos de oro sobre un mismo abrazo.",
+   "a": [
+    "sala",
+    "dormitorio",
+    "comedor"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1
+  },
+  {
+   "s": "trinidad-padre",
+   "c": "fe",
+   "u": "simbolos",
+   "n": "León · Padre",
+   "f": "El león de la Trinidad, con destellos de oro en la melena.",
+   "a": [
+    "sala",
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1
+  },
+  {
+   "s": "trinidad-hijo",
+   "c": "fe",
+   "u": "simbolos",
+   "n": "Cordero · Hijo",
+   "f": "El Cordero, sereno, con su aureola de oro.",
+   "a": [
+    "sala",
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1
+  },
+  {
+   "s": "trinidad-espiritu-santo",
+   "c": "fe",
+   "u": "simbolos",
+   "n": "Paloma · Espíritu Santo",
+   "f": "La paloma en vuelo con una rama de olivo dorada.",
+   "a": [
+    "sala",
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1
+  },
+  {
    "s": "triptico-fuerza-vision-lealtad",
    "c": "poder",
    "u": "animales",

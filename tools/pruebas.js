@@ -131,7 +131,7 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     await q.click("#clearFilters");
     ok("«Ver todos» limpia filtros", /^\d+ cuadros$/.test(await q.textContent("#count")));
     await q.goto(BASE + "/cuadros-religiosos/", { waitUntil: "networkidle" });
-    ok("Página de colección llega filtrada", (await q.$eval('#colFilters [data-col="fe"]', e => e.getAttribute("aria-selected"))) === "true" && /16 de \d+/.test(await q.textContent("#count")));
+    ok("Página de colección llega filtrada", (await q.$eval('#colFilters [data-col="fe"]', e => e.getAttribute("aria-selected"))) === "true" && (await q.textContent("#count")).startsWith((await q.textContent('#colFilters [data-col="fe"] small')) + " de"));
     await q.goto(BASE + "/cuadros-para-sala/", { waitUntil: "networkidle" });
     ok("Página de ambiente llega filtrada (sin filtro visible)", (await q.textContent("#filtersSum")).includes("Sala") && /^\d+ de \d+ cuadros$/.test(await q.textContent("#count")));
     await q.click('#colFilters [data-col="fe"]');
