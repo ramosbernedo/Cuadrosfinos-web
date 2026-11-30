@@ -21,6 +21,10 @@ const COLECCIONES = CAT.colecciones;
 const VIRTUALES = CAT.virtuales;
 const VFILTRO = { top: x => x.t, nuevos: x => x.nw, personalizados: x => x.p };
 const PAGE = document.body.dataset.page || "home";
+// El catálogo completo vive en /cuadros/: los enlaces y búsquedas viejas de la portada (/#catalogo, /?q=…) se mandan ahí
+if (PAGE === "home" && (location.hash === "#catalogo" || /[?&](q|c|amb|sub)=/.test(location.search))) location.replace("/cuadros/" + location.search);
+// Páginas cuyo catálogo arranca sin filtro fijo (la URL guarda lo que el visitante filtra)
+const CAT_LIBRE = PAGE === "home" || PAGE === "todos";
 
 /* ---------- utilidades ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -60,11 +64,15 @@ const imgSrc = (x, { thumb = false, panel = 0 } = {}) => x.m
 const medida = x => x.o === "triptico" ? "Tríptico 3 × (30 × 37 cm) con marco" : x.o === "diptico" ? "Díptico 2 × (30 × 37 cm) con marco" : esH(x) ? "37 × 30 cm con marco (horizontal)" : "30 × 37 cm con marco";
 const AMBS = CAT.ambientes, PERS = VIRTUALES.find(v => v.id === "personalizados") || {};
 const subClaves = x => (colDe(x.c)?.subClaves || {})[x.u] || "";
+// Etiquetas internas «para quién» y «regalo para…» (no son filtros: ayudan a buscar y sugerir)
+const ET = CAT.etiquetas || { para: [], regalos: [] };
+const etiq = x => [...(x.pa || []).map(id => ET.para.find(t => t.id === id)), ...(x.oc || []).map(id => ET.regalos.find(t => t.id === id))].filter(Boolean);
 // Texto donde se busca: nombre (pesa más), colección, subtema, palabras clave del tema y del ambiente
 DATA.forEach(x => {
   x._n = norm(x.n);
+  x._p = norm([x.f, subNombre(x), subClaves(x), x.p ? "personalizado " + (PERS.claves || "") : ""].join(" "));
   x._q = norm([x.n, x.f, colDe(x.c)?.nombre, colDe(x.c)?.claves, subNombre(x), subClaves(x),
-    x.a.map(a => (AMBS.find(m => m.id === a) || {}).claves || a).join(" "), x.p ? "personalizado " + (PERS.claves || "") : "", x.o].join(" "));
+    x.a.map(a => (AMBS.find(m => m.id === a) || {}).claves || a).join(" "), x.p ? "personalizado " + (PERS.claves || "") : "", x.o, etiq(x).map(t => t.n + " " + t.kw).join(" ")].join(" "));
 });
 // cuadros «Nuevo» creados/editados desde el panel: el más reciente primero (x.m = fecha de la imagen en base 36)
 const fresco = x => x.nw && x.m ? parseInt(x.m, 36) || 0 : 0;
@@ -74,8 +82,13 @@ const VACIAS = new Set(["de", "del", "la", "las", "el", "los", "y", "e", "o", "p
 const tokens = q => norm(q).replace(/[^a-z0-9ñ ]/g, " ").split(/\s+/).filter(t => t && !VACIAS.has(t));
 const variantes = t => [...new Set([t, t.length > 4 ? t.replace(/es$/, "") : t, t.length > 3 ? t.replace(/s$/, "") : t])];
 const tokHit = (txt, t) => variantes(t).some(v => v.length <= 2 ? new RegExp(`(^|[^a-z0-9ñ])${v}([^a-z0-9ñ]|$)`).test(txt) : new RegExp(`(^|[^a-z0-9ñ])${v}`).test(txt));
-const matches = (x, q) => { const ts = tokens(q); return ts.length ? ts.every(t => tokHit(x._q, t)) : true; };
-const relevancia = (x, q) => tokens(q).reduce((a, t) => a + (tokHit(x._n, t) ? 3 : 0), 0);
+// Si no coincide tal cual, prueba por sonido (virjen → virgen, cruces → cruz, machupichu → machu picchu)
+const fon = s => s.replace(/qu/g, "k").replace(/c([ei])/g, "s$1").replace(/j([ei])/g, "g$1").replace(/ll/g, "y").replace(/h/g, "").replace(/v/g, "b").replace(/z/g, "s").replace(/y/g, "i").replace(/([a-z])\1+/g, "$1");
+const tokFon = (x, t) => { x._f ??= fon(x._q); x._c ??= x._f.replace(/[^a-z0-9ñ]/g, ""); const f = fon(t); return tokHit(x._f, f) || (f.length >= 6 && x._c.includes(f)); };
+const matches = (x, q) => { const ts = tokens(q); return ts.length ? ts.every(t => tokHit(x._q, t) || tokFon(x, t)) : true; };
+// Nombre del cuadro (3) > sus propias palabras: frase, tema, subtema (1) > solo por etiqueta (0): lo específico va primero
+const porNombre = (x, q) => tokens(q).reduce((a, t) => a + (tokHit(x._n, t) ? 3 : 0), 0);
+const relevancia = (x, q) => tokens(q).reduce((a, t) => a + (tokHit(x._n, t) ? 3 : tokHit(x._p, t) ? 1 : 0), 0);
 
 /* ---------- medición (medicion.js) ---------- */
 const T = (name, params) => { try { window.CFTrack && CFTrack.track(name, params); } catch {} };
@@ -145,7 +158,7 @@ const pasa = (x, f) => { const vf = VFILTRO[f.col];
   return (!f.col || (vf ? vf(x) : x.c === f.col)) && (!f.sub || x.u === f.sub) && (!f.room || x.a.includes(f.room)) && (!f.q || matches(x, f.q)); };
 function filtered() {
   let list = DATA.filter(x => pasa(x, F));
-  if (F.q && !F.sort) list.sort((a, b) => relevancia(b, F.q) - relevancia(a, F.q) || rank(a) - rank(b));
+  if (F.q && !F.sort) list.sort((a, b) => porNombre(b, F.q) - porNombre(a, F.q) || rank(a) - rank(b));
   else if (F.sort === "az") list.sort((a, b) => a.n.localeCompare(b.n, "es"));
   else if (F.sort === "nuevo") list.sort((a, b) => (b.nw ? 1 : 0) - (a.nw ? 1 : 0) || fresco(b) - fresco(a) || rank(a) - rank(b));
   else if (F.sort === "precio") list.sort((a, b) => (precioBase(a) ?? 1e9) - (precioBase(b) ?? 1e9) || rank(a) - rank(b));
@@ -158,6 +171,7 @@ function renderFilters() {
   const c = colDe(F.col);
   $("#subFilters").innerHTML = c && c.subs.length > 1 ? [["", "Todo " + c.nombre], ...c.subs].map(([id, n]) =>
     `<button class="chip${F.sub === id ? " is-on" : ""}" data-sub="${id}" aria-pressed="${F.sub === id}">${esc(n)}</button>`).join("") : "";
+  $(".filters").classList.toggle("has-sub", !!$("#subFilters").innerHTML);
   $$("#roomFilters [data-room]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.room === F.room)));
   // Conteos en vivo: cuántos quedan si tocas ese tema o ese ambiente (con lo demás que ya elegiste)
   $$("#colFilters [data-col]").forEach(b => { const n = DATA.filter(x => pasa(x, { ...F, col: b.dataset.col, sub: "" })).length;
@@ -166,7 +180,9 @@ function renderFilters() {
     $("small", b).textContent = n; b.classList.toggle("is-zero", !n && b.dataset.room !== F.room); });
   $("#sort").value = F.sort;
   if ($("#q").value !== F.q) $("#q").value = F.q;
-  $("#resetFilters").hidden = !(F.q || F.sub || F.col !== F0.col || F.room !== F0.room || (PAGE === "home" && (F.col || F.room)));
+  const nCol = F.col && ((colDe(F.col) || VIRTUALES.find(v => v.id === F.col) || {}).nombre || F.col), nRoom = F.room && (AMBS.find(a => a.id === F.room) || {}).nombre;
+  $("#filtersSum").textContent = [nCol, nRoom].filter(Boolean).join(" · ") || "Todos";
+  $("#resetFilters").hidden = !(F.q || F.sub || F.col !== F0.col || F.room !== F0.room || (CAT_LIBRE && (F.col || F.room)));
 }
 function renderGrid() {
   const list = filtered();
@@ -175,12 +191,13 @@ function renderGrid() {
   $("#more").hidden = resto <= 0; $("#moreN").textContent = `quedan ${resto}`;
   $("#empty").hidden = list.length > 0;
   $("#emptyQ").textContent = F.q ? `“${F.q}”` : "cuadros con esos filtros";
+  $("#filtersDoneN").textContent = list.length;
   $("#count").textContent = list.length === DATA.length ? `${list.length} cuadros` : `${list.length} de ${DATA.length} cuadros`;
   reveal($("#grid"));
   T("view_item_list", { item_list_id: F.col || F.room || "todos", item_list_name: listaNombre(), items: list.slice(0, 20).map((x, i) => item(x, { index: i })) });
 }
 function syncUrl() {
-  if (PAGE !== "home") return;
+  if (!CAT_LIBRE) return;
   const u = new URL(location.href);
   [["q", F.q], ["c", F.col], ["sub", F.sub], ["amb", F.room]].forEach(([k, v]) => v ? u.searchParams.set(k, v) : u.searchParams.delete(k));
   history.replaceState(history.state, "", u.pathname + u.search + u.hash);
@@ -198,7 +215,7 @@ function setFilter(patch, scroll) {
 function bindCatalog() {
   if (!hasCatalog) return;
   const params = new URLSearchParams(location.search);
-  if (PAGE === "home") Object.assign(F, { q: params.get("q") || "", col: params.get("c") || "", room: params.get("amb") || "" });
+  if (CAT_LIBRE) Object.assign(F, { q: params.get("q") || "", col: params.get("c") || "", room: params.get("amb") || "" });
   if (params.get("sub") && (colDe(F.col)?.subs || []).some(s => s[0] === params.get("sub"))) F.sub = params.get("sub");
   $("#colFilters").addEventListener("click", e => { const b = e.target.closest("[data-col]"); if (b) setFilter({ col: b.dataset.col, sub: "" }); });
   $("#colFilters").addEventListener("keydown", e => {
@@ -209,10 +226,13 @@ function bindCatalog() {
   });
   $("#subFilters").addEventListener("click", e => { const b = e.target.closest("[data-sub]"); if (b) setFilter({ sub: b.dataset.sub }); });
   let t; $("#q").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => setFilter({ q: e.target.value.trim() }), 140); });
-  $("#roomFilters").addEventListener("click", e => { const b = e.target.closest("[data-room]"); if (b) setFilter({ room: b.dataset.room }); });
-  $("#resetFilters").addEventListener("click", () => setFilter({ col: PAGE === "home" ? "" : F0.col, sub: "", q: "", room: PAGE === "home" ? "" : F0.room }));
+  $("#roomFilters")?.addEventListener("click", e => { const b = e.target.closest("[data-room]"); if (b) setFilter({ room: b.dataset.room }); });
+  $("#resetFilters").addEventListener("click", () => setFilter({ col: CAT_LIBRE ? "" : F0.col, sub: "", q: "", room: CAT_LIBRE ? "" : F0.room }));
   $("#more").addEventListener("click", () => { const desde = lim; lim += LIM0 * 2; renderGrid(); $$("#grid .card")[desde]?.querySelector(".card__open")?.focus({ preventScroll: true }); T("ver_mas", { lista: listaNombre(), mostrados: lim }); });
   $("#sort").addEventListener("change", e => setFilter({ sort: e.target.value }));
+  const abrir = on => { $(".filters").classList.toggle("is-open", on); $("#filtersToggle").setAttribute("aria-expanded", String(on)); };
+  $("#filtersToggle").addEventListener("click", () => abrir(!$(".filters").classList.contains("is-open")));
+  $("#filtersDone").addEventListener("click", () => { abrir(false); $("#grid").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); });
   $("#clearFilters").addEventListener("click", () => setFilter({ col: "", sub: "", q: "", room: "" }));
   const changed = F.q || F.sub || F.col !== F0.col || F.room !== F0.room;
   renderFilters();
@@ -257,12 +277,20 @@ function openProduct(slug, tab, { push = true } = {}) {
     $("#pStage").innerHTML = pf(x, { lazy: false });
     $("#pSceneArt").innerHTML = pf(x, { lazy: false, scene: true });
     $("#pFieldList").innerHTML = (x.k || []).map(([label, ph], i) =>
-      `<label class="field"><span>${esc(label)}</span><input name="f${i}" data-label="${esc(label)}" placeholder="${esc(ph)}"${/opcional/i.test(label) ? "" : " required"}></label>`).join("");
-    const rel = DATA.filter(y => y.c === x.c && y.s !== x.s && y.i).sort((a, b) => rank(a) - rank(b)).slice(0, 4);
+      `<label class="field"><span>${esc(label)}</span><input name="f${i}" data-label="${esc(label)}" placeholder="${esc(ph)}" maxlength="60"${/opcional/i.test(label) ? "" : " required"}></label>`).join("");
+    const comun = (a, b) => (a || []).filter(v => (b || []).includes(v)).length;
+    const af = y => comun(y.pa, x.pa) * 3 + comun(y.oc, x.oc) + (y.c === x.c ? 2 : 0) + comun(y.a, x.a) * .5;
+    const rel = DATA.filter(y => y.s !== x.s && y.i && !y.q && af(y) >= 3).sort((a, b) => af(b) - af(a) || rank(a) - rank(b)).slice(0, 4);
     if ($("#pRelated")) $("#pRelated").innerHTML = rel.map(y => card(y, { mini: true })).join("");
     if ($("#pPage")) $("#pPage").href = purl(x);
     $("#pViews").innerHTML = viewsHtml(x);
   }
+  // Lugares sugeridos mientras escribes (los que tienen mapa listo y salen al instante)
+  if (personal(x) && CFPersonal.sugerencias) CFPersonal.sugerencias(x.s).then(l => {
+    const inp = $("#pFieldList input"); if (!l.length || !inp || S.x !== x) return;
+    $("#pSug")?.remove(); inp.insertAdjacentHTML("afterend", `<datalist id="pSug">${l.map(n => `<option value="${esc(n)}">`).join("")}</datalist>`);
+    inp.setAttribute("list", "pSug"); inp.autocomplete = "off";
+  });
   $("#pMeasure").textContent = x.o === "triptico" ? "≈ 98 cm de ancho" : x.o === "diptico" ? "≈ 64 cm de ancho" : esH(x) ? "37 × 30 cm" : "30 × 37 cm";
   $("#pSize").textContent = medida(x);
   $("#pRooms").textContent = x.a.map(r => r[0].toUpperCase() + r.slice(1)).join(", ");
@@ -324,6 +352,8 @@ function fieldValues() { return $$("#pFieldList input").map(i => [i.dataset.labe
 function restoreFields() {
   const saved = store.get(fieldKey(), {});
   $$("#pFieldList input").forEach(i => { if (saved[i.name]) i.value = saved[i.name]; });
+  // Enlaces con datos ya puestos (p. ej. /cuadro/tu-ciudad/?f0=Miraflores, Lima desde /mapa/…)
+  if (inline) { const q = new URLSearchParams(location.search); $$("#pFieldList input").forEach(i => { const v = q.get(i.name); if (v) i.value = v.slice(0, 60); }); }
 }
 function productMsg(code = "") {
   const x = S.x;
@@ -369,14 +399,16 @@ function openZoom([src, alt, html]) {
   if (html) st.insertAdjacentHTML("beforeend", `<div class="zoom__svg" id="zoomSvg" role="img" aria-label="${esc(alt)}">${html}</div>`);
   else { img.src = src; img.alt = alt; }
   z.classList.remove("is-z");
-  z.showModal(); abrirCapa("zoom");
+  z.showModal(); abrirCapa("zoom"); if (html) encoger(st);
 }
 /* Vista previa en vivo de los personalizados */
 const personal = x => !!(x && window.CFPersonal && CFPersonal.tiene(x.s));
+// Textos muy largos: se angostan para que nunca se salgan del cuadro (el SVG mide 600 de ancho)
+const encoger = el => el.querySelectorAll("svg text").forEach(t => { try { if (t.getComputedTextLength() > 560) { t.setAttribute("textLength", 560); t.setAttribute("lengthAdjust", "spacingAndGlyphs"); } } catch {} });
 function livePreview() {
   const x = S.x; if (!personal(x)) return;
   const vals = $$("#pFieldList input").map(i => i.value.trim());
-  const draw = el => { if (el) { el.classList.remove("pf--h"); el.innerHTML = CFPersonal.svg(x.s, vals); } };
+  const draw = el => { if (el) { el.classList.remove("pf--h"); el.innerHTML = CFPersonal.svg(x.s, vals); encoger(el); } };
   draw($("#pStage .pf")); draw($("#pSceneArt .pf"));
   const nota = CFPersonal.nota(x.s);
   $("#pPersNote").textContent = (nota ? nota + " " : "") + "Te mandamos la final por WhatsApp antes de imprimir.";
@@ -386,8 +418,10 @@ function livePreview() {
     window.__tmap = setTimeout(() => CFPersonal.cargar(x.s, vals).then(nuevo => {
       if (!nuevo || S.x !== x || $$("#pFieldList input").map(i => i.value.trim()).join("|") !== vals.join("|")) return;
       livePreview(); updateProductWa();
+      // Si la vista ampliada está abierta, también se actualiza (antes se quedaba en «Dibujando el mapa…»)
+      const zs = $("#zoom").open && $("#zoomSvg"); if (zs) { zs.innerHTML = CFPersonal.svg(x.s, vals); encoger(zs); }
       if (S.tab === "3d") { mvFor = null; open3D(); }
-    }), 700);
+    }), 450);
   }
 }
 /* ---------- 3D y realidad aumentada (model-viewer, se carga solo al usarlo) ---------- */
@@ -650,7 +684,7 @@ function renderBag() {
         <div class="qty"><button data-q="${i}" data-d="-1" aria-label="Quitar uno de ${esc(x.n)}">−</button><span aria-live="polite">${b.qty}</span><button data-q="${i}" data-d="1" aria-label="Agregar uno de ${esc(x.n)}">+</button></div></div>
       <div class="bag-item__r"><strong>${soles(unit(b) * b.qty)}</strong><button class="rm" data-rm="${i}">Quitar</button></div>
     </div>`;
-  }).join("") + bagUpsell() : `<div class="bag-empty"><p>Aún no guardas cuadros.</p><p class="muted small">Toca “+” en cualquier cuadro para armar tu selección y pedir todo en un solo mensaje.</p><a href="/#catalogo" class="btn btn--line" data-close-bag>Ver cuadros</a></div>`;
+  }).join("") + bagUpsell() : `<div class="bag-empty"><p>Aún no guardas cuadros.</p><p class="muted small">Toca “+” en cualquier cuadro para armar tu selección y pedir todo en un solo mensaje.</p><a href="/cuadros/" class="btn btn--line" data-close-bag>Ver cuadros</a></div>`;
   $("#bagWa").href = waLink(bagMessage());
   if ($("#bagEta")) $("#bagEta").textContent = `Envío gratis. Pide hoy y llega ${eta()} en Lima. Pagas al confirmar por WhatsApp (Yape, Plin, transferencia o tarjeta): nada en la web.`;
 }
@@ -676,6 +710,19 @@ function closeBag() {
 }
 function bindBag() {
   $("#openBag").addEventListener("click", openBag);
+  // Barra fija con el total y «Enviar pedido» mientras el botón grande no se ve (la selección se desplaza entera)
+  const panel = $("#bag .drawer__panel"), wa = $("#bagWa");
+  if (panel && wa && "IntersectionObserver" in window) {
+    const bar = document.createElement("button");
+    bar.type = "button"; bar.className = "bag-bar"; bar.hidden = true;
+    panel.appendChild(bar);
+    const pintar = () => { bar.innerHTML = `<span>Total <b>${esc($("#bagTotal").textContent)}</b></span><span>Enviar pedido →</span>`; };
+    let visto = true;
+    const ver = () => { bar.hidden = visto || $("#bagFoot").hidden; if (!bar.hidden) pintar(); };
+    new IntersectionObserver(([e]) => { visto = e.isIntersecting; ver(); }, { root: panel }).observe(wa);
+    new MutationObserver(ver).observe($("#bagTotal"), { childList: true, characterData: true, subtree: true });
+    bar.addEventListener("click", () => wa.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "end" }));
+  }
   drawer.addEventListener("click", e => {
     const q = e.target.closest("[data-q]");
     if (q && +q.dataset.d > 0 && bag[+q.dataset.q].qty >= MAX_QTY) { toast(`Para más de ${MAX_QTY} cuadros iguales, escríbenos por WhatsApp`); return; }
@@ -741,46 +788,207 @@ function syncAddButtons() {
   if (S.x) refreshAddBtn();
 }
 
-/* ---------- ayúdame a elegir ---------- */
-const QUIZ = [
-  { t: "¿Para qué pared es?", k: "room", o: [["sala", "Sala", "Sobre el sofá o el aparador"], ["dormitorio", "Dormitorio", "Sobre la cama o la cómoda"], ["oficina", "Oficina", "Despacho, consultorio o escritorio"], ["comedor", "Comedor", "Junto a la mesa"]] },
-  { t: "¿Qué quieres que diga?", k: "style", o: [["poder", "Fuerza", "Animales, ambición y disciplina"], ["fe", "Fe", "Arte sacro y bendiciones"], ["calma", "Calma", "Abstractos y botánicos"], ["lugares", "Lugares", "Perú, el mar, el cielo"], ["oficio", "Mi profesión", "Abogados, salud, arquitectura"], ["pers", "Algo solo mío", "Con nombre, fecha o ciudad"]] },
-  { t: "¿Una pieza o un conjunto?", k: "fmt", o: [["uno", "Una pieza", `${soles(P.pieza)} · 30 × 37 cm`], ["set", "Tríptico", `${soles(P.triptico)} · ≈ 98 cm de ancho`], ["any", "Me da igual", "Muéstrame lo mejor"]] },
-];
-const STYLE = { poder: x => x.c === "poder", fe: x => x.c === "fe" || x.c === "papa", calma: x => x.c === "abstracto" || x.c === "botanico", lugares: x => x.c === "lugares" || x.c === "cosmos", oficio: x => x.c === "oficio", pers: x => !!x.p };
-const STYLE_COL = { poder: "poder", fe: "fe", calma: "abstracto", lugares: "lugares", oficio: "oficio", pers: "personalizados" };
-let QA = {};
+/* ---------- ayúdame a elegir ----------
+   Un asesor, no un filtro: según dónde va y cuánto mide lo de abajo, arma la combinación
+   (cuántos cuadros, cuáles), la muestra a escala en una pared y dice a qué altura colgarla. */
+const QZ = {
+  para: { t: "¿Es para ti o para regalar?", h: "Unas pocas preguntas y te digo cuál elegir. Si es para tu pared, también cuántos poner y a qué altura colgarlos.",
+    o: [["mi", "Para mí", "Ya sabes dónde va: tu casa o tu oficina"], ["regalo", "Para regalar", "Solo sabes para quién es: te ayudo con eso"]] },
+  room: { t: "¿Dónde va el cuadro?",
+    o: [["sala", "Sala", "Sobre el sofá o el aparador"], ["dormitorio", "Dormitorio", "Sobre la cama o la cómoda"], ["comedor", "Comedor", "Junto a la mesa"], ["entrada", "Entrada o pasillo", "Lo primero que se ve al llegar"], ["oficina", "Oficina o consultorio", "Detrás del escritorio o en la sala de espera"]] },
+  oficio: { t: "¿A qué te dedicas?", h: "Así elijo algo que hable de tu trabajo sin ser obvio.",
+    o: [["derecho", "Derecho", "Estudio de abogados, notaría"], ["salud", "Salud", "Consultorio, clínica, psicología"], ["arquitectura", "Arquitectura o ingeniería", "Estudio, obra, oficina técnica"], ["finanzas", "Finanzas o ventas", "Contabilidad, banca, comercial"], ["lider", "Dirijo un negocio", "Gerencia o emprendimiento"], ["otro", "Otro", "Algo sobrio que vaya con todo"]] },
+  quien: { t: "¿Para quién es el regalo?",
+    o: [["pareja", "Mi pareja", "Aniversario, boda, San Valentín"], ["familia", "Una familia o casa nueva", "Mudanza o estreno de hogar"], ["fe", "Alguien de fe", "Mamá, abuela, padrinos"], ["profesional", "Un profesional", "Graduación, consultorio u oficina nueva"], ["lider", "Un jefe o emprendedor", "Ascenso, negocio nuevo"], ["lejos", "Alguien que extraña el Perú", "Vive lejos o se va de viaje"]] },
+  style: { t: "¿Qué quieres sentir al verlo?",
+    o: [["fe", "Fe", "Jesús, la Virgen, bendiciones"], ["poder", "Fuerza", "Animales y frases en blanco y negro"], ["calma", "Calma", "Abstractos suaves y plantas"], ["lugares", "Perú y naturaleza", "Machu Picchu, el mar, las dunas"], ["cosmos", "Energía", "Geometría sagrada, luna y estrellas"], ["todo", "No sé todavía", "Muéstrame lo que más se pide"]] },
+  ancho: { t: "¿Qué hay debajo de esa pared?", h: "Con eso sé cuántos cuadros poner para que no se vea vacío ni recargado. No necesitas medir.",
+    o: [["3", "Un sofá o una cama grande", "O una mesa de comedor (más de 1,5 m)"], ["2", "Una cómoda o un aparador", "O una cama de 1½ plaza (1 a 1,5 m)"], ["1", "Algo chico o nada", "Mesa de noche, escritorio, pasillo (menos de 1 m)"], ["?", "Todavía no sé", "Te recomiendo lo que queda bien casi siempre"]] },
+};
+// Dos caminos: si es para ti sabes dónde va (y de ahí sale cuántos y cuáles); si es regalo solo sabes para quién
+const QFLOW = { casa: ["para", "room", "ancho", "style"], oficina: ["para", "room", "oficio", "ancho"], regalo: ["para", "quien"] };
+const esS = (...ss) => x => ss.includes(x.s);
+const QPOOL = {
+  style: { fe: x => x.c === "fe" || x.c === "papa", poder: x => x.c === "poder", calma: x => x.c === "abstracto" || x.c === "botanico", lugares: x => x.c === "lugares", cosmos: x => x.c === "cosmos", todo: () => true },
+  oficio: { derecho: x => x.u === "derecho", salud: x => x.u === "salud", arquitectura: x => x.u === "arquitectura", finanzas: x => x.u === "finanzas", lider: x => x.c === "poder",
+    otro: x => (x.c === "abstracto" && x.u !== "color") || x.c === "lugares" || (x.c === "poder" && x.u === "simbolos") },
+  quien: { pareja: x => esS("nuestra-fecha", "tu-cielo", "tu-ciudad")(x) || x.u === "luna-cielo" || x.u === "linea",
+    familia: x => esS("familia-apellido", "bendice-este-hogar", "tu-ciudad", "machu-picchu-niebla")(x) || x.u === "hogar" || x.c === "botanico",
+    fe: x => x.c === "fe" || x.c === "papa", profesional: x => x.c === "oficio", lider: x => x.c === "poder", lejos: x => x.c === "lugares" || x.s === "tu-ciudad" },
+};
+// Para completar una pared de oficina cuando el tema tiene pocos cuadros: símbolos, frases y abstractos sobrios
+const QCOMP = x => (x.c === "poder" && (x.u === "simbolos" || x.u === "frases")) || (x.c === "abstracto" && x.u === "minimal");
+const QROOM = {
+  sala: { pared: "sala", bajo: "el sofá", alto: "Deja 20 a 25 cm entre el respaldo del sofá y el borde de abajo de los cuadros." },
+  dormitorio: { pared: "dormitorio", bajo: "la cama", alto: "Deja 25 a 30 cm sobre la cabecera, centrados con la cama (no con la pared)." },
+  comedor: { pared: "sala", bajo: "la mesa", alto: "El centro a unos 1,40 m del piso: así se disfrutan sentado a la mesa." },
+  entrada: { pared: "sala", bajo: "el pasillo", alto: "El centro a 1,50 m del piso, a la altura de los ojos." },
+  oficina: { pared: "oficina", bajo: "el escritorio", alto: "Detrás de tu silla, con el centro a unos 1,50 m del piso: así salen también en tus videollamadas." },
+};
+const QREGALO = {
+  pareja: { t: "Un regalo para tu pareja", pared: "dormitorio", col: PERS, picks: [
+    ["tu-cielo", "Las estrellas exactas de la noche que se conocieron o se casaron. Es el que más se regala por aniversario."],
+    ["nuestra-fecha", "Sus nombres, la fecha y el lugar: sencillo, elegante y para siempre."],
+    ["tu-ciudad", "El mapa de la ciudad donde empezó todo, con la frase que quieras."]] },
+  familia: { t: "Un regalo para su casa nueva", pared: "sala", col: PERS, picks: [
+    ["familia-apellido", "Su apellido grande y en paz, con el año en que empezaron: se queda para siempre en la entrada."],
+    ["bendice-este-hogar", "Una bendición con el apellido de la familia, si son de fe."],
+    ["tu-ciudad", "El mapa del barrio de su casa nueva."]] },
+  fe: { t: "Un regalo para alguien de fe", pared: "sala", col: colDe("fe"), picks: [
+    ["senor-de-los-milagros", "La devoción de octubre, todo el año: no falla con mamás y abuelas."],
+    ["sagrado-corazon", "Un clásico de las casas peruanas, en versión limpia y actual."],
+    ["ultima-cena", "Si es para su comedor: la mesa de Leonardo, en claroscuro."]] },
+  profesional: { t: "Un regalo para su oficina", pared: "oficina", col: colDe("oficio"), picks: [] },
+  lider: { t: "Un regalo para un jefe o emprendedor", pared: "oficina", col: colDe("poder"), picks: [
+    ["triptico-fuerza-vision-lealtad", "León, águila y lobo: el regalo grande que más se pide para oficinas, los 3 por " + soles(P.triptico) + "."],
+    ["leon-fuerza", "Si prefieres uno solo: el que no necesita rugir."],
+    ["disciplina-ejecucion-foco", "Las tres palabras para la pared del despacho."]] },
+  lejos: { t: "Un regalo para quien extraña el Perú", pared: "sala", col: colDe("lugares"), picks: [
+    ["tu-ciudad", "Su ciudad o su barrio, con el texto que quieras: el que más emociona a quien vive lejos."],
+    ["machu-picchu-niebla", "Lo nuestro, en blanco y negro: va con cualquier casa."],
+    ["condor-de-los-andes", "Vuela alto sobre lo nuestro."]] },
+};
+let QA = {}, QH = [], QS = null;
 const quiz = $("#quiz");
-function openQuiz() { QA = {}; quizStep(0); quiz.showModal(); abrirCapa("quiz"); T("ayuda_inicio", { lista: LISTA }); }
-function quizStep(i) {
-  $("#qRes").hidden = true; $("#qOpts").hidden = false;
-  const q = QUIZ[i];
-  $("#qStep").textContent = `Paso ${i + 1} de ${QUIZ.length}`;
+const qPasos = () => QA.para === "regalo" ? (QA.quien === "profesional" ? [...QFLOW.regalo, "oficio"] : QFLOW.regalo) : QA.room === "oficina" ? QFLOW.oficina : QFLOW.casa;
+function openQuiz() { QA = {}; QH = []; quizStep("para"); quiz.showModal(); abrirCapa("quiz"); T("ayuda_inicio", { lista: LISTA }); }
+function quizStep(k) {
+  $("#qRes").hidden = true; $("#qOpts").hidden = false; quiz.classList.remove("is-res");
+  const q = QZ[k], i = QH.length;
+  $("#qStep").textContent = !QA.para ? "Te ayudo a elegir" : k === "quien" ? "Paso 2" : `Paso ${i + 1} de ${qPasos().length}`;
   $("#qTitle").textContent = q.t;
-  $("#qOpts").innerHTML = q.o.map(([v, n, d]) => `<button class="quiz__opt" data-v="${v}"><strong>${n}</strong><span>${d}</span></button>`).join("") +
-    (i ? `<button class="link-btn small quiz__back" data-back="${i - 1}">← Volver</button>` : "");
+  $("#qOpts").innerHTML = (q.h ? `<p class="quiz__hint">${q.h}</p>` : "") +
+    q.o.map(([v, n, d]) => `<button class="quiz__opt${QA[k] === v ? " is-on" : ""}" data-v="${v}"><strong>${n}</strong><span>${d}</span></button>`).join("") +
+    (i ? `<button class="link-btn small quiz__back" data-back>← Volver</button>` : "");
   $("#qOpts").onclick = e => {
-    const back = e.target.closest("[data-back]"); if (back) return quizStep(+back.dataset.back);
+    if (e.target.closest("[data-back]")) return quizStep(QH.pop());
     const b = e.target.closest("[data-v]"); if (!b) return;
-    QA[q.k] = b.dataset.v; i + 1 < QUIZ.length ? quizStep(i + 1) : quizResult();
+    QA[k] = b.dataset.v; QH.push(k);
+    const sig = qPasos()[QH.length];
+    sig ? quizStep(sig) : quizResult();
   };
-  setTimeout(() => $("#qOpts .quiz__opt").focus(), 30);
+  setTimeout(() => ($("#qOpts .quiz__opt.is-on") || $("#qOpts .quiz__opt")).focus(), 30);
+}
+const qRoom = () => QA.room;
+const qScore = x => (qRoom() && x.a.includes(qRoom()) ? 4 : 0) + (x.t ? 3 : 0) + (NUEVO_TAG.has(x.s) ? 1 : 0) - (x.c === "papa" ? 2 : 0) - x.idx / 1000;
+const qPool = () => QA.room === "oficina" || QA.quien === "profesional" ? QPOOL.oficio[QA.oficio] : QA.para === "regalo" ? QPOOL.quien[QA.quien] : QPOOL.style[QA.style];
+const qTxt = (k, v) => ((QZ[k].o.find(o => o[0] === v) || [])[1] || "").toLowerCase();
+// Elige n cuadros que se lean como un conjunto: del mismo subtema si se puede, si no del mismo tema
+function armar(pool, n) {
+  const ok = x => x.i && !x.q && !x.p && piezas(x) === 1 && (n === 1 || x.o === "vertical");
+  const ord = l => l.sort((a, b) => qScore(b) - qScore(a));
+  const cand = ord(DATA.filter(x => ok(x) && pool(x)));
+  // Si alcanzan, el conjunto sale solo de cuadros pensados para ese ambiente (nada de leones en el comedor)
+  const enRoom = cand.filter(x => x.a.includes(qRoom()));
+  const base = enRoom.length >= n ? enRoom : cand;
+  const grupos = {}; base.forEach(x => (grupos[x.c + "/" + x.u] ||= []).push(x));
+  const suma = g => g.slice(0, n).reduce((a, x) => a + qScore(x), 0) + (g.length >= n ? 100 : 0);
+  const mejor = Object.values(grupos).sort((a, b) => suma(b) - suma(a))[0] || [];
+  const top = mejor[0];
+  const alt = [...new Set([...mejor, ...base.filter(x => top && x.c === top.c), ...base, ...cand, ...ord(DATA.filter(x => ok(x) && QCOMP(x)))])];
+  return { set: alt.slice(0, n), alt };
 }
 function quizResult() {
-  const score = x => (x.a.includes(QA.room) ? 4 : 0) + (STYLE[QA.style](x) ? 8 : 0) +
-    (QA.fmt === "set" ? (piezas(x) > 1 ? 6 : 0) : QA.fmt === "uno" ? (piezas(x) === 1 ? 2 : -4) : 0) + (x.t ? 2 : 0) + (x.i ? 3 : -10) + (x.q ? -3 : 0);
-  let res = DATA.filter(x => STYLE[QA.style](x)).sort((a, b) => score(b) - score(a) || a.idx - b.idx).slice(0, 6);
-  if (QA.fmt === "set" && !res.some(x => piezas(x) > 1)) res = [...DATA.filter(x => piezas(x) > 1 && x.i && x.a.includes(QA.room)).sort((a, b) => rank(a) - rank(b)).slice(0, 2), ...res].slice(0, 6);
-  T("ayuda_resultado", { ambiente: QA.room, estilo: QA.style, formato: QA.fmt });
-  $("#qStep").textContent = "Tu recomendación";
-  $("#qTitle").textContent = "Estos van con tu pared";
+  quiz.classList.add("is-res");
   $("#qOpts").hidden = true;
   const r = $("#qRes"); r.hidden = false;
-  const col = STYLE_COL[QA.style];
-  const colObj = colDe(col) || VIRTUALES.find(v => v.id === col);
-  r.innerHTML = `<div class="cards">${res.map(x => card(x, { mini: true, add: true })).join("")}</div>
-    <div class="quiz__actions"><a class="btn btn--light" href="/${colObj.url}/">Ver todos los de este estilo</a><button class="btn btn--line" id="qAgain">Empezar de nuevo</button></div>`;
-  $("#qAgain").onclick = () => quizStep(0);
+  T("ayuda_resultado", { para: QA.para, ambiente: qRoom() || "", estilo: QA.style || QA.oficio || QA.quien, ancho: QA.ancho || "" });
+  if (QA.para === "regalo") return regaloResult(r);
+  const n = QA.ancho === "?" ? (QA.room === "entrada" ? 1 : 3) : +QA.ancho;
+  QS = { n, ...armar(qPool(), n) };
+  if (!QS.set.length) QS = { n: 1, ...armar(() => true, 1) };
+  $("#qStep").textContent = "Mi recomendación";
+  $("#qTitle").textContent = ["", "Un cuadro protagonista", "Dos cuadros, lado a lado", "Tres cuadros en fila"][QS.set.length] + " sobre " + QROOM[qRoom()].bajo;
+  renderPropuesta();
+  T("view_item_list", { item_list_id: "ayuda", items: QS.set.map(x => item(x)) });
+}
+function renderPropuesta() {
+  const r = $("#qRes"), { set, n } = QS, k = set.length, rm = QROOM[qRoom()], w = PAREDES[rm.pared];
+  const ancho = k * 30 + (k - 1) * 6, total = k === 1 ? P.pieza : packPrecio(k), suelto = k * P.pieza;
+  const porque = {
+    "1": "En un espacio chico, uno solo de 30 × 37 cm llena sin recargar.",
+    "2": "Sobre una cómoda o un aparador, dos juntos (unos 66 cm) quedan en la proporción justa.",
+    "3": "Sobre un sofá o una cama grande, un cuadro solo se ve perdido. Tres en fila suman ≈ 1 m: la medida que se ve bien sobre ese mueble.",
+    "?": `Como no sabemos la medida, te propongo ${k === 1 ? "uno solo, que va en cualquier pared" : "tres en fila (≈ 1,02 m), lo que mejor queda sobre un sofá, una cama o una mesa"}. Si nos mandas una foto, te confirmamos.`,
+  }[QA.ancho];
+  const sub = k > 1 && set.every(x => x.u === set[0].u) ? subNombre(set[0]) : "";
+  const tips = [porque, rm.alto,
+    k > 1 && `Sepáralos 5 a 6 cm entre sí y alinea el centro de la fila con el centro de ${rm.bajo}.`.replace("de el ", "del "),
+    sub && `Los ${k} son de «${sub}»: se leen como un solo conjunto. ¿Uno no te convence? Tócale «Cambiar».`].filter(Boolean);
+  const nombres = set.map(x => "• " + x.n).join("\n");
+  const msg = `Hola, usé «Ayúdame a elegir» en la web. Es para ${{ sala: "la sala", dormitorio: "el dormitorio", comedor: "el comedor", entrada: "la entrada", oficina: "mi oficina" }[QA.room]}` +
+    (QA.ancho && QA.ancho !== "?" ? ` y debajo hay ${qTxt("ancho", QA.ancho).replace(/^algo chico o nada$/, "algo chico")}` : "") + `.\nMe recomendó:\n${nombres}\n¿Me ayudan a confirmar? Les mando una foto de mi pared.`;
+  const otras = DATA.filter(x => !x.q && x.i && qPool()(x) && !set.includes(x)).sort((a, b) => qScore(b) - qScore(a) - (b.p ? 1 : 0) + (a.p ? 1 : 0)).slice(0, 6);
+  const col = colDe(set[0].c);
+  r.innerHTML = `<div class="quiz__prop">
+      <div class="scene quiz__scene" style="--cx:${w.cx};--cy:${w.cy};--cm:${w.cm};--gap:${w.gap}"><img class="scene__bg" src="/img/ambiente/${w.img}.webp" alt="La combinación a escala en una pared de ${w.nombre.toLowerCase()}"><div class="scene__art">${set.map(x => pf(x, { scene: true })).join("")}</div><span class="scene__measure">${k > 1 ? `${k} × 30 × 37 cm · ≈ ${(ancho / 100).toFixed(2).replace(".", ",")} m` : medida(set[0]).replace(" con marco", "")}</span></div>
+      <div class="quiz__side">
+        <ol class="qset">${set.map((x, i) => `<li><a class="qset__img" href="${purl(x)}">${pf(x, { thumb: true })}</a><span><a href="${purl(x)}"><b>${esc(x.n)}</b></a><small>${esc(x.f)}</small></span>${QS.alt.length > k ? `<button class="link-btn small" data-swap="${i}">Cambiar</button>` : ""}</li>`).join("")}</ol>
+        <p class="quiz__price"><b>${soles(total)}</b>${k > 1 ? ` los ${k}` : ""} con marco${total < suelto ? ` <s>${soles(suelto)}</s> · ahorras ${soles(suelto - total)}` : ""}<br><small>Envío gratis · llega ${eta()}</small></p>
+        <div class="quiz__actions"><button class="btn btn--light" id="qAddAll">${k > 1 ? `Agregar los ${k}` : "Agregar"} a mi selección</button></div>
+      </div>
+    </div>
+    <h3 class="label quiz__h">Cómo colgarlos</h3>
+    <ul class="quiz__tips">${tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+    <p class="small"><a class="u" href="/guias/a-que-altura-colgar-un-cuadro/">A qué altura colgar un cuadro</a> · <a class="u" href="/guias/como-colgar-un-cuadro-sin-taladro/">Cómo colgarlo sin taladro</a></p>
+    <div class="quiz__help"><p><b>¿Quieres estar seguro?</b> Mándanos una foto de tu pared por WhatsApp y te decimos qué va mejor.</p><a class="btn btn--line btn--sm" href="${waLink(msg)}" target="_blank" rel="noopener" data-qwa>Enviar foto por WhatsApp</a></div>
+    ${otras.length ? `<h3 class="label quiz__h">También van con tu pared</h3><div class="cards">${otras.map(x => card(x, { mini: true, add: true })).join("")}</div>` : ""}
+    <div class="quiz__actions">${col ? `<a class="btn btn--line" href="/${col.url}/">Ver todos los ${esc(col.nombre.toLowerCase())}</a>` : ""}<button class="btn btn--line" id="qAgain">Empezar de nuevo</button></div>`;
+  r.onclick = e => {
+    const sw = e.target.closest("[data-swap]");
+    if (sw) {
+      const i = +sw.dataset.swap, cur = QS.alt.indexOf(QS.set[i]);
+      const libres = QS.alt.filter(x => !QS.set.includes(x));
+      const nx = libres.find(x => QS.alt.indexOf(x) > cur) || libres[0];
+      if (nx) { QS.set[i] = nx; T("ayuda_cambiar", { item_id: nx.s }); renderPropuesta(); $$("#qRes [data-swap]")[i]?.focus(); }
+      return;
+    }
+    if (e.target.closest("#qAddAll")) {
+      QS.set.filter(x => !bag.some(b => b.s === x.s)).forEach(x => addToBag(x.s));
+      T("ayuda_agregar", { piezas: QS.set.length });
+      quiz.close(); openBag(); return;
+    }
+    if (e.target.closest("[data-qwa]")) T("contacto_whatsapp", { ubicacion: "ayuda" });
+    if (e.target.closest("#qAgain")) { QA = {}; QH = []; quizStep("para"); }
+  };
+}
+function regaloResult(r) {
+  const g = QREGALO[QA.quien], pool = qPool();
+  const vale = x => x && !x.q && (x.i || x.p);
+  let picks = g.picks.map(([s, why]) => [BY[s], why]).filter(([x]) => vale(x));
+  const extra = DATA.filter(x => vale(x) && pool(x) && !picks.some(([y]) => y === x)).sort((a, b) => qScore(b) - qScore(a));
+  picks = [...picks, ...extra.map(x => [x, x.f])].slice(0, 3);
+  const [[x0, why0], ...otros] = picks, w = PAREDES[g.pared];
+  $("#qStep").textContent = "Mi recomendación";
+  $("#qTitle").textContent = g.t;
+  const accion = x => x.p ? `<a class="btn btn--light" href="${purl(x)}">Personalizarlo</a>` : `<button class="btn btn--light" data-add-one="${x.s}">Agregar a mi selección</button>`;
+  const tips = [
+    x0.p ? "Escribes los nombres, la fecha o la frase y ves cómo queda al instante, antes de pedirlo." : "Va con marco negro y listo para colgar en su pared.",
+    "Si no conoces su pared, uno solo de 30 × 37 cm va en cualquier lado.",
+    `Llega ${eta()} con envío gratis a todo el Perú. Al pedir, marca «Es para regalo».`];
+  const msg = `Hola, quiero regalar un cuadro a ${qTxt("quien", QA.quien)}${QA.oficio ? ` (${qTxt("oficio", QA.oficio)})` : ""}. Estaba viendo «${x0.n}». ¿Qué me recomiendan?`;
+  r.innerHTML = `<div class="quiz__prop">
+      <div class="scene quiz__scene" style="--cx:${w.cx};--cy:${w.cy};--cm:${w.cm};--gap:${w.gap}"><img class="scene__bg" src="/img/ambiente/${w.img}.webp" alt="${esc(x0.n)} a escala en una pared de ${w.nombre.toLowerCase()}"><div class="scene__art">${pf(x0, { scene: true })}</div><span class="scene__measure">${medida(x0).replace(" con marco", "")}</span></div>
+      <div class="quiz__side">
+        <p class="label">El que te recomiendo</p>
+        <h3 class="quiz__pick"><a href="${purl(x0)}">${esc(x0.n)}</a></h3>
+        <p class="quiz__why">${esc(why0)}</p>
+        <p class="quiz__price"><b>${precioTxt(x0)}</b> con marco${x0.p ? " y personalizado" : ""}<br><small>Envío gratis · llega ${eta()}</small></p>
+        <div class="quiz__actions">${accion(x0)}</div>
+      </div>
+    </div>
+    ${otros.length ? `<h3 class="label quiz__h">Otras ideas</h3><ol class="qset">${otros.map(([x, why]) => `<li><a class="qset__img" href="${purl(x)}">${pf(x, { thumb: true })}</a><span><a href="${purl(x)}"><b>${esc(x.n)}</b></a><small>${esc(why)}</small></span><span class="qset__p">${precioTxt(x)}</span></li>`).join("")}</ol>` : ""}
+    <h3 class="label quiz__h">Para que sea un buen regalo</h3>
+    <ul class="quiz__tips">${tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+    <div class="quiz__help"><p><b>¿No te decides?</b> Cuéntanos a quién se lo regalas y te recomendamos uno.</p><a class="btn btn--line btn--sm" href="${waLink(msg)}" target="_blank" rel="noopener" data-qwa>Pedir consejo por WhatsApp</a></div>
+    <div class="quiz__actions">${g.col && g.col.url ? `<a class="btn btn--line" href="/${g.col.url}/">Ver más ideas</a>` : ""}<button class="btn btn--line" id="qAgain">Empezar de nuevo</button></div>`;
+  r.onclick = e => {
+    const one = e.target.closest("[data-add-one]");
+    if (one) { if (!bag.some(b => b.s === one.dataset.addOne)) addToBag(one.dataset.addOne); T("ayuda_agregar", { piezas: piezas(BY[one.dataset.addOne]) }); quiz.close(); openBag(); return; }
+    if (e.target.closest("[data-qwa]")) T("contacto_whatsapp", { ubicacion: "ayuda" });
+    if (e.target.closest("#qAgain")) { QA = {}; QH = []; quizStep("para"); }
+  };
+  T("view_item_list", { item_list_id: "ayuda", items: picks.map(([x]) => item(x)) });
 }
 
 /* ---------- búsqueda rápida ---------- */
@@ -795,18 +1003,19 @@ function renderSearch(q) {
   }
   list = list.slice(0, 8);
   // Enter abre el cuadro si su nombre coincide con lo buscado (p. ej. «machu»); si no, el primer tema.
-  sdlg.dataset.top = q.trim() && list[0] && relevancia(list[0], q) > 0 ? "cuadro" : "";
+  sdlg.dataset.top = q.trim() && list[0] && relevancia(list[0], q) >= 3 ? "cuadro" : "";
   const head = !q.trim() ? `<p class="search__hint">${store.get("cf_vistos", []).length ? "Vistos recientemente" : "Los más pedidos"}</p>` : "";
   // Temas y subtemas que coinciden (p. ej. «médico» → Profesionales · Salud)
   const temas = [];
   if (q.trim()) {
+    [...ET.para, ...ET.regalos].forEach(t => { if (matches({ _q: norm(t.n + " " + t.h1 + " " + t.kw) }, q)) temas.push({ url: t.url, t: t.h1, k: DATA.filter(x => (x.pa || []).includes(t.id) || (x.oc || []).includes(t.id)).length }); });
     COLECCIONES.forEach(c => (c.subs || []).forEach(([id, n]) => { if (matches({ _q: norm(n + " " + ((c.subClaves || {})[id] || "")) }, q)) temas.push({ url: `/${c.url}/?sub=${id}#catalogo`, t: `${c.nombre} · ${n}`, k: DATA.filter(x => x.c === c.id && x.u === id).length }); }));
     [...COLECCIONES, ...VIRTUALES, ...AMBS].forEach(c => { if (matches({ _q: norm([c.nombre, c.h1, c.claves].join(" ")) }, q)) temas.push({ url: `/${c.url}/`, t: c.h1Corto || c.h1 || c.nombre, k: 0 }); });
   }
   const cols = temas.filter((c, i) => temas.findIndex(o => o.url.split("?")[0] === c.url.split("?")[0]) === i || c.url.includes("?")).slice(0, 3);
   // Si el nombre de un cuadro coincide (p. ej. «león»), esos cuadros van antes que los temas
   const itemHtml = x => `<a class="s-item" role="listitem" href="${purl(x)}">${pf(x, { thumb: true })}<span><b>${esc(x.n)}</b><small>${esc(colDe(x.c).nombre)} · ${esc(x.f)}</small></span><em>${precioTxt(x)}</em></a>`;
-  const primeros = q.trim() ? list.filter(x => relevancia(x, q) > 0).slice(0, 3) : [];
+  const primeros = q.trim() ? list.filter(x => relevancia(x, q) >= 3).slice(0, 3) : [];
   list = list.filter(x => !primeros.includes(x));
   $("#sRes").innerHTML = head + primeros.map(itemHtml).join("") + cols.map(c => `<a class="s-item s-item--col" role="listitem" href="${c.url}"><span class="s-ico">→</span><span><b>${esc(c.t)}</b><small>${c.k ? c.k + " cuadros" : "Ver todos"}</small></span><em></em></a>`).join("") +
     (list.length || primeros.length ? list.map(itemHtml).join("")
@@ -921,4 +1130,6 @@ bindCatalog();
 bindProduct();
 bindBag();
 reveal();
+// Sin internet, la web sigue mostrando lo que ya se vio (sw.js)
+if ("serviceWorker" in navigator && isSecureContext) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 })();

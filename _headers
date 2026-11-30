@@ -1,5 +1,6 @@
 /*
   X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: SAMEORIGIN
@@ -17,6 +18,8 @@
   Cache-Control: public, max-age=31536000, immutable
 /data.js
   Cache-Control: public, max-age=30, stale-while-revalidate=600
+/sw.js
+  Cache-Control: no-cache
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
 /3d/*

@@ -71,7 +71,7 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
   /* 2. Tarjeta → página del cuadro, Atrás conserva el catálogo */
   for (const [name, vp] of [["escritorio", { width: 1366, height: 860 }], ["celular", { width: 390, height: 844 }]]) {
     const q = await newPage(b, vp);
-    await q.goto(BASE + "/?c=poder", { waitUntil: "networkidle" });
+    await q.goto(BASE + "/cuadros/?c=poder", { waitUntil: "networkidle" });
     await q.locator('#grid .card[data-s="gorila-respeto"]').scrollIntoViewIfNeeded();
     const y0 = await q.evaluate(() => scrollY);
     await Promise.all([q.waitForURL("**/cuadro/gorila-respeto/"), q.click('#grid .card[data-s="gorila-respeto"] .card__open')]); await q.waitForLoadState("networkidle");
@@ -100,6 +100,7 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     ok("Primer Tab: enlace «Saltar al contenido»", (await q.evaluate(() => document.activeElement.className)) === "skip");
     await q.keyboard.press("Enter");
     ok("«Saltar al contenido» lleva al contenido", (await q.evaluate(() => location.hash)) === "#main");
+    await q.goto(BASE + "/cuadros/", { waitUntil: "networkidle" });
     await q.focus('#grid .card[data-s="tigre-en-el-agua"] .card__open');
     await Promise.all([q.waitForURL("**/cuadro/tigre-en-el-agua/"), q.keyboard.press("Enter")]);
     ok("Enter en un cuadro abre su página", q.url().endsWith("/cuadro/tigre-en-el-agua/"));
@@ -108,7 +109,7 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     ok("Tecla / abre la búsqueda", await q.evaluate(() => document.querySelector("#search").open));
     await q.keyboard.type("machu"); await q.waitForTimeout(150); await q.keyboard.press("Enter"); await q.waitForTimeout(400);
     ok("Buscar «machu» + Enter abre Machu Picchu", q.url().includes("/cuadro/machu-picchu"), q.url());
-    await q.goto(BASE + "/", { waitUntil: "networkidle" });
+    await q.goto(BASE + "/cuadros/", { waitUntil: "networkidle" });
     await q.focus('#colFilters [data-col="fe"]'); await q.keyboard.press("ArrowRight");
     ok("Flechas recorren las pestañas de colección", (await q.evaluate(() => document.activeElement.dataset.col)) === "abstracto");
     await q.close();
@@ -117,11 +118,11 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
   /* 4. Filtros, búsqueda y URLs con parámetros */
   {
     const q = await newPage(b);
-    await q.goto(BASE + "/?q=leon", { waitUntil: "networkidle" });
+    await q.goto(BASE + "/cuadros/?q=leon", { waitUntil: "networkidle" });
     const n = await q.$$eval("#grid .card", c => c.length);
     ok("?q=leon filtra el catálogo (búsqueda sin tildes)", n > 0 && n < 84, `${n} resultados`);
-    await q.goto(BASE + "/?c=fe&amb=dormitorio", { waitUntil: "networkidle" });
-    ok("?c=fe&amb=dormitorio aplica ambos filtros", /de \d+ cuadros/.test(await q.textContent("#count")) && (await q.getAttribute('#roomFilters [data-room="dormitorio"]', "aria-pressed")) === "true");
+    await q.goto(BASE + "/cuadros/?c=fe&amb=dormitorio", { waitUntil: "networkidle" });
+    ok("?c=fe&amb=dormitorio aplica ambos filtros", /de \d+ cuadros/.test(await q.textContent("#count")) && (await q.textContent("#filtersSum")).includes("Dormitorio"));
     await q.click('#colFilters [data-col="poder"]');
     ok("Elegir Poder muestra subcolecciones", (await q.$$eval("#subFilters .chip", c => c.length)) === 4);
     ok("La URL guarda el filtro (se puede compartir)", q.url().includes("c=poder"));
@@ -132,16 +133,20 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     await q.goto(BASE + "/cuadros-religiosos/", { waitUntil: "networkidle" });
     ok("Página de colección llega filtrada", (await q.$eval('#colFilters [data-col="fe"]', e => e.getAttribute("aria-selected"))) === "true" && /16 de \d+/.test(await q.textContent("#count")));
     await q.goto(BASE + "/cuadros-para-sala/", { waitUntil: "networkidle" });
-    ok("Página de ambiente llega filtrada", (await q.getAttribute('#roomFilters [data-room="sala"]', "aria-pressed")) === "true");
+    ok("Página de ambiente llega filtrada (sin filtro visible)", (await q.textContent("#filtersSum")).includes("Sala") && /^\d+ de \d+ cuadros$/.test(await q.textContent("#count")));
     await q.click('#colFilters [data-col="fe"]');
-    ok("Sala + Religiosos: el conteo coincide con el chip", (await q.textContent("#count")).startsWith((await q.textContent('#roomFilters [data-room="sala"] small')) + " de"));
+    ok("Sala + Religiosos: el conteo coincide con el chip", (await q.textContent("#count")).startsWith((await q.textContent('#colFilters [data-col="fe"] small')) + " de"));
     ok("«Quitar filtros» aparece y vuelve a la sala", await q.isVisible("#resetFilters") && (await q.click("#resetFilters"), (await q.getAttribute('#colFilters [data-col=""]', "aria-selected")) === "true"));
-    await q.goto(BASE + "/", { waitUntil: "networkidle" });
-    ok("Portada: 12 cuadros y «Ver más»", (await q.$$eval("#grid .card:not([hidden])", c => c.length)) === 12 && await q.isVisible("#more"));
-    await q.click("#more"); ok("«Ver más» agrega cuadros", (await q.$$eval("#grid .card", c => c.length)) > 12);
-    await q.goto(BASE + "/?q=abogados", { waitUntil: "networkidle" });
+    await q.goto(BASE + "/cuadros/", { waitUntil: "networkidle" });
+    ok("Todos los cuadros: 24 cuadros y «Ver más»", (await q.$$eval("#grid .card:not([hidden])", c => c.length)) === 24 && await q.isVisible("#more"));
+    await q.click("#more"); ok("«Ver más» agrega cuadros", (await q.$$eval("#grid .card:not([hidden])", c => c.length)) > 24);
+    await q.goto(BASE + "/#catalogo", { waitUntil: "networkidle" });
+    ok("El enlace viejo /#catalogo lleva a /cuadros/", new URL(q.url()).pathname === "/cuadros/");
+    await q.goto(BASE + "/?q=leon", { waitUntil: "networkidle" });
+    ok("La búsqueda vieja /?q=leon llega filtrada a /cuadros/", q.url().includes("/cuadros/?q=leon") && (await q.inputValue("#q")) === "leon");
+    await q.goto(BASE + "/cuadros/?q=abogados", { waitUntil: "networkidle" });
     ok("Buscar «abogados» encuentra cuadros (palabras clave y plurales)", (await q.$$eval("#grid .card", c => c.length)) >= 2);
-    await q.goto(BASE + "/?q=submarino", { waitUntil: "networkidle" });
+    await q.goto(BASE + "/cuadros/?q=submarino", { waitUntil: "networkidle" });
     ok("Sin resultados sugiere temas", await q.isVisible("#empty .pills a"));
     await q.hover('.nav__dd[aria-controls="ddTem"]'); await q.waitForTimeout(300);
     ok("Menú «Por tema» se despliega", await q.isVisible('#ddTem a[href="/cuadros-religiosos/"]'));
@@ -152,7 +157,7 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
   /* 5. Selección / pedido por WhatsApp entre páginas */
   {
     const q = await newPage(b, { width: 390, height: 844 });
-    await q.goto(BASE + "/", { waitUntil: "networkidle" });
+    await q.goto(BASE + "/cuadros/", { waitUntil: "networkidle" });
     await q.evaluate(() => localStorage.clear()); await q.reload({ waitUntil: "networkidle" });
     await q.click('#grid [data-add="gorila-respeto"]');
     ok("«+» agrega a la selección y actualiza el contador", (await q.textContent("#bagCount")) === "1");
@@ -231,17 +236,24 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     ok("3D: listo para ver en la pared (realidad aumentada en la pared, tamaño fijo)", (await q.getAttribute("#mv", "ar-placement")) === "wall" && (await q.getAttribute("#mv", "ar-scale")) === "fixed");
     await q.click("#navToggle"); await q.waitForTimeout(450);
     ok("Menú móvil abre", (await q.getAttribute("#navToggle", "aria-expanded")) === "true" && await q.isVisible("#navLinks a"));
-    ok("Menú móvil muestra ambientes y temas", await q.isVisible('#ddAmb a[href="/cuadros-para-sala/"]') && await q.isVisible('#ddTem a[href="/cuadros-religiosos/"]'));
+    ok("Menú móvil muestra los temas", await q.isVisible('#ddTem a[href="/cuadros-religiosos/"]'));
     await q.keyboard.press("Escape");
     ok("Escape cierra el menú móvil", (await q.getAttribute("#navToggle", "aria-expanded")) === "false");
     await q.goto(BASE + "/", { waitUntil: "networkidle" });
     await q.locator(".hero__dots button").nth(2).dispatchEvent("click"); await q.waitForTimeout(300); // en el celular los puntos se ocultan; la lógica sigue
     ok("Portada: los puntos cambian la foto y el pie", (await q.$eval(".hero__slide.is-on", i => i.dataset.pie)) === (await q.textContent("#heroCapTxt")) && (await q.$$eval(".hero__slide", s => s.findIndex(x => x.classList.contains("is-on")))) === 2);
     await q.locator("[data-open-quiz]:visible").first().click();
-    await q.click('#qOpts [data-v="sala"]'); await q.click('#qOpts [data-back]');
-    ok("Guía: «Volver» regresa al paso anterior", (await q.textContent("#qStep")) === "Paso 1 de 3");
-    await q.click('#qOpts [data-v="sala"]'); await q.click('#qOpts [data-v="fe"]'); await q.click('#qOpts [data-v="set"]');
-    ok("Guía: entrega 6 recomendaciones", (await q.$$eval("#qRes .card", c => c.length)) === 6);
+    await q.click('#qOpts [data-v="mi"]'); await q.click('#qOpts [data-v="sala"]'); await q.click('#qOpts [data-back]');
+    ok("Guía: «Volver» regresa al paso anterior", (await q.textContent("#qStep")) === "Paso 2 de 4");
+    await q.click('#qOpts [data-v="sala"]'); await q.click('#qOpts [data-v="3"]'); await q.click('#qOpts [data-v="fe"]');
+    ok("Guía: arma 3 cuadros a escala en la pared", (await q.$$eval("#qRes .scene__art .pf", c => c.length)) === 3 && (await q.$$eval("#qRes .qset li", c => c.length)) === 3);
+    const antes = await q.$$eval("#qRes .qset b", b => b.map(x => x.textContent).join("|"));
+    await q.click('#qRes [data-swap="0"]');
+    ok("Guía: «Cambiar» reemplaza un cuadro", antes !== (await q.$$eval("#qRes .qset b", b => b.map(x => x.textContent).join("|"))));
+    ok("Guía: dice a qué altura colgarlos y sugiere más", (await q.textContent("#qRes .quiz__tips")).includes("sofá") && (await q.$$eval("#qRes .card", c => c.length)) > 0);
+    await q.click("#qAgain"); await q.click('#qOpts [data-v="regalo"]'); await q.click('#qOpts [data-v="pareja"]');
+    ok("Guía de regalo: recomienda uno con el porqué y dos ideas más", (await q.textContent("#qRes .quiz__pick")).length > 0 && (await q.$$eval("#qRes .qset li", c => c.length)) === 2);
+    await q.click("#qAgain"); await q.click('#qOpts [data-v="mi"]'); await q.click('#qOpts [data-v="sala"]'); await q.click('#qOpts [data-v="3"]'); await q.click('#qOpts [data-v="fe"]');
     await Promise.all([q.waitForURL("**/cuadro/**"), q.click("#qRes .card__open >> nth=0")]);
     ok("Guía: tocar una recomendación abre su página", q.url().includes("/cuadro/"));
     await q.goto(BASE + "/#cuadro/tigre-en-el-agua", { waitUntil: "networkidle" });
@@ -263,7 +275,7 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     ctx2.on("page", np => np.close().catch(() => {}));
     await q.goto(BASE + "/?medir=debug", { waitUntil: "networkidle" });
     await q.evaluate(() => { localStorage.removeItem("cf_bag"); });
-    await q.goto(BASE + "/?c=poder", { waitUntil: "networkidle" });
+    await q.goto(BASE + "/cuadros/?c=poder", { waitUntil: "networkidle" });
     await Promise.all([q.waitForURL("**/cuadro/gorila-respeto/"), q.click('#grid .card[data-s="gorila-respeto"] .card__open')]);
     await q.waitForLoadState("networkidle");
     await q.click("#tabPared"); await q.click("#pAdd"); await q.waitForTimeout(200);

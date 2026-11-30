@@ -14,6 +14,7 @@ Catálogo e imágenes tomados de cuadros.plantify.pe (mismos dueños), con marca
 | `tools/imagenes.py` | Genera miniaturas (`img/cuadros/t/`), imágenes para compartir (`img/og/`) e íconos |
 | `tools/marco3d.py` | Genera los marcos 3D a tamaño real (`3d/*.glb`) para la vista 3D y la realidad aumentada |
 | `tools/paredes.py` | Convierte fotos reales en paredes vacías calibradas a escala para «En tu pared» |
+| `tools/imprimir.py` | **Archivos para la imprenta**: JPG a la medida exacta (30×40 por defecto) a 300 dpi, ampliados con IA y con margen de seguridad. `python3 tools/imprimir.py leon-de-juda --zip` (guía en `.claude/skills/imprimir/`) |
 | `personaliza.js`, `tools/personalizados.js` | Diseños en vivo de los personalizados y sus imágenes de catálogo |
 | `medicion.js`, `docs/medicion.md` | Medición (GA4, Píxel de Meta, Clarity): embudo, código de pedido y guía para activarla |
 | `tools/pruebas.js` | Más de 90 pruebas de navegación, SEO, 3D, medición y accesibilidad con Playwright |
@@ -34,10 +35,17 @@ Con al menos una, la portada muestra la sección «Lo que dicen nuestros cliente
 
 **Pasar al dominio propio:** cambia `config.sitio` a `https://cuadrosfinos.pe` en `data/catalogo.json`, actualiza la redirección del `<head>` en `tools/build.py` y `admin/index.html`, ejecuta `build.py` y súbelo.
 
+## Páginas para atraer tráfico (`tools/build_mas.py`)
+`build.py` también genera, desde `data/crecimiento.json` y `mapas/`:
+- **88 páginas de mapas** (`/mapa/` y `/mapa/<lugar>/`) con su vista previa. Si agregas mapas en `mapas/`, genera las imágenes con `node tools/mapas-previa.js` (no necesita servidor).
+- **15 por profesión o rubro** (`/cuadros-para-abogados/`, `-dentistas/`, `-restaurantes/`…), **9 de regalos** (`/regalos/<ocasión>/`), **cruces ambiente × tema** (`/cuadros-para-sala/abstractos/`…), **6 guías** (`/guias/`, una con calculadora de tamaño) y **`/empresas/`** con cotizador (llega por WhatsApp y al panel como pedido `via: empresa`).
+- `/cuadro/tu-ciudad/?f0=Arequipa` abre el personalizado con el lugar ya escrito.
+
 ## Probar
 ```bash
 python3 -m http.server 8765 &
 node tools/pruebas.js
+node tools/escenarios3.js  # 100 más: Tu ciudad, filtros y búsqueda, ficha a fondo, teclado y lector, rendimiento, seguridad, feeds
 node tools/escenarios2.js  # 100 más: personas, textos, Google y redes, casos difíciles, celular real, navegadores, medición
 node tools/escenarios.js   # 134 escenarios de compra: fricción, velocidad 4G, precios, fotos, anuncios, accesibilidad
 ```

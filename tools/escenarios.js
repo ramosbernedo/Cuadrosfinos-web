@@ -183,17 +183,17 @@ async function llegadaFicha(r, slug, dev = PHONE) {
     const sug = await p.$$eval("#sRes a.s-item--sug", a => a.length);
     F(r, !k && !sug, `«${q}»: 0 cuadros y ninguna sugerencia → callejón sin salida`);
     if (!k && sug) r.ok.push(`«${q}»: sin coincidencia exacta, pero ofrece ${sug} cuadros más pedidos`);
-    if (k) { await p.keyboard.press("Enter"); await p.waitForTimeout(500); F(r, !/\/cuadro\/|cuadros-/.test(p.url()) && !(await p.$("#product[open]")), "Enter no lleva a ningún lado"); }
+    if (k) { await p.keyboard.press("Enter"); await p.waitForTimeout(500); F(r, !/\/cuadro\/|cuadros-|\/regalos\/|\/mapa\//.test(p.url()) && !(await p.$("#product[open]")), "Enter no lleva a ningún lado"); }
     await p.ctx.close();
   });
 
   // 61–66: Menú y navegación
-  await esc(n++, "Abre el menú (celular)", "llegar a «Para sala» en 2 toques", async r => {
+  await esc(n++, "Abre el menú (celular)", "llegar a una colección (Religiosos) en 2 toques", async r => {
     const p = await page(); await go(p, "/"); await p.click("#navToggle"); await p.waitForTimeout(300);
-    const l = p.locator('#nav a[href="/cuadros-para-sala/"]:visible'); const vis = await l.count();
+    const l = p.locator('#nav a[href="/cuadros-religiosos/"]:visible'); const vis = await l.count();
     if (!vis) { const b = p.locator(".nav__dd:visible").first(); if (await b.count()) { await b.click(); r.metricas.toques = 3; } }
-    await p.locator('#nav a[href="/cuadros-para-sala/"]').first().click(); await p.waitForLoadState();
-    F(r, !p.url().includes("para-sala"), "No llegó"); F(r, r.metricas.toques === 3, "Necesita 3 toques (submenú)");
+    await p.locator('#nav a[href="/cuadros-religiosos/"]').first().click(); await p.waitForLoadState();
+    F(r, !p.url().includes("religiosos"), "No llegó"); F(r, r.metricas.toques === 3, "Necesita 3 toques (submenú)");
     await p.ctx.close();
   });
   await esc(n++, "Abre el menú (celular)", "ver la selección/carrito desde el menú", async r => {
@@ -205,7 +205,7 @@ async function llegadaFicha(r, slug, dev = PHONE) {
   });
   await esc(n++, "Escritorio: menú «Por tema»", "abrir y elegir Religiosos", async r => {
     const p = await page(DESK); await go(p, "/");
-    await p.locator(".nav__dd").nth(1).click(); await p.locator('#nav a[href="/cuadros-religiosos/"]').first().click(); await p.waitForLoadState();
+    await p.locator('.nav__dd[aria-controls="ddTem"]').click(); await p.locator('#nav a[href="/cuadros-religiosos/"]').first().click(); await p.waitForLoadState();
     F(r, !p.url().includes("religiosos"), "No llegó"); await p.ctx.close();
   });
   await esc(n++, "Usuario con scroll largo", "volver arriba / al menú fácilmente", async r => {

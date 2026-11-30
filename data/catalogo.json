@@ -5,6 +5,7 @@
   "whatsapp": "51944136347",
   "whatsappPapa": "51944136347",
   "whatsappVisible": "944 136 347",
+  "correo": "cuadrosfinos.pe@gmail.com",
   "precio": {
    "pieza": 84,
    "triptico": 149,
@@ -740,7 +741,8 @@
    "n": "Horizonte",
    "f": "Para la pared larga de la sala.",
    "a": [
-    "sala"
+    "sala",
+    "comedor"
    ],
    "o": "horizontal",
    "i": 1
@@ -816,7 +818,7 @@
    "c": "lugares",
    "u": "ciudades",
    "n": "Tu ciudad · mapa",
-   "f": "42 ciudades o cualquier lugar.",
+   "f": "Más de 80 ciudades listas o cualquier lugar.",
    "a": [
     "sala",
     "oficina"
@@ -900,7 +902,8 @@
    "f": "Calidez para la pared blanca.",
    "a": [
     "sala",
-    "dormitorio"
+    "dormitorio",
+    "comedor"
    ],
    "o": "vertical",
    "i": 1,
@@ -929,7 +932,8 @@
    "a": [
     "sala",
     "oficina",
-    "entrada"
+    "entrada",
+    "comedor"
    ],
    "o": "vertical",
    "i": 1,
@@ -1182,7 +1186,8 @@
    "f": "Celebra lo que construiste.",
    "a": [
     "sala",
-    "oficina"
+    "oficina",
+    "comedor"
    ],
    "o": "vertical",
    "i": 1,
@@ -1196,7 +1201,8 @@
    "f": "Paz que echa raíces.",
    "a": [
     "sala",
-    "dormitorio"
+    "dormitorio",
+    "comedor"
    ],
    "o": "vertical",
    "i": 1,
@@ -1581,7 +1587,7 @@
   "sala": {
    "nombre": "Sala",
    "img": "pared-sala",
-   "ar": 1.0,
+   "ar": 1,
    "cx": 41.3,
    "cy": 34.98,
    "cm": 0.7022,
@@ -1590,7 +1596,7 @@
   "dormitorio": {
    "nombre": "Dormitorio",
    "img": "pared-dormitorio",
-   "ar": 1.0,
+   "ar": 1,
    "cx": 50.35,
    "cy": 30.25,
    "cm": 0.7633,
@@ -1599,7 +1605,7 @@
   "oficina": {
    "nombre": "Oficina",
    "img": "pared-oficina",
-   "ar": 1.0,
+   "ar": 1,
    "cx": 50.5,
    "cy": 17.32,
    "cm": 0.6367,
@@ -1608,7 +1614,7 @@
   "estudio": {
    "nombre": "Escritorio",
    "img": "pared-estudio",
-   "ar": 1.0,
+   "ar": 1,
    "cx": 48.75,
    "cy": 28.82,
    "cm": 0.7789,

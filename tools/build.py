@@ -187,14 +187,12 @@ PERS = next(v for v in VIRT if v["id"] == "personalizados")
 def nav_menu():
     """Menú: «Por ambiente» y «Por tema» se despliegan (en el celular se ven abiertos, en dos grupos)."""
     li = lambda u, n, k=None: f'<a href="{u}">{e(n)}{f"<small>{k}</small>" if k is not None else ""}</a>'
-    amb = "".join(li(f'/{a["url"]}/', a["nombre"], n_amb(a)) for a in AMB)
     tem = "".join(li(f'/{c["url"]}/', c["nombre"], n_col(c)) for c in COLS) + li(f'/{PERS["url"]}/', "Personalizados", len([x for x in PRODS if x.get("p")]))
     dd = lambda i, t, h, links, extra="": (f'<div class="nav__grp"><button class="nav__dd" aria-expanded="false" aria-controls="dd{i}">{t}</button>'
                                          f'<div class="nav__panel nav__panel--{i.lower()}" id="dd{i}"><p class="nav__ph">{h}</p><div class="nav__list">{links}</div>{extra}</div></div>')
-    return (f'<button class="nav__search" data-open-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Busca: león, Jesús, abogado…</button>'
-            + dd("Amb", "Por ambiente", "¿Dónde lo vas a colgar?", amb)
+    return (f'<button class="nav__search" data-open-search aria-label="Buscar cuadros"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Busca: león, Jesús, abogado…</button>'
             + dd("Tem", "Por tema", "¿Qué te gusta?", tem)
-            + '<a class="nav__top" href="/mas-pedidos/">Más pedidos</a><a class="nav__top" href="/nuevos/">Nuevos</a><a class="nav__top" href="/#catalogo">Todos los cuadros</a>'
+            + '<a class="nav__top" href="/mas-pedidos/">Más pedidos</a><a class="nav__top" href="/nuevos/">Nuevos</a><a class="nav__top" href="/cuadros/">Todos los cuadros</a>'
             + '<div class="nav__help"><a href="/#como">Cómo se pide</a><a href="/#faq">Preguntas</a></div>')
 
 
@@ -226,15 +224,17 @@ def footer():
         <p>Cuadros en blanco y negro con marco, hechos a pedido en Lima y enviados a todo el Perú.</p>
       </div>
       <nav aria-label="Colecciones"><h2 class="footer__h">Colecciones</h2>{cols}<a href="/cuadros-personalizados/">Personalizados</a><a href="/mas-pedidos/">Más pedidos</a><a href="/nuevos/">Nuevos</a></nav>
-      <nav aria-label="Ambientes"><h2 class="footer__h">Por ambiente</h2>{amb}</nav>
+      <nav aria-label="Ideas"><h2 class="footer__h">Ideas</h2>{amb}<a href="/mapa/">Mapas de tu ciudad</a><a href="/regalos/">Cuadros para regalar</a><a href="/cuadros-para-abogados/">Por profesión</a><a href="/guias/">Guías</a><a href="/guias/que-tamano-de-cuadro-elegir/">Calculadora de tamaño</a></nav>
       <div><h2 class="footer__h">Ayuda</h2>
         <a href="/#como">Cómo se pide y envíos</a>
         <a href="/#faq">Preguntas frecuentes</a>
-        <a href="#" data-wa="Hola, quiero cotizar cuadros para mi empresa u oficina.">Ventas corporativas</a>
+        <a href="/empresas/">Empresas y oficinas</a>
         <a href="#" data-wa="Hola, quiero hacer un pedido de cuadros.">WhatsApp {C['whatsappVisible']}</a>
+        <a href="mailto:{C['correo']}">{C['correo']}</a>
         <span>Lima, Perú · envío gratis a todo el país</span>
       </div>
     </div>
+    <div class="wrap footer__legal"><a class="footer__libro" href="/libro-de-reclamaciones/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6M8 11h6"/></svg>Libro de Reclamaciones</a><a href="/privacidad/">Política de privacidad</a></div>
     <div class="wrap footer__bottom"><span>© {datetime.date.today().year} {C['marca']}</span><span class="pay"><b>Visa</b><b>Mastercard</b><b>Yape</b><b>Plin</b></span></div>
   </footer>'''
 
@@ -382,7 +382,7 @@ def overlays(with_product_dialog=False):
   <dialog class="modal" id="product" aria-labelledby="pTitle">
     <button class="modal__close" data-close aria-label="Cerrar">×</button>
     {pd_markup()}
-    <div class="pd__related"><p class="kicker">Combinan con este</p><div class="cards cards--mini" id="pRelated"></div><a class="link-arrow" id="pPage" href="/">Ver la página del cuadro</a></div>
+    <div class="pd__related"><h2 class="kicker">Combinan con este</h2><div class="cards cards--mini" id="pRelated"></div><a class="link-arrow" id="pPage" href="/">Ver la página del cuadro</a></div>
   </dialog>''' if with_product_dialog else ""
     return f'''
   <a class="wa-float" href="#" data-wa="Hola, quiero ayuda con un cuadro." aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" class="fill"><path d="M16 3C9 3 3.3 8.7 3.3 15.7c0 2.5.7 4.8 2 6.9L3 29l6.6-2.2c2 1.1 4.2 1.7 6.4 1.7 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.2c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1.3 1.3-3.8-.3-.4a10.4 10.4 0 1 1 9 4.7zm5.7-7.8c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.5 8.5 0 0 1-4.2-3.7c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.5 1.1 2.9 1.2 3.1 2.1 3.2 5.1 4.5c1.9.8 2.6.9 3.6.7.6-.1 1.8-.7 2-1.4s.3-1.3.2-1.4l-.5-.3z"/></svg></a>
@@ -410,7 +410,7 @@ def overlays(with_product_dialog=False):
   </aside>
   <dialog class="modal modal--quiz" id="quiz" aria-labelledby="qTitle">
     <button class="modal__close" data-close aria-label="Cerrar">×</button>
-    <div class="quiz"><p class="kicker" id="qStep">Paso 1 de 3</p><h2 id="qTitle">¿Para qué pared es?</h2><div class="quiz__opts" id="qOpts"></div><div class="quiz__res" id="qRes" hidden></div></div>
+    <div class="quiz"><p class="kicker" id="qStep">Te ayudo a elegir</p><h2 id="qTitle">¿Es para ti o para regalar?</h2><div class="quiz__opts" id="qOpts"></div><div class="quiz__res" id="qRes" hidden></div></div>
   </dialog>
   <dialog class="modal modal--search" id="search" aria-label="Buscar cuadros">
     <form class="search search--big" role="search" action="/" method="get">
@@ -443,8 +443,6 @@ def chips_tema(items_all, preset_col):
 
 def catalog_section(title, kicker, items, preset_col="", preset_room="", h_tag="h2", limite=12):
     items = sorted(items, key=rank)
-    rooms = [("", "Todos", len(PRODS))] + [(a["id"], a["nombre"], n_amb(a)) for a in AMB]
-    room_html = "".join(f'<button class="chip" data-room="{i}" aria-pressed="{"true" if i == preset_room else "false"}">{e(n)}<small>{k}</small></button>' for i, n, k in rooms)
     sugerencias = "".join(f'<a class="pill" href="/{c["url"]}/">{e(c["nombre"])}</a>' for c in COLS[:6])
     cards = "".join(card(x).replace('<article class="card rv"', '<article class="card rv" hidden', 1) if i >= limite else card(x) for i, x in enumerate(items))
     resto = max(0, len(items) - limite)
@@ -455,10 +453,13 @@ def catalog_section(title, kicker, items, preset_col="", preset_room="", h_tag="
         <header class="sec__head"><div><p class="kicker">{kicker}</p><{h_tag} id="catTitle">{title}</{h_tag}></div><button class="btn btn--line btn--sm" data-open-quiz>Ayúdame a elegir</button></header>
         <div class="filters">
           <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Buscar en el catálogo</span><input type="search" id="q" placeholder="Busca: león, Jesús, abogado, Machu Picchu…" autocomplete="off" enterkeyhint="search"></label>
+          <div class="filters__more" id="filtersMore">
           <div class="filters__grp"><span class="filters__lbl" id="lblTema">Tema</span><div class="filters__row" id="colFilters" role="tablist" aria-labelledby="lblTema">{chips_tema(PRODS, preset_col)}</div></div>
           <div class="filters__row filters__row--sub" id="subFilters" aria-label="Subtema"></div>
-          <div class="filters__grp"><span class="filters__lbl" id="lblRoom">Dónde</span><div class="filters__row" id="roomFilters" role="group" aria-labelledby="lblRoom">{room_html}</div></div>
+          <button class="btn btn--light btn--sm filters__done" id="filtersDone" type="button">Ver <span id="filtersDoneN">{len(items)}</span> cuadros</button>
+          </div>
           <div class="filters__foot">
+            <button class="filters__toggle" id="filtersToggle" type="button" aria-expanded="false" aria-controls="filtersMore"><span>Filtrar</span><b id="filtersSum">Todos</b><i aria-hidden="true"></i></button>
             <p class="filters__count" id="count" aria-live="polite">{cuenta}</p>
             <button class="link-btn small" id="resetFilters" hidden>Quitar filtros</button>
             <label class="select select--sm"><span>Orden</span><select id="sort"><option value="">Recomendados</option><option value="nuevo">Nuevos primero</option><option value="az">A–Z</option><option value="precio">Precio</option></select></label>
@@ -476,20 +477,15 @@ def catalog_section(title, kicker, items, preset_col="", preset_room="", h_tag="
 def explorar():
     """Bloque de la portada para encontrar el cuadro: buscador, ambientes y temas, todo a la vista."""
     tile = lambda u, src, n, k: f'<a class="tile" href="{u}"><span class="tile__img"><img src="{src}" alt="" loading="lazy" width="56" height="56"></span><span class="tile__txt"><b>{e(n)}</b><small>{k} cuadros</small></span></a>'
-    # ambientes con foto de la habitación (las paredes de «En tu pared»); temas con su cuadro más representativo
-    foto = {"sala": "pared-sala", "dormitorio": "pared-dormitorio", "oficina": "pared-oficina", "comedor": "col-fe"}
-    amb = "".join(tile(f'/{a["url"]}/', f'/img/ambiente/t/{foto[a["id"]]}.webp' if a["id"] in foto else f'/img/cuadros/t/{a["img"]}.webp', a["nombre"], n_amb(a)) for a in AMB)
     tem = "".join(tile(f'/{c["url"]}/', f'/img/cuadros/t/{c["img"]}.webp', c["nombre"], n_col(c)) for c in COLS)
     return f'''
     <section class="sec explore" id="colecciones" aria-labelledby="expTitle">
       <div class="wrap">
         <header class="sec__head sec__head--stack"><p class="kicker">Encuentra tu cuadro</p><h2 id="expTitle">¿Qué cuadro buscas?</h2></header>
         <button class="explore__search" data-open-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Busca: león, Jesús, abogado…</span></button>
-        <h3 class="explore__h">¿Dónde lo vas a colgar?</h3>
-        <div class="tiles tiles--amb">{amb}</div>
         <h3 class="explore__h">¿Qué te gusta?</h3>
         <div class="tiles">{tem}</div>
-        <div class="explore__more"><a class="pill" href="/mas-pedidos/">Más pedidos</a><a class="pill" href="/nuevos/">Nuevos</a><a class="pill" href="/{PERS["url"]}/">Personalizados</a><a class="pill" href="#catalogo">Ver los {len(PRODS)} cuadros</a><button class="pill pill--light" data-open-quiz>Ayúdame a elegir</button></div>
+        <div class="explore__more"><a class="pill" href="/mas-pedidos/">Más pedidos</a><a class="pill" href="/nuevos/">Nuevos</a><a class="pill" href="/{PERS["url"]}/">Personalizados</a><a class="pill" href="/cuadros/">Todos los cuadros</a><button class="pill pill--light" data-open-quiz>Ayúdame a elegir</button></div>
       </div>
     </section>'''
 
@@ -539,7 +535,7 @@ def itemlist_ld(items, name):
 
 def cta():
     return '''
-    <section class="cta"><div class="wrap cta__in"><h2>¿No sabes cuál elegir?</h2><p>Dinos para qué pared es y te recomendamos seis en un minuto.</p>
+    <section class="cta"><div class="wrap cta__in"><h2>¿No sabes cuál elegir?</h2><p>Si es para tu pared, te armo la combinación y te digo a qué altura colgarla. Si es regalo, te digo cuál según la persona.</p>
       <div class="hero__cta"><button class="btn btn--light" data-open-quiz>Ayúdame a elegir</button><a class="btn btn--line" href="#" data-wa="Hola, quiero ayuda para elegir un cuadro.">Hablar con un asesor</a></div></div></section>'''
 
 
@@ -586,11 +582,15 @@ def resenas_html():
 def build_home():
     top = [x for x in sorted(PRODS, key=lambda x: x["idx"]) if x.get("t")] + [x for x in PRODS if x.get("nw") and x.get("i")][:4]
     slides = "".join(f'<img class="hero__slide{" is-on" if i == 0 else ""}" src="/img/ambiente/{sl["img"]}.webp" alt="{e(sl["alt"])}" style="--pos:{sl["pos"]}" data-pie="{e(sl["pie"])}" data-url="{sl["url"]}"{" fetchpriority=\"high\"" if i == 0 else " loading=\"lazy\""}>' for i, sl in enumerate(PORTADA))
+    # Escritorio: los más pedidos a la vista sin bajar (miniatura, nombre y precio)
+    estante = "".join(f'<article class="card card--hero" data-s="{x["s"]}"><span class="card__thumb">{pf(x, thumb=True)}</span>'
+                      f'<span class="card__txt"><b>{e(x["n"].split(" · ")[0])}</b><span class="card__price">{precio_txt(x)}</span></span>'
+                      f'<a class="card__open" href="{purl(x)}" aria-label="Ver {e(x["n"])}"></a></article>' for x in [y for y in top if y.get("i")][:4])
     dots = "".join(f'<button role="tab" aria-selected="{"true" if i == 0 else "false"}" aria-label="Foto {i + 1}: {e(sl["pie"])}" data-i="{i}"></button>' for i, sl in enumerate(PORTADA))
     en_casa = "".join(f'<a class="home-shot rv" href="/cuadro/foco-disciplina-ejecucion/"><img src="/img/ambiente/t/{f}.webp" alt="{e(dict((k, v) for k, v in BY["foco-disciplina-ejecucion"]["fotos"]).get(f, "Cuadros en una casa"))}" loading="lazy"></a>' for f in CAT["enCasa"])
     website = {"@context": "https://schema.org", "@type": "WebSite", "@id": h("/#web"), "name": C["marca"], "url": h("/"), "inLanguage": "es-PE",
                "publisher": {"@id": h("/#tienda")},
-               "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": h("/?q={search_term_string}")}, "query-input": "required name=search_term_string"}}
+               "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": h("/cuadros/?q={search_term_string}")}, "query-input": "required name=search_term_string"}}
     body = f'''
   <main id="main">
     <section class="hero" aria-label="Portada">
@@ -601,9 +601,10 @@ def build_home():
           <p class="kicker">Desde {soles(P['pieza'])} con marco · Envío gratis</p>
           <h1><b class="l">Cuadros que dicen</b> <span class="l">quién vive aquí</span></h1>
           <p class="hero__lead">Cuadros en blanco y negro con marco para la sala, el despacho y el dormitorio. Hechos a pedido en Lima, listos para colgar y enviados a todo el Perú.</p>
-          <div class="hero__cta"><a href="#top" class="btn btn--light">Ver los más pedidos</a><button class="btn btn--line" data-open-quiz>Ayúdame a elegir</button></div>
+          <div class="hero__cta"><a href="/cuadros/" class="btn btn--light">Ver todos los cuadros</a><button class="btn btn--line" data-open-quiz>Ayúdame a elegir</button></div>
         </div>
         <div class="hero__foot">
+          <div class="cards cards--hero" aria-label="Los más pedidos">{estante}</div>
           <a class="hero__cap" id="heroCap" href="{PORTADA[0]["url"]}"><span>En la foto</span><b id="heroCapTxt">{e(PORTADA[0]["pie"])}</b> →</a>
           <div class="hero__dots" role="tablist" aria-label="Fotos de portada">{dots}</div>
         </div>
@@ -617,7 +618,6 @@ def build_home():
       </div>
     </section>
     <ul class="trust" aria-label="Por qué comprar aquí">
-      <li><b>{soles(P['pieza'])}</b><span>con marco · 3 por {soles(P['triptico'])}</span></li>
       <li><b>4–6 días</b><span>hecho a pedido en Lima</span></li>
       <li><b>Envío gratis</b><span>a todo el Perú, con esquineros</span></li>
       <li><b>Yape · Plin · tarjeta</b><span>pagas al confirmar</span></li>
@@ -645,7 +645,6 @@ def build_home():
         <div class="home-shots">{en_casa}</div>
       </div>
     </section>
-{catalog_section("Todos los cuadros", "Catálogo completo", PRODS, limite=LIMITE["home"])}
     <section class="sec" id="personalizados" aria-labelledby="persTitle">
       <div class="wrap pers">
         <div class="pers__media"><span class="pf pf--tilt"><img src="/img/cuadros/t/tu-ciudad.webp" alt="Mapa de ciudad personalizado en cuadro" loading="lazy"></span><span class="pf pf--tilt2"><img src="/img/cuadros/t/bendice-este-hogar.webp" alt="Cuadro Bendice este hogar con el apellido de la familia" loading="lazy"></span></div>
@@ -699,6 +698,28 @@ def build_home():
     write("index.html", page + header({"tipo": "home"}) + body + footer() + overlays())
 
 
+def build_todos():
+    """Catálogo completo en su propia página: buscador, filtros y todos los cuadros (antes vivía al medio de la portada)."""
+    path = "/cuadros/"
+    crumbs = [("Inicio", "/"), ("Todos los cuadros", path)]
+    items = sorted(PRODS, key=rank)
+    faqs = [FAQ[0], FAQ[1], FAQ[2], FAQ[3]]
+    body = f'''
+  <main id="main">
+    {crumbs_html(crumbs)}
+{catalog_section("Todos los cuadros", "Catálogo completo", PRODS, h_tag="h1", limite=LIMITE["landing"])}
+{faq_html(faqs)}
+{cta()}
+  </main>'''
+    desc = (f"Cuadros con marco en blanco y negro: animales, religiosos, abstractos, Perú y personalizados. "
+            f"{soles(P['pieza'])}, 3 por {soles(P['triptico'])}. Envío gratis a todo el Perú.")
+    ld = [crumbs_ld(crumbs), {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Todos los cuadros", "url": h(path), "description": desc,
+                              "isPartOf": {"@id": h("/#web")}, "about": {"@id": h("/#tienda")}}, itemlist_ld(items, "Todos los cuadros"), faq_ld(faqs)]
+    page = head(f"Todos los cuadros con marco · {C['marca']}", desc, path, ld=ld)
+    write(path + "index.html", page + header({"tipo": "todos"}) + body + footer() + overlays())
+    return path
+
+
 def landing(kind, obj, items):
     path = f"/{obj['url']}/"
     crumbs = [("Inicio", "/"), (obj.get("h1Corto") or obj["h1"], path)]
@@ -745,7 +766,12 @@ def build_product(x, robots="index,follow"):
     path = purl(x)
     col = COL[x["c"]]
     crumbs = [("Inicio", "/"), (col["nombre"], f"/{col['url']}/"), (x["n"], path)]
-    misma = sorted([y for y in PRODS if y["c"] == x["c"] and y["s"] != x["s"] and y.get("i")], key=rank)
+    # Combinan con este: misma persona u ocasión (etiquetas) pesa más que solo la misma colección
+    por = etiquetas()[1]
+    tx = por.get(x["s"], {})
+    comun = lambda a, b: len(set(a or []) & set(b or []))
+    af = lambda y: comun(por.get(y["s"], {}).get("pa"), tx.get("pa")) * 3 + comun(por.get(y["s"], {}).get("oc"), tx.get("oc")) + (2 if y["c"] == x["c"] else 0) + comun(y["a"], x["a"]) * .5
+    misma = sorted([y for y in PRODS if y["s"] != x["s"] and y.get("i") and not y.get("q") and af(y) >= 3], key=lambda y: (-af(y), rank(y)))
     rel = misma[:4]
     if len(rel) < 4:
         rel += [y for y in sorted(PRODS, key=rank) if y not in rel and y["s"] != x["s"] and y.get("i")][:4 - len(rel)]
@@ -768,9 +794,10 @@ def build_product(x, robots="index,follow"):
             ("¿Cuánto demora?", "Se hace a pedido en 4 a 6 días hábiles en Lima. A provincia se suma el tiempo de la agencia. El envío es gratis."),
             ("¿Cómo lo pido?", "Agrégalo a tu selección o pídelo directo por WhatsApp; ahí confirmamos dirección y pago (Yape, Plin, transferencia o tarjeta).")]
     combina = [y for y in rel if not y.get("p") and y.get("i")][:4]
-    combo = (f'<div class="pd__combo"><p class="label">Combínalo{" · 3 por " + soles(P["triptico"]) if not x.get("p") and piezas(x) == 1 else ""}</p>'
+    combo = (f'<div class="pd__combo"><h2 class="label">Combínalo{" · 3 por " + soles(P["triptico"]) if not x.get("p") and piezas(x) == 1 else ""}</h2>'
              f'<div class="cards cards--scroll cards--combo">{"".join(card(y, mini=True, add=True) for y in combina)}</div></div>') if combina else ""
-    mas = (misma[4:8] if len(misma) >= 8 else [y for y in sorted(PRODS, key=rank) if y["s"] != x["s"] and y not in rel and y.get("i")][:4])
+    misma_col = sorted([y for y in PRODS if y["c"] == x["c"] and y["s"] != x["s"] and y.get("i") and y not in combina], key=rank)
+    mas = (misma_col + [y for y in sorted(PRODS, key=rank) if y["s"] != x["s"] and y not in rel and y not in misma_col and y.get("i")])[:4]
     body = f'''
   <main id="main">
     {crumbs_html(crumbs)}
@@ -779,7 +806,7 @@ def build_product(x, robots="index,follow"):
     <section class="sec sec--tight"><div class="wrap">
       <header class="sec__head"><div><p class="kicker">Misma colección</p><h2>Más de {e(col["nombre"])}</h2></div><a class="link-arrow" href="/{col["url"]}/">Ver toda la colección {e(col["nombre"])}</a></header>
       <div class="cards">{"".join(card(y) for y in mas)}</div>
-      <div class="pills pills--top">{otros_amb}<a class="pill" href="/cuadros-personalizados/">Personalizados</a><a class="pill" href="/#catalogo">Todos los cuadros</a></div>
+      <div class="pills pills--top">{otros_amb}<a class="pill" href="/cuadros-personalizados/">Personalizados</a><a class="pill" href="/cuadros/">Todos los cuadros</a></div>
     </div></section>
 
     <section class="sec sec--tight recent" id="recent" hidden aria-labelledby="recentTitle"><div class="wrap">
@@ -807,17 +834,39 @@ def build_404():
     <div class="wrap">
       <p class="kicker">Error 404</p><h1>Este cuadro ya no cuelga aquí</h1>
       <p class="hero__lead">La página que buscas no existe o cambió de lugar. Busca otro cuadro o mira los más pedidos.</p>
-      <div class="hero__cta"><a class="btn btn--light" href="/#catalogo">Ver todos los cuadros</a><button class="btn btn--line" id="nfSearch">Buscar</button></div>
-      <div class="cards" style="margin-top:56px">{"".join(card(x) for x in top)}</div>
+      <div class="hero__cta"><a class="btn btn--light" href="/cuadros/">Ver todos los cuadros</a><button class="btn btn--line" id="nfSearch">Buscar</button></div>
+      <h2 class="kicker" style="margin-top:56px">Los más pedidos</h2><div class="cards">{"".join(card(x) for x in top)}</div>
     </div>
   </main>'''
     write("404.html", head("Página no encontrada", "La página no existe. Mira los cuadros más pedidos de Cuadros Finos.", "/404", robots="noindex,follow") + header({"tipo": "404"}) + body + footer() + overlays())
 
 
+_ETQ = []
+
+
+def etiquetas():
+    """Etiquetas internas «para quién» y «regalo para…» (de data/crecimiento.json). No son filtros visibles:
+    alimentan el buscador, las sugerencias de la ficha y llevan a la página corta de cada búsqueda."""
+    if _ETQ: return _ETQ[0]
+    D = json.load(open(os.path.join(ROOT, "data", "crecimiento.json"), encoding="utf-8"))
+    para = [{"id": p["id"], "n": p["nombre"], "h1": p["h1"], "kw": p["kw"], "url": f"/cuadros-para-{p['id']}/", "s": p["s"]} for p in D["profesiones"]]
+    reg = [{"id": o["id"], "n": o["nombre"], "h1": o["h1"], "kw": "regalo regalar " + o["nombre"].lower() + " " + o.get("kw", ""), "url": f"/regalos/{o['id']}/", "s": o["s"]} for o in D["ocasiones"]]
+    por = {}
+    for k, lst in (("pa", para), ("oc", reg)):
+        for t in lst:
+            for s in t["s"]: por.setdefault(s, {}).setdefault(k, []).append(t["id"])
+    _ETQ.append(({"para": [{k: v for k, v in t.items() if k != "s"} for t in para], "regalos": [{k: v for k, v in t.items() if k != "s"} for t in reg]}, por))
+    return _ETQ[0]
+
+
 def build_data_js():
-    out = {"config": C, "colecciones": COLS, "virtuales": VIRT, "ambientes": AMB, "paredes": PAREDES,
-           "productos": [{k: v for k, v in x.items() if k != "idx"} for x in PRODS]}
+    et, por = etiquetas()
+    out = {"config": C, "colecciones": COLS, "virtuales": VIRT, "ambientes": AMB, "paredes": PAREDES, "etiquetas": et,
+           "productos": [{**{k: v for k, v in x.items() if k != "idx"}, **por.get(x["s"], {})} for x in PRODS]}
     write("data.js", "/* Generado por tools/build.py desde data/catalogo.json: no editar a mano. */\nwindow.CATALOGO=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
+
+
+LLMS_MAS = []  # secciones extra de llms.txt (las arma build_mas.py)
 
 
 def build_seo(paths):
@@ -869,18 +918,22 @@ Sitemap: {h('/sitemap.xml')}
 ## Colecciones
 """ + "\n".join(f"- [{c['h1']}]({h('/' + c['url'] + '/')}): {c['seoDesc']}" for c in COLS) + "\n" + \
         "\n".join(f"- [{v['h1']}]({h('/' + v['url'] + '/')}): {v['seoDesc']}" for v in VIRT) + "\n\n## Por ambiente\n" + \
-        "\n".join(f"- [{a['h1']}]({h('/' + a['url'] + '/')}): {a['seoDesc']}" for a in AMB) + "\n"
+        "\n".join(f"- [{a['h1']}]({h('/' + a['url'] + '/')}): {a['seoDesc']}" for a in AMB) + "\n" + \
+        "".join(f"\n## {t}\n" + "\n".join(ls if t != "Mapas de ciudades y distritos" else ls[:1]) + "\n" for t, ls in LLMS_MAS)
     write("llms.txt", facts + f"\n## Más\n- [Catálogo completo con descripciones]({h('/llms-full.txt')})\n- [Preguntas frecuentes]({h('/#faq')})\n")
     full = facts + "\n## Catálogo completo\n" + "\n".join(
         f"- [{x['n']}]({h(purl(x))}) — {'Cotizar' if precio_total(x) is None else soles(precio_total(x))} — {descripcion(x)}" for x in sorted(PRODS, key=rank)) + \
+        "".join(f"\n\n## {t} (todos)\n" + "\n".join(ls) for t, ls in LLMS_MAS if t == "Mapas de ciudades y distritos") + \
         "\n\n## Preguntas frecuentes\n" + "\n".join(f"### {q}\n{a}\n" for q, a in FAQ)
     write("llms-full.txt", full)
     write("manifest.webmanifest", json.dumps({"name": C["marca"], "short_name": C["marca"], "lang": "es-PE", "start_url": "/", "display": "standalone",
                                               "background_color": "#0b0b0b", "theme_color": "#0b0b0b",
                                               "icons": [{"src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png"},
-                                                        {"src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False, indent=1))
+                                                        {"src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png"},
+                                                        {"src": "/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, ensure_ascii=False, indent=1))
     write("_headers", """/*
   X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: SAMEORIGIN
@@ -898,6 +951,8 @@ Sitemap: {h('/sitemap.xml')}
   Cache-Control: public, max-age=31536000, immutable
 /data.js
   Cache-Control: public, max-age=30, stale-while-revalidate=600
+/sw.js
+  Cache-Control: no-cache
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
 /3d/*
@@ -916,7 +971,7 @@ Sitemap: {h('/sitemap.xml')}
   X-Robots-Tag: noindex
   Cache-Control: public, max-age=3600
 """)
-    write("_redirects", "/todos/ /#catalogo 301\n/cuadros-de-leon/ /cuadros-motivacionales/ 301\n/cuadros-de-ciudades/ /cuadros-de-peru-y-ciudades/ 301\n/cuadros-para-oficina-y-profesionales/ /cuadros-para-profesionales/ 301\n"
+    write("_redirects", "/todos/ /cuadros/ 301\n/cuadros-de-leon/ /cuadros-motivacionales/ 301\n/cuadros-de-ciudades/ /cuadros-de-peru-y-ciudades/ 301\n/cuadros-para-oficina-y-profesionales/ /cuadros-para-profesionales/ 301\n"
           # cuadros retirados del catálogo (no tenían foto) → su colección
           "/cuadro/paso-a-paso/* /cuadros-motivacionales/ 301\n/cuadro/jesus-en-linea/* /cuadros-religiosos/ 301\n/cuadro/helechos/* /cuadros-botanicos/ 301\n"
           "/cuadro/rama-de-olivo/* /cuadros-botanicos/ 301\n/cuadro/lima-de-noche/* /cuadros-de-peru-y-ciudades/ 301\n/cuadro/balanza-contable/* /cuadros-para-profesionales/ 301\n")
@@ -970,6 +1025,7 @@ def main():
     build_data_js()
     paths = [("/", [h("/img/cuadros/leon-fuerza.webp")])]
     build_home()
+    paths.append((build_todos(), [h("/img/cuadros/leon-fuerza.webp")]))
     for c in COLS:
         paths.append((landing("col", c, [x for x in PRODS if x["c"] == c["id"]]), [h(img_main(BY[c["img"]]))]))
     for v in VIRT:
@@ -978,6 +1034,14 @@ def main():
         paths.append((landing("amb", a, [x for x in PRODS if a["id"] in x["a"]]), [h(img_main(BY[a["img"]]))]))
     for x in PRODS:
         paths.append((build_product(x), [h(img_main(x))] if x.get("i") else []))
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import build_mas
+    mas_paths, mas_llms = build_mas.run(sys.modules[__name__])
+    paths += mas_paths
+    LLMS_MAS.extend(mas_llms.items())
+    import legal
+    paths += [(p, []) for p in legal.run(sys.modules[__name__])]
     build_404()
     # Plantilla que usa el servidor para los cuadros creados en el panel (no se indexa)
     build_product({"s": "_plantilla", "c": COLS[0]["id"], "u": COLS[0]["subs"][0][0] if COLS[0]["subs"] else "", "n": "Cuadro", "f": "",
