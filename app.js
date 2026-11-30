@@ -775,10 +775,10 @@ function syncAddButtons() {
    Un asesor, no un filtro: según dónde va y cuánto mide lo de abajo, arma la combinación
    (cuántos cuadros, cuáles), la muestra a escala en una pared y dice a qué altura colgarla. */
 const QZ = {
-  para: { t: "¿Para dónde es el cuadro?", h: "Responde 3 o 4 preguntas y te armo la combinación para tu pared: cuántos cuadros, cuáles y a qué altura colgarlos.",
-    o: [["casa", "Para mi casa", "Sala, dormitorio, comedor o entrada"], ["oficina", "Para mi oficina", "Despacho, consultorio o negocio"], ["regalo", "Para regalar", "Te ayudo según la persona y la ocasión"]] },
-  room: { t: "¿En qué parte de la casa?",
-    o: [["sala", "Sala", "Sobre el sofá o el aparador"], ["dormitorio", "Dormitorio", "Sobre la cama o la cómoda"], ["comedor", "Comedor", "Junto a la mesa"], ["entrada", "Entrada o pasillo", "Lo primero que se ve al llegar"]] },
+  para: { t: "¿Es para ti o para regalar?", h: "Unas pocas preguntas y te digo cuál elegir. Si es para tu pared, también cuántos poner y a qué altura colgarlos.",
+    o: [["mi", "Para mí", "Ya sabes dónde va: tu casa o tu oficina"], ["regalo", "Para regalar", "Solo sabes para quién es: te ayudo con eso"]] },
+  room: { t: "¿Dónde va el cuadro?",
+    o: [["sala", "Sala", "Sobre el sofá o el aparador"], ["dormitorio", "Dormitorio", "Sobre la cama o la cómoda"], ["comedor", "Comedor", "Junto a la mesa"], ["entrada", "Entrada o pasillo", "Lo primero que se ve al llegar"], ["oficina", "Oficina o consultorio", "Detrás del escritorio o en la sala de espera"]] },
   oficio: { t: "¿A qué te dedicas?", h: "Así elijo algo que hable de tu trabajo sin ser obvio.",
     o: [["derecho", "Derecho", "Estudio de abogados, notaría"], ["salud", "Salud", "Consultorio, clínica, psicología"], ["arquitectura", "Arquitectura o ingeniería", "Estudio, obra, oficina técnica"], ["finanzas", "Finanzas o ventas", "Contabilidad, banca, comercial"], ["lider", "Dirijo un negocio", "Gerencia o emprendimiento"], ["otro", "Otro", "Algo sobrio que vaya con todo"]] },
   quien: { t: "¿Para quién es el regalo?",
@@ -788,7 +788,8 @@ const QZ = {
   ancho: { t: "¿Qué hay debajo de esa pared?", h: "Con eso sé cuántos cuadros poner para que no se vea vacío ni recargado. No necesitas medir.",
     o: [["3", "Un sofá o una cama grande", "O una mesa de comedor (más de 1,5 m)"], ["2", "Una cómoda o un aparador", "O una cama de 1½ plaza (1 a 1,5 m)"], ["1", "Algo chico o nada", "Mesa de noche, escritorio, pasillo (menos de 1 m)"], ["?", "Todavía no sé", "Te recomiendo lo que queda bien casi siempre"]] },
 };
-const QFLOW = { casa: ["para", "room", "ancho", "style"], oficina: ["para", "oficio", "ancho"], regalo: ["para", "quien"] };
+// Dos caminos: si es para ti sabes dónde va (y de ahí sale cuántos y cuáles); si es regalo solo sabes para quién
+const QFLOW = { casa: ["para", "room", "ancho", "style"], oficina: ["para", "room", "oficio", "ancho"], regalo: ["para", "quien"] };
 const esS = (...ss) => x => ss.includes(x.s);
 const QPOOL = {
   style: { fe: x => x.c === "fe" || x.c === "papa", poder: x => x.c === "poder", calma: x => x.c === "abstracto" || x.c === "botanico", lugares: x => x.c === "lugares", cosmos: x => x.c === "cosmos", todo: () => true },
@@ -832,7 +833,7 @@ const QREGALO = {
 };
 let QA = {}, QH = [], QS = null;
 const quiz = $("#quiz");
-const qPasos = () => QA.para === "regalo" && QA.quien === "profesional" ? [...QFLOW.regalo, "oficio"] : QFLOW[QA.para] || QFLOW.casa;
+const qPasos = () => QA.para === "regalo" ? (QA.quien === "profesional" ? [...QFLOW.regalo, "oficio"] : QFLOW.regalo) : QA.room === "oficina" ? QFLOW.oficina : QFLOW.casa;
 function openQuiz() { QA = {}; QH = []; quizStep("para"); quiz.showModal(); abrirCapa("quiz"); T("ayuda_inicio", { lista: LISTA }); }
 function quizStep(k) {
   $("#qRes").hidden = true; $("#qOpts").hidden = false; quiz.classList.remove("is-res");
@@ -851,9 +852,9 @@ function quizStep(k) {
   };
   setTimeout(() => ($("#qOpts .quiz__opt.is-on") || $("#qOpts .quiz__opt")).focus(), 30);
 }
-const qRoom = () => QA.para === "oficina" ? "oficina" : QA.room;
+const qRoom = () => QA.room;
 const qScore = x => (qRoom() && x.a.includes(qRoom()) ? 4 : 0) + (x.t ? 3 : 0) + (NUEVO_TAG.has(x.s) ? 1 : 0) - (x.c === "papa" ? 2 : 0) - x.idx / 1000;
-const qPool = () => QA.para === "oficina" || QA.quien === "profesional" ? QPOOL.oficio[QA.oficio] : QA.para === "regalo" ? QPOOL.quien[QA.quien] : QPOOL.style[QA.style];
+const qPool = () => QA.room === "oficina" || QA.quien === "profesional" ? QPOOL.oficio[QA.oficio] : QA.para === "regalo" ? QPOOL.quien[QA.quien] : QPOOL.style[QA.style];
 const qTxt = (k, v) => ((QZ[k].o.find(o => o[0] === v) || [])[1] || "").toLowerCase();
 // Elige n cuadros que se lean como un conjunto: del mismo subtema si se puede, si no del mismo tema
 function armar(pool, n) {
@@ -898,7 +899,7 @@ function renderPropuesta() {
     k > 1 && `Sepáralos 5 a 6 cm entre sí y alinea el centro de la fila con el centro de ${rm.bajo}.`.replace("de el ", "del "),
     sub && `Los ${k} son de «${sub}»: se leen como un solo conjunto. ¿Uno no te convence? Tócale «Cambiar».`].filter(Boolean);
   const nombres = set.map(x => "• " + x.n).join("\n");
-  const msg = `Hola, usé «Ayúdame a elegir» en la web. Es para ${QA.para === "oficina" ? "mi oficina" : "la " + qTxt("room", QA.room).replace("entrada o pasillo", "entrada")}` +
+  const msg = `Hola, usé «Ayúdame a elegir» en la web. Es para ${{ sala: "la sala", dormitorio: "el dormitorio", comedor: "el comedor", entrada: "la entrada", oficina: "mi oficina" }[QA.room]}` +
     (QA.ancho && QA.ancho !== "?" ? ` y debajo hay ${qTxt("ancho", QA.ancho).replace(/^algo chico o nada$/, "algo chico")}` : "") + `.\nMe recomendó:\n${nombres}\n¿Me ayudan a confirmar? Les mando una foto de mi pared.`;
   const otras = DATA.filter(x => !x.q && x.i && qPool()(x) && !set.includes(x)).sort((a, b) => qScore(b) - qScore(a) - (b.p ? 1 : 0) + (a.p ? 1 : 0)).slice(0, 6);
   const col = colDe(set[0].c);
