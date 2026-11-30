@@ -192,7 +192,7 @@ def nav_menu():
                                          f'<div class="nav__panel nav__panel--{i.lower()}" id="dd{i}"><p class="nav__ph">{h}</p><div class="nav__list">{links}</div>{extra}</div></div>')
     return (f'<button class="nav__search" data-open-search aria-label="Buscar cuadros"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Busca: león, Jesús, abogado…</button>'
             + dd("Tem", "Por tema", "¿Qué te gusta?", tem)
-            + '<a class="nav__top" href="/mas-pedidos/">Más pedidos</a><a class="nav__top" href="/nuevos/">Nuevos</a><a class="nav__top" href="/#catalogo">Todos los cuadros</a>'
+            + '<a class="nav__top" href="/mas-pedidos/">Más pedidos</a><a class="nav__top" href="/nuevos/">Nuevos</a><a class="nav__top" href="/cuadros/">Todos los cuadros</a>'
             + '<div class="nav__help"><a href="/#como">Cómo se pide</a><a href="/#faq">Preguntas</a></div>')
 
 
@@ -483,7 +483,7 @@ def explorar():
         <button class="explore__search" data-open-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Busca: león, Jesús, abogado…</span></button>
         <h3 class="explore__h">¿Qué te gusta?</h3>
         <div class="tiles">{tem}</div>
-        <div class="explore__more"><a class="pill" href="/mas-pedidos/">Más pedidos</a><a class="pill" href="/nuevos/">Nuevos</a><a class="pill" href="/{PERS["url"]}/">Personalizados</a><a class="pill" href="#catalogo">Ver los {len(PRODS)} cuadros</a><button class="pill pill--light" data-open-quiz>Ayúdame a elegir</button></div>
+        <div class="explore__more"><a class="pill" href="/mas-pedidos/">Más pedidos</a><a class="pill" href="/nuevos/">Nuevos</a><a class="pill" href="/{PERS["url"]}/">Personalizados</a><a class="pill" href="/cuadros/">Todos los cuadros</a><button class="pill pill--light" data-open-quiz>Ayúdame a elegir</button></div>
       </div>
     </section>'''
 
@@ -588,7 +588,7 @@ def build_home():
     en_casa = "".join(f'<a class="home-shot rv" href="/cuadro/foco-disciplina-ejecucion/"><img src="/img/ambiente/t/{f}.webp" alt="{e(dict((k, v) for k, v in BY["foco-disciplina-ejecucion"]["fotos"]).get(f, "Cuadros en una casa"))}" loading="lazy"></a>' for f in CAT["enCasa"])
     website = {"@context": "https://schema.org", "@type": "WebSite", "@id": h("/#web"), "name": C["marca"], "url": h("/"), "inLanguage": "es-PE",
                "publisher": {"@id": h("/#tienda")},
-               "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": h("/?q={search_term_string}")}, "query-input": "required name=search_term_string"}}
+               "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": h("/cuadros/?q={search_term_string}")}, "query-input": "required name=search_term_string"}}
     body = f'''
   <main id="main">
     <section class="hero" aria-label="Portada">
@@ -599,7 +599,7 @@ def build_home():
           <p class="kicker">Desde {soles(P['pieza'])} con marco · Envío gratis</p>
           <h1><b class="l">Cuadros que dicen</b> <span class="l">quién vive aquí</span></h1>
           <p class="hero__lead">Cuadros en blanco y negro con marco para la sala, el despacho y el dormitorio. Hechos a pedido en Lima, listos para colgar y enviados a todo el Perú.</p>
-          <div class="hero__cta"><a href="#catalogo" class="btn btn--light">Ver todos los cuadros</a><button class="btn btn--line" data-open-quiz>Ayúdame a elegir</button></div>
+          <div class="hero__cta"><a href="/cuadros/" class="btn btn--light">Ver todos los cuadros</a><button class="btn btn--line" data-open-quiz>Ayúdame a elegir</button></div>
         </div>
         <div class="hero__foot">
           <div class="cards cards--hero" aria-label="Los más pedidos">{estante}</div>
@@ -643,7 +643,6 @@ def build_home():
         <div class="home-shots">{en_casa}</div>
       </div>
     </section>
-{catalog_section("Todos los cuadros", "Catálogo completo", PRODS, limite=LIMITE["home"])}
     <section class="sec" id="personalizados" aria-labelledby="persTitle">
       <div class="wrap pers">
         <div class="pers__media"><span class="pf pf--tilt"><img src="/img/cuadros/t/tu-ciudad.webp" alt="Mapa de ciudad personalizado en cuadro" loading="lazy"></span><span class="pf pf--tilt2"><img src="/img/cuadros/t/bendice-este-hogar.webp" alt="Cuadro Bendice este hogar con el apellido de la familia" loading="lazy"></span></div>
@@ -695,6 +694,28 @@ def build_home():
                 "/", ld=[{"@context": "https://schema.org", **ORG}, website, faq_ld(FAQ), itemlist_ld(top, "Los cuadros más pedidos")],
                 preload='<link rel="preload" as="image" href="/img/ambiente/hero.webp" fetchpriority="high">')
     write("index.html", page + header({"tipo": "home"}) + body + footer() + overlays())
+
+
+def build_todos():
+    """Catálogo completo en su propia página: buscador, filtros y todos los cuadros (antes vivía al medio de la portada)."""
+    path = "/cuadros/"
+    crumbs = [("Inicio", "/"), ("Todos los cuadros", path)]
+    items = sorted(PRODS, key=rank)
+    faqs = [FAQ[0], FAQ[1], FAQ[2], FAQ[3]]
+    body = f'''
+  <main id="main">
+    {crumbs_html(crumbs)}
+{catalog_section("Todos los cuadros", "Catálogo completo", PRODS, h_tag="h1", limite=LIMITE["landing"])}
+{faq_html(faqs)}
+{cta()}
+  </main>'''
+    desc = (f"Todos los cuadros en blanco y negro con marco: animales, religiosos, abstractos, Perú, profesiones y personalizados. "
+            f"{soles(P['pieza'])} con marco, 3 por {soles(P['triptico'])}. Hechos a pedido en Lima, envío gratis a todo el Perú.")
+    ld = [crumbs_ld(crumbs), {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Todos los cuadros", "url": h(path), "description": desc,
+                              "isPartOf": {"@id": h("/#web")}, "about": {"@id": h("/#tienda")}}, itemlist_ld(items, "Todos los cuadros"), faq_ld(faqs)]
+    page = head(f"Todos los cuadros con marco · {C['marca']}", desc, path, ld=ld)
+    write(path + "index.html", page + header({"tipo": "todos"}) + body + footer() + overlays())
+    return path
 
 
 def landing(kind, obj, items):
@@ -783,7 +804,7 @@ def build_product(x, robots="index,follow"):
     <section class="sec sec--tight"><div class="wrap">
       <header class="sec__head"><div><p class="kicker">Misma colección</p><h2>Más de {e(col["nombre"])}</h2></div><a class="link-arrow" href="/{col["url"]}/">Ver toda la colección {e(col["nombre"])}</a></header>
       <div class="cards">{"".join(card(y) for y in mas)}</div>
-      <div class="pills pills--top">{otros_amb}<a class="pill" href="/cuadros-personalizados/">Personalizados</a><a class="pill" href="/#catalogo">Todos los cuadros</a></div>
+      <div class="pills pills--top">{otros_amb}<a class="pill" href="/cuadros-personalizados/">Personalizados</a><a class="pill" href="/cuadros/">Todos los cuadros</a></div>
     </div></section>
 
     <section class="sec sec--tight recent" id="recent" hidden aria-labelledby="recentTitle"><div class="wrap">
@@ -811,7 +832,7 @@ def build_404():
     <div class="wrap">
       <p class="kicker">Error 404</p><h1>Este cuadro ya no cuelga aquí</h1>
       <p class="hero__lead">La página que buscas no existe o cambió de lugar. Busca otro cuadro o mira los más pedidos.</p>
-      <div class="hero__cta"><a class="btn btn--light" href="/#catalogo">Ver todos los cuadros</a><button class="btn btn--line" id="nfSearch">Buscar</button></div>
+      <div class="hero__cta"><a class="btn btn--light" href="/cuadros/">Ver todos los cuadros</a><button class="btn btn--line" id="nfSearch">Buscar</button></div>
       <h2 class="kicker" style="margin-top:56px">Los más pedidos</h2><div class="cards">{"".join(card(x) for x in top)}</div>
     </div>
   </main>'''
@@ -948,7 +969,7 @@ Sitemap: {h('/sitemap.xml')}
   X-Robots-Tag: noindex
   Cache-Control: public, max-age=3600
 """)
-    write("_redirects", "/todos/ /#catalogo 301\n/cuadros-de-leon/ /cuadros-motivacionales/ 301\n/cuadros-de-ciudades/ /cuadros-de-peru-y-ciudades/ 301\n/cuadros-para-oficina-y-profesionales/ /cuadros-para-profesionales/ 301\n"
+    write("_redirects", "/todos/ /cuadros/ 301\n/cuadros-de-leon/ /cuadros-motivacionales/ 301\n/cuadros-de-ciudades/ /cuadros-de-peru-y-ciudades/ 301\n/cuadros-para-oficina-y-profesionales/ /cuadros-para-profesionales/ 301\n"
           # cuadros retirados del catálogo (no tenían foto) → su colección
           "/cuadro/paso-a-paso/* /cuadros-motivacionales/ 301\n/cuadro/jesus-en-linea/* /cuadros-religiosos/ 301\n/cuadro/helechos/* /cuadros-botanicos/ 301\n"
           "/cuadro/rama-de-olivo/* /cuadros-botanicos/ 301\n/cuadro/lima-de-noche/* /cuadros-de-peru-y-ciudades/ 301\n/cuadro/balanza-contable/* /cuadros-para-profesionales/ 301\n")
@@ -1002,6 +1023,7 @@ def main():
     build_data_js()
     paths = [("/", [h("/img/cuadros/leon-fuerza.webp")])]
     build_home()
+    paths.append((build_todos(), [h("/img/cuadros/leon-fuerza.webp")]))
     for c in COLS:
         paths.append((landing("col", c, [x for x in PRODS if x["c"] == c["id"]]), [h(img_main(BY[c["img"]]))]))
     for v in VIRT:

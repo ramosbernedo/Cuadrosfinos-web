@@ -21,6 +21,10 @@ const COLECCIONES = CAT.colecciones;
 const VIRTUALES = CAT.virtuales;
 const VFILTRO = { top: x => x.t, nuevos: x => x.nw, personalizados: x => x.p };
 const PAGE = document.body.dataset.page || "home";
+// El catálogo completo vive en /cuadros/: los enlaces y búsquedas viejas de la portada (/#catalogo, /?q=…) se mandan ahí
+if (PAGE === "home" && (location.hash === "#catalogo" || /[?&](q|c|amb|sub)=/.test(location.search))) location.replace("/cuadros/" + location.search);
+// Páginas cuyo catálogo arranca sin filtro fijo (la URL guarda lo que el visitante filtra)
+const CAT_LIBRE = PAGE === "home" || PAGE === "todos";
 
 /* ---------- utilidades ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -178,7 +182,7 @@ function renderFilters() {
   if ($("#q").value !== F.q) $("#q").value = F.q;
   const nCol = F.col && ((colDe(F.col) || VIRTUALES.find(v => v.id === F.col) || {}).nombre || F.col), nRoom = F.room && (AMBS.find(a => a.id === F.room) || {}).nombre;
   $("#filtersSum").textContent = [nCol, nRoom].filter(Boolean).join(" · ") || "Todos";
-  $("#resetFilters").hidden = !(F.q || F.sub || F.col !== F0.col || F.room !== F0.room || (PAGE === "home" && (F.col || F.room)));
+  $("#resetFilters").hidden = !(F.q || F.sub || F.col !== F0.col || F.room !== F0.room || (CAT_LIBRE && (F.col || F.room)));
 }
 function renderGrid() {
   const list = filtered();
@@ -193,7 +197,7 @@ function renderGrid() {
   T("view_item_list", { item_list_id: F.col || F.room || "todos", item_list_name: listaNombre(), items: list.slice(0, 20).map((x, i) => item(x, { index: i })) });
 }
 function syncUrl() {
-  if (PAGE !== "home") return;
+  if (!CAT_LIBRE) return;
   const u = new URL(location.href);
   [["q", F.q], ["c", F.col], ["sub", F.sub], ["amb", F.room]].forEach(([k, v]) => v ? u.searchParams.set(k, v) : u.searchParams.delete(k));
   history.replaceState(history.state, "", u.pathname + u.search + u.hash);
@@ -211,7 +215,7 @@ function setFilter(patch, scroll) {
 function bindCatalog() {
   if (!hasCatalog) return;
   const params = new URLSearchParams(location.search);
-  if (PAGE === "home") Object.assign(F, { q: params.get("q") || "", col: params.get("c") || "", room: params.get("amb") || "" });
+  if (CAT_LIBRE) Object.assign(F, { q: params.get("q") || "", col: params.get("c") || "", room: params.get("amb") || "" });
   if (params.get("sub") && (colDe(F.col)?.subs || []).some(s => s[0] === params.get("sub"))) F.sub = params.get("sub");
   $("#colFilters").addEventListener("click", e => { const b = e.target.closest("[data-col]"); if (b) setFilter({ col: b.dataset.col, sub: "" }); });
   $("#colFilters").addEventListener("keydown", e => {
@@ -223,7 +227,7 @@ function bindCatalog() {
   $("#subFilters").addEventListener("click", e => { const b = e.target.closest("[data-sub]"); if (b) setFilter({ sub: b.dataset.sub }); });
   let t; $("#q").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => setFilter({ q: e.target.value.trim() }), 140); });
   $("#roomFilters")?.addEventListener("click", e => { const b = e.target.closest("[data-room]"); if (b) setFilter({ room: b.dataset.room }); });
-  $("#resetFilters").addEventListener("click", () => setFilter({ col: PAGE === "home" ? "" : F0.col, sub: "", q: "", room: PAGE === "home" ? "" : F0.room }));
+  $("#resetFilters").addEventListener("click", () => setFilter({ col: CAT_LIBRE ? "" : F0.col, sub: "", q: "", room: CAT_LIBRE ? "" : F0.room }));
   $("#more").addEventListener("click", () => { const desde = lim; lim += LIM0 * 2; renderGrid(); $$("#grid .card")[desde]?.querySelector(".card__open")?.focus({ preventScroll: true }); T("ver_mas", { lista: listaNombre(), mostrados: lim }); });
   $("#sort").addEventListener("change", e => setFilter({ sort: e.target.value }));
   const abrir = on => { $(".filters").classList.toggle("is-open", on); $("#filtersToggle").setAttribute("aria-expanded", String(on)); };
@@ -680,7 +684,7 @@ function renderBag() {
         <div class="qty"><button data-q="${i}" data-d="-1" aria-label="Quitar uno de ${esc(x.n)}">−</button><span aria-live="polite">${b.qty}</span><button data-q="${i}" data-d="1" aria-label="Agregar uno de ${esc(x.n)}">+</button></div></div>
       <div class="bag-item__r"><strong>${soles(unit(b) * b.qty)}</strong><button class="rm" data-rm="${i}">Quitar</button></div>
     </div>`;
-  }).join("") + bagUpsell() : `<div class="bag-empty"><p>Aún no guardas cuadros.</p><p class="muted small">Toca “+” en cualquier cuadro para armar tu selección y pedir todo en un solo mensaje.</p><a href="/#catalogo" class="btn btn--line" data-close-bag>Ver cuadros</a></div>`;
+  }).join("") + bagUpsell() : `<div class="bag-empty"><p>Aún no guardas cuadros.</p><p class="muted small">Toca “+” en cualquier cuadro para armar tu selección y pedir todo en un solo mensaje.</p><a href="/cuadros/" class="btn btn--line" data-close-bag>Ver cuadros</a></div>`;
   $("#bagWa").href = waLink(bagMessage());
   if ($("#bagEta")) $("#bagEta").textContent = `Envío gratis. Pide hoy y llega ${eta()} en Lima. Pagas al confirmar por WhatsApp (Yape, Plin, transferencia o tarjeta): nada en la web.`;
 }
