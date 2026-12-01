@@ -289,7 +289,16 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     const miss = need.filter(n => !ev.includes(n));
     ok("Medición: el embudo completo registra sus 10 pasos", !miss.length, miss.length ? "faltan: " + miss.join(", ") : ev.join(" → "));
     ok("Medición: el pedido por WhatsApp lleva un código para identificarlo", /Código: CF-[2-9A-Z]{4}/.test(href), (href.match(/CF-\w+/) || [""])[0]);
-    ok("Medición: sin IDs configurados no se carga nada de terceros ni aviso de cookies", !ext.length && !(await q.$(".consent")));
+    const ids = await q.evaluate(() => { const m = (window.CATALOGO && CATALOGO.config.medicion) || {}; return !!(m.ga4 || m.metaPixel || m.clarity); });
+    if (!ids) ok("Medición: sin IDs configurados no se carga nada de terceros ni aviso de cookies", !ext.length && !(await q.$(".consent")));
+    else {
+      // Con IDs: hay aviso de cookies, el Píxel y Clarity no cargan sin permiso, y el aviso no tapa la barra de compra
+      await q.goto(BASE + "/cuadro/leon-fuerza/", { waitUntil: "networkidle" }); await q.waitForTimeout(1600);
+      const tapa = await q.evaluate(() => { const c = document.querySelector(".consent"), b = document.querySelector(".bb");
+        if (!c) return "sin aviso"; if (!b || getComputedStyle(b).display === "none") return "";
+        const r1 = c.getBoundingClientRect(), r2 = b.getBoundingClientRect(); return r1.bottom > r2.top + 1 ? "tapa la barra de compra" : ""; });
+      ok("Medición: con IDs hay aviso de cookies, sin Píxel ni Clarity antes de aceptar, y no tapa la compra", !tapa && !ext.some(u => /facebook\.net|clarity\.ms/.test(u)), tapa);
+    }
     await q.goto(BASE + "/cuadro/leon-fuerza/?utm_source=instagram&utm_campaign=prueba", { waitUntil: "networkidle" });
     ok("Medición: guarda el origen de la visita (UTM) para atribuir el pedido", (await q.evaluate(() => CFTrack.origen().utm_source)) === "instagram");
     await q.evaluate(() => localStorage.removeItem("cf_medir_debug"));

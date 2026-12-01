@@ -64,6 +64,11 @@ function banner() {
   b.innerHTML = '<p>Usamos cookies para entender qué cuadros te interesan y mejorar la tienda. ¿Nos das permiso?</p><div><button class="btn btn--sm btn--line" data-c="no">No, gracias</button><button class="btn btn--sm btn--light" data-c="si">Aceptar</button></div>';
   b.addEventListener("click", e => { const c = e.target.closest("[data-c]"); if (!c) return; store.set(CONSENT_KEY, c.dataset.c); b.remove(); startProviders(); track("consentimiento", { respuesta: c.dataset.c }); });
   document.body.append(b);
+  // Nunca tapar la barra de compra del celular: el aviso se apoya encima de ella
+  const bb = document.querySelector(".bb");
+  const sube = () => { const r = bb && getComputedStyle(bb).display !== "none" ? bb.getBoundingClientRect() : null; b.style.bottom = r && r.height ? `${Math.round(innerHeight - r.top + 8)}px` : ""; };
+  sube(); setTimeout(sube, 400); setTimeout(sube, 1500);
+  addEventListener("resize", sube, { passive: true }); addEventListener("scroll", sube, { passive: true });
 }
 document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", banner) : banner();
 
