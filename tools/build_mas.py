@@ -339,7 +339,7 @@ def build_guias(D):
 {B.cta()}
   </main>'''
         art = {"@context": "https://schema.org", "@type": "Article", "headline": g["h1"], "description": g["desc"], "url": B.h(path), "inLanguage": "es-PE",
-               "dateModified": B.HOY, "author": {"@id": B.h("/#tienda")}, "publisher": {"@id": B.h("/#tienda")}, "image": B.h(B.img_og(items[0]))}
+               "datePublished": g.get("fecha", B.HOY), "dateModified": g.get("fecha", B.HOY), "author": {"@id": B.h("/#tienda")}, "publisher": {"@id": B.h("/#tienda")}, "image": B.h(B.img_og(items[0]))}
         faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": g["h1"], "acceptedAnswer": {"@type": "Answer", "text": g["resumen"]}}]}
         out.append(pagina(path, g["titulo"], g["desc"], body, [B.crumbs_ld(crumbs), art, faq], og=B.img_og(items[0]), tipo="guia"))
     path = "/guias/"
@@ -348,7 +348,7 @@ def build_guias(D):
     body = f'''
   <main id="main">
     {B.crumbs_html(crumbs)}
-    {hero("Guías", "Guías para decorar con cuadros", "Respuestas cortas y con medidas: qué tamaño elegir, a qué altura colgar, qué regalar.", arte(prods(["horizonte", "leon-fuerza", "monstera"])))}
+    {hero("Guías", "Guías para decorar con cuadros", "Respuestas cortas y con medidas: qué tamaño elegir, a qué altura colgar, cómo combinarlos y qué regalar.", arte(prods(["horizonte", "leon-fuerza", "monstera"])))}
     <section class="sec"><div class="wrap guias">{lista}</div></section>
   </main>'''
     out.append(pagina(path, "Guías para decorar con cuadros", "Qué tamaño de cuadro elegir, a qué altura colgarlo, cómo colgar sin taladro y qué regalar. Guías cortas con medidas.", body, [B.crumbs_ld(crumbs)]))
