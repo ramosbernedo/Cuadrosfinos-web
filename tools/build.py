@@ -1071,6 +1071,8 @@ Sitemap: {h('/sitemap.xml')}
 /feeds/*
   X-Robots-Tag: noindex
   Cache-Control: public, max-age=3600
+/lienzo/*
+  X-Robots-Tag: noindex, nofollow
 """)
     # Clave de IndexNow (tools/indexnow.py avisa a Bing/Yandex de cada cambio)
     clave = re.search(r'CLAVE = "([0-9a-f]+)"', open(os.path.join(ROOT, "tools", "indexnow.py"), encoding="utf-8").read()).group(1)

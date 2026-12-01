@@ -37,3 +37,5 @@
 /feeds/*
   X-Robots-Tag: noindex
   Cache-Control: public, max-age=3600
+/lienzo/*
+  X-Robots-Tag: noindex, nofollow
