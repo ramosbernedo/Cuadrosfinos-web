@@ -2,7 +2,7 @@
 """Genera miniaturas, imágenes para compartir (Open Graph) e íconos.
 
 Uso:  python3 tools/imagenes.py      (requiere Pillow)
-- img/cuadros/t/<archivo>.webp : miniatura de 400 px de ancho para el catálogo
+- img/cuadros/t/<archivo>.webp : miniatura de 600 px de ancho para el catálogo (estándar en tools/normalizar.py)
 - img/og/<slug>.jpg            : 1200×630 para WhatsApp, Facebook y Google
 - img/icon-*.png               : íconos de la app y del navegador
 Solo regenera lo que falta (usa --todo para rehacer todo).
@@ -35,9 +35,9 @@ def thumbs():
         out = os.path.join(SRC, "t", f)
         if not need(out): continue
         im = Image.open(os.path.join(SRC, f)).convert("RGB")
-        w = 400 if im.width <= im.height else 560
+        w = 600 if im.width <= im.height else 840
         im.thumbnail((w, w * 2), Image.LANCZOS)
-        im.save(out, "WEBP", quality=78, method=6)
+        im.save(out, "WEBP", quality=74, method=6)
         n += 1
     print("miniaturas:", n)
 
