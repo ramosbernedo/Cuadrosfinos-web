@@ -88,19 +88,21 @@ def meta_desc(x):
 
 
 # ---------- piezas de HTML que replica app.js ----------
-def pf(x, lazy=True, thumb=False, scene=False):
+def pf(x, lazy=True, thumb=False, scene=False, prog=False):
+    """prog: muestra primero la miniatura (ya está en caché si vienes del catálogo) y app.js la cambia por la obra grande (data-full)."""
     ld = ' loading="lazy" decoding="async"' if lazy else ""
-    base = "/img/cuadros/t/" if thumb else "/img/cuadros/"
+    base = "/img/cuadros/t/" if thumb or prog else "/img/cuadros/"
+    full = lambda f: f' data-full="/img/cuadros/{f}"' if prog else ""
     n = piezas(x)
     if n > 1:
         inner = "".join(
-            f'<span class="pf"><img src="{base}{x["s"]}-{i + 1}.webp" alt="{e(x["n"]) + " (panel " + str(i + 1) + ")" }"{ld}></span>'
+            f'<span class="pf"><img src="{base}{x["s"]}-{i + 1}.webp"{full(x["s"] + "-" + str(i + 1) + ".webp")} alt="{e(x["n"]) + " (panel " + str(i + 1) + ")" }"{ld}></span>'
             for i in range(n))
         return inner if scene else f'<span class="set">{inner}</span>'
     cls = "pf" + (" pf--h" if es_h(x) else "")
     if not x.get("i"):
         return f'<span class="{cls}"><span class="ph"><b>{e(x["n"])}</b><i>Vista previa<br>por WhatsApp</i></span></span>'
-    return f'<span class="{cls}"><img src="{base}{x["s"]}.webp" alt="{e(x["n"])} — cuadro con marco negro"{ld}></span>'
+    return f'<span class="{cls}"><img src="{base}{x["s"]}.webp"{full(x["s"] + ".webp")} alt="{e(x["n"])} — cuadro con marco negro"{ld}></span>'
 
 
 def nombre_html(n):
@@ -302,8 +304,8 @@ def buybar(x):
 def pd_markup(x=None, page=False, combo=""):
     """Ficha del cuadro. Vacía dentro del diálogo; llena en /cuadro/<slug>/."""
     g = lambda f, d="": f(x) if x else d
-    stage = g(lambda x: pf(x, lazy=False))
-    scene_art = g(lambda x: pf(x, lazy=False, scene=True))
+    stage = g(lambda x: pf(x, lazy=False, prog=True))
+    scene_art = g(lambda x: pf(x, lazy=False, scene=True, prog=True))
     measure = g(lambda x: "≈ 98 cm de ancho" if x["o"] == "triptico" else "≈ 64 cm de ancho" if x["o"] == "diptico" else "37 × 30 cm" if es_h(x) else "30 × 37 cm")
     col = g(lambda x: f"Colección {COL[x['c']]['nombre']}" + (f" · {sub_nombre(x)}" if sub_nombre(x) and len(COL[x['c']]['subs']) > 1 else ""))
     price = g(lambda x: "Cotiza por WhatsApp" if precio_total(x) is None else soles(precio_total(x)))
