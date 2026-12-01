@@ -2,10 +2,11 @@
 name: IndexNow
 on:
   push:
-    branches: [main]
     paths: ["**/index.html", "sitemap.xml"]
 jobs:
   avisar:
+    # solo en la rama que publica Cloudflare (la rama por defecto del repositorio)
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

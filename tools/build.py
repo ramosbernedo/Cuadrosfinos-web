@@ -154,8 +154,10 @@ if isinstance(C.get("devoluciones"), dict):
     _d = C["devoluciones"].get("dias", 0)
     DEVOL = {"@type": "MerchantReturnPolicy", "applicableCountry": "PE",
              "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow" if _d else "https://schema.org/MerchantReturnNotPermitted"}
-    if _d: DEVOL.update({"merchantReturnDays": _d, "returnMethod": "https://schema.org/ReturnByMail",
-                         "returnFees": "https://schema.org/" + C["devoluciones"].get("costo", "FreeReturn")})
+    if _d:
+        DEVOL.update({"merchantReturnDays": _d, "returnMethod": "https://schema.org/ReturnByMail"})
+        # "costo": "FreeReturn" o "ReturnShippingFees" — solo si el dueño lo define
+        if C["devoluciones"].get("costo"): DEVOL["returnFees"] = "https://schema.org/" + C["devoluciones"]["costo"]
     ORG["hasMerchantReturnPolicy"] = DEVOL
 
 
@@ -521,6 +523,10 @@ FAQ = [
     ("¿Qué tamaño tiene un cuadro?", "30 × 37 cm con marco (vertical) o 37 × 30 cm (horizontal). El tríptico son 3 piezas de esa medida: unos 98 cm de ancho, ideal sobre un sofá de 2 m."),
     ("¿Hacen pedidos para empresas u oficinas?", "Sí. Escríbenos con la cantidad y el tipo de ambiente y te armamos una propuesta."),
 ]
+if isinstance(C.get("devoluciones"), dict):
+    _dd = C["devoluciones"].get("dias", 0)
+    FAQ.append(("¿Puedo devolver un cuadro?", f"Sí, tienes {_dd} días desde que lo recibes. Escríbenos por WhatsApp y coordinamos la devolución. Y si llega dañado, se repone." if _dd
+                else "Como cada cuadro se hace a pedido, no aceptamos devoluciones; pero si llega dañado, se repone."))
 
 
 def faq_html(items, h="h2"):
@@ -848,6 +854,7 @@ def build_product(x, robots="index,follow"):
     faqs = [("¿Qué medida tiene?", medida(x) + ". " + ("Unos 98 cm de ancho colgados con separación." if x["o"] == "triptico" else "Listo para colgar.")),
             ("¿Cuánto demora?", "Se hace a pedido en 4 a 6 días hábiles en Lima. A provincia se suma el tiempo de la agencia. El envío es gratis."),
             ("¿Cómo lo pido?", "Agrégalo a tu selección o pídelo directo por WhatsApp; ahí confirmamos dirección y pago (Yape, Plin, transferencia o tarjeta).")]
+    if DEVOL: faqs.append(FAQ[-1])
     combina = [y for y in rel if not y.get("p") and y.get("i")][:4]
     combo = (f'<div class="pd__combo"><h2 class="label">Combínalo{" · 3 por " + soles(P["triptico"]) if not x.get("p") and piezas(x) == 1 else ""}</h2>'
              f'<div class="cards cards--scroll cards--combo">{"".join(card(y, mini=True, add=True) for y in combina)}</div></div>') if combina else ""
@@ -972,6 +979,20 @@ User-agent: PerplexityBot
 Allow: /
 User-agent: Google-Extended
 Allow: /
+User-agent: Perplexity-User
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+User-agent: Meta-ExternalAgent
+Allow: /
+User-agent: Amazonbot
+Allow: /
+User-agent: DuckAssistBot
+Allow: /
+User-agent: MistralAI-User
+Allow: /
+User-agent: CCBot
+Allow: /
 
 Sitemap: {h('/sitemap.xml')}
 """)
@@ -984,7 +1005,7 @@ Sitemap: {h('/sitemap.xml')}
 - Tríptico (3 piezas, unos 98 cm de ancho): {soles(P['triptico'])}. Díptico: {soles(P['diptico'])}.
 - Personalización con nombre, fecha, apellido o mapa: + {soles(P['personalizar'])}, con vista previa por WhatsApp antes de imprimir.
 - Producción: 4 a 6 días hábiles en Lima. Envío gratis a todo el Perú (provincias por agencia, con esquineros).
-- Garantía: si llega dañado, se repone.
+- Garantía: si llega dañado, se repone.{f" Devoluciones: {C['devoluciones']['dias']} días desde la entrega." if isinstance(C.get('devoluciones'), dict) and C['devoluciones'].get('dias') else ""}
 - Pago: Yape, Plin, transferencia o tarjeta (se coordina por WhatsApp; no se paga en la web).
 - Catálogo: {len(PRODS)} cuadros. Sitio: {h('/')}
 
