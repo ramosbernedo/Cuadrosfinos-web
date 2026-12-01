@@ -50,11 +50,12 @@ def purl(x): return f"/cuadro/{x['s']}/"
 def img_main(x): return f"/img/cuadros/{x['s']}.webp" if piezas(x) == 1 else f"/img/cuadros/{x['s']}-1.webp"
 def img_og(x): return f"/img/og/{x['s']}.jpg"
 def ambientes_txt(x): return ", ".join(a.capitalize() for a in x["a"])
+# pts: puntaje del cuadro (1 a 10) ordena dentro de cada grupo; baja: tentativa de baja, al final de las listas
 def rank(x):
-    return (0 if x.get("t") else 10) + (0 if x.get("nw") else 3) + (0 if x.get("i") else 20) + (15 if x["c"] == "papa" else 0) + x["idx"] / 100
+    return (0 if x.get("t") else 10) + (0 if x.get("nw") else 3) + (0 if x.get("i") else 20) + (15 if x["c"] == "papa" else 0) + (8 if x.get("baja") else 0) + (10 - x.get("pts", 7)) / 5 + x["idx"] / 1000
 NUEVOS_TAG_MAX = 8  # la etiqueta «Nuevo» solo en los más recientes (la colección Nuevos los muestra todos)
 VFILTRO = {"top": lambda x: x.get("t"), "nuevos": lambda x: x.get("nw"), "personalizados": lambda x: x.get("p")}
-NUEVO_TAG = {x["s"] for x in [y for y in PRODS if y.get("nw") and y.get("i") and not y.get("t")][:NUEVOS_TAG_MAX]}
+NUEVO_TAG = {x["s"] for x in [y for y in PRODS if y.get("nw") and y.get("i") and not y.get("t") and not y.get("baja")][:NUEVOS_TAG_MAX]}
 
 
 def precio_txt(x):
@@ -722,7 +723,7 @@ def build_home():
     page = head(f"{C['marca']} · Cuadros en blanco y negro con marco en Lima",
                 f"{len(PRODS)} cuadros en blanco y negro con marco, listos para colgar: {soles(P['pieza'])}, tríptico {soles(P['triptico'])}. Hechos a pedido en Lima, envío gratis a todo el Perú.",
                 "/", ld=[{"@context": "https://schema.org", **ORG}, website, faq_ld(FAQ), itemlist_ld(top, "Los cuadros más pedidos")],
-                preload='<link rel="preload" as="image" href="/img/ambiente/hero.webp" fetchpriority="high">')
+                preload=f'<link rel="preload" as="image" href="/img/ambiente/{PORTADA[0]["img"]}.webp" fetchpriority="high">')
     write("index.html", page + header({"tipo": "home"}) + body + footer() + overlays())
 
 

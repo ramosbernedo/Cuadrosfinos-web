@@ -101,9 +101,10 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     await q.keyboard.press("Enter");
     ok("«Saltar al contenido» lleva al contenido", (await q.evaluate(() => location.hash)) === "#main");
     await q.goto(BASE + "/cuadros/", { waitUntil: "networkidle" });
-    await q.focus('#grid .card[data-s="tigre-en-el-agua"] .card__open');
-    await Promise.all([q.waitForURL("**/cuadro/tigre-en-el-agua/"), q.keyboard.press("Enter")]);
-    ok("Enter en un cuadro abre su página", q.url().endsWith("/cuadro/tigre-en-el-agua/"));
+    const s1 = await q.getAttribute("#grid .card:not([hidden])", "data-s");
+    await q.focus(`#grid .card[data-s="${s1}"] .card__open`);
+    await Promise.all([q.waitForURL(`**/cuadro/${s1}/`), q.keyboard.press("Enter")]);
+    ok("Enter en un cuadro abre su página", q.url().endsWith(`/cuadro/${s1}/`));
     await q.goto(BASE + "/", { waitUntil: "networkidle" });
     await q.keyboard.press("/"); await q.waitForTimeout(200);
     ok("Tecla / abre la búsqueda", await q.evaluate(() => document.querySelector("#search").open));

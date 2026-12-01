@@ -368,7 +368,8 @@
     "trinidad-padre",
     "trinidad-hijo",
     "trinidad-espiritu-santo"
-   ]
+   ],
+   "pts": 9
   },
   {
    "s": "sagrado-corazon-de-fuego",
@@ -382,7 +383,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 9
   },
   {
    "s": "leon-rey-corona-dorada",
@@ -396,7 +398,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 8
   },
   {
    "s": "virgen-del-rosario",
@@ -410,7 +413,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 9
   },
   {
    "s": "pastor-y-su-oveja",
@@ -424,7 +428,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 8
   },
   {
    "s": "sagrada-familia",
@@ -439,7 +444,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 9
   },
   {
    "s": "trinidad-padre",
@@ -453,7 +459,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 8
   },
   {
    "s": "trinidad-hijo",
@@ -467,7 +474,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 7
   },
   {
    "s": "trinidad-espiritu-santo",
@@ -481,7 +489,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 7
   },
   {
    "s": "triptico-fuerza-vision-lealtad",
@@ -500,7 +509,8 @@
     "leon-fuerza",
     "aguila-vision",
     "lobo-lealtad"
-   ]
+   ],
+   "pts": 9
   },
   {
    "s": "foco-disciplina-ejecucion",
@@ -572,7 +582,8 @@
      "foco-amb-4",
      "En una sala con luz natural"
     ]
-   ]
+   ],
+   "pts": 8
   },
   {
    "s": "leon-fuerza",
@@ -587,7 +598,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "t": 1
+   "t": 1,
+   "pts": 9
   },
   {
    "s": "aguila-vision",
@@ -600,7 +612,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "t": 1
+   "t": 1,
+   "pts": 9
   },
   {
    "s": "lobo-lealtad",
@@ -614,7 +627,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "t": 1
+   "t": 1,
+   "pts": 8
   },
   {
    "s": "caballo-negro",
@@ -627,7 +641,8 @@
     "dormitorio"
    ],
    "o": "horizontal",
-   "i": 1
+   "i": 1,
+   "pts": 7
   },
   {
    "s": "rey-de-ajedrez",
@@ -639,7 +654,8 @@
     "oficina"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 8
   },
   {
    "s": "disciplina-ejecucion-foco",
@@ -652,7 +668,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "t": 1
+   "t": 1,
+   "pts": 7
   },
   {
    "s": "nunca-fue-suerte",
@@ -665,7 +682,9 @@
     "dormitorio"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 5,
+   "baja": 1
   },
   {
    "s": "ultima-cena",
@@ -679,7 +698,8 @@
    ],
    "o": "panoramico",
    "i": 1,
-   "t": 1
+   "t": 1,
+   "pts": 9
   },
   {
    "s": "senor-de-los-milagros",
@@ -693,7 +713,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "t": 1
+   "t": 1,
+   "pts": 8
   },
   {
    "s": "sagrado-corazon",
@@ -706,7 +727,8 @@
     "dormitorio"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 7
   },
   {
    "s": "leon-de-juda",
@@ -720,7 +742,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "t": 1
+   "t": 1,
+   "pts": 9
   },
   {
    "s": "bendice-este-hogar",
@@ -740,7 +763,8 @@
      "Apellido de la familia",
      "Ej.: Familia Figueroa Rojas"
     ]
-   ]
+   ],
+   "pts": 8
   },
   {
    "s": "virgen-en-linea",
@@ -753,7 +777,8 @@
     "sala"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 6
   },
   {
    "s": "cruz-de-piedra",
@@ -767,7 +792,9 @@
     "oficina"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 5,
+   "baja": 1
   },
   {
    "s": "san-miguel-arcangel",
@@ -780,7 +807,8 @@
     "entrada"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 8
   },
   {
    "s": "themis-justicia",
@@ -792,7 +820,8 @@
     "oficina"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 8
   },
   {
    "s": "vara-de-esculapio",
@@ -804,7 +833,8 @@
     "oficina"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 8
   },
   {
    "s": "plano-del-arquitecto",
@@ -816,7 +846,8 @@
     "oficina"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 8
   },
   {
    "s": "toro-de-mercado",
@@ -828,7 +859,8 @@
     "oficina"
    ],
    "o": "horizontal",
-   "i": 1
+   "i": 1,
+   "pts": 7
   },
   {
    "s": "piedra-01",
@@ -841,7 +873,9 @@
     "dormitorio"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 5,
+   "baja": 1
   },
   {
    "s": "niebla-diptico",
@@ -854,7 +888,8 @@
     "dormitorio"
    ],
    "o": "diptico",
-   "i": 1
+   "i": 1,
+   "pts": 7
   },
   {
    "s": "trazo-negro",
@@ -867,7 +902,8 @@
     "sala"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 7
   },
   {
    "s": "horizonte",
@@ -880,7 +916,9 @@
     "comedor"
    ],
    "o": "horizontal",
-   "i": 1
+   "i": 1,
+   "pts": 4,
+   "baja": 1
   },
   {
    "s": "flor-de-la-vida",
@@ -893,7 +931,8 @@
     "dormitorio"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 7
   },
   {
    "s": "arbol-de-la-vida",
@@ -906,7 +945,8 @@
     "entrada"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 8
   },
   {
    "s": "fases-de-la-luna",
@@ -918,7 +958,8 @@
     "dormitorio"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 7
   },
   {
    "s": "tu-cielo",
@@ -946,7 +987,8 @@
      "Ej.: La noche que dijimos sí"
     ]
    ],
-   "i": 1
+   "i": 1,
+   "pts": 8
   },
   {
    "s": "tu-ciudad",
@@ -970,7 +1012,8 @@
      "Texto (opcional)",
      "Ej.: Donde empezó todo"
     ]
-   ]
+   ],
+   "pts": 8
   },
   {
    "s": "gorila-respeto",
@@ -984,7 +1027,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 8
   },
   {
    "s": "tigre-en-el-agua",
@@ -998,7 +1042,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 7
   },
   {
    "s": "manos-en-oracion",
@@ -1012,7 +1057,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 8
   },
   {
    "s": "monstera",
@@ -1027,7 +1073,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 7
   },
   {
    "s": "arcos-terracota",
@@ -1042,7 +1089,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 7
   },
   {
    "s": "marmol-negro",
@@ -1056,7 +1104,9 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 5,
+   "baja": 1
   },
   {
    "s": "machu-picchu-niebla",
@@ -1072,7 +1122,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 8
   },
   {
    "s": "mujer-en-linea",
@@ -1086,7 +1137,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 7
   },
   {
    "s": "luna-sobre-el-mar",
@@ -1100,7 +1152,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 7
   },
   {
    "s": "jaguar-en-la-selva",
@@ -1114,7 +1167,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 8
   },
   {
    "s": "condor-de-los-andes",
@@ -1128,7 +1182,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 6
   },
   {
    "s": "cristo-corona-de-espinas",
@@ -1142,7 +1197,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 8
   },
   {
    "s": "dunas-al-atardecer",
@@ -1156,7 +1212,9 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 5,
+   "baja": 1
   },
   {
    "s": "ave-del-paraiso",
@@ -1170,7 +1228,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 7
   },
   {
    "s": "duna-textura",
@@ -1185,7 +1244,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 6
   },
   {
    "s": "piedras-de-rio",
@@ -1199,7 +1259,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 6
   },
   {
    "s": "elefanta-y-su-cria",
@@ -1213,7 +1274,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 6
   },
   {
    "s": "acantilados",
@@ -1227,7 +1289,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 7
   },
   {
    "s": "buen-pastor",
@@ -1241,7 +1304,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 6
   },
   {
    "s": "jesus-sobre-las-aguas",
@@ -1255,7 +1319,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 6
   },
   {
    "s": "abrazo-de-cristo",
@@ -1269,7 +1334,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 6
   },
   {
    "s": "corazon-de-maria",
@@ -1283,7 +1349,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 8
   },
   {
    "s": "familia-de-leones",
@@ -1297,7 +1364,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 8
   },
   {
    "s": "leon-pinceladas",
@@ -1311,7 +1379,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 7
   },
   {
    "s": "chimpance-con-vino",
@@ -1326,7 +1395,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 6
   },
   {
    "s": "olivo-en-la-niebla",
@@ -1341,7 +1411,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 7
   },
   {
    "s": "fluir-turquesa",
@@ -1355,7 +1426,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 6
   },
   {
    "s": "horizonte-musgo",
@@ -1369,7 +1441,9 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 5,
+   "baja": 1
   },
   {
    "s": "en-construccion",
@@ -1382,7 +1456,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 6
   },
   {
    "s": "la-cima",
@@ -1395,7 +1470,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 7
   },
   {
    "s": "la-escalera",
@@ -1408,7 +1484,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 8
   },
   {
    "s": "buho-del-saber",
@@ -1422,7 +1499,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 8
   },
   {
    "s": "mazo-y-codigos",
@@ -1435,7 +1513,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 7
   },
   {
    "s": "mente",
@@ -1448,7 +1527,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 7
   },
   {
    "s": "virgen-con-el-nino",
@@ -1462,7 +1542,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 8
   },
   {
    "s": "cubo-de-metatron",
@@ -1476,7 +1557,8 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 7
   },
   {
    "s": "circulo-de-transmutacion",
@@ -1491,7 +1573,9 @@
    ],
    "o": "vertical",
    "i": 1,
-   "nw": 1
+   "nw": 1,
+   "pts": 5,
+   "baja": 1
   },
   {
    "s": "nuestra-fecha",
@@ -1519,7 +1603,8 @@
      "Ej.: Barranco, Lima"
     ]
    ],
-   "i": 1
+   "i": 1,
+   "pts": 7
   },
   {
    "s": "familia-apellido",
@@ -1544,7 +1629,8 @@
      "Ej.: 2015"
     ]
    ],
-   "i": 1
+   "i": 1,
+   "pts": 7
   },
   {
    "s": "papa-frente-a-machu-picchu",
@@ -1557,7 +1643,8 @@
     "dormitorio"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 8
   },
   {
    "s": "papa-saludo-en-la-plaza",
@@ -1570,7 +1657,8 @@
     "dormitorio"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 7
   },
   {
    "s": "papa-cruz-sobre-muro-inca",
@@ -1583,7 +1671,8 @@
     "dormitorio"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 6
   },
   {
    "s": "papa-huellas-en-el-desierto",
@@ -1596,7 +1685,8 @@
     "dormitorio"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 7
   },
   {
    "s": "papa-cruz-en-la-cumbre-al-amanecer",
@@ -1609,7 +1699,8 @@
     "dormitorio"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 8
   },
   {
    "s": "papa-misa-frente-al-mar",
@@ -1622,7 +1713,8 @@
     "dormitorio"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 6
   },
   {
    "s": "papa-muelle-al-atardecer",
@@ -1635,7 +1727,8 @@
     "dormitorio"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 7
   },
   {
    "s": "papa-catedral-del-cusco",
@@ -1648,7 +1741,8 @@
     "dormitorio"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 7
   },
   {
    "s": "papa-orilla-del-rio-amazonico",
@@ -1661,7 +1755,8 @@
     "dormitorio"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 7
   },
   {
    "s": "papa-vigilia-con-velas",
@@ -1674,10 +1769,25 @@
     "dormitorio"
    ],
    "o": "vertical",
-   "i": 1
+   "i": 1,
+   "pts": 6
   }
  ],
  "portada": [
+  {
+   "img": "portada-leon-rey-corona-dorada",
+   "alt": "Cuadro de león con corona dorada y marco negro en una pared oscura iluminada",
+   "pie": "León Rey · Corona dorada",
+   "url": "/cuadro/leon-rey-corona-dorada/",
+   "pos": "64% 50%"
+  },
+  {
+   "img": "portada-sagrado-corazon-de-fuego",
+   "alt": "Cuadro del Sagrado Corazón de Jesús con el corazón en rojo, con marco negro en una pared oscura",
+   "pie": "Sagrado Corazón de fuego",
+   "url": "/cuadro/sagrado-corazon-de-fuego/",
+   "pos": "64% 50%"
+  },
   {
    "img": "hero",
    "alt": "Cuadro de león con marco negro en una pared oscura iluminada",
@@ -1686,25 +1796,18 @@
    "pos": "64% 50%"
   },
   {
-   "img": "foco-amb-1",
-   "alt": "Tríptico de águila, león y lobo en una sala con vista al mar",
-   "pie": "Tríptico Foco · Disciplina · Ejecución",
-   "url": "/cuadro/foco-disciplina-ejecucion/",
-   "pos": "50% 30%"
+   "img": "portada-virgen-del-rosario",
+   "alt": "Cuadro de la Virgen del Rosario con aureola y rosario dorados, con marco negro en una pared oscura",
+   "pie": "Virgen del Rosario",
+   "url": "/cuadro/virgen-del-rosario/",
+   "pos": "64% 50%"
   },
   {
-   "img": "col-fe",
-   "alt": "Cuadro de La Última Cena sobre la mesa de un comedor",
-   "pie": "La Última Cena",
-   "url": "/cuadro/ultima-cena/",
-   "pos": "50% 28%"
-  },
-  {
-   "img": "foco-mod-4",
-   "alt": "Mujer trabajando en su escritorio con el tríptico en la pared",
-   "pie": "Para la oficina",
-   "url": "/cuadros-para-oficina/",
-   "pos": "50% 6%"
+   "img": "portada-trinidad-padre",
+   "alt": "Cuadro de león con la melena en dorado y marco negro en una pared oscura iluminada",
+   "pie": "León · Padre",
+   "url": "/cuadro/trinidad-padre/",
+   "pos": "64% 50%"
   }
  ],
  "enCasa": [
