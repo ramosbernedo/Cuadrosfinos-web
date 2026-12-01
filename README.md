@@ -14,6 +14,7 @@ Catálogo e imágenes tomados de cuadros.plantify.pe (mismos dueños), con marca
 | `tools/imagenes.py` | Genera miniaturas (`img/cuadros/t/`), imágenes para compartir (`img/og/`) e íconos |
 | `tools/marco3d.py` | Genera los marcos 3D a tamaño real (`3d/*.glb`) para la vista 3D y la realidad aumentada |
 | `tools/paredes.py` | Convierte fotos reales en paredes vacías calibradas a escala para «En tu pared» |
+| `tools/normalizar.py` | **Estándar de imágenes web**: obra en 1200 × 1800 px (máx. 200 KB), miniatura de 600 px; reduce lo que sobra y lista qué cumple, qué es aceptable y qué hay que redibujar (`--informe`) |
 | `tools/imprimir.py` | **Archivos para la imprenta**: JPG a la medida exacta (30×40 por defecto) a 300 dpi, ampliados con IA y con margen de seguridad. `python3 tools/imprimir.py leon-de-juda --zip` (guía en `.claude/skills/imprimir/`) |
 | `personaliza.js`, `tools/personalizados.js` | Diseños en vivo de los personalizados y sus imágenes de catálogo |
 | `medicion.js`, `docs/medicion.md` | Medición (GA4, Píxel de Meta, Clarity): embudo, código de pedido y guía para activarla |

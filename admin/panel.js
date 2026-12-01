@@ -627,16 +627,20 @@ async function vistaProductos() {
   pintar();
 }
 
-// Convierte una imagen (URL o dataURL) en las variantes que usa la web
+// Convierte una imagen (URL o dataURL) en las variantes que usa la web.
+// Mismo estándar que tools/normalizar.py: obra en 1200 × 1800 (horizontal 1800 × 1200), miniatura de 600 (840) px
+const IMG_STD = { obra: [1200, 1800], mini: [600, 840], minLado: 1000 };
 async function variantes(src, horizontal) {
   const im = await cargarImg(src);
   const toBlob = (c, tipo, q) => new Promise(ok => c.toBlob(ok, tipo, q));
   const lienzo = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
-  const escala = (max) => { const s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)); return [Math.round(im.naturalWidth * s), Math.round(im.naturalHeight * s)]; };
-  const [w1, h1] = escala(1400); const [c1, g1] = lienzo(w1, h1); g1.drawImage(im, 0, 0, w1, h1);
-  const obra = await toBlob(c1, "image/webp", .86);
-  const tw = horizontal ? 560 : 400, th = Math.round(tw * im.naturalHeight / im.naturalWidth); const [c2, g2] = lienzo(tw, th); g2.drawImage(im, 0, 0, tw, th);
-  const t = await toBlob(c2, "image/webp", .8);
+  const iw = im.naturalWidth, ih = im.naturalHeight, hz = iw > ih * 1.05;
+  const [bw, bh] = hz ? [IMG_STD.obra[1], IMG_STD.obra[0]] : IMG_STD.obra;
+  const s = Math.min(1, bw / iw, bh / ih);
+  const [w1, h1] = [Math.round(iw * s), Math.round(ih * s)]; const [c1, g1] = lienzo(w1, h1); g1.imageSmoothingQuality = "high"; g1.drawImage(im, 0, 0, w1, h1);
+  const obra = await toBlob(c1, "image/webp", .84);
+  const tw = Math.min(iw, horizontal ? IMG_STD.mini[1] : IMG_STD.mini[0]), th = Math.round(tw * ih / iw); const [c2, g2] = lienzo(tw, th); g2.imageSmoothingQuality = "high"; g2.drawImage(im, 0, 0, tw, th);
+  const t = await toBlob(c2, "image/webp", .74);
   return { obra, t, im };
 }
 async function imagenOG(im, x, horizontal) {
@@ -728,7 +732,7 @@ function editorProducto(p, alGuardar) {
   const prev = () => $("#prev", d).innerHTML = vistaPrevia(imagenNueva || imagen, horiz());
   $("#o", d).addEventListener("change", prev);
   $$("#modo button", d).forEach(b => b.addEventListener("click", () => { $$("#modo button", d).forEach(z => z.classList.toggle("on", z === b)); $("#m-ia", d).hidden = b.dataset.m !== "ia"; $("#m-subir", d).hidden = b.dataset.m !== "subir"; }));
-  $("#archivo", d).addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { imagenNueva = r.result; prev(); toast("Imagen lista"); }; r.readAsDataURL(f); });
+  $("#archivo", d).addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { imagenNueva = r.result; prev(); const im = await cargarImg(r.result); const lado = Math.min(im.naturalWidth, im.naturalHeight); toast(lado < IMG_STD.minLado ? `⚠️ Imagen chica (${im.naturalWidth}×${im.naturalHeight}): se verá borrosa al ampliar. Lo ideal es 1200×1800.` : "Imagen lista"); }; r.readAsDataURL(f); });
   let estilo = "oscuro";
   const cuantas = () => ESTILOS_IA[estilo].cuantas;
   const textoGen = otras => `✨ Generar ${otras ? "otras " : ""}${cuantas()}${otras ? "" : " opciones"}`;
