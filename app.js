@@ -266,6 +266,44 @@ const S = { x: null, room: "sala", tab: "obra", pushed: false, prevUrl: null, pr
 const PAREDES = CAT.paredes;
 const roomFor = x => x.a.find(a => PAREDES[a]) || (x.a.includes("oficina") ? "estudio" : "sala");
 
+// La ficha muestra al instante la miniatura (ya bajó con el catálogo) y la cambia por la obra grande cuando termina de llegar
+function progresivo(root, sel = "img") {
+  root?.querySelectorAll(sel).forEach(img => {
+    let full = img.dataset.full, t = img.getAttribute("src");
+    if (full) img.removeAttribute("data-full");
+    else { full = t; t = full.replace(/\/img\/cuadros\/(?!t\/)/, "/img/cuadros/t/").replace(/\/obra(-\d)?\.webp/, "/t$1.webp"); if (t === full) return; img.src = t; }
+    const pre = new Image(); pre.decoding = "async";
+    pre.onload = () => { if (img.isConnected && img.getAttribute("src") === t) img.src = full; }; pre.src = full;
+  });
+}
+// Adelanta la obra grande de los cuadros que tocas o miras un momento, para que la ficha abra sin espera
+const yaPre = new Set();
+function precargar(s) {
+  const x = BY[s]; if (!x || !x.i || yaPre.has(s)) return; yaPre.add(s);
+  const n = piezas(x);
+  (n > 1 ? Array.from({ length: n }, (_, i) => i + 1) : [0]).forEach(panel => { const im = new Image(); im.decoding = "async"; im.src = imgSrc(x, { panel }); });
+  if (!dlg) document.head.insertAdjacentHTML("beforeend", `<link rel="prefetch" href="${purl(x)}">`);
+}
+function bindPrecarga() {
+  ["pointerdown", "mouseover", "focusin"].forEach(ev => document.addEventListener(ev, e => { const c = e.target.closest?.(".card[data-s]"); if (c) precargar(c.dataset.s); }, { passive: true }));
+  const red = navigator.connection;
+  // Lo que solo se mira se adelanta únicamente con buena conexión (Wi-Fi o 4G fuerte): en 4G débil le quitaría velocidad a la ficha
+  if (!red || red.saveData || !(red.downlink >= 5) || !("IntersectionObserver" in window)) return;
+  const esp = new Map();
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    const s = e.target.dataset.s;
+    if (e.isIntersecting) esp.set(s, setTimeout(() => { io.unobserve(e.target); precargar(s); }, 900));
+    else { clearTimeout(esp.get(s)); esp.delete(s); }
+  }), { threshold: .6 });
+  const mirar = () => $$(".card[data-s]:not([data-pre])").forEach(c => { c.dataset.pre = 1; io.observe(c); });
+  mirar(); new MutationObserver(mirar).observe(document.body, { childList: true, subtree: true });
+}
+// Las obras no se guardan con clic derecho, pulsación larga ni arrastrándolas
+function bindProteccion() {
+  const obra = e => e.target.closest?.(".pf, .view, .pd__photo, .zoom, .scene, .card, .hero");
+  document.addEventListener("contextmenu", e => { if (obra(e) && e.target.closest("img, svg, .pf")) e.preventDefault(); });
+  document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
+}
 function openProduct(slug, tab, { push = true } = {}) {
   const x = BY[slug]; if (!x) return false;
   if (!inline && !dlg) { location.href = purl(x); return true; }
@@ -277,6 +315,7 @@ function openProduct(slug, tab, { push = true } = {}) {
   if (!inline || dinamico) {
     $("#pStage").innerHTML = pf(x, { lazy: false });
     $("#pSceneArt").innerHTML = pf(x, { lazy: false, scene: true });
+    progresivo($("#pStage")); progresivo($("#pSceneArt"));
     $("#pFieldList").innerHTML = (x.k || []).map(([label, ph], i) =>
       `<label class="field"><span>${esc(label)}</span><input name="f${i}" data-label="${esc(label)}" placeholder="${esc(ph)}" maxlength="60"${/opcional/i.test(label) ? "" : " required"}></label>`).join("");
     const comun = (a, b) => (a || []).filter(v => (b || []).includes(v)).length;
@@ -1046,6 +1085,10 @@ function bindGeneral() {
     const add = e.target.closest("[data-add]");
     if (add) { e.preventDefault(); e.stopPropagation(); return addToBag(add.dataset.add); }
     const a = e.target.closest('a[href^="/cuadro/"]');
+    // Sin ficha emergente se abre la página del cuadro: se corta lo que el catálogo aún descarga para que toda la conexión vaya a la ficha
+    if (a && !dlg && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0 && a.target !== "_blank") {
+      e.preventDefault(); try { window.stop(); } catch {} location.href = a.href; return;
+    }
     if (a && dlg && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
       const slug = a.getAttribute("href").split("/")[2];
       if (BY[slug]) {
@@ -1130,6 +1173,9 @@ $("#recentClear")?.addEventListener("click", () => { store.set("cf_vistos", []);
 bindCatalog();
 bindProduct();
 bindBag();
+progresivo(document, "img[data-full]");
+bindPrecarga();
+bindProteccion();
 reveal();
 // Sin internet, la web sigue mostrando lo que ya se vio (sw.js)
 if ("serviceWorker" in navigator && isSecureContext) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
