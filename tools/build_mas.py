@@ -191,6 +191,7 @@ def tema_page(path, obj, kicker, crumbs, extra_txt, hermanos, faqs, cta_html="")
         if len(desc) <= 158: break
         desc = f"{obj['h1']} con marco negro desde {soles(desde)}: {', '.join(x['n'] for x in items[:k])}. Hechos en Lima, envío gratis a todo el Perú."
     if len(desc) > 158: desc = f"{obj['h1']} con marco negro desde {soles(desde)}. Hechos en Lima, envío gratis a todo el Perú."
+    if obj.get("desc"): desc = obj["desc"]
     body = f'''
   <main id="main">
     {B.crumbs_html(crumbs)}
@@ -279,6 +280,18 @@ def build_cruces():
         faqs = [B.FAQ[5], B.FAQ[0], B.FAQ[1], B.FAQ[2]]
         out.append(tema_page(path, obj, f"{a['nombre']} · {c['nombre']}", [("Inicio", "/"), (f"Para {a['nombre'].lower()}", f"/{a['url']}/"), (c["nombre"], path)],
                              None, hermanos, faqs))
+    return out
+
+
+# ---------- búsquedas frecuentes (data/crecimiento.json → busquedas): una página por intención de búsqueda ----------
+def build_busquedas(D):
+    out = []
+    todos = D.get("busquedas", [])
+    for b in todos:
+        path = f"/{b['id']}/"
+        hermanos = [(x["nombre"], f"/{x['id']}/") for x in parecidos(b, todos)] + [("Todos los cuadros", "/cuadros/")]
+        faqs = [tuple(f) for f in b.get("faq", [])] + [B.FAQ[1], B.FAQ[2], B.FAQ[3]]
+        out.append(tema_page(path, b, b["kicker"], [("Inicio", "/"), (b["nombre"], path)], b.get("tip"), hermanos, faqs[:5]))
     return out
 
 
@@ -428,6 +441,8 @@ def run(build):
     llms["Por profesión o rubro"] = [f"- [{p['h1']}]({B.h('/cuadros-para-' + p['id'] + '/')}): {p['bajada']}" for p in D["profesiones"]]
     for p in build_ocasiones(D): paths.append((p, []))
     llms["Regalos por ocasión"] = [f"- [{o['h1']}]({B.h('/regalos/' + o['id'] + '/')}): {o['bajada']}" for o in D["ocasiones"]]
+    for p in build_busquedas(D): paths.append((p, []))
+    llms["Búsquedas frecuentes"] = [f"- [{b['h1']}]({B.h('/' + b['id'] + '/')}): {b['bajada']}" for b in D.get("busquedas", [])]
     cruces = build_cruces()
     for p in cruces: paths.append((p, []))
     for p in build_guias(D): paths.append((p, []))
