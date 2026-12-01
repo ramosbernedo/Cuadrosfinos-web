@@ -513,7 +513,8 @@
     "niebla-diptico",
     "horizonte",
     "foco-disciplina-ejecucion"
-   ]
+   ],
+   "fecha": "2026-12-01"
   },
   {
    "id": "a-que-altura-colgar-un-cuadro",
@@ -544,7 +545,8 @@
     "ultima-cena",
     "leon-fuerza",
     "monstera"
-   ]
+   ],
+   "fecha": "2026-12-01"
   },
   {
    "id": "como-colgar-un-cuadro-sin-taladro",
@@ -575,7 +577,8 @@
     "monstera",
     "piedra-01",
     "nunca-fue-suerte"
-   ]
+   ],
+   "fecha": "2026-12-01"
   },
   {
    "id": "que-cuadro-poner-en-la-sala",
@@ -608,7 +611,8 @@
     "monstera",
     "marmol-negro",
     "ultima-cena"
-   ]
+   ],
+   "fecha": "2026-12-01"
   },
   {
    "id": "cuadros-segun-el-feng-shui",
@@ -641,7 +645,8 @@
     "la-cima",
     "fases-de-la-luna",
     "san-miguel-arcangel"
-   ]
+   ],
+   "fecha": "2026-12-01"
   },
   {
    "id": "que-regalar-a-un-abogado",
@@ -670,6 +675,173 @@
     "buho-del-saber",
     "familia-apellido",
     "tu-ciudad"
+   ],
+   "fecha": "2026-12-01"
+  },
+  {
+   "id": "como-decorar-una-sala-pequena-con-cuadros",
+   "fecha": "2026-12-01",
+   "titulo": "Cómo decorar una sala pequeña con cuadros",
+   "h1": "¿Cómo decorar una sala pequeña con cuadros?",
+   "desc": "Ideas para una sala pequeña: cuántos cuadros poner, de qué tamaño, a qué altura y qué imágenes la hacen ver más amplia.",
+   "resumen": "En una sala pequeña funciona una sola pared protagonista: un tríptico de unos 98 cm o dos cuadros sobre el sofá, con imágenes de mucho aire (horizontes, mar, abstractos claros). Menos piezas y bien alineadas hacen que el espacio se vea más grande.",
+   "secciones": [
+    [
+     "Una pared, no todas",
+     "Elige la pared del sofá o la que se ve al entrar y deja las demás libres. Repartir cuadros por todas las paredes achica visualmente la sala."
+    ],
+    [
+     "El tamaño correcto",
+     "El grupo de cuadros debe medir unos dos tercios del ancho del mueble de abajo. Sobre un sofá de 1,50 m, dos cuadros de 30 × 37 cm (unos 64 cm con separación) o un tríptico de 98 cm si el sofá es de 1,80 m o más."
+    ],
+    [
+     "Imágenes que abren el espacio",
+     "Horizontes, mar, niebla y abstractos con mucho blanco dan sensación de profundidad. Los fondos negros intensos (animales, mármol negro) funcionan mejor en paredes claras y en una sola pieza."
+    ],
+    [
+     "Altura y separación",
+     "El centro del grupo a unos 150 cm del piso y la parte baja a 20–25 cm del respaldo. Entre piezas, 4 a 5 cm: más separación hace que se lean como cuadros sueltos."
+    ],
+    [
+     "Si la sala y el comedor comparten pared",
+     "Usa la misma familia de imágenes en los dos espacios (por ejemplo, botánicos en ambos) para que el ambiente se lea como uno solo."
+    ]
+   ],
+   "s": [
+    "horizonte",
+    "luna-sobre-el-mar",
+    "niebla-diptico",
+    "olivo-en-la-niebla",
+    "dunas-al-atardecer",
+    "triptico-fuerza-vision-lealtad"
+   ]
+  },
+  {
+   "id": "que-cuadro-regalar-segun-la-ocasion",
+   "fecha": "2026-12-01",
+   "titulo": "Qué cuadro regalar según la ocasión",
+   "h1": "¿Qué cuadro regalar según la ocasión?",
+   "desc": "Qué cuadro regalar para un aniversario, Día de la Madre o del Padre, una casa nueva, una graduación o un negocio, con precios y tiempos.",
+   "resumen": "Para regalos personales funcionan los personalizados: el cielo de una fecha, el mapa de un lugar o el apellido de la familia (S/ 124). Para casa nueva, graduación o negocio, un cuadro con significado claro (S/ 84) o un tríptico (S/ 149). Pide con una semana y media de anticipación.",
+   "secciones": [
+    [
+     "Aniversario o pareja",
+     "El cielo con las estrellas de la noche en que se conocieron, el mapa del lugar o la fecha con sus nombres. Son los regalos que más se guardan porque nadie más tiene uno igual."
+    ],
+    [
+     "Día de la Madre y del Padre",
+     "Para mamá, Bendice este hogar con el apellido o una imagen de fe como la Virgen del Rosario. Para papá, el León · Fuerza o un cuadro con frase para su escritorio."
+    ],
+    [
+     "Casa nueva o matrimonio",
+     "El apellido de la familia, Bendice este hogar o La Última Cena para el comedor. Son regalos que tienen un lugar claro en la casa."
+    ],
+    [
+     "Graduación y colegiatura",
+     "Un cuadro de su profesión: Themis para abogados, la vara de Esculapio para médicos, el plano para arquitectos. O una frase de disciplina para el primer escritorio."
+    ],
+    [
+     "Inauguración de un negocio",
+     "Un tríptico para la pared principal del local u oficina. Para 5 piezas o más armamos una propuesta con fotos del espacio."
+    ],
+    [
+     "Tiempos y precio",
+     "Se hace a pedido en 4 a 6 días hábiles en Lima, más el tiempo de la agencia a provincia. S/ 84 el cuadro, S/ 149 el tríptico y S/ 124 los personalizados, con envío gratis y vista previa por WhatsApp antes de imprimir."
+    ]
+   ],
+   "s": [
+    "tu-cielo",
+    "tu-ciudad",
+    "nuestra-fecha",
+    "familia-apellido",
+    "bendice-este-hogar",
+    "leon-fuerza",
+    "themis-justicia",
+    "triptico-fuerza-vision-lealtad"
+   ]
+  },
+  {
+   "id": "cuadros-para-un-consultorio",
+   "fecha": "2026-12-01",
+   "titulo": "Cuadros para un consultorio",
+   "h1": "¿Qué cuadros poner en un consultorio?",
+   "desc": "Qué cuadros poner en un consultorio médico, dental, psicológico o de nutrición: qué transmite cada imagen y dónde colgarlos.",
+   "resumen": "En un consultorio el cuadro tiene que dar calma y confianza. Funcionan los símbolos de la profesión detrás del escritorio y las imágenes serenas (mar, niebla, botánicos) frente a la camilla o en la sala de espera. Evita lo agresivo o muy cargado.",
+   "secciones": [
+    [
+     "Detrás del escritorio: tu profesión",
+     "Es la pared que el paciente mira mientras habla contigo. Un símbolo claro (la vara de Esculapio, la mente) refuerza tu oficio; junto al diploma, dos o tres piezas alineadas se ven ordenadas."
+    ],
+    [
+     "Frente a la camilla o el sillón: calma",
+     "El paciente mira esa pared cuando está nervioso. Horizontes, mar, niebla u hojas bajan la tensión. En odontología, el techo y la pared frente al sillón son los lugares que más se miran."
+    ],
+    [
+     "Sala de espera",
+     "Imágenes neutras y que agraden a todos: botánicos, Perú (Machu Picchu, dunas) o abstractos suaves. Un tríptico llena la pared principal sin recargar."
+    ],
+    [
+     "Psicología y terapia",
+     "Evita animales feroces y frases imperativas. Mejor imágenes abiertas, con aire y sin personas: mar, niebla, piedras, líneas suaves."
+    ],
+    [
+     "Varios consultorios",
+     "Para clínicas y centros con 5 o más piezas armamos una propuesta con los cuadros en fotos de tus paredes antes de producir."
+    ]
+   ],
+   "s": [
+    "vara-de-esculapio",
+    "mente",
+    "luna-sobre-el-mar",
+    "olivo-en-la-niebla",
+    "piedras-de-rio",
+    "machu-picchu-niebla",
+    "monstera",
+    "horizonte"
+   ]
+  },
+  {
+   "id": "como-combinar-cuadros-en-una-pared",
+   "fecha": "2026-12-01",
+   "titulo": "Cómo combinar cuadros en una pared",
+   "h1": "¿Cómo combinar varios cuadros en una pared?",
+   "desc": "Cómo combinar cuadros en una pared: tríptico, fila, cuadrícula o galería. Separaciones, alturas y cómo mezclar temas sin que se vea desordenado.",
+   "resumen": "Para combinar cuadros, elige un orden (fila, tríptico, cuadrícula o galería), un mismo marco y un hilo común entre las imágenes (tema, tono o color). Con 4–5 cm entre piezas y el centro del grupo a 150 cm del piso, casi cualquier combinación se ve armada.",
+   "secciones": [
+    [
+     "Tríptico o fila",
+     "Tres o más piezas del mismo tamaño, alineadas por arriba y por abajo. Es lo más ordenado y lo más fácil: sirve sobre sofás, camas y escritorios."
+    ],
+    [
+     "Cuadrícula",
+     "Cuatro o seis cuadros iguales en 2 filas. Funciona en paredes altas o en pasillos; mantén la misma separación en horizontal y vertical."
+    ],
+    [
+     "Galería",
+     "Piezas de distintas orientaciones alrededor de un eje central. Empieza por el cuadro más fuerte al centro y ve agregando hacia los lados. Arma la composición en el piso antes de taladrar."
+    ],
+    [
+     "Qué une a los cuadros",
+     "Un mismo marco (todos negros) ya da unidad. Además, elige un hilo: el mismo tema (animales, fe, Perú), el mismo tono (todo oscuro o todo claro) o un acento de color repetido (dorado, terracota)."
+    ],
+    [
+     "Separación y altura",
+     "Entre 4 y 5 cm entre piezas en grupos pequeños, hasta 8 cm en galerías grandes. El centro del conjunto a unos 150 cm del piso, o 20–25 cm sobre el mueble."
+    ],
+    [
+     "Con 3 cuadros a elección",
+     "Si eliges 3 cuadros sueltos, el precio es el mismo que el de un tríptico: S/ 149 los tres, con marco y envío gratis."
+    ]
+   ],
+   "s": [
+    "triptico-fuerza-vision-lealtad",
+    "leon-fuerza",
+    "aguila-vision",
+    "lobo-lealtad",
+    "trinidad-padre",
+    "flor-de-la-vida",
+    "arcos-terracota",
+    "fluir-turquesa"
    ]
   }
  ],
