@@ -248,10 +248,11 @@ def footer():
         <p>Cuadros en blanco y negro con marco, hechos a pedido en Lima y enviados a todo el Perú.</p>
       </div>
       <nav aria-label="Colecciones"><h2 class="footer__h">Colecciones</h2>{cols}<a href="/cuadros-personalizados/">Personalizados</a><a href="/mas-pedidos/">Más pedidos</a><a href="/nuevos/">Nuevos</a></nav>
-      <nav aria-label="Ideas"><h2 class="footer__h">Ideas</h2>{amb}<a href="/mapa/">Mapas de tu ciudad</a><a href="/regalos/">Cuadros para regalar</a><a href="/cuadros-para-profesionales/">Por profesión</a><a href="/guias/">Guías</a><a href="/guias/que-tamano-de-cuadro-elegir/">Calculadora de tamaño</a></nav>
+      <nav aria-label="Ideas"><h2 class="footer__h">Ideas</h2>{amb}<a href="/mapa/">Mapas de tu ciudad</a><a href="/regalos/">Cuadros para regalar</a><a href="/cuadros-para-profesionales/">Por profesión</a><a href="/cuadros-de-3-piezas/">Cuadros de 3 piezas</a><a href="/guias/">Guías</a><a href="/guias/que-tamano-de-cuadro-elegir/">Calculadora de tamaño</a></nav>
       <div><h2 class="footer__h">Ayuda</h2>
         <a href="/#como">Cómo se pide y envíos</a>
         <a href="/#faq">Preguntas frecuentes</a>
+        <a href="/tienda-de-cuadros-en-lima/">Tienda de cuadros en Lima</a>
         <a href="/empresas/">Empresas y oficinas</a>
         <a href="#" data-wa="Hola, quiero hacer un pedido de cuadros.">WhatsApp {C['whatsappVisible']}</a>
         <a href="mailto:{C['correo']}">{C['correo']}</a>
@@ -752,6 +753,10 @@ def build_todos():
 SLUG_COL = {"poder": "motivacionales", "fe": "religiosos", "abstracto": "abstractos", "botanico": "botanicos", "lugares": "peru-y-ciudades", "cosmos": "geometria-sagrada", "oficio": "profesionales"}
 
 
+def busquedas():
+    return json.load(open(os.path.join(ROOT, "data", "crecimiento.json"), encoding="utf-8")).get("busquedas", [])
+
+
 def cruces():
     """[(ambiente, colección, path, h1, cuadros)] con al menos 4 cuadros con foto."""
     out = []
@@ -781,6 +786,7 @@ def landing(kind, obj, items):
     # Enlaces a las páginas más específicas (cruces y profesiones): sin ellos quedan casi huérfanas para Google
     cr = [(f"{c['nombre']} para {a['nombre'].lower()}", u)
           for a, c, u, _, _ in cruces() if (kind == "amb" and a["id"] == obj["id"]) or (kind == "col" and c["id"] == obj["id"])]
+    cr += [(b["nombre"], f"/{b['id']}/") for b in busquedas() if obj["id"] in b.get("en", [])]
     if obj["id"] in ("oficio", "oficina"):
         cr += [(f"Para {t['n'].lower()}", t["url"]) for t in etiquetas()[0]["para"]]
     especificos = ('<h2 class="sub-h">Más específico</h2><div class="pills">' + "".join(f'<a class="pill" href="{u}">{e(n)}</a>' for n, u in cr) + "</div>") if cr else ""
