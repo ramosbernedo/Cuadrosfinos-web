@@ -76,7 +76,8 @@ DATA.forEach(x => {
 });
 // cuadros «Nuevo» creados/editados desde el panel: el más reciente primero (x.m = fecha de la imagen en base 36)
 const fresco = x => x.nw && x.m ? parseInt(x.m, 36) || 0 : 0;
-const rank = x => (x.t ? 0 : 10) + (x.nw ? 0 : 3) + (x.i ? 0 : 20) + (x.c === "papa" ? 15 : 0) + (fresco(x) ? -0.5 : x.idx / 100);
+// pts: puntaje del cuadro (1 a 10); baja: tentativa de baja, va al final
+const rank = x => (x.t ? 0 : 10) + (x.nw ? 0 : 3) + (x.i ? 0 : 20) + (x.c === "papa" ? 15 : 0) + (x.baja ? 8 : 0) + (10 - (x.pts || 7)) / 5 + (fresco(x) ? -2 : x.idx / 1000);
 // Búsqueda: cada palabra debe coincidir con el comienzo de una palabra del cuadro (leones → león, abogados → abogado)
 const VACIAS = new Set(["de", "del", "la", "las", "el", "los", "y", "e", "o", "para", "con", "en", "un", "una", "mi", "cuadro", "cuadros"]);
 const tokens = q => norm(q).replace(/[^a-z0-9ñ ]/g, " ").split(/\s+/).filter(t => t && !VACIAS.has(t));
@@ -118,7 +119,7 @@ function pf(x, { lazy = true, thumb = false, scene = false } = {}) {
 const nombreHtml = n => n.length <= 22 || !n.includes(" · ") ? esc(n) : (([a, ...b]) => `${esc(a)}<span class="t-sub"><span class="sr"> · </span>${esc(b.join(" · "))}</span>`)(n.split(" · "));
 const precioTxt = x => x.q ? "Cotizar" : soles(precioBase(x) + (x.p ? P.personalizar : 0));
 // «Nuevo» solo en los más recientes (igual que tools/build.py → NUEVO_TAG)
-const NUEVO_TAG = new Set(CAT.productos.filter(x => x.nw && x.i && !x.t).slice(0, 8).map(x => x.s));
+const NUEVO_TAG = new Set(CAT.productos.filter(x => x.nw && x.i && !x.t && !x.baja).slice(0, 8).map(x => x.s));
 function card(x, { mini = false, add: conAdd = !mini } = {}) {
   const tag = x.t ? '<span class="tag">Más pedido</span>' : NUEVO_TAG.has(x.s) ? '<span class="tag tag--ghost">Nuevo</span>' : x.p ? '<span class="tag tag--ghost">Personalizable</span>' : "";
   const inBag = bag.some(b => b.s === x.s);
@@ -286,7 +287,8 @@ function precargar(s) {
 function bindPrecarga() {
   ["pointerdown", "mouseover", "focusin"].forEach(ev => document.addEventListener(ev, e => { const c = e.target.closest?.(".card[data-s]"); if (c) precargar(c.dataset.s); }, { passive: true }));
   const red = navigator.connection;
-  if ((red && (red.saveData || /2g/.test(red.effectiveType || ""))) || !("IntersectionObserver" in window)) return;
+  // Lo que solo se mira se adelanta únicamente con buena conexión (Wi-Fi o 4G fuerte): en 4G débil le quitaría velocidad a la ficha
+  if (!red || red.saveData || !(red.downlink >= 5) || !("IntersectionObserver" in window)) return;
   const esp = new Map();
   const io = new IntersectionObserver(es => es.forEach(e => {
     const s = e.target.dataset.s;
@@ -908,7 +910,7 @@ function quizStep(k) {
   setTimeout(() => ($("#qOpts .quiz__opt.is-on") || $("#qOpts .quiz__opt")).focus(), 30);
 }
 const qRoom = () => QA.room;
-const qScore = x => (qRoom() && x.a.includes(qRoom()) ? 4 : 0) + (x.t ? 3 : 0) + (NUEVO_TAG.has(x.s) ? 1 : 0) - (x.c === "papa" ? 2 : 0) - x.idx / 1000;
+const qScore = x => (qRoom() && x.a.includes(qRoom()) ? 4 : 0) + (x.t ? 3 : 0) + (NUEVO_TAG.has(x.s) ? 1 : 0) - (x.c === "papa" ? 2 : 0) - (x.baja ? 3 : 0) + ((x.pts || 7) - 7) / 4 - x.idx / 1000;
 const qPool = () => QA.room === "oficina" || QA.quien === "profesional" ? QPOOL.oficio[QA.oficio] : QA.para === "regalo" ? QPOOL.quien[QA.quien] : QPOOL.style[QA.style];
 const qTxt = (k, v) => ((QZ[k].o.find(o => o[0] === v) || [])[1] || "").toLowerCase();
 // Elige n cuadros que se lean como un conjunto: del mismo subtema si se puede, si no del mismo tema
@@ -1083,6 +1085,10 @@ function bindGeneral() {
     const add = e.target.closest("[data-add]");
     if (add) { e.preventDefault(); e.stopPropagation(); return addToBag(add.dataset.add); }
     const a = e.target.closest('a[href^="/cuadro/"]');
+    // Sin ficha emergente se abre la página del cuadro: se corta lo que el catálogo aún descarga para que toda la conexión vaya a la ficha
+    if (a && !dlg && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0 && a.target !== "_blank") {
+      e.preventDefault(); try { window.stop(); } catch {} location.href = a.href; return;
+    }
     if (a && dlg && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
       const slug = a.getAttribute("href").split("/")[2];
       if (BY[slug]) {

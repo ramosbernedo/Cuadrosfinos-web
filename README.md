@@ -12,9 +12,11 @@ Catálogo e imágenes tomados de cuadros.plantify.pe (mismos dueños), con marca
 | `tools/build.py` | Genera todas las páginas, `data.js`, `sitemap.xml`, `robots.txt`, `llms.txt`… |
 | `tools/logo.py`, `tools/logo-png.js` | Logo (marco con destello): SVG con letras en trazos y PNG en blanco, negro y dorado en `img/marca/`, y `img/favicon.svg` |
 | `tools/imagenes.py` | Genera miniaturas (`img/cuadros/t/`), imágenes para compartir (`img/og/`) e íconos |
+| `tools/portada.py` | Fotos del carrusel de la portada: pone cualquier cuadro en la escena de la pared oscura con lámpara (`python3 tools/portada.py <slug>`), luego se agrega a `portada` en `data/catalogo.json` |
 | `tools/normalizar.py` | **Estándar de imágenes web**: obra en 1200 × 1800 px (máx. 200 KB), miniatura de 600 px; reduce lo que sobra y lista qué cumple, qué es aceptable y qué hay que redibujar (`--informe`) |
 | `tools/marco3d.py` | Genera los marcos 3D a tamaño real (`3d/*.glb`) para la vista 3D y la realidad aumentada |
 | `tools/paredes.py` | Convierte fotos reales en paredes vacías calibradas a escala para «En tu pared» |
+| `tools/normalizar.py` | **Estándar de imágenes web**: obra en 1200 × 1800 px (máx. 200 KB), miniatura de 600 px; reduce lo que sobra y lista qué cumple, qué es aceptable y qué hay que redibujar (`--informe`) |
 | `tools/imprimir.py` | **Archivos para la imprenta**: JPG a la medida exacta (30×40 por defecto) a 300 dpi, ampliados con IA y con margen de seguridad. `python3 tools/imprimir.py leon-de-juda --zip` (guía en `.claude/skills/imprimir/`) |
 | `personaliza.js`, `tools/personalizados.js` | Diseños en vivo de los personalizados y sus imágenes de catálogo |
 | `medicion.js`, `docs/medicion.md` | Medición (GA4, Píxel de Meta, Clarity): embudo, código de pedido y guía para activarla |
@@ -27,6 +29,8 @@ Catálogo e imágenes tomados de cuadros.plantify.pe (mismos dueños), con marca
 2. Si agregaste imágenes nuevas en `img/cuadros/`: `python3 tools/imagenes.py`
 3. `python3 tools/build.py`
 4. Sube los cambios a GitHub: Cloudflare publica solo.
+
+**Puntaje y tentativa de baja:** cada cuadro tiene `pts` (1 a 10), que ordena el catálogo dentro de cada grupo, y los flojos llevan `baja: 1` (van al final). Detalle en `docs/calificacion.md`.
 
 **Reseñas de clientes:** agrega en `data/catalogo.json` una lista `"resenas"` con reseñas reales, por ejemplo
 `"resenas": [{"t": "Llegó perfecto a Arequipa", "n": "Carla M.", "l": "Arequipa", "s": "leon-fuerza"}]` (`s`, el cuadro, es opcional).
