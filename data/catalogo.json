@@ -14,6 +14,9 @@
   },
   "ciudad": "Lima",
   "pais": "PE",
+  "devoluciones": {
+   "dias": 7
+  },
   "entrega": "4 a 6 días hábiles en Lima; envío gratis a todo el Perú",
   "medicion": {
    "googleVerificacion": "W8AQqbbYwi3f98LiweRvjGDUYGn_jnBeIfo30clZhHE",
