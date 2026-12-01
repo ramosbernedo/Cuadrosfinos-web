@@ -16,7 +16,11 @@ def correo(): return B.C.get("correo", "")
 
 
 def pagina(path, title, desc, body, robots="index,follow"):
-    B.write(path + "index.html", B.head(title, desc, path, robots=robots) + B.header({"tipo": "legal"}) + body + B.footer() + B.overlays())
+    nombre = title.split(" · ")[0]
+    ld = [B.crumbs_ld([("Inicio", "/"), (nombre, path)]),
+          {"@context": "https://schema.org", "@type": "WebPage", "name": nombre, "url": B.h(path), "description": desc, "inLanguage": "es-PE",
+           "isPartOf": {"@id": B.h("/#web")}, "publisher": {"@id": B.h("/#tienda")}}]
+    B.write(path + "index.html", B.head(title, desc, path, ld=ld, robots=robots) + B.header({"tipo": "legal"}) + body + B.footer() + B.overlays())
     return path
 
 

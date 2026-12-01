@@ -12,7 +12,7 @@ export async function onRequestGet(ctx) {
       const loc = `${sitio}/cuadro/${r.slug}/`;
       const re = new RegExp(`<url><loc>${loc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</loc>.*?</url>\\n?`);
       if (r.estado === "oculto") { xml = xml.replace(re, ""); continue; }
-      if (!re.test(xml)) xml = xml.replace("</urlset>", `<url><loc>${loc}</loc><lastmod>${r.actualizado.slice(0, 10)}</lastmod><priority>0.7</priority><image:image><image:loc>${sitio}/media/${r.slug}/obra.webp</image:loc></image:image></url>\n</urlset>`);
+      if (!re.test(xml)) xml = xml.replace("</urlset>", `<url><loc>${loc}</loc><lastmod>${r.actualizado.slice(0, 10)}</lastmod><image:image><image:loc>${sitio}/media/${r.slug}/obra.webp</image:loc></image:image></url>\n</urlset>`);
     }
     return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=300" } });
   } catch { return ctx.next(); }

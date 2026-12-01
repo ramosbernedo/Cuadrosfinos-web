@@ -116,8 +116,8 @@ def build_mapa(l, lugares):
     ]
     prod_ld = {"@context": "https://schema.org", "@type": "Product", "name": title, "description": desc, "sku": f"tu-ciudad-{l['s']}",
                "image": B.h(f"/img/mapas/{l['s']}.webp"), "url": B.h(path), "brand": {"@type": "Brand", "name": B.C["marca"]},
-               "offers": {"@type": "Offer", "price": precio, "priceCurrency": "PEN", "availability": "https://schema.org/InStock", "url": B.h(path),
-                          "seller": {"@id": B.h("/#tienda")}}}
+               "color": "Blanco y negro", "material": "Impresión con marco negro", "size": "30 × 37 cm con marco",
+               "offers": B.oferta(path, precio)}
     crumbs = [("Inicio", "/"), ("Mapas", "/mapa/"), (l["corto"], path)]
     otros = prods(["machu-picchu-niebla", "condor-de-los-andes", "acantilados", "luna-sobre-el-mar"] if l["g"] != "mundo" else ["tu-cielo", "nuestra-fecha", "luna-sobre-el-mar", "acantilados"])
     body = f'''
@@ -265,29 +265,20 @@ def build_ocasiones(D):
 
 
 # ---------- ambiente × tema ----------
-SLUG_COL = {"poder": "motivacionales", "fe": "religiosos", "abstracto": "abstractos", "botanico": "botanicos", "lugares": "peru-y-ciudades", "cosmos": "geometria-sagrada", "oficio": "profesionales"}
-
-
 def build_cruces():
     out = []
-    for a in B.AMB:
-        for c in B.COLS:
-            if c["id"] not in SLUG_COL: continue
-            items = sorted([x for x in B.PRODS if x["c"] == c["id"] and a["id"] in x["a"] and x.get("i")], key=B.rank)
-            if len(items) < 4: continue
-            path = f"/{a['url']}/{SLUG_COL[c['id']]}/"
-            h1 = f"{c['h1Corto'] if c.get('h1Corto') else c['nombre']} para {a['nombre'].lower()}"
-            h1 = h1[0].upper() + h1[1:]
-            ej = ", ".join(x["n"] for x in items[:3])
-            desde = min(B.precio(x) for x in items if B.precio(x))
-            desc = f"{h1}: {len(items)} cuadros con marco negro como {ej}. Desde {soles(desde)}, hechos en Lima y con envío gratis a todo el Perú."
-            obj = {"h1": h1, "bajada": f"{a['bajada']}", "intro": f"{len(items)} cuadros de la colección {c['nombre']} que funcionan en {a['nombre'].lower()}: {c['bajada']}", "s": [x["s"] for x in items]}
-            hermanos = [(f"{cc['nombre']} para {a['nombre'].lower()}", f"/{a['url']}/{SLUG_COL[cc['id']]}/") for cc in B.COLS
-                        if cc["id"] in SLUG_COL and cc["id"] != c["id"] and len([x for x in B.PRODS if x["c"] == cc["id"] and a["id"] in x["a"] and x.get("i")]) >= 4] + \
-                       [(f"Todos para {a['nombre'].lower()}", f"/{a['url']}/"), (c["nombre"], f"/{c['url']}/")]
-            faqs = [B.FAQ[5], B.FAQ[0], B.FAQ[1], B.FAQ[2]]
-            out.append(tema_page(path, obj, f"{a['nombre']} · {c['nombre']}", [("Inicio", "/"), (f"Para {a['nombre'].lower()}", f"/{a['url']}/"), (c["nombre"], path)],
-                                 None, hermanos, faqs))
+    SLUG_COL = B.SLUG_COL
+    for a, c, path, h1, items in B.cruces():
+        ej = ", ".join(x["n"] for x in items[:3])
+        desde = min(B.precio(x) for x in items if B.precio(x))
+        desc = f"{h1}: {len(items)} cuadros con marco negro como {ej}. Desde {soles(desde)}, hechos en Lima y con envío gratis a todo el Perú."
+        obj = {"h1": h1, "bajada": f"{a['bajada']}", "intro": f"{len(items)} cuadros de la colección {c['nombre']} que funcionan en {a['nombre'].lower()}: {c['bajada']}", "s": [x["s"] for x in items]}
+        hermanos = [(f"{cc['nombre']} para {a['nombre'].lower()}", f"/{a['url']}/{SLUG_COL[cc['id']]}/") for cc in B.COLS
+                    if cc["id"] in SLUG_COL and cc["id"] != c["id"] and len([x for x in B.PRODS if x["c"] == cc["id"] and a["id"] in x["a"] and x.get("i")]) >= 4] + \
+                   [(f"Todos para {a['nombre'].lower()}", f"/{a['url']}/"), (c["nombre"], f"/{c['url']}/")]
+        faqs = [B.FAQ[5], B.FAQ[0], B.FAQ[1], B.FAQ[2]]
+        out.append(tema_page(path, obj, f"{a['nombre']} · {c['nombre']}", [("Inicio", "/"), (f"Para {a['nombre'].lower()}", f"/{a['url']}/"), (c["nombre"], path)],
+                             None, hermanos, faqs))
     return out
 
 

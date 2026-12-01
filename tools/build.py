@@ -125,7 +125,7 @@ def card(x, mini=False, add=None):
 def jsonld(obj): return f'<script type="application/ld+json">{json.dumps(obj, ensure_ascii=False, separators=(",", ":"))}</script>'
 
 
-def h(path=""): return SITE + path
+def h(path=""): return path if path.startswith("http") else SITE + path
 
 
 # ---------- recursos con versión (caché larga) ----------
@@ -141,8 +141,27 @@ ORG = {
     "address": {"@type": "PostalAddress", "addressLocality": "Lima", "addressRegion": "Lima", "addressCountry": "PE"},
     "areaServed": {"@type": "Country", "name": "Perú"},
     "description": "Cuadros en blanco y negro con marco negro, hechos a pedido en Lima y enviados a todo el Perú. Pedidos por WhatsApp.",
-    "contactPoint": {"@type": "ContactPoint", "telephone": "+" + C["whatsapp"], "contactType": "sales", "availableLanguage": "es", "areaServed": "PE"},
+    "contactPoint": {"@type": "ContactPoint", "telephone": "+" + C["whatsapp"], "email": C["correo"], "contactType": "sales", "availableLanguage": "es", "areaServed": "PE"},
+    "email": C["correo"],
+    "knowsAbout": ["cuadros decorativos", "cuadros con marco", "cuadros en blanco y negro", "cuadros personalizados", "decoración de interiores"],
 }
+# Perfiles oficiales (Instagram, Facebook, TikTok…): config.redes en data/catalogo.json → sameAs (Google une la marca con ellos)
+if C.get("redes"): ORG["sameAs"] = [u for u in C["redes"].values() if u] if isinstance(C["redes"], dict) else list(C["redes"])
+# Política de devoluciones: solo si el dueño la define en config.devoluciones (no se inventa).
+#   {"dias": 7}  → plazo para devolver;  {"dias": 0} → no se aceptan devoluciones (hecho a pedido)
+DEVOL = None
+if isinstance(C.get("devoluciones"), dict):
+    _d = C["devoluciones"].get("dias", 0)
+    DEVOL = {"@type": "MerchantReturnPolicy", "applicableCountry": "PE",
+             "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow" if _d else "https://schema.org/MerchantReturnNotPermitted"}
+    if _d:
+        DEVOL.update({"merchantReturnDays": _d, "returnMethod": "https://schema.org/ReturnByMail"})
+        # "costo": "FreeReturn" o "ReturnShippingFees" — solo si el dueño lo define
+        if C["devoluciones"].get("costo"): DEVOL["returnFees"] = "https://schema.org/" + C["devoluciones"]["costo"]
+    ORG["hasMerchantReturnPolicy"] = DEVOL
+
+
+FUENTES = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,300;112,400;112,500&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap"
 
 
 def head(title, desc, path, og_img="/img/og/inicio.jpg", ld=(), preload="", og_type="website", robots="index,follow"):
@@ -159,6 +178,8 @@ def head(title, desc, path, og_img="/img/og/inicio.jpg", ld=(), preload="", og_t
   <meta name="robots" content="{robots},max-image-preview:large">
   <link rel="canonical" href="{h(path)}">
   <link rel="alternate" hreflang="es-PE" href="{h(path)}">
+  <link rel="alternate" hreflang="es" href="{h(path)}">
+  <link rel="alternate" hreflang="x-default" href="{h(path)}">
   <meta name="geo.region" content="PE-LIM"><meta name="geo.placename" content="Lima, Perú">
   <meta property="og:site_name" content="{C['marca']}">
   <meta property="og:locale" content="es_PE">
@@ -174,7 +195,8 @@ def head(title, desc, path, og_img="/img/og/inicio.jpg", ld=(), preload="", og_t
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,300;112,400;112,500&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="{FUENTES}">
+  <link rel="stylesheet" href="{FUENTES}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{FUENTES}"></noscript>
   <link rel="stylesheet" href="/styles.css?v={ver('styles.css')}">
   {preload}
   {"".join(jsonld(o) for o in ld)}
@@ -226,7 +248,7 @@ def footer():
         <p>Cuadros en blanco y negro con marco, hechos a pedido en Lima y enviados a todo el Perú.</p>
       </div>
       <nav aria-label="Colecciones"><h2 class="footer__h">Colecciones</h2>{cols}<a href="/cuadros-personalizados/">Personalizados</a><a href="/mas-pedidos/">Más pedidos</a><a href="/nuevos/">Nuevos</a></nav>
-      <nav aria-label="Ideas"><h2 class="footer__h">Ideas</h2>{amb}<a href="/mapa/">Mapas de tu ciudad</a><a href="/regalos/">Cuadros para regalar</a><a href="/cuadros-para-abogados/">Por profesión</a><a href="/guias/">Guías</a><a href="/guias/que-tamano-de-cuadro-elegir/">Calculadora de tamaño</a></nav>
+      <nav aria-label="Ideas"><h2 class="footer__h">Ideas</h2>{amb}<a href="/mapa/">Mapas de tu ciudad</a><a href="/regalos/">Cuadros para regalar</a><a href="/cuadros-para-profesionales/">Por profesión</a><a href="/guias/">Guías</a><a href="/guias/que-tamano-de-cuadro-elegir/">Calculadora de tamaño</a></nav>
       <div><h2 class="footer__h">Ayuda</h2>
         <a href="/#como">Cómo se pide y envíos</a>
         <a href="/#faq">Preguntas frecuentes</a>
@@ -501,6 +523,10 @@ FAQ = [
     ("¿Qué tamaño tiene un cuadro?", "30 × 37 cm con marco (vertical) o 37 × 30 cm (horizontal). El tríptico son 3 piezas de esa medida: unos 98 cm de ancho, ideal sobre un sofá de 2 m."),
     ("¿Hacen pedidos para empresas u oficinas?", "Sí. Escríbenos con la cantidad y el tipo de ambiente y te armamos una propuesta."),
 ]
+if isinstance(C.get("devoluciones"), dict):
+    _dd = C["devoluciones"].get("dias", 0)
+    FAQ.append(("¿Puedo devolver un cuadro?", f"Sí, tienes {_dd} días desde que lo recibes. Escríbenos por WhatsApp y coordinamos la devolución. Y si llega dañado, se repone." if _dd
+                else "Como cada cuadro se hace a pedido, no aceptamos devoluciones; pero si llega dañado, se repone."))
 
 
 def faq_html(items, h="h2"):
@@ -722,6 +748,23 @@ def build_todos():
     return path
 
 
+# ---------- cruces ambiente × tema (páginas en build_mas.py; aquí se definen para enlazarlas desde las colecciones) ----------
+SLUG_COL = {"poder": "motivacionales", "fe": "religiosos", "abstracto": "abstractos", "botanico": "botanicos", "lugares": "peru-y-ciudades", "cosmos": "geometria-sagrada", "oficio": "profesionales"}
+
+
+def cruces():
+    """[(ambiente, colección, path, h1, cuadros)] con al menos 4 cuadros con foto."""
+    out = []
+    for a in AMB:
+        for c in COLS:
+            if c["id"] not in SLUG_COL: continue
+            items = sorted([x for x in PRODS if x["c"] == c["id"] and a["id"] in x["a"] and x.get("i")], key=rank)
+            if len(items) < 4: continue
+            h1 = f"{c['h1Corto'] if c.get('h1Corto') else c['nombre']} para {a['nombre'].lower()}"
+            out.append((a, c, f"/{a['url']}/{SLUG_COL[c['id']]}/", h1[0].upper() + h1[1:], items))
+    return out
+
+
 def landing(kind, obj, items):
     path = f"/{obj['url']}/"
     crumbs = [("Inicio", "/"), (obj.get("h1Corto") or obj["h1"], path)]
@@ -735,6 +778,12 @@ def landing(kind, obj, items):
     otros = [c for c in COLS if c["id"] != obj["id"]][:8]
     links = "".join(f'<a class="pill" href="/{c["url"]}/">{e(c["nombre"])}</a>' for c in otros) + \
             "".join(f'<a class="pill" href="/{a["url"]}/">Para {a["nombre"].lower()}</a>' for a in AMB if a["id"] != obj["id"])
+    # Enlaces a las páginas más específicas (cruces y profesiones): sin ellos quedan casi huérfanas para Google
+    cr = [(f"{c['nombre']} para {a['nombre'].lower()}", u)
+          for a, c, u, _, _ in cruces() if (kind == "amb" and a["id"] == obj["id"]) or (kind == "col" and c["id"] == obj["id"])]
+    if obj["id"] in ("oficio", "oficina"):
+        cr += [(f"Para {t['n'].lower()}", t["url"]) for t in etiquetas()[0]["para"]]
+    especificos = ('<h2 class="sub-h">Más específico</h2><div class="pills">' + "".join(f'<a class="pill" href="{u}">{e(n)}</a>' for n, u in cr) + "</div>") if cr else ""
     faqs = [FAQ[0], FAQ[1], FAQ[2], FAQ[3]]
     if kind == "virt" and obj["id"] == "personalizados": faqs = [FAQ[4]] + faqs
     hero_items = sorted(items, key=rank)[:3]
@@ -752,7 +801,7 @@ def landing(kind, obj, items):
       </div>
     </section>
 {catalog_section(f"{n} cuadros", obj["nombre"], items, preset_col=preset.get("col", ""), preset_room=preset.get("room", ""), limite=LIMITE["landing"])}
-    <section class="sec sec--alt"><div class="wrap"><p class="lhero__intro">{e(intro)}</p><h2 class="sub-h">Sigue explorando</h2><div class="pills">{links}</div></div></section>
+    <section class="sec sec--alt"><div class="wrap"><p class="lhero__intro">{e(intro)}</p>{especificos}<h2 class="sub-h">Sigue explorando</h2><div class="pills">{links}</div></div></section>
 {faq_html(faqs)}
 {cta()}
   </main>'''
@@ -762,6 +811,19 @@ def landing(kind, obj, items):
     html_ = page + header({"tipo": "landing", "data": preset}) + body + footer() + overlays()
     write(path + "index.html", html_)
     return path
+
+
+def oferta(path, precio_):
+    """Offer completa (precio, envío gratis a todo el Perú con plazos, vendedor y, si existe, la política de devolución)."""
+    o = {"@type": "Offer", "url": h(path), "priceCurrency": "PEN", "price": str(precio_), "availability": "https://schema.org/InStock",
+         "itemCondition": "https://schema.org/NewCondition", "seller": {"@id": h("/#tienda")},
+         "priceValidUntil": f"{datetime.date.today().year + 1}-12-31",
+         "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "PEN"}, "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "PE"},
+                             "deliveryTime": {"@type": "ShippingDeliveryTime",
+                                              "handlingTime": {"@type": "QuantitativeValue", "minValue": 4, "maxValue": 6, "unitCode": "DAY"},
+                                              "transitTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 4, "unitCode": "DAY"}}}}
+    if DEVOL: o["hasMerchantReturnPolicy"] = DEVOL
+    return o
 
 
 def build_product(x, robots="index,follow"):
@@ -781,20 +843,18 @@ def build_product(x, robots="index,follow"):
     images = [h(f"/img/cuadros/{x['s']}.webp")] if piezas(x) == 1 and x.get("i") else [h(f"/img/cuadros/{x['s']}-{i + 1}.webp") for i in range(piezas(x))] if piezas(x) > 1 else []
     prod = {"@context": "https://schema.org", "@type": "Product", "name": x["n"], "description": descripcion(x), "sku": x["s"],
             "url": h(path), "category": f"Cuadros decorativos > {col['nombre']}", "brand": {"@type": "Brand", "name": C["marca"]},
-            "material": "Impresión con marco negro", "size": medida(x)}
+            "material": "Impresión con marco negro", "size": medida(x), "color": "Blanco y negro", "mpn": x["s"],
+            "additionalProperty": [{"@type": "PropertyValue", "name": "Piezas", "value": piezas(x)},
+                                   {"@type": "PropertyValue", "name": "Orientación", "value": x["o"]},
+                                   {"@type": "PropertyValue", "name": "Personalizable", "value": "Sí" if x.get("p") else "No"}]}
     if images: prod["image"] = images + [h(img_og(x))]
     t = precio_total(x)
     if t is not None:
-        prod["offers"] = {"@type": "Offer", "url": h(path), "priceCurrency": "PEN", "price": str(t), "availability": "https://schema.org/InStock",
-                          "itemCondition": "https://schema.org/NewCondition", "seller": {"@id": h("/#tienda")},
-                          "priceValidUntil": f"{datetime.date.today().year + 1}-12-31",
-                          "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "PEN"}, "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "PE"},
-                                              "deliveryTime": {"@type": "ShippingDeliveryTime",
-                                                               "handlingTime": {"@type": "QuantitativeValue", "minValue": 4, "maxValue": 6, "unitCode": "DAY"},
-                                                               "transitTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 4, "unitCode": "DAY"}}}}
+        prod["offers"] = oferta(path, t)
     faqs = [("¿Qué medida tiene?", medida(x) + ". " + ("Unos 98 cm de ancho colgados con separación." if x["o"] == "triptico" else "Listo para colgar.")),
             ("¿Cuánto demora?", "Se hace a pedido en 4 a 6 días hábiles en Lima. A provincia se suma el tiempo de la agencia. El envío es gratis."),
             ("¿Cómo lo pido?", "Agrégalo a tu selección o pídelo directo por WhatsApp; ahí confirmamos dirección y pago (Yape, Plin, transferencia o tarjeta).")]
+    if DEVOL: faqs.append(FAQ[-1])
     combina = [y for y in rel if not y.get("p") and y.get("i")][:4]
     combo = (f'<div class="pd__combo"><h2 class="label">Combínalo{" · 3 por " + soles(P["triptico"]) if not x.get("p") and piezas(x) == 1 else ""}</h2>'
              f'<div class="cards cards--scroll cards--combo">{"".join(card(y, mini=True, add=True) for y in combina)}</div></div>') if combina else ""
@@ -871,12 +931,30 @@ def build_data_js():
 LLMS_MAS = []  # secciones extra de llms.txt (las arma build_mas.py)
 
 
+def lastmods(paths):
+    """Fecha real de último cambio de cada página: se guarda una huella del HTML (sin versiones ?v= ni el año)
+    en data/lastmod.json y la fecha solo avanza cuando el contenido cambia. Google ignora lastmod si siempre es «hoy»."""
+    f = os.path.join(ROOT, "data", "lastmod.json")
+    try: prev = json.load(open(f, encoding="utf-8"))
+    except (OSError, ValueError): prev = {}
+    out, nuevo = {}, {}
+    for p in paths:
+        try: t = open(os.path.join(ROOT, p.lstrip("/"), "index.html") if p.endswith("/") else os.path.join(ROOT, p.lstrip("/")), encoding="utf-8").read()
+        except OSError: t = p
+        t = re.sub(r"\?v=[0-9a-f]{8}|© \d{4}", "", t)
+        hs = hashlib.md5(t.encode()).hexdigest()[:12]
+        fecha = prev[p][1] if p in prev and prev[p][0] == hs else HOY
+        nuevo[p] = [hs, fecha]; out[p] = fecha
+    open(f, "w", encoding="utf-8").write(json.dumps(nuevo, ensure_ascii=False, indent=0, sort_keys=True) + "\n")
+    return out
+
+
 def build_seo(paths):
     urls = []
+    fechas = lastmods([p for p, _ in paths])
     for p, imgs in paths:
-        im = "".join(f"<image:image><image:loc>{h(i)}</image:loc></image:image>" for i in imgs)
-        pr = "1.0" if p == "/" else "0.8" if not p.startswith("/cuadro/") else "0.7"
-        urls.append(f"<url><loc>{h(p)}</loc><lastmod>{HOY}</lastmod><priority>{pr}</priority>{im}</url>")
+        im = "".join(f"<image:image><image:loc>{h(i)}</image:loc></image:image>" for i in dict.fromkeys(imgs))
+        urls.append(f"<url><loc>{h(p)}</loc><lastmod>{fechas[p]}</lastmod>{im}</url>")
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "\n".join(urls) + "\n</urlset>\n")
     write("robots.txt", f"""# {C['marca']}
 User-agent: *
@@ -901,6 +979,20 @@ User-agent: PerplexityBot
 Allow: /
 User-agent: Google-Extended
 Allow: /
+User-agent: Perplexity-User
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+User-agent: Meta-ExternalAgent
+Allow: /
+User-agent: Amazonbot
+Allow: /
+User-agent: DuckAssistBot
+Allow: /
+User-agent: MistralAI-User
+Allow: /
+User-agent: CCBot
+Allow: /
 
 Sitemap: {h('/sitemap.xml')}
 """)
@@ -913,7 +1005,7 @@ Sitemap: {h('/sitemap.xml')}
 - Tríptico (3 piezas, unos 98 cm de ancho): {soles(P['triptico'])}. Díptico: {soles(P['diptico'])}.
 - Personalización con nombre, fecha, apellido o mapa: + {soles(P['personalizar'])}, con vista previa por WhatsApp antes de imprimir.
 - Producción: 4 a 6 días hábiles en Lima. Envío gratis a todo el Perú (provincias por agencia, con esquineros).
-- Garantía: si llega dañado, se repone.
+- Garantía: si llega dañado, se repone.{f" Devoluciones: {C['devoluciones']['dias']} días desde la entrega." if isinstance(C.get('devoluciones'), dict) and C['devoluciones'].get('dias') else ""}
 - Pago: Yape, Plin, transferencia o tarjeta (se coordina por WhatsApp; no se paga en la web).
 - Catálogo: {len(PRODS)} cuadros. Sitio: {h('/')}
 
@@ -973,6 +1065,9 @@ Sitemap: {h('/sitemap.xml')}
   X-Robots-Tag: noindex
   Cache-Control: public, max-age=3600
 """)
+    # Clave de IndexNow (tools/indexnow.py avisa a Bing/Yandex de cada cambio)
+    clave = re.search(r'CLAVE = "([0-9a-f]+)"', open(os.path.join(ROOT, "tools", "indexnow.py"), encoding="utf-8").read()).group(1)
+    write(f"{clave}.txt", clave)
     write("_redirects", "/todos/ /cuadros/ 301\n/cuadros-de-leon/ /cuadros-motivacionales/ 301\n/cuadros-de-ciudades/ /cuadros-de-peru-y-ciudades/ 301\n/cuadros-para-oficina-y-profesionales/ /cuadros-para-profesionales/ 301\n"
           # cuadros retirados del catálogo (no tenían foto) → su colección
           "/cuadro/paso-a-paso/* /cuadros-motivacionales/ 301\n/cuadro/jesus-en-linea/* /cuadros-religiosos/ 301\n/cuadro/helechos/* /cuadros-botanicos/ 301\n"
