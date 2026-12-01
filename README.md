@@ -46,6 +46,14 @@ Con al menos una, la portada muestra la sección «Lo que dicen nuestros cliente
 - **15 por profesión o rubro** (`/cuadros-para-abogados/`, `-dentistas/`, `-restaurantes/`…), **9 de regalos** (`/regalos/<ocasión>/`), **cruces ambiente × tema** (`/cuadros-para-sala/abstractos/`…), **6 guías** (`/guias/`, una con calculadora de tamaño) y **`/empresas/`** con cotizador (llega por WhatsApp y al panel como pedido `via: empresa`).
 - `/cuadro/tu-ciudad/?f0=Arequipa` abre el personalizado con el lugar ya escrito.
 
+## Página experimental para anuncios: lienzo «La Vida de Cristo»
+`/lienzo/vida-de-cristo/` es una ficha aparte, al estilo de página de venta, para probar anuncios. No reemplaza ninguna ficha, no sale en el menú ni en el sitemap y no se indexa (`noindex`).
+- Está hecha a mano (no la genera `build.py`). Precios, tamaños, textos y fotos están en el bloque `LIENZO` al inicio del script de la página.
+- Todas las vistas (lienzo 3D, en la sala a escala, detalle, canto, comparación de tamaños) salen de **una sola imagen**: `img/lienzo/vida-de-cristo/obra.webp`, vertical 47:67 (por ejemplo 1400 × 2000 px). La actual es **provisional**: reemplázala por la obra real con el mismo nombre.
+- Fotos reales del producto: súbelas a la misma carpeta y agrégalas en `fotos`.
+- Los pedidos llegan por WhatsApp y al panel con `via: lienzo`; mide con GA4/Píxel igual que el resto (`view_item`, `add_to_cart`, `begin_checkout`, `generate_lead`).
+- Enlace para el anuncio: `https://cuadrosfinos.plantify.pe/lienzo/vida-de-cristo/?utm_source=facebook&utm_medium=paid&utm_campaign=lienzo-vida-cristo` (agrega `&t=67x47` para abrir en otro tamaño).
+
 ## Probar
 ```bash
 python3 -m http.server 8765 &
