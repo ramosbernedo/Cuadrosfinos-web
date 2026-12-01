@@ -695,7 +695,7 @@ def build_home():
     page = head(f"{C['marca']} · Cuadros en blanco y negro con marco en Lima",
                 f"{len(PRODS)} cuadros en blanco y negro con marco, listos para colgar: {soles(P['pieza'])}, tríptico {soles(P['triptico'])}. Hechos a pedido en Lima, envío gratis a todo el Perú.",
                 "/", ld=[{"@context": "https://schema.org", **ORG}, website, faq_ld(FAQ), itemlist_ld(top, "Los cuadros más pedidos")],
-                preload='<link rel="preload" as="image" href="/img/ambiente/hero.webp" fetchpriority="high">')
+                preload=f'<link rel="preload" as="image" href="/img/ambiente/{PORTADA[0]["img"]}.webp" fetchpriority="high">')
     write("index.html", page + header({"tipo": "home"}) + body + footer() + overlays())
 
 

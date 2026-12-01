@@ -1772,6 +1772,20 @@
  ],
  "portada": [
   {
+   "img": "portada-leon-rey-corona-dorada",
+   "alt": "Cuadro de león con corona dorada y marco negro en una pared oscura iluminada",
+   "pie": "León Rey · Corona dorada",
+   "url": "/cuadro/leon-rey-corona-dorada/",
+   "pos": "64% 50%"
+  },
+  {
+   "img": "portada-sagrado-corazon-de-fuego",
+   "alt": "Cuadro del Sagrado Corazón de Jesús con el corazón en rojo, con marco negro en una pared oscura",
+   "pie": "Sagrado Corazón de fuego",
+   "url": "/cuadro/sagrado-corazon-de-fuego/",
+   "pos": "64% 50%"
+  },
+  {
    "img": "hero",
    "alt": "Cuadro de león con marco negro en una pared oscura iluminada",
    "pie": "León · Fuerza",
@@ -1779,25 +1793,18 @@
    "pos": "64% 50%"
   },
   {
-   "img": "foco-amb-1",
-   "alt": "Tríptico de águila, león y lobo en una sala con vista al mar",
-   "pie": "Tríptico Foco · Disciplina · Ejecución",
-   "url": "/cuadro/foco-disciplina-ejecucion/",
-   "pos": "50% 30%"
+   "img": "portada-virgen-del-rosario",
+   "alt": "Cuadro de la Virgen del Rosario con aureola y rosario dorados, con marco negro en una pared oscura",
+   "pie": "Virgen del Rosario",
+   "url": "/cuadro/virgen-del-rosario/",
+   "pos": "64% 50%"
   },
   {
-   "img": "col-fe",
-   "alt": "Cuadro de La Última Cena sobre la mesa de un comedor",
-   "pie": "La Última Cena",
-   "url": "/cuadro/ultima-cena/",
-   "pos": "50% 28%"
-  },
-  {
-   "img": "foco-mod-4",
-   "alt": "Mujer trabajando en su escritorio con el tríptico en la pared",
-   "pie": "Para la oficina",
-   "url": "/cuadros-para-oficina/",
-   "pos": "50% 6%"
+   "img": "portada-trinidad-padre",
+   "alt": "Cuadro de león con la melena en dorado y marco negro en una pared oscura iluminada",
+   "pie": "León · Padre",
+   "url": "/cuadro/trinidad-padre/",
+   "pos": "64% 50%"
   }
  ],
  "enCasa": [
