@@ -27,6 +27,8 @@ Catálogo e imágenes tomados de cuadros.plantify.pe (mismos dueños), con marca
 3. `python3 tools/build.py`
 4. Sube los cambios a GitHub: Cloudflare publica solo.
 
+**Puntaje y tentativa de baja:** cada cuadro tiene `pts` (1 a 10), que ordena el catálogo dentro de cada grupo, y los flojos llevan `baja: 1` (van al final). Detalle en `docs/calificacion.md`.
+
 **Reseñas de clientes:** agrega en `data/catalogo.json` una lista `"resenas"` con reseñas reales, por ejemplo
 `"resenas": [{"t": "Llegó perfecto a Arequipa", "n": "Carla M.", "l": "Arequipa", "s": "leon-fuerza"}]` (`s`, el cuadro, es opcional).
 Con al menos una, la portada muestra la sección «Lo que dicen nuestros clientes»; sin reseñas no aparece.
