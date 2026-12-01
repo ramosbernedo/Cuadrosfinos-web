@@ -286,7 +286,8 @@ function precargar(s) {
 function bindPrecarga() {
   ["pointerdown", "mouseover", "focusin"].forEach(ev => document.addEventListener(ev, e => { const c = e.target.closest?.(".card[data-s]"); if (c) precargar(c.dataset.s); }, { passive: true }));
   const red = navigator.connection;
-  if ((red && (red.saveData || /2g/.test(red.effectiveType || ""))) || !("IntersectionObserver" in window)) return;
+  // Lo que solo se mira se adelanta únicamente con buena conexión (Wi-Fi o 4G fuerte): en 4G débil le quitaría velocidad a la ficha
+  if (!red || red.saveData || !(red.downlink >= 5) || !("IntersectionObserver" in window)) return;
   const esp = new Map();
   const io = new IntersectionObserver(es => es.forEach(e => {
     const s = e.target.dataset.s;
@@ -1083,6 +1084,10 @@ function bindGeneral() {
     const add = e.target.closest("[data-add]");
     if (add) { e.preventDefault(); e.stopPropagation(); return addToBag(add.dataset.add); }
     const a = e.target.closest('a[href^="/cuadro/"]');
+    // Sin ficha emergente se abre la página del cuadro: se corta lo que el catálogo aún descarga para que toda la conexión vaya a la ficha
+    if (a && !dlg && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0 && a.target !== "_blank") {
+      e.preventDefault(); try { window.stop(); } catch {} location.href = a.href; return;
+    }
     if (a && dlg && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
       const slug = a.getAttribute("href").split("/")[2];
       if (BY[slug]) {
