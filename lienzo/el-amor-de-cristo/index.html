@@ -2,7 +2,7 @@
 <html lang="es-PE">
 <head>
   <meta charset="utf-8">
-  <script>try{var t=new URLSearchParams(location.search).get("tema");if(t==="marca"||t==="oscuro")document.documentElement.dataset.tema=t}catch(e){}</script>
+  <script>/* estilo: marfil + fuentes de la marca por defecto; ?tema=blanco (como Arte Divino) o ?tema=oscuro */try{var t=new URLSearchParams(location.search).get("tema")||"marca";if(t==="marca"||t==="oscuro")document.documentElement.dataset.tema=t}catch(e){document.documentElement.dataset.tema="marca"}</script>
   <script>if(location.hostname==="cuadrosfinos.pages.dev")location.replace("https://cuadrosfinos.plantify.pe"+location.pathname+location.search+location.hash)</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CUADRO EL AMOR DE CRISTO EN LIENZO – Cuadros Finos</title>
@@ -16,7 +16,7 @@
   <meta property="og:description" content="Ten la presencia de Dios en tu hogar. Pagas al recibir.">
   <meta property="og:url" content="https://cuadrosfinos.plantify.pe/lienzo/el-amor-de-cristo/">
   <meta property="og:image" content="https://cuadrosfinos.plantify.pe/img/lienzo/el-amor-de-cristo/lienzo-principal.webp">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#f7f5f0">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -544,9 +544,10 @@
     envioLimaNombre: "Envío a domicilio · GRATIS",
     envioLimaTexto: "Te lo llevamos a tu casa y pagas todo al recibirlo.",
     envioProvNombre: "Envío por Shalom u Olva Courier · GRATIS",
-    envioProvTexto: "Contraentrega con adelanto de S/ 30 (Yape o Plin). El resto lo pagas al recoger en la agencia.",
-    diasLima: [4, 6],       // días hábiles para entregar en Lima
-    diasProvincia: [6, 10], // días hábiles hasta la agencia de provincia
+    adelantoProvincia: 20,  // S/ que adelanta el cliente de provincia (Yape o Plin); el resto lo paga al recoger
+    envioProvTexto: "Contraentrega con adelanto de S/ 20 (Yape o Plin). El resto lo pagas al recoger en la agencia.",
+    diasLima: [2, 3],       // días hábiles para entregar en Lima
+    diasProvincia: [3, 4],  // días hábiles hasta la agencia de provincia
     // ---- DATO REAL: se muestran solo si los llenas ----
     anuncio: "",            // ej.: "MAS DE 10 AÑOS LLEVANDO CUADROS DE CALIDAD A TODO EL PERÚ 🇵🇪"
     compradores: { nombre: "", total: null },  // ej.: { nombre: "Carlos", total: 891 } → «Carlos ✔ y 891 personas compraron»
@@ -828,7 +829,7 @@
       items: [{ s: it.item_id, n: it.item_name, qty: S.qty, precio: t.precio }] });
     // Confirmación en la página (aunque no envíe el WhatsApp, el pedido ya quedó registrado) y se abre WhatsApp
     const u = { code, ts: Date.now(), prod: `${medidaCorta(t)} x ${S.qty}`, total: soles(tot), lugar: `${v.ciudad}, ${v.region}`,
-      pago: pago !== "Contra entrega" ? "Tarjeta (te enviamos el enlace)" : lima ? "Al recibir" : "Adelanto de S/ 30 y saldo al recoger",
+      pago: pago !== "Contra entrega" ? "Tarjeta (te enviamos el enlace)" : lima ? "Al recibir" : `Adelanto de S/ ${LIENZO.adelantoProvincia} y saldo al recoger`,
       tel: v.telefono.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3"), wa: waUrl };
     store.set(ULT, u); showDone(u); $(".es").scrollTop = 0;
     const w = window.open(waUrl, "_blank");
@@ -839,7 +840,7 @@
   // ---------- Preguntas frecuentes ----------
   const DIAS_DEV = (CFG.devoluciones && CFG.devoluciones.dias) || 7;
   const FAQ = [
-    ["¿Cuándo pago?", `Al recibir tu cuadro. En Lima pagas todo cuando te lo entregamos en casa. A provincia se envía por Shalom u Olva Courier con un adelanto de S/ 30 (Yape o Plin) y el resto lo pagas al recoger.`],
+    ["¿Cuándo pago?", `Al recibir tu cuadro. En Lima pagas todo cuando te lo entregamos en casa. A provincia se envía por Shalom u Olva Courier con un adelanto de S/ ${LIENZO.adelantoProvincia} (Yape o Plin) y el resto lo pagas al recoger.`],
     ["¿Cuánto demora?", `En Lima, de ${LIENZO.diasLima[0]} a ${LIENZO.diasLima[1]} días hábiles. A provincia, de ${LIENZO.diasProvincia[0]} a ${LIENZO.diasProvincia[1]} días hábiles hasta la agencia.`],
     ["¿Cómo confirmo mi pedido?", "Al enviar el formulario te escribimos por WhatsApp para confirmar tu dirección y la fecha de entrega. No pagas nada en la web."],
     ["¿Viene listo para colgar?", "Sí. Llega montado en su bastidor de madera, con el kit de instalación (colgadores y pernos)."],
