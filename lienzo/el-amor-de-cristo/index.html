@@ -322,6 +322,18 @@
     .es__done .go{text-decoration:none;background:#25d366;color:#05301a}
     .es__link{display:block;margin:12px auto 0;text-decoration:underline;font-size:14px;color:#333}
 
+    .buyers .ok{width:18px;height:18px}
+    .qty-l{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .ofer{font-size:12.5px;color:#8a5a12;background:#fff3dc;border-radius:20px;padding:3px 10px;letter-spacing:.2px}
+    .ofer.on{color:#1f7a3f;background:#e8f6ee}
+    .es__ofer{display:block;width:100%;text-align:left;margin:10px 0 0;padding:10px 12px;border:1px dashed #d4a24c;background:#fff8ea;border-radius:8px;font-size:13.5px;line-height:1.4;color:#5a3d0a}
+    .es__ofer u{float:right;font-weight:700}
+    .es__sum b.green{color:#1f7a3f}
+    .cpb b,.cpb small{white-space:nowrap}
+    .cpb small{font-size:12.5px;opacity:.9}
+    .buyrow .cpb{padding:8px 10px}
+    .buyrow .cpb .i{margin:0 8px 0 0}
+
     /* ===== Variantes para decidir fuentes y fondo (se ven con ?tema=marca o ?tema=oscuro) ===== */
     [data-tema] body{--head:"Archivo",sans-serif;--body:"Inter",sans-serif;font-size:14.5px}
     [data-tema] h1{font-stretch:112%;font-weight:500;letter-spacing:.05em}
@@ -397,7 +409,7 @@
           <span><svg class="i" viewBox="0 0 24 24"><path d="M6 9h12l-1 11H7L6 9Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/><path d="m10 14 2 2 3-3"/></svg><span><b>Compra</b>Segura</span></span>
         </div>
 
-        <p class="qty-l">Cantidad</p>
+        <p class="qty-l">Cantidad <button type="button" class="ofer" id="ofer"></button></p>
         <div class="buyrow"><div class="qty"><button id="qMinus" aria-label="Reducir cantidad">−</button><output id="qty">1</output><button id="qPlus" aria-label="Aumentar cantidad">+</button></div><button class="cpb shake" id="cpb"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR</b><small class="stock" hidden></small></span></button></div>
 
         <ul class="assure">
@@ -479,8 +491,10 @@
         <div class="es__scroll">
           <div class="es__item"><div class="es__thumb"></div><div class="es__it"><b id="esName"></b><div class="es__sizes" id="esSizes" role="radiogroup" aria-label="Tamaño"></div></div></div>
           <div class="es__qtyrow"><span>Cantidad</span><div class="qty qty--sm"><button type="button" id="esMinus" aria-label="Quitar uno">−</button><output id="esQty">1</output><button type="button" id="esPlus" aria-label="Agregar uno">+</button></div></div>
+          <button type="button" class="es__ofer" id="esOfer" hidden></button>
           <div class="es__sum">
             <div><span>Subtotal</span><b id="esSub"></b></div>
+            <div id="esDescR" hidden><span id="esDescL"></span><b id="esDesc" class="green"></b></div>
             <div><span>Envío</span><b id="esEnv">Elige tu región</b></div>
             <div class="t"><span>Total</span><span id="esTot"></span></div>
           </div>
@@ -551,7 +565,9 @@
     // ---- DATO REAL: se muestran solo si los llenas ----
     anuncio: "",            // ej.: "MAS DE 10 AÑOS LLEVANDO CUADROS DE CALIDAD A TODO EL PERÚ 🇵🇪"
     compradores: { nombre: "", total: null },  // ej.: { nombre: "Carlos", total: 891 } → «Carlos ✔ y 891 personas compraron»
-    stock: "",              // ej.: "Solo 18 und disponibles" (debajo de PAGAR AL RECIBIR)
+    vendidos: "Más de 50 vendidos",            // línea de confianza bajo «Obra que ya forma parte…» (dato real)
+    stock: "Solo 19 und disponibles",          // debajo de PAGAR AL RECIBIR
+    oferta: { desde: 2, pct: 15 },             // descuento por cantidad: desde 2 cuadros, 15 % del total
     fabricantes: "",        // ej.: "Mas de 10 años de Experiencia en el Mercado ."
     fotoTaller: "",         // foto de tu taller, ej.: "/img/lienzo/el-amor-de-cristo/taller.webp"
     empresa: { razonSocial: "", ruc: "", direccion: "" },  // pie de página y «EMPRESA VERIFICADA EN SUNAT» del formulario
@@ -573,6 +589,9 @@
   const root = document.documentElement.style;
   root.setProperty("--art", `url("${LIENZO.obra}")`); root.setProperty("--det", LIENZO.detalle);
   const medida = t => `${t.alto} x ${t.ancho} cm`;
+  // Totales con la oferta por cantidad (ej.: desde 2 cuadros, 15 % menos)
+  const OF = LIENZO.oferta || {};
+  const totales = (t = S.t, q = S.qty) => { const sub = Math.round(t.precio * q * 100) / 100, desc = OF.pct && q >= OF.desde ? Math.round(sub * OF.pct) / 100 : 0; return { sub, desc, tot: Math.round((sub - desc) * 100) / 100 }; };
   const item = () => ({ item_id: `${LIENZO.slug}-${S.t.id}`, item_name: `${LIENZO.nombre} ${medida(S.t)}`, item_category: "Lienzos", item_variant: S.t.id, price: S.t.precio, quantity: S.qty });
   const E = LIENZO.empresa || {};
 
@@ -590,6 +609,10 @@
   $("#hdWa").href = wa(`Hola, tengo una consulta sobre el ${LIENZO.corto.toLowerCase()}.`);
   $("#yr").textContent = new Date().getFullYear();
   const cb = LIENZO.compradores;
+  if (LIENZO.vendidos && !(cb && cb.total)) {
+    $("#buyers").hidden = false;
+    $("#buyers").innerHTML = `<svg class="i ok" viewBox="0 0 24 24" style="fill:#1f9d55;stroke:#fff"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg><b>${esc(LIENZO.vendidos)}</b>`;
+  }
   if (cb && cb.total) {
     $("#buyers").hidden = false;
     $("#buyers").innerHTML = `<span class="av"><i></i><i></i><i></i></span>${cb.nombre ? `<b>${esc(cb.nombre)}</b><svg class="i ok" viewBox="0 0 24 24" style="fill:#1d9bf0;stroke:#fff"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg> y ` : ""}<b>${Number(cb.total).toLocaleString("es-PE")}</b>&nbsp;personas compraron`;
@@ -691,7 +714,8 @@
     if (t.antes) $("#pWas").textContent = soles(t.antes);
     $("#pSave").hidden = !t.antes;
     if (t.antes) $("#pSave").textContent = `Ahorras ${soles(t.antes - t.precio)} (${Math.round((1 - t.precio / t.antes) * 100)}%)`;
-    $("#stPrice").textContent = "· " + soles(t.precio * S.qty);
+    $("#stPrice").textContent = "· " + soles(totales().tot);
+    if (OF.pct) { const on = S.qty >= OF.desde; $("#ofer").classList.toggle("on", on); $("#ofer").innerHTML = on ? `✓ <b>-${OF.pct}% aplicado:</b> pagas ${soles(totales().tot)} por ${S.qty} cuadros` : `<b>Lleva ${OF.desde} y ahorra ${OF.pct}%</b> en el total`; }
     $("#eta").innerHTML = `<b>Envío gratis en Lima.</b> ${etaTxt("")}`;
     $("#qty").textContent = S.qty;
     $("#cardPared").innerHTML = IMG.pared ? foto(IMG.pared, `${LIENZO.corto} en una sala`) : wallHTML();
@@ -703,6 +727,7 @@
     S.t = byId(b.dataset.id); render(); renderSlides();
     T("select_item", { item_list_name: "Tamaño lienzo", items: [item()] });
   });
+  $("#ofer").onclick = () => { if (S.qty < OF.desde) { S.qty = OF.desde; render(); T("oferta_cantidad", { item_id: LIENZO.slug, via: "ficha" }); } };
   $("#qMinus").onclick = () => { S.qty = Math.max(1, S.qty - 1); render(); };
   $("#qPlus").onclick = () => { S.qty = Math.min(20, S.qty + 1); render(); };
 
@@ -729,11 +754,14 @@
   CAMPOS.forEach(k => ent[k] && (form.elements[k].value = ent[k]));
   const medidaCorta = t => t.etiqueta.replace(/\s*\(.*\)/, "");
   function renderForm() {
-    const t = S.t, sub = t.precio * S.qty, reg = form.elements.region.value, distrital = !!DISTRITOS[reg];
+    const t = S.t, { sub, desc, tot } = totales(), reg = form.elements.region.value, distrital = !!DISTRITOS[reg];
     $("#esName").textContent = LIENZO.nombre;
     $("#esSizes").innerHTML = LIENZO.tamanos.map(x => `<button type="button" role="radio" aria-checked="${x.id === t.id}" data-id="${x.id}">${esc(medidaCorta(x))}</button>`).join("");
     $("#esQty").textContent = S.qty;
-    $("#esSub").textContent = soles(sub); $("#esTot").textContent = soles(sub);
+    $("#esSub").textContent = soles(sub); $("#esTot").textContent = soles(tot);
+    $("#esDescR").hidden = !desc; $("#esDescL").textContent = `Descuento ${S.qty} cuadros (-${OF.pct}%)`; $("#esDesc").textContent = "- " + soles(desc);
+    $("#esOfer").hidden = !OF.pct || S.qty >= OF.desde;
+    if (OF.pct) $("#esOfer").innerHTML = `🎁 <b>Lleva ${OF.desde} y ahorra ${OF.pct}%</b> · pagas ${soles(totales(t, OF.desde).tot)} por ${OF.desde} <u>Agregar</u>`;
     $("#esEnv").textContent = reg ? "GRATIS" : "Elige tu región";
     $("#esShip").hidden = !reg;
     $("#esShipName").textContent = esLima(reg) ? LIENZO.envioLimaNombre : LIENZO.envioProvNombre;
@@ -741,7 +769,7 @@
     $("#esCiudadL").innerHTML = (distrital ? "Distrito" : "Ciudad") + "<em>*</em>";
     form.elements.ciudad.placeholder = distrital ? "Ej.: Santiago de Surco" : "Ciudad o provincia";
     $("#distritos").innerHTML = (DISTRITOS[reg] || []).map(d => `<option value="${d}">`).join("");
-    $("#esCta").textContent = `PAGAR AL RECIBIR - ${soles(sub)}`;
+    $("#esCta").textContent = `PAGAR AL RECIBIR - ${soles(tot)}`;
   }
   function showDone(u) {
     form.hidden = !!u; $("#esDone").hidden = !u;
@@ -757,8 +785,8 @@
     renderForm(); $("#esOv").hidden = false; document.body.style.overflow = "hidden";
     sticky.classList.remove("is-on"); document.body.classList.remove("sb-on");
     if (reciente) return;
-    T("add_to_cart", { currency: "PEN", value: S.t.precio * S.qty, items: [item()], via: "lienzo-" + origen });
-    T("begin_checkout", { currency: "PEN", value: S.t.precio * S.qty, items: [item()], via: "lienzo" });
+    T("add_to_cart", { currency: "PEN", value: totales().tot, items: [item()], via: "lienzo-" + origen });
+    T("begin_checkout", { currency: "PEN", value: totales().tot, items: [item()], via: "lienzo" });
     // En computadora el cursor va al primer campo vacío; en el celular no, para no tapar el resumen con el teclado
     if (matchMedia("(min-width: 700px)").matches) setTimeout(() => { const f = CAMPOS.map(k => form.elements[k]).find(x => !x.value && x.name !== "referencia"); f && f.focus(); }, 150);
   }
@@ -773,6 +801,7 @@
     S.t = byId(b.dataset.id); render(); renderSlides(); renderForm();
     T("select_item", { item_list_name: "Tamaño lienzo (formulario)", items: [item()] });
   });
+  $("#esOfer").onclick = () => { S.qty = Math.max(S.qty, OF.desde); render(); renderForm(); T("oferta_cantidad", { item_id: LIENZO.slug, via: "formulario" }); };
   $("#esMinus").onclick = () => { S.qty = Math.max(1, S.qty - 1); render(); renderForm(); };
   $("#esPlus").onclick = () => { S.qty = Math.min(20, S.qty + 1); render(); renderForm(); };
   $("#menuBtn").onclick = () => $("#menu").hidden = false;
@@ -815,18 +844,18 @@
     if (!v) { T("formulario_error", { item_id: LIENZO.slug }); return; }
     enviando = true;
     const pago = (e.submitter && e.submitter.dataset.pago) || "Contra entrega";
-    const t = S.t, tot = t.precio * S.qty, lima = esLima(v.region);
+    const t = S.t, { desc, tot } = totales(), lima = esLima(v.region);
     const code = window.CFTrack ? CFTrack.codigo() : "CF-" + Date.now().toString(36).slice(-4).toUpperCase();
     const direccion = `${v.direccion}${v.referencia ? ` (Ref.: ${v.referencia})` : ""}, ${v.ciudad}, ${v.region}`;
     // Mismo mensaje que envía la app de contra entrega al redirigir a WhatsApp
-    const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n *${LIENZO.nombre} - ${medidaCorta(t)} x ${S.qty}*  por un importe de *${soles(tot)}*\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : ""}`;
+    const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n *${LIENZO.nombre} - ${medidaCorta(t)} x ${S.qty}*  por un importe de *${soles(tot)}*${desc ? ` (incluye ${OF.pct}% de descuento por ${S.qty} cuadros)` : ""}\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : ""}`;
     const waUrl = wa(msg), it = item();
     T("add_shipping_info", { currency: "PEN", value: tot, shipping_tier: lima ? "lima" : "provincia", items: [it] });
     T("add_payment_info", { currency: "PEN", value: tot, payment_type: pago, items: [it] });
     T("generate_lead", { currency: "PEN", value: tot, transaction_id: code, items: [it], via: "lienzo", ...((window.CFTrack && CFTrack.origen()) || {}) });
     window.CFTrack && CFTrack.pedido({ codigo: code, via: "lienzo", lugar: `${v.ciudad}, ${v.region}`, pago, regalo: false,
       cliente: v.nombre, telefono: v.telefono, direccion, envio_tipo: lima ? "lima" : "provincia",
-      items: [{ s: it.item_id, n: it.item_name, qty: S.qty, precio: t.precio }] });
+      items: [{ s: it.item_id, n: it.item_name, qty: S.qty, precio: t.precio }], descuento: desc });
     // Confirmación en la página (aunque no envíe el WhatsApp, el pedido ya quedó registrado) y se abre WhatsApp
     const u = { code, ts: Date.now(), prod: `${medidaCorta(t)} x ${S.qty}`, total: soles(tot), lugar: `${v.ciudad}, ${v.region}`,
       pago: pago !== "Contra entrega" ? "Tarjeta (te enviamos el enlace)" : lima ? "Al recibir" : `Adelanto de S/ ${LIENZO.adelantoProvincia} y saldo al recoger`,
