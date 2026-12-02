@@ -27,7 +27,7 @@
     *{box-sizing:border-box;margin:0;padding:0}
     [hidden]{display:none!important}
     html{-webkit-text-size-adjust:100%}
-    body{background:#fff;color:var(--ink-75);font:400 15px/1.8 var(--body);letter-spacing:.06rem;overflow-x:hidden}
+    body{background:#fff;color:var(--ink-75);font:400 15px/1.8 var(--body);letter-spacing:.6px;overflow-x:hidden}
     body.sb-on{padding-bottom:76px}
     img{display:block;max-width:100%}
     a{color:inherit}
@@ -39,7 +39,7 @@
     @media (min-width:750px){.page{padding:0 50px}}
 
     /* anuncio y cabecera */
-    .ann{background:var(--ink);color:#fff;text-align:center;font:700 .8rem/1.35 var(--head);letter-spacing:.06em;text-transform:uppercase;padding:9px 16px}
+    .ann{background:var(--ink);color:#fff;text-align:center;font:700 12px/15.6px var(--head);letter-spacing:1px;text-transform:uppercase;padding:10px 40px}
     .hd{border-bottom:1px solid var(--line);background:#fff}
     .hd__in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:68px}
     .hd__in>div{display:flex;gap:4px}
@@ -58,7 +58,7 @@
     .pd{display:grid;gap:12px;padding:24px 0 32px}
     .pd>*{min-width:0}
     @media (min-width:990px){.pd{grid-template-columns:1.25fr 1fr;gap:60px;padding:36px 0 60px}.media{position:sticky;top:20px;align-self:start}}
-    .media__frame{position:relative;width:min(70%,420px);margin:0 auto;aspect-ratio:1;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+    .media__frame{position:relative;width:min(61%,420px);margin:0 auto;aspect-ratio:7/9;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
     @media (min-width:990px){.media__frame{width:min(100%,560px)}}
     .media__track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
     .media__track::-webkit-scrollbar{display:none}
@@ -69,7 +69,7 @@
     .slider-ctl button{width:44px;height:44px;display:grid;place-items:center;color:var(--ink-55)}
     .slider-ctl .i{width:15px;height:15px}
     /* lienzo dibujado con CSS: cara frontal + canto con la imagen envolvente */
-    .canvas{--w:66%;--rot:-14deg;position:relative;width:var(--w);aspect-ratio:47/67;transform:perspective(1300px) rotateY(var(--rot));transform-style:preserve-3d}
+    .canvas{--w:80%;--rot:-14deg;position:relative;width:var(--w);aspect-ratio:47/67;transform:perspective(1300px) rotateY(var(--rot));transform-style:preserve-3d}
     .canvas__face{position:absolute;inset:0;background:var(--art) center/cover;box-shadow:16px 22px 30px -14px rgba(0,0,0,.35)}
     .canvas__face::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.03) 0 1px,transparent 1px 3px)}
     .canvas__edge{position:absolute;top:0;bottom:0;left:100%;width:7%;transform-origin:left center;transform:rotateY(90deg);background:var(--art) right center/cover;filter:brightness(.6)}
@@ -84,31 +84,32 @@
     .wall .canvas__edge{display:none}
     .sizes-svg{width:94%;height:auto}
 
-    .proof{font:700 .95rem/1.5 var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-75);margin-bottom:14px}
-    .buyers{display:flex;align-items:center;gap:4px;width:max-content;max-width:100%;margin:0 auto 18px;background:var(--pill);border-radius:12px;padding:6px 14px;box-shadow:0 2px 6px rgba(0,0,0,.08);font-size:.9rem;color:var(--ink-75)}
+    .proof{font:700 15px/27px var(--body);letter-spacing:.6px;text-transform:uppercase;color:var(--ink-75);margin-bottom:14px}
+    .buyers{display:flex;align-items:center;gap:4px;width:max-content;max-width:100%;margin:0 auto 18px;background:var(--pill);border-radius:12px;padding:6px 14px;box-shadow:0 2px 6px rgba(0,0,0,.08);font-size:11.5px;color:#333}
     .buyers .av{display:flex;margin-right:4px}
     .buyers .av i{width:22px;height:22px;border-radius:50%;margin-left:-6px;border:2px solid var(--pill);background:linear-gradient(135deg,#d9c6a5,#9c8565)}
     .buyers .av i:first-child{margin-left:0}
     .buyers b{color:var(--ink)}
     .buyers .ok{width:15px;height:15px;color:#1d9bf0}
-    h1{font:700 clamp(1.9rem,7.4vw,2.6rem)/1.2 var(--head);color:var(--ink);text-transform:uppercase;letter-spacing:.03em;margin-bottom:16px}
+    h1{font:700 30px/39px var(--head);color:var(--ink);text-transform:uppercase;letter-spacing:.6px;margin-bottom:15px}
+    @media (min-width:750px){h1{font-size:40px;line-height:1.3}}
     .price{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-bottom:6px}
-    .price s{font-size:.92rem;color:var(--ink-75);letter-spacing:.1rem}
-    .price b{font-weight:400;font-size:1.33rem;color:var(--ink);letter-spacing:.1rem}
-    .badge{background:var(--ink);color:#fff;border-radius:40px;padding:2px 13px;font-size:.8rem;letter-spacing:.06rem}
-    .tax{font-size:.78rem;color:var(--ink-75);margin-bottom:22px}
+    .price s{font-size:13px;color:var(--ink-75);letter-spacing:1.3px}
+    .price b{font-weight:400;font-size:20px;line-height:30px;color:var(--ink);letter-spacing:1.3px}
+    .badge{background:var(--ink);color:#fff;border-radius:40px;padding:6.5px 13px;font-size:12px;line-height:12px;letter-spacing:1px}
+    .tax{font-size:10px;line-height:17px;letter-spacing:.7px;color:var(--ink-75);margin:6px 0 15px}
     .tax u{text-underline-offset:3px}
     /* tamaños: botones rectangulares (app de variantes) */
-    .opt-l{font-size:.95rem;text-transform:uppercase;color:var(--ink-75);margin-bottom:8px;text-align:center}
+    .opt-l{font-size:14px;line-height:21px;text-transform:uppercase;color:var(--ink-75);margin-bottom:8px;text-align:center}
     .opt-l span{text-transform:none}
-    .opts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;justify-content:flex-start}
-    .opts button{border:1px solid var(--ink);padding:8px 12px;font-size:.92rem;color:var(--ink);background:#fff;letter-spacing:.02em;min-width:80px}
+    .opts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;justify-content:space-between}
+    .opts button{border:1px solid #000;padding:6px 14px;min-height:37px;font-size:13px;line-height:23.4px;color:#000;background:#fff;letter-spacing:normal}
     .opts button[aria-checked="true"]{background:var(--ink);color:#fff}
     .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 22px;margin-bottom:24px}
-    .pills>span{display:flex;align-items:center;gap:8px;background:var(--pill);border-radius:12px;padding:8px 14px;box-shadow:0 2px 6px rgba(0,0,0,.1);color:var(--ink-75);font-size:.88rem}
-    .pills b{color:var(--ink)}
+    .pills>span{display:flex;align-items:center;gap:8px;background:var(--pill);border-radius:12px;padding:8px 14px;box-shadow:0 2px 6px rgba(0,0,0,.1);color:#333;font-size:12px}
+    .pills b{color:#333}
     .pills .i{width:22px;height:22px;color:var(--ink);stroke-width:1.8}
-    .qty-l{font-size:.92rem;color:var(--ink-75);margin-bottom:6px}
+    .qty-l{font-size:13px;letter-spacing:.4px;color:var(--ink-75);margin-bottom:6px}
     .qty{display:inline-flex;align-items:center;border:1px solid var(--ink-55);height:46px;margin-bottom:18px}
     .qty button{width:46px;height:100%;font-size:1.2rem;color:var(--ink)}
     .qty output{width:46px;text-align:center;color:var(--ink)}
@@ -130,23 +131,23 @@
     /* descripción (centrada, como en la ficha original) */
     .desc{text-align:center;color:var(--ink-75);margin-top:10px}
     .desc>*+*{margin-top:22px}
-    .desc .hook{font:italic 700 1.05rem/1.9 var(--body);color:var(--ink-75)}
-    .desc .name{font:italic 700 1rem/1.4 var(--body);text-transform:uppercase}
-    .desc .cap{font:italic 700 .65rem/1.5 var(--body);color:var(--ink)}
-    .desc .verse{text-align:left;font-size:1.02rem;line-height:1.9}
-    .desc .verse b{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-    .desc h2{font:700 1.3rem/1.3 var(--head);color:var(--ink);letter-spacing:.02em;margin-top:30px}
-    .desc h3{font:700 1.12rem/1.3 var(--head);color:var(--ink);text-transform:uppercase;letter-spacing:.04em;margin-top:40px}
-    .desc h3.sm{font-size:.92rem}
-    .desc .caps{text-transform:uppercase;font-size:.98rem;line-height:2.1}
+    .desc .hook{font:italic 700 15px/27px var(--body);color:var(--ink-75)}
+    .desc .name{font:italic 700 15px/27px var(--body);text-transform:uppercase}
+    .desc .cap{font:italic 700 8.75px/15.75px var(--body);color:var(--ink-75)}
+    .desc .verse{text-align:left;font-size:15px;line-height:27px}
+    .desc .verse b{color:#000;text-decoration:underline;text-underline-offset:4px}
+    .desc h2{font:700 17px/22.1px var(--head);color:var(--ink);letter-spacing:.6px;margin-top:30px}
+    .desc h3{font:700 17px/22.1px var(--head);color:var(--ink);text-transform:uppercase;letter-spacing:.6px;margin-top:40px}
+    .desc h3.sm{font:700 15px/27px var(--body);color:var(--ink-75)}
+    .desc .caps{text-transform:uppercase;font-size:15px;line-height:27px}
     .desc .caps b{color:var(--ink-75)}
-    .desc .ticks{font:700 .7rem/2.4 var(--head);color:var(--ink);letter-spacing:.04em}
-    .desc .ticks.up{text-transform:uppercase;font-size:.66rem}
-    .desc .sz{font:700 .85rem/2 var(--head);color:var(--ink);letter-spacing:.02em}
-    .desc .sz span{white-space:nowrap;margin:0 8px}
+    .desc .ticks{font:900 8.75px/23px var(--head);color:var(--ink);letter-spacing:.6px}
+    .desc .ticks.up{text-transform:uppercase}
+    .desc .sz{font:900 15px/27px var(--body);color:var(--ink-75);letter-spacing:.6px}
+    .desc .sz span{margin:0 6px}
     .desc .card{border-radius:24px;overflow:hidden;box-shadow:0 0 0 1px var(--line);aspect-ratio:1;position:relative;display:flex;align-items:center;justify-content:center;background:#fff;margin-top:24px}
     .desc .card img{width:100%;height:100%;object-fit:cover}
-    .desc .pay{font:700 1.1rem/1.3 var(--body);color:var(--ink);letter-spacing:.05em}
+    .desc .pay{font:700 15px/27px var(--body);color:var(--ink);letter-spacing:.6px}
     .wa-card{aspect-ratio:auto!important;padding:24px 22px;text-align:left;display:block!important;background:#fff}
     .wa-card p{font:800 1.85rem/1.25 var(--body);color:#111;letter-spacing:0}
     .wa-card p span{color:#25d366}
@@ -157,7 +158,7 @@
 
     /* también te puede gustar */
     .rel{padding:40px 0 10px}
-    .rel h2{font:700 1.3rem/1.3 var(--head);color:var(--ink);margin-bottom:22px}
+    .rel h2{font:700 17px/22.1px var(--head);color:var(--ink);margin-bottom:22px}
     .rel__grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 8px}
     @media (min-width:750px){.rel__grid{grid-template-columns:repeat(4,1fr);gap:24px 16px}}
     .rel a{text-decoration:none;color:var(--ink)}
@@ -165,7 +166,7 @@
     .rel__img img{width:100%;height:100%;object-fit:cover}
     .rel__img .badge{position:absolute;left:12px;bottom:12px;font-size:.72rem}
     .rel h3{font:700 .78rem/1.3 var(--head);text-transform:uppercase;letter-spacing:.03em;margin:12px 0 8px}
-    .rel p{font-size:1.05rem;letter-spacing:.06rem;line-height:1.5}
+    .rel p{font-size:20px;letter-spacing:1px;line-height:1.5}
     .rel p s{display:block;font-size:.8rem;color:var(--ink-75)}
 
     .ft{border-top:1px solid var(--line);margin-top:40px;padding:36px 15px 30px;text-align:center}
@@ -295,7 +296,7 @@
           <div class="card" id="cardLienzo"></div>
           <p class="cap">El amor de cristo es un símbolo cristiano que recuerda la Pasión de Jesús.</p>
           <p class="verse"><b>Salmo 18:6</b>: “En mi angustia invoqué al Señor;clamé a mi Dios,y él me escuchó desde su templo; ¡mi clamor llegó a sus oídos!”</p>
-          <h2>Es una excelente pieza de decoración que puedes ubicar en cualquier lugar</h2>
+          <h2>Es una excelente pieza de decoración que puedes ubicar en cualquier lugar<br>•</h2>
           <p>Decora tu hogar con esta obra de arte y sorprende a tus invitados .</p>
           <div class="card" id="cardPared"></div>
           <h3>!UN CUADRO PARA TODA LA VIDA!</h3>
@@ -455,21 +456,41 @@
     return `<div class="wall" style="--cx:${PARED.cx};--cy:${cy};--cm:${PARED.cm};--wcm:${t.ancho}"><img src="${PARED.img}" alt="El cuadro de ${medida(t)} en una sala" loading="lazy">${canvasHTML()}</div>`;
   }
   function sizesSVG(uid) {
-    // Escala real: 1 cm = 1,6 px. Persona de 1,60 m y sofá de 2 m.
-    const k = 1.6, ts = LIENZO.tamanos, gap = 16, base = 470, x0 = 78;
-    const span = ts.reduce((a, t) => a + t.ancho * k, 0) + gap * (ts.length - 1), bottom = base - 105 * k;
-    let x = x0, out = `<g fill="#ddd"><circle cx="34" cy="${base - 160 * k + 15}" r="14"/><rect x="18" y="${base - 160 * k + 33}" width="32" height="${160 * k - 33}" rx="14"/></g><text x="34" y="${base + 22}" text-anchor="middle">1,60 m</text>`;
-    const sx = x0 + (span - 200 * k) / 2;
-    out += `<rect x="${sx}" y="${base - 85 * k}" width="${200 * k}" height="${85 * k}" rx="14" fill="#ececec"/>`;
+    // Como la foto de medidas del original: lienzos negros a escala real (1 cm = 1,6 px) colgados en una pared, con flechas de ancho y alto
+    const k = 1.6, ts = LIENZO.tamanos, gap = 14, floor = 380, top = 36, x0 = 70;
+    const span = ts.reduce((a, t) => a + t.ancho * k, 0) + gap * (ts.length - 1), W = x0 + span + 20;
+    let x = x0, out = `<rect width="${W}" height="${floor}" fill="#f2f1ee"/><rect y="${floor}" width="${W}" height="40" fill="#cdbfae"/>
+      <g fill="#c9c9c9"><circle cx="36" cy="${floor - 160 * k + 15}" r="14"/><rect x="20" y="${floor - 160 * k + 33}" width="32" height="${160 * k - 33}" rx="14"/></g>
+      <text x="36" y="${floor + 24}" text-anchor="middle" fill="#555" font-size="13">1,60 m</text>`;
     ts.forEach(t => {
-      const w = t.ancho * k, h = t.alto * k;
-      out += `<rect x="${x}" y="${bottom - h}" width="${w}" height="${h}" fill="#111"/>
-        <text x="${x + w / 2}" y="${bottom - h + 22}" text-anchor="middle" fill="#fff" font-size="13">${t.ancho}CM</text>
-        <text x="${x + w / 2}" y="${bottom - 12}" text-anchor="middle" fill="#fff" font-weight="700" font-size="${Math.min(15, w / 6)}">${t.nombre.toUpperCase()}</text>`;
+      const w = t.ancho * k, h = t.alto * k, fs = Math.min(14, w / 6.8);
+      out += `<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="#151515"/>
+        <text x="${x + w / 2}" y="${top + 20}" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">→ ${t.ancho}CM ←</text>
+        <text transform="translate(${x + 14} ${top + h / 2}) rotate(-90)" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">↓ ${t.alto}CM ↑</text>
+        <text x="${x + w - 8}" y="${top + h - 10}" text-anchor="end" fill="#fff" font-weight="800" font-size="${fs}">${t.nombre.toUpperCase()}</text>`;
       x += w + gap;
     });
-    return `<svg class="sizes-svg" viewBox="0 0 ${x0 + span + 10} ${base + 34}" font-family="Montserrat, sans-serif" font-size="15" fill="#555" role="img" aria-label="Las tres medidas a escala junto a una persona de 1,60 m">
-      <line x1="0" x2="${x0 + span + 10}" y1="${base}" y2="${base}" stroke="#ccc" stroke-width="2"/>${out}</svg>`;
+    return `<svg class="sizes-svg" viewBox="0 0 ${W} ${floor + 40}" font-family="Montserrat, sans-serif" role="img" aria-label="Las tres medidas a escala junto a una persona de 1,60 m">${out}</svg>`;
+  }
+  // Como la foto «vista lateral / vista trasera» del original: canto del lienzo y bastidor de madera por detrás
+  function vistasSVG() {
+    return `<svg viewBox="0 0 400 400" width="100%" height="100%" role="img" aria-label="Vista lateral y trasera del lienzo" font-family="Montserrat, sans-serif">
+      <defs><pattern id="vArt" patternUnits="userSpaceOnUse" width="420" height="600"><image href="${LIENZO.obra}" width="420" height="600" preserveAspectRatio="xMidYMid slice"/></pattern>
+        <linearGradient id="vWood" x1="0" x2="1"><stop offset="0" stop-color="#d7b98c"/><stop offset="1" stop-color="#b99363"/></linearGradient></defs>
+      <rect width="400" height="400" fill="#fff"/>
+      <polygon points="20,40 330,10 400,70 400,150 90,190 20,120" fill="url(#vArt)"/>
+      <polygon points="20,120 90,190 90,215 20,145" fill="url(#vArt)" style="filter:brightness(.55)"/>
+      <polygon points="90,190 400,150 400,175 90,215" fill="url(#vArt)" style="filter:brightness(.7)"/>
+      <text transform="translate(282 196) rotate(-8)" font-size="11" font-weight="700" fill="#111">VISTA LATERAL</text>
+      <polygon points="10,250 320,215 400,280 400,390 90,400 10,330" fill="#f1ece2"/>
+      <polygon points="10,250 320,215 400,280 90,316" fill="url(#vArt)" style="filter:brightness(.6)"/>
+      <polygon points="40,262 312,232 372,282 100,312" fill="#f1ece2"/>
+      <polygon points="40,262 312,232 322,240 52,270" fill="url(#vWood)"/>
+      <polygon points="90,304 362,274 372,282 100,312" fill="url(#vWood)"/>
+      <polygon points="40,262 52,270 112,304 100,312" fill="url(#vWood)"/>
+      <polygon points="312,232 322,240 372,282 362,274" fill="url(#vWood)"/>
+      ${[70, 130, 190, 250].map(x => `<rect x="${x}" y="${262 - (x - 40) * .11}" width="8" height="2.5" fill="#888" transform="rotate(-6 ${x} 262)"/>`).join("")}
+      <text transform="translate(262 352) rotate(-8)" font-size="11" font-weight="700" fill="#111">VISTA TRASERA</text></svg>`;
   }
   const SLIDES = [
     { cls: "lienzo", html: canvasHTML },
@@ -494,7 +515,7 @@
   $("#zoomBtn").onclick = zoom; track.addEventListener("click", zoom);
   $("#zoomX").onclick = $("#zoom").onclick = () => $("#zoom").hidden = true;
   $("#cardLienzo").innerHTML = `<div class="slide slide--lienzo">${canvasHTML()}</div>`;
-  $("#cardCanto").innerHTML = `<div class="slide slide--canto">${canvasHTML()}</div>`;
+  $("#cardCanto").innerHTML = vistasSVG();
   $("#cardDetalle").innerHTML = `<div class="slide slide--detalle"></div>`;
 
   // ---------- Tamaño, precio y cantidad ----------
