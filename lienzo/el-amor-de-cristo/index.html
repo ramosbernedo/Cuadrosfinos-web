@@ -56,7 +56,6 @@
     /* producto */
     .pd{display:grid;gap:12px;padding:24px 0 32px}
     .pd>*{min-width:0}
-    @media (min-width:990px){.pd{grid-template-columns:1.25fr 1fr;gap:60px;padding:36px 0 60px}.media{position:sticky;top:20px;align-self:start}}
     .media__frame{position:relative;width:min(61%,420px);margin:0 auto;aspect-ratio:7/9;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
     @media (min-width:990px){.media__frame{width:min(100%,560px)}}
     .media__track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -101,7 +100,7 @@
     /* tamaños: botones rectangulares (app de variantes) */
     .opt-l{font-size:14px;line-height:21px;text-transform:uppercase;color:var(--ink-75);margin-bottom:8px;text-align:center}
     .opt-l span{text-transform:none}
-    .opts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;justify-content:space-between}
+    .opts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
     .opts button{border:1px solid #000;padding:6px 14px;min-height:37px;font-size:13px;line-height:23.4px;color:#000;background:#fff;letter-spacing:normal}
     .opts button[aria-checked="true"]{background:var(--ink);color:#fff}
     .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 22px;margin-bottom:24px}
@@ -158,8 +157,9 @@
     .wa-card .brand{display:flex;align-items:center;gap:12px;margin-bottom:12px}
     .wa-card .brand big{font:800 1.9rem/1 var(--body);color:#111}
     .wa-card .brand img{height:30px;width:auto}
-    .wa-card .wa{display:flex;align-items:center;gap:12px;margin-top:18px}
-    .wa-card .wa svg{width:60px;height:60px}
+    .wa-card .wa{display:flex;align-items:flex-end;flex-direction:row-reverse;justify-content:space-between;gap:12px;margin-top:6px}
+    .wa-card .wa svg{width:64px;height:64px;flex:none}
+    .wa-card .wa svg.agent{width:62%;height:auto;max-width:240px}
 
     /* también te puede gustar */
     .rel{padding:44px 0 10px;border-top:1px solid var(--line);margin-top:10px}
@@ -241,6 +241,18 @@
     .consent div{display:flex;gap:8px;width:100%}
     .consent .btn{flex:1;min-height:42px;font-size:.85rem;box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink);background:#fff}
     .consent .btn--light{background:var(--ink);color:#fff}
+    /* computadora: como Dawn — foto principal y debajo la cuadrícula de 2 columnas; texto en una columna angosta */
+    @media (min-width:990px){
+      .pd{grid-template-columns:minmax(0,65fr) minmax(0,35fr);gap:40px;padding:36px 0 60px}
+      .media__frame{width:100%!important;aspect-ratio:auto!important;box-shadow:none!important;overflow:visible!important}
+      .media__track{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible;height:auto}
+      .media__track .slide{height:auto;aspect-ratio:1;border-radius:20px;cursor:zoom-in}
+      .media__track .slide:first-child{grid-column:1/-1;width:60%;margin:0 auto 4px;aspect-ratio:7/9;border-radius:0;box-shadow:0 0 0 1px var(--line)}
+      .zoom-ic{left:21%;top:10px}
+      .slider-ctl{display:none}
+      .hd__in{grid-template-columns:auto auto 1fr;gap:12px}
+      .hd__in>div:last-child{justify-content:flex-end}
+    }
   </style>
 </head>
 <body>
@@ -332,7 +344,7 @@
           <div class="card wa-card">
             <div class="brand"><big>En</big><img src="/img/marca/logo-negro.svg" alt="Cuadros Finos"></div>
             <p>Te contactaremos por <span>WhatsApp</span> al realizar tu pedido.</p>
-            <div class="wa"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#25d366"/><path d="M34 24a10 10 0 0 1-14.8 8.7L14 34l1.4-5A10 10 0 1 1 34 24Z" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M20 20c0 4 3.6 7.6 7.6 7.6l1.3-1.8-2.6-1.3-1.2 1a5.6 5.6 0 0 1-3-3l1-1.2-1.3-2.6L20 20Z" fill="#fff"/></svg></div>
+            <div class="wa"><svg class="agent" viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="120" cy="146" rx="78" ry="4" fill="#eee"/><path d="M40 70l18 66h62" fill="none" stroke="#333" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 142c0-34 16-58 42-62 24-3 42 14 46 42 2 12-4 20-16 20H96z" fill="#4cc15b"/><path d="M118 128c10-6 24-8 36-4" fill="none" stroke="#3aa748" stroke-width="5" stroke-linecap="round"/><circle cx="140" cy="50" r="22" fill="#f6d2b8"/><path d="M116 52c-2-22 12-36 30-34 18 2 28 18 24 38-2 10-6 20-10 24 2-12 0-22-6-30-6 4-18 6-32 2z" fill="#333"/><path d="M118 50a22 22 0 0 1 44 0" fill="none" stroke="#555" stroke-width="4"/><rect x="156" y="44" width="10" height="16" rx="4" fill="#e9e9e9" stroke="#555" stroke-width="2.5"/><path d="M160 60c-2 10-8 14-18 14" fill="none" stroke="#555" stroke-width="2.5"/><circle cx="141" cy="74" r="2.5" fill="#555"/><path d="M132 52c1 2 3 2 4 0M146 52c1 2 3 2 4 0" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/><path d="M137 62c3 3 7 3 9 0" fill="none" stroke="#c46" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#25d366"/><path d="M34 24a10 10 0 0 1-14.8 8.7L14 34l1.4-5A10 10 0 1 1 34 24Z" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M20 20c0 4 3.6 7.6 7.6 7.6l1.3-1.8-2.6-1.3-1.2 1a5.6 5.6 0 0 1-3-3l1-1.2-1.3-2.6L20 20Z" fill="#fff"/></svg></div>
           </div>
         </div>
       </div>
