@@ -18,10 +18,13 @@ export async function onRequestPost({ request, env }) {
   const o = d.origen || {};
   const region = [request.cf && request.cf.city, request.cf && request.cf.region].filter(Boolean).join(", ") || null;
   try {
-    await env.DB.prepare(`INSERT OR IGNORE INTO pedidos (codigo, via, items, piezas, total, lugar, pago, regalo, fuente, medio, campana, origen, region)
-      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)`)
+    // cliente, telefono, direccion y envio_tipo llegan solo desde formularios que los piden (p. ej. /lienzo/)
+    const envio = ["lima", "provincia", "recojo"].includes(d.envio_tipo) ? d.envio_tipo : null;
+    await env.DB.prepare(`INSERT OR IGNORE INTO pedidos (codigo, via, items, piezas, total, lugar, pago, regalo, fuente, medio, campana, origen, region, cliente, telefono, direccion, envio_tipo)
+      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)`)
       .bind(codigo, txt(d.via, 20), JSON.stringify(items), items.reduce((a, i) => a + i.qty, 0), total, txt(d.lugar, 120), txt(d.pago, 30),
-        d.regalo ? 1 : 0, txt(o.utm_source, 80), txt(o.utm_medium, 80), txt(o.utm_campaign, 120), JSON.stringify(o).slice(0, 500), region)
+        d.regalo ? 1 : 0, txt(o.utm_source, 80), txt(o.utm_medium, 80), txt(o.utm_campaign, 120), JSON.stringify(o).slice(0, 500), region,
+        txt(d.cliente, 120), txt(d.telefono, 30), txt(d.direccion, 240), envio)
       .run();
     await env.DB.prepare("INSERT INTO pedido_historial (codigo, usuario, accion) VALUES (?1, 'web', ?2)")
       .bind(codigo, `Pedido enviado por WhatsApp desde la web (${items.length} cuadro${items.length > 1 ? "s" : ""}, S/ ${total})`).run();

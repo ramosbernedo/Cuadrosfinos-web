@@ -50,7 +50,8 @@ Con al menos una, la portada muestra la sección «Lo que dicen nuestros cliente
 `/lienzo/el-amor-de-cristo/` copia el diseño y el orden de una ficha de la competencia (tema Dawn de Shopify) para probarla con anuncios. No reemplaza ninguna ficha, no sale en el menú ni en el sitemap y no se indexa (`noindex`).
 - Está hecha a mano (no la genera `build.py`). Precios, precio tachado, tamaños y textos están en el bloque `LIENZO` al inicio del script de la página.
 - Todas las vistas (lienzo 3D, en la sala a escala, canto, detalle, medidas) salen de **una sola imagen**: `img/lienzo/el-amor-de-cristo/obra.webp`, vertical 47:67 (por ejemplo 1400 × 2000 px). La actual es **provisional**: reemplázala por la obra real con el mismo nombre. Fotos reales del producto van en `fotos`.
-- «Agregar al carrito» abre el aviso y el carrito como en Shopify; «Pagar pedido» envía el pedido por WhatsApp y lo registra en el panel con `via: lienzo`. Mide igual que el resto (`view_item`, `add_to_cart`, `begin_checkout`, `generate_lead`).
+- Igual que la original, no hay «Agregar al carrito»: el botón «PAGAR AL RECIBIR» (también fijo abajo) abre un formulario de pago contra entrega con nombre, teléfono, dirección, región y ciudad. Al enviarlo, el pedido se guarda en el panel (`via: lienzo`, con cliente, teléfono, dirección y tipo de envío) y se abre WhatsApp con el mismo mensaje que usa la app de contra entrega. Mide igual que el resto (`view_item`, `begin_checkout`, `add_payment_info`, `generate_lead`).
+- Los datos de tu negocio que muestra la original (años en el mercado, número de compradores, unidades disponibles, RUC y razón social, foto del taller) están en el bloque `LIENZO` y aparecen cuando los llenas.
 - Enlace para el anuncio: `https://cuadrosfinos.plantify.pe/lienzo/el-amor-de-cristo/?utm_source=facebook&utm_medium=paid&utm_campaign=lienzo-amor-cristo` (agrega `&t=97x67` para abrir en otro tamaño).
 
 ## Probar
