@@ -98,6 +98,14 @@ export async function onRequest(ctx) {
     const r = await env.DB.prepare(`SELECT (SELECT COUNT(*) FROM pedidos) pedidos, (SELECT COUNT(*) FROM productos) productos, (SELECT COUNT(*) FROM eventos) eventos, (SELECT MAX(fecha) FROM eventos) ultimo`).first();
     return json({ ok: true, db: true, ia: !!env.AI, sesion: !!env.SESSION_SECRET, pedidos: r.pedidos, productos: r.productos, eventos: r.eventos, ultimoEvento: r.ultimo || null });
   }
+  if (ruta === "suscriptores" && m === "GET") {
+    // La tabla la crea /api/suscripcion con el primer correo; si aún no existe, la lista está vacía
+    try {
+      const [n, r] = await env.DB.batch([env.DB.prepare("SELECT COUNT(*) n FROM suscriptores"),
+        env.DB.prepare("SELECT correo, fecha, pagina, fuente, campana FROM suscriptores ORDER BY fecha DESC LIMIT 500")]);
+      return json({ ok: true, total: n.results[0].n, lista: r.results });
+    } catch { return json({ ok: true, total: 0, lista: [] }); }
+  }
   if (ruta === "pulso") {
     const r = await env.DB.prepare(`SELECT SUM(estado='nuevo') nuevos, SUM(estado IN ('pagado','produccion','listo') AND fecha_prometida < date('now')) atrasados,
       MAX(creado) ultimo FROM pedidos`).first();

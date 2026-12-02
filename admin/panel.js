@@ -574,8 +574,18 @@ async function vistaMarketing() {
       ${bloque("Compartidos", r.compartir.length ? `<table class="tabla"><tr><th>Cómo</th><th class="n">Veces</th></tr>${r.compartir.map(c => `<tr><td>${esc(c.metodo)}</td><td class="n">${c.veces}</td></tr>`).join("")}</table>` : vacio)}
     </div>
     ${bloque("Páginas más visitadas", r.paginas.length ? `<table class="tabla"><tr><th>Página</th><th class="n">Vistas</th><th class="n">Personas</th></tr>
-      ${r.paginas.map(x => `<tr><td><a href="${esc(x.pagina)}" target="_blank" rel="noopener">${esc(x.pagina)}</a></td><td class="n">${x.vistas}</td><td class="n">${x.personas}</td></tr>`).join("")}</table>` : vacio)}`);
+      ${r.paginas.map(x => `<tr><td><a href="${esc(x.pagina)}" target="_blank" rel="noopener">${esc(x.pagina)}</a></td><td class="n">${x.vistas}</td><td class="n">${x.personas}</td></tr>`).join("")}</table>` : vacio)}
+    <div class="panel" id="suscriptores"><h2>Suscriptores</h2><p class="cargando">Cargando…</p></div>`);
   bindRango(vistaMarketing);
+  // Correos de «Suscríbete a nuestra red de clientes»
+  api("suscriptores").then(s => {
+    const el = $("#suscriptores"); if (!el) return;
+    const csv = "correo,fecha,pagina,fuente,campana\n" + s.lista.map(x => [x.correo, x.fecha, x.pagina, x.fuente, x.campana].map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    el.innerHTML = `<h2>Suscriptores <span class="muted">(${s.total})</span></h2>${s.lista.length ? `<div style="overflow-x:auto;max-height:420px"><table class="tabla"><tr><th>Correo</th><th>Fecha</th><th>Página</th><th>Fuente</th></tr>
+      ${s.lista.map(x => `<tr><td>${esc(x.correo)}</td><td>${esc((x.fecha || "").slice(0, 16))}</td><td>${esc(x.pagina || "")}</td><td>${esc(x.fuente || "directo")}${x.campana ? ` <span class="muted small">/ ${esc(x.campana)}</span>` : ""}</td></tr>`).join("")}</table></div>
+      <p style="margin-top:10px"><a class="btn btn--sm" download="suscriptores.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent("\ufeff" + csv)}">Descargar CSV</a></p>` : vacio}
+      <p class="muted small" style="margin-top:8px">Correos que dejaron en «Suscríbete a nuestra red de clientes».</p>`;
+  }).catch(() => {});
 }
 
 /* ---------- productos y creación de cuadros ---------- */
