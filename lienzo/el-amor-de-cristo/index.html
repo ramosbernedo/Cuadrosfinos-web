@@ -15,13 +15,13 @@
   <meta property="og:title" content="CUADRO EL AMOR DE CRISTO EN LIENZO">
   <meta property="og:description" content="Ten la presencia de Dios en tu hogar. Pagas al recibir.">
   <meta property="og:url" content="https://cuadrosfinos.plantify.pe/lienzo/el-amor-de-cristo/">
-  <meta property="og:image" content="https://cuadrosfinos.plantify.pe/img/lienzo/el-amor-de-cristo/amor-de-cristo.webp">
+  <meta property="og:image" content="https://cuadrosfinos.plantify.pe/img/lienzo/el-amor-de-cristo/lienzo-principal.webp">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Montserrat:ital,wght@0,600;0,700;1,700&family=Archivo:wdth,wght@112,400;112,500;112,600&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="preload" as="image" href="/img/lienzo/el-amor-de-cristo/amor-de-cristo.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="/img/lienzo/el-amor-de-cristo/lienzo-principal.webp" fetchpriority="high">
   <style>
     /* Réplica del tema Dawn de Shopify + formulario EasySell (pago contra entrega) */
     :root{--ink:#121212;--ink-75:rgba(18,18,18,.75);--ink-55:rgba(18,18,18,.55);--line:rgba(18,18,18,.12);--pill:#fff8e6;--head:"Montserrat",sans-serif;--body:"Assistant",sans-serif;--err:#e00000}
@@ -76,6 +76,8 @@
     .slide--obra img{max-height:90%;width:auto;box-shadow:0 10px 30px -10px rgba(0,0,0,.35)}
     .slide--detalle{background:var(--art) var(--det,40% 25%)/260% auto no-repeat}
     .slide--foto img{width:100%;height:100%;object-fit:cover}
+    .foto--contain img{object-fit:contain;background:#fff}
+    .desc .card .slide{height:100%;width:100%}
     .wall{position:relative;width:100%;height:100%}
     .wall>img{width:100%;height:100%;object-fit:cover}
     .wall .canvas{position:absolute;--rot:0deg;transform:translate(-50%,-50%);width:calc(var(--cm) * var(--wcm) * 1%);left:calc(var(--cx) * 1%);top:calc(var(--cy) * 1%)}
@@ -447,7 +449,16 @@
     corto: "CUADRO EL AMOR DE CRISTO",
     obra: "/img/lienzo/el-amor-de-cristo/amor-de-cristo.webp",   // la obra plana, vertical 47:67 (ej. 1400 × 2000 px)
     detalle: "30% 20%",                                // punto de la obra para la foto de detalle (x% y%)
-    fotos: [],                                         // fotos reales opcionales para la galería
+    // Fotos reales (de Arte Divino, con su permiso). Si una queda vacía, se usa la vista generada con la obra.
+    img: {
+      principal: "/img/lienzo/el-amor-de-cristo/lienzo-principal.webp",        // primera foto de la galería y de la descripción
+      medidas: "/img/lienzo/el-amor-de-cristo/medidas.webp",                   // foto de medidas con persona
+      vistas: "/img/lienzo/el-amor-de-cristo/vistas-lateral-trasera.webp",     // vista lateral y trasera del lienzo
+      pared: "/img/lienzo/el-amor-de-cristo/ambiente-sala.webp",               // foto bajo «Decora tu hogar…»
+    },
+    fotos: [                                         // fotos de ambiente para la galería, en orden
+      "/img/lienzo/el-amor-de-cristo/ambiente-consola.webp", "/img/lienzo/el-amor-de-cristo/ambiente-mesa.webp", "/img/lienzo/el-amor-de-cristo/ambiente-oficina.webp", "/img/lienzo/el-amor-de-cristo/ambiente-sala.webp",
+    ],
     tamanos: [
       { id: "67x47",  etiqueta: "67 x 47 cm",               nombre: "Mediano", ancho: 47, alto: 67,  precio: 139.90, antes: 279.90 },
       { id: "97x67",  etiqueta: "97 x 67 cm (Más popular)", nombre: "Grande",  ancho: 67, alto: 97,  precio: 229.90, antes: 459.90 },
@@ -553,17 +564,23 @@
       ${[70, 130, 190, 250].map(x => `<rect x="${x}" y="${262 - (x - 40) * .11}" width="8" height="2.5" fill="#888" transform="rotate(-6 ${x} 262)"/>`).join("")}
       <text transform="translate(262 352) rotate(-8)" font-size="11" font-weight="700" fill="#111">VISTA TRASERA</text></svg>`;
   }
-  const SLIDES = [
+  const IMG = LIENZO.img || {};
+  const foto = (src, alt, lazy = true) => `<img src="${src}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ""}>`;
+  // Con fotos reales la galería es como la del original (lienzo + ambientes + medidas); sin ellas, vistas generadas con la obra
+  const SLIDES = LIENZO.fotos.length ? [
+    { cls: "foto foto--contain", src: IMG.principal || LIENZO.obra, html() { return IMG.principal ? foto(this.src, LIENZO.nombre, false) : canvasHTML(); } },
+    ...LIENZO.fotos.map((src, i) => ({ cls: "foto", src, html: () => foto(src, `${LIENZO.corto} en un ambiente (${i + 1})`) })),
+    { cls: IMG.medidas ? "foto" : "medidas", src: IMG.medidas, html: () => IMG.medidas ? foto(IMG.medidas, "Medidas disponibles a escala con una persona") : sizesSVG("g") },
+  ] : [
     { cls: "lienzo", html: canvasHTML },
     { cls: "pared", html: wallHTML },
     { cls: "canto", html: canvasHTML },
     { cls: "detalle", html: () => "" },
-    ...LIENZO.fotos.map(src => ({ cls: "foto", html: () => `<img src="${src}" alt="Foto del cuadro" loading="lazy">` })),
     { cls: "obra", html: () => `<img src="${LIENZO.obra}" alt="${esc(LIENZO.corto)}">` },
     { cls: "medidas", html: () => sizesSVG("g") },
   ];
   const track = $("#track");
-  const renderSlides = () => { track.innerHTML = SLIDES.map((s, i) => `<div class="slide slide--${s.cls}" role="group" aria-label="${i + 1} de ${SLIDES.length}">${s.html()}</div>`).join(""); track.scrollLeft = S.i * track.clientWidth; };
+  const renderSlides = () => { track.innerHTML = SLIDES.map((s, i) => `<div class="slide ${s.cls.split(" ").map((c, j) => j ? c : "slide--" + c).join(" ")}" role="group" aria-label="${i + 1} de ${SLIDES.length}">${s.html()}</div>`).join(""); track.scrollLeft = S.i * track.clientWidth; };
   const go = i => { S.i = (i + SLIDES.length) % SLIDES.length; track.scrollTo({ left: S.i * track.clientWidth, behavior: "smooth" }); };
   let st;
   track.addEventListener("scroll", () => { clearTimeout(st); st = setTimeout(() => {
@@ -572,11 +589,11 @@
   }, 90); }, { passive: true });
   $("#count").textContent = `1/${SLIDES.length}`;
   $("#prev").onclick = () => go(S.i - 1); $("#next").onclick = () => go(S.i + 1);
-  const zoom = () => { $("#zoomImg").src = LIENZO.obra; $("#zoom").hidden = false; T("zoom", { item_id: LIENZO.slug }); };
+  const zoom = () => { $("#zoomImg").src = (SLIDES[S.i] && SLIDES[S.i].src) || LIENZO.obra; $("#zoom").hidden = false; T("zoom", { item_id: LIENZO.slug }); };
   $("#zoomBtn").onclick = zoom; track.addEventListener("click", zoom);
   $("#zoomX").onclick = $("#zoom").onclick = () => $("#zoom").hidden = true;
-  $("#cardLienzo").innerHTML = `<div class="slide slide--lienzo">${canvasHTML()}</div>`;
-  $("#cardCanto").innerHTML = vistasSVG();
+  $("#cardLienzo").innerHTML = IMG.principal ? `<div class="slide slide--foto foto--contain">${foto(IMG.principal, LIENZO.nombre)}</div>` : `<div class="slide slide--lienzo">${canvasHTML()}</div>`;
+  $("#cardCanto").innerHTML = IMG.vistas ? foto(IMG.vistas, "Vista lateral y trasera del lienzo") : vistasSVG();
   $("#cardDetalle").innerHTML = `<div class="slide slide--detalle"></div>`;
 
   // ---------- Tamaño, precio y cantidad ----------
@@ -588,8 +605,9 @@
     $("#pWas").hidden = $("#pBadge").hidden = !t.antes;
     if (t.antes) $("#pWas").textContent = soles(t.antes);
     $("#qty").textContent = S.qty;
-    $("#cardPared").innerHTML = wallHTML();
-    $("#cardMedidas").innerHTML = sizesSVG("d");
+    $("#cardPared").innerHTML = IMG.pared ? foto(IMG.pared, `${LIENZO.corto} en una sala`) : wallHTML();
+    if (IMG.medidas) { $("#cardMedidas").classList.remove("card--auto"); $("#cardMedidas").innerHTML = foto(IMG.medidas, "Medidas disponibles a escala con una persona"); }
+    else $("#cardMedidas").innerHTML = sizesSVG("d");
   }
   $("#opts").addEventListener("click", e => {
     const b = e.target.closest("[data-id]"); if (!b) return;
