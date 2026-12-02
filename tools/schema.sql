@@ -78,3 +78,10 @@ CREATE TABLE IF NOT EXISTS media (
   datos   BLOB NOT NULL,
   creado  TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Correos de «Suscríbete a nuestra red de clientes» (también la crea /api/suscripcion al recibir el primero)
+CREATE TABLE IF NOT EXISTS suscriptores (
+  correo  TEXT PRIMARY KEY,
+  fecha   TEXT NOT NULL DEFAULT (datetime('now')),
+  pagina  TEXT, fuente TEXT, campana TEXT
+);
