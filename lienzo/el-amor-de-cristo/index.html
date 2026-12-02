@@ -262,6 +262,66 @@
       .hd__in>div:last-child{justify-content:flex-end}
     }
 
+    /* ===== Mejoras de UX: compra contra entrega simple y rápida ===== */
+    .media__frame{width:100%;max-width:480px;aspect-ratio:1}
+    .save{font-size:12.5px;color:#1f7a3f;font-weight:700;margin:-2px 0 8px;letter-spacing:.2px}
+    .opts{row-gap:14px;margin-top:12px}
+    .opts button{position:relative;padding:12px 4px 8px;min-height:58px}
+    .opts button span{font-size:13.5px}
+    .opts button small{font-size:12.5px;opacity:.85;font-weight:600}
+    .sz-b{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#b8892e;color:#fff;font:700 9.5px/1 var(--body);letter-spacing:.4px;padding:4px 8px;border-radius:20px;white-space:nowrap;font-style:normal;text-transform:uppercase}
+    .assure{list-style:none;display:grid;gap:8px;margin:14px 0 4px;font-size:13px;color:var(--ink-75);line-height:1.4;letter-spacing:.2px}
+    .assure li{display:flex;gap:10px;align-items:center}
+    .assure .i{width:20px;height:20px;color:#1f7a3f}
+    .assure b{color:var(--ink)}
+    .badges{grid-template-columns:repeat(3,1fr)}
+    .cpb .sp{font-weight:600}
+    .faq{max-width:720px;margin:10px auto 0;padding-top:34px;border-top:1px solid var(--line)}
+    .faq h2{font:700 17px/22.1px var(--head);color:var(--ink);text-align:center;text-transform:uppercase;letter-spacing:.6px;margin-bottom:16px}
+    .faq details{border-bottom:1px solid var(--line)}
+    .faq summary{cursor:pointer;list-style:none;padding:14px 32px 14px 0;font-weight:700;color:var(--ink);position:relative;letter-spacing:.2px}
+    .faq summary::-webkit-details-marker{display:none}
+    .faq summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:400}
+    .faq details[open] summary::after{content:"–"}
+    .faq details p{padding:0 0 14px;font-size:14.5px;line-height:1.6}
+    /* formulario como hoja inferior con el botón siempre visible */
+    .es-ov{align-items:flex-end;padding:0;overflow:hidden}
+    .es{display:flex;flex-direction:column;max-height:94vh;max-height:94dvh;padding:0;margin:0;border-radius:16px 16px 0 0}
+    @media (min-width:600px){.es-ov{align-items:center;padding:18px}.es{border-radius:12px}}
+    .es__hd{padding:14px 16px 12px;align-items:center}
+    .es__hd h2{font:800 16px/1.35 var(--body)}
+    .es__form{display:flex;flex-direction:column;min-height:0;flex:1}
+    .es__scroll{overflow-y:auto;padding:0 16px 6px;flex:1;overscroll-behavior:contain}
+    .es__foot{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #eee;background:#fff}
+    .es__item{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #e5e5e5}
+    .es__thumb{width:56px;height:56px}
+    .es__it b{-webkit-line-clamp:2;font-size:14px}
+    .es__sizes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+    .es__sizes button{border:1px solid #bbb;border-radius:20px;padding:4px 10px;font-size:12.5px;line-height:1.2}
+    .es__sizes button[aria-checked="true"]{background:#000;color:#fff;border-color:#000}
+    .es__qtyrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:15px}
+    .qty--sm{height:38px;border-color:#c9c9c9}
+    .qty--sm button{width:36px}
+    .qty--sm output{width:26px}
+    .es__sum{margin:4px 0 16px}
+    .es label.f>span small{font-weight:400;color:#777}
+    .es .ig>i.pre{font:600 15px/1 var(--body);font-style:normal;color:#333;width:54px}
+    .es__ship{border:1px solid #cfe9d8;background:#f2fbf5;border-radius:8px;padding:10px 12px;margin:2px 0 12px;font-size:14px;line-height:1.45}
+    .es__ship b{display:block;color:#1f7a3f;margin-bottom:2px}
+    .es .go{min-height:56px;margin-bottom:8px;font-weight:700}
+    .go2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border:1px solid #000;background:#fff;color:#000;font-size:14px}
+    .go2 .i{width:18px;height:18px}
+    .es__fine{text-align:center;font-size:12px;color:#666;margin-top:8px;line-height:1.4}
+    .es__done{padding:6px 20px calc(22px + env(safe-area-inset-bottom));text-align:center;overflow-y:auto}
+    .es__ok{width:64px;height:64px;border-radius:50%;background:#1f9d55;color:#fff;font-size:34px;line-height:64px;margin:8px auto 10px}
+    .es__done h3{font:800 22px/1.2 var(--body);margin-bottom:6px}
+    .es__done .es__sum{text-align:left;margin:14px 0}
+    .es__sum div{gap:14px}
+    .es__sum div b{text-align:right}
+    .es__done #doneTxt{margin-bottom:14px;line-height:1.5}
+    .es__done .go{text-decoration:none;background:#25d366;color:#05301a}
+    .es__link{display:block;margin:12px auto 0;text-decoration:underline;font-size:14px;color:#333}
+
     /* ===== Variantes para decidir fuentes y fondo (se ven con ?tema=marca o ?tema=oscuro) ===== */
     [data-tema] body{--head:"Archivo",sans-serif;--body:"Inter",sans-serif;font-size:14.5px}
     [data-tema] h1{font-stretch:112%;font-weight:500;letter-spacing:.05em}
@@ -296,8 +356,7 @@
       <div><button id="menuBtn" aria-label="Menú"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
       <a class="logo" href="/" aria-label="Cuadros Finos, inicio"><img src="/img/marca/logo-negro.svg" alt="Cuadros Finos" width="141" height="36"></a>
       <div>
-        <a class="ic" href="/cuadros/" aria-label="Buscar"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></a>
-        <button id="cartBtn" aria-label="Carrito"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></button>
+        <a class="ic" id="hdWa" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4.1A8 8 0 1 1 20 12Z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-1-.4-1.9-1.3-2.3-2.3l.8-1-1-2L9 9.5Z"/></svg></a>
       </div>
     </div>
   </header>
@@ -326,6 +385,7 @@
         <div class="buyers" id="buyers" hidden></div>
         <h1 id="title"></h1>
         <div class="price"><s id="pWas" hidden></s><b id="pNow"></b><span class="badge" id="pBadge" hidden>Oferta</span></div>
+        <p class="save" id="pSave" hidden></p>
         <p class="tax">Impuesto incluido. Envío gratis en Lima Metropolitana.</p>
 
         <p class="opt-l">Tamaño: <span id="optSel"></span></p>
@@ -340,10 +400,12 @@
         <p class="qty-l">Cantidad</p>
         <div class="buyrow"><div class="qty"><button id="qMinus" aria-label="Reducir cantidad">−</button><output id="qty">1</output><button id="qPlus" aria-label="Aumentar cantidad">+</button></div><button class="cpb shake" id="cpb"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR</b><small class="stock" hidden></small></span></button></div>
 
+        <ul class="assure">
+          <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span><b>Pagas al recibir.</b> No pagas nada ahora.</span></li>
+          <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6.5" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg><span id="eta"></span></li>
+        </ul>
         <div class="badges" aria-label="Garantías">
           <div><svg viewBox="0 0 40 30"><rect x="2" y="7" width="22" height="15" rx="1"/><path d="M24 11h8l5 6v5H24"/><circle cx="9" cy="24" r="3"/><circle cx="30" cy="24" r="3"/><path d="M5 11h10M5 15h7"/></svg>Envíos a todo Perú</div>
-          <div><svg viewBox="0 0 40 30"><path d="M14 2l9 4v8c0 6-4 10-9 12-5-2-9-6-9-12V6l9-4Z"/><path d="m10 14 3 3 6-6"/><text x="25" y="12" font-size="7" font-weight="800" stroke="none" fill="currentColor">100%</text></svg>Compra segura</div>
-          <div><svg viewBox="0 0 40 30"><path d="M14 26V15M14 15l-4-6M14 15l4-6M26 26V15M26 15l-4-6M26 15l4-6"/><path d="M20 4l1.5 3 3 .4-2.2 2 .6 3L20 11l-2.9 1.4.6-3-2.2-2 3-.4L20 4Z"/><path d="M8 26h24"/></svg>Garantía al 100%</div>
           <div><svg viewBox="0 0 40 30"><path d="M6 12h28l-3-8H9l-3 8Z"/><path d="M8 12v14h24V12"/><path d="M16 26v-8h8v8"/><path d="M6 12c0 2 2 3 4 3s4-1 4-3c0 2 2 3 4 3s4-1 4-3c0 2 2 3 4 3s4-1 4-3c0 2 2 3 4 3"/></svg>Tienda verificada</div>
           <div><svg viewBox="0 0 40 30"><rect x="8" y="3" width="20" height="13" rx="2"/><path d="M14 9.5h8"/><path d="M6 27c3-4 6-6 10-6h8c2 0 2 3 0 3h-6"/><path d="M26 23l6-4c2-1 3 1 2 2l-8 6H6"/></svg>Pago contraentrega</div>
         </div>
@@ -382,6 +444,11 @@
       </div>
     </section>
 
+    <section class="faq" aria-labelledby="faqT">
+      <h2 id="faqT">Preguntas frecuentes</h2>
+      <div id="faq"></div>
+    </section>
+
     <section class="rel" id="rel" hidden>
       <h2>También te puede gustar</h2>
       <div class="rel__grid" id="relGrid"></div>
@@ -401,39 +468,47 @@
 
   <!-- botón fijo abajo -->
   <div class="sticky" id="sticky" aria-hidden="true">
-    <button class="cpb" id="cpbSticky"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR</b><small class="stock" hidden></small></span></button>
+    <button class="cpb" id="cpbSticky"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR <span class="sp" id="stPrice"></span></b><small class="stock" hidden></small></span></button>
   </div>
 
-  <!-- formulario de pedido (réplica de EasySell) -->
+  <!-- formulario de pedido contra entrega (estilo EasySell: simple y rápido) -->
   <div class="es-ov" id="esOv" hidden>
     <div class="es" role="dialog" aria-modal="true" aria-labelledby="esTitle">
-      <div class="es__hd"><h2 id="esTitle">Por favor rellene el formulario para realizar el pedido</h2><button id="esX" aria-label="Cerrar">×</button></div>
-      <div id="esBody">
-        <div class="es__item"><div class="es__thumb"><i id="esQty">1</i></div><div><b id="esName"></b><span id="esVar"></span></div><strong id="esLine"></strong></div>
-        <div class="es__sum">
-          <div><span>Subtotal</span><b id="esSub"></b></div>
-          <div><span>Envío</span><b id="esEnv">?</b></div>
-          <div class="t"><span>Total</span><span id="esTot"></span></div>
-        </div>
-        <div class="es__ship" id="esShip" hidden>
-          <h3>Opciones de envío</h3>
-          <div class="es__opt"><i></i><span id="esShipName"></span><b>GRATIS</b></div>
-        </div>
-        <form id="esForm" novalidate>
-          <label class="f" data-f="nombre"><span>Nombre<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.5c1.5-2.4 3.6-3.5 6-3.5s4.5 1.1 6 3.5"/></svg></i><input name="nombre" autocomplete="name" placeholder="Nombre Completo"></div></label>
-          <label class="f" data-f="telefono"><span>Teléfono<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4.1A8 8 0 1 1 20 12Z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-1-.4-1.9-1.3-2.3-2.3l.8-1-1-2L9 9.5Z"/></svg></i><input name="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="WhatsApp"></div></label>
-          <label class="f" data-f="direccion"><span>Dirección<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="direccion" autocomplete="street-address" placeholder="Dirección"></div></label>
-          <label class="f" data-f="region"><span>Región<em>*</em></span><select class="full" name="region" id="esRegion"></select></label>
-          <label class="f" data-f="ciudad"><span>Ciudad<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="ciudad" autocomplete="address-level2" placeholder="Lima"></div></label>
-          <p class="note">Lo contactaremos para coordinar la entrega de su pedido.</p>
-          <button type="submit" class="go pulse" data-pago="Contra entrega"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="esCta"></span></button>
-          <button type="submit" class="go card" data-pago="Tarjeta (pago online)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>PAGAR ONLINE CON TARJETA</button>
-          <p class="txt" id="esTxtLima"></p>
-          <p class="txt" id="esTxtProv"></p>
+      <div class="es__hd"><h2 id="esTitle">Por favor rellene el formulario para realizar el pedido</h2><button type="button" id="esX" aria-label="Cerrar">×</button></div>
+      <form id="esForm" class="es__form" novalidate>
+        <div class="es__scroll">
+          <div class="es__item"><div class="es__thumb"></div><div class="es__it"><b id="esName"></b><div class="es__sizes" id="esSizes" role="radiogroup" aria-label="Tamaño"></div></div></div>
+          <div class="es__qtyrow"><span>Cantidad</span><div class="qty qty--sm"><button type="button" id="esMinus" aria-label="Quitar uno">−</button><output id="esQty">1</output><button type="button" id="esPlus" aria-label="Agregar uno">+</button></div></div>
+          <div class="es__sum">
+            <div><span>Subtotal</span><b id="esSub"></b></div>
+            <div><span>Envío</span><b id="esEnv">Elige tu región</b></div>
+            <div class="t"><span>Total</span><span id="esTot"></span></div>
+          </div>
+          <label class="f" data-f="nombre"><span>Nombre<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.5c1.5-2.4 3.6-3.5 6-3.5s4.5 1.1 6 3.5"/></svg></i><input name="nombre" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Nombre Completo"></div></label>
+          <label class="f" data-f="telefono"><span>Teléfono (WhatsApp)<em>*</em></span><div class="ig"><i class="pre">+51</i><input name="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" enterkeyhint="next" placeholder="9XX XXX XXX"></div></label>
+          <label class="f" data-f="region"><span>Región<em>*</em></span><select class="full" name="region" id="esRegion" autocomplete="address-level1"></select></label>
+          <label class="f" data-f="ciudad"><span id="esCiudadL">Ciudad<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="ciudad" list="distritos" autocomplete="address-level2" enterkeyhint="next" placeholder="Ciudad o provincia"></div></label>
+          <datalist id="distritos"></datalist>
+          <label class="f" data-f="direccion"><span>Dirección<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="direccion" autocomplete="street-address" enterkeyhint="next" placeholder="Calle, número, dpto."></div></label>
+          <label class="f" data-f="referencia"><span>Referencia <small>(opcional)</small></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="referencia" enterkeyhint="done" placeholder="Ej.: frente al parque, puerta verde"></div></label>
+          <div class="es__ship" id="esShip" hidden><b id="esShipName"></b><span id="esShipTxt"></span></div>
           <p class="ver" id="esVer" hidden></p>
-        </form>
+        </div>
+        <div class="es__foot">
+          <button type="submit" class="go pulse" data-pago="Contra entrega"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="esCta"></span></button>
+          <button type="submit" class="go2" data-pago="Tarjeta (pago online)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>Pagar online con tarjeta</button>
+          <p class="es__fine">🔒 No pagas nada ahora. Te escribimos por WhatsApp para confirmar.</p>
+        </div>
+      </form>
+      <div class="es__done" id="esDone" hidden role="status">
+        <div class="es__ok" aria-hidden="true">✓</div>
+        <h3>¡Pedido recibido!</h3>
+        <p>Tu número de pedido es <b id="doneCode"></b></p>
+        <div class="es__sum" id="doneSum"></div>
+        <p id="doneTxt"></p>
+        <a class="go" id="doneWa" href="#" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4.1A8 8 0 1 1 20 12Z"/></svg>Confirmar por WhatsApp</a>
+        <button type="button" class="es__link" id="doneNew">Hacer otro pedido</button>
       </div>
-      <div class="sending" id="esSending" hidden>Procesando su pedido…</div>
     </div>
   </div>
   <div class="zoom" id="zoom" hidden><img id="zoomImg" alt=""><button id="zoomX" aria-label="Cerrar">×</button></div>
@@ -466,10 +541,12 @@
     ],
     porDefecto: "67x47",
     // Envío (textos del formulario)
-    envioLimaTexto: "🚚 ENVÍO GRATIS A TODA LIMA METROPOLITANA",
-    envioProvTexto: "📦 ENVÍO A PROVINCIA: CONTRAENTREGA PREVIO PAGO DE S/ 30, RECOJO EN SHALOM U OLVA COURIER",
-    envioLimaNombre: "Envío a Lima",
-    envioProvNombre: "Envío a provincia (Shalom u Olva Courier)",
+    envioLimaNombre: "Envío a domicilio · GRATIS",
+    envioLimaTexto: "Te lo llevamos a tu casa y pagas todo al recibirlo.",
+    envioProvNombre: "Envío por Shalom u Olva Courier · GRATIS",
+    envioProvTexto: "Contraentrega con adelanto de S/ 30 (Yape o Plin). El resto lo pagas al recoger en la agencia.",
+    diasLima: [4, 6],       // días hábiles para entregar en Lima
+    diasProvincia: [6, 10], // días hábiles hasta la agencia de provincia
     // ---- DATO REAL: se muestran solo si los llenas ----
     anuncio: "",            // ej.: "MAS DE 10 AÑOS LLEVANDO CUADROS DE CALIDAD A TODO EL PERÚ 🇵🇪"
     compradores: { nombre: "", total: null },  // ej.: { nombre: "Carlos", total: 891 } → «Carlos ✔ y 891 personas compraron»
@@ -505,11 +582,11 @@
   $("#dFab").textContent = LIENZO.fabricantes || "Fabricamos cada cuadro en nuestro taller de Lima.";
   $("#dSizes").innerHTML = LIENZO.tamanos.map(t => `<span>→${t.nombre.toUpperCase()} : ${t.alto} x ${t.ancho} cm</span>`).join(" ");
   $$(".stock").forEach(e => { e.textContent = LIENZO.stock; e.hidden = !LIENZO.stock; });
-  $("#esTxtLima").textContent = LIENZO.envioLimaTexto; $("#esTxtProv").textContent = LIENZO.envioProvTexto;
   if (E.ruc) { $("#esVer").hidden = false; $("#esVer").textContent = `✔️ EMPRESA VERIFICADA EN SUNAT-  RUC : ${E.ruc}${E.razonSocial ? " - " + E.razonSocial.toUpperCase() : ""}`; }
   $("#ftData").innerHTML = [E.razonSocial && `Razon Social : ${esc(E.razonSocial)}`, E.ruc && `Ruc : ${esc(E.ruc)}`, E.direccion && `Dirección : ${esc(E.direccion)}`,
     CFG.correo && `Email : ${esc(CFG.correo)}`, `WhatsApp : <a href="${wa("Hola")}" target="_blank" rel="noopener">${esc(CFG.whatsappVisible)}</a>`].filter(Boolean).join("<br>");
   $("#menuWa").href = wa("Hola, tengo una consulta.");
+  $("#hdWa").href = wa(`Hola, tengo una consulta sobre el ${LIENZO.corto.toLowerCase()}.`);
   $("#yr").textContent = new Date().getFullYear();
   const cb = LIENZO.compradores;
   if (cb && cb.total) {
@@ -596,14 +673,25 @@
   $("#cardCanto").innerHTML = IMG.vistas ? foto(IMG.vistas, "Vista lateral y trasera del lienzo") : vistasSVG();
   $("#cardDetalle").innerHTML = `<div class="slide slide--detalle"></div>`;
 
+  // ---------- Fecha estimada de entrega (días hábiles, lunes a viernes) ----------
+  const habiles = n => { const d = new Date(); let k = 0; while (k < n) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) k++; } return d; };
+  const fdia = d => d.toLocaleDateString("es-PE", { weekday: "short", day: "numeric", month: "short" }).replace(/\./g, "");
+  const LIMA = ["Lima (Metropolitana)", "Lima (Departamento)", "Callao"];
+  const esLima = r => LIMA.includes(r);
+  const etaTxt = reg => { const [a, b] = reg && !esLima(reg) ? LIENZO.diasProvincia : LIENZO.diasLima; return `Llega entre el ${fdia(habiles(a))} y el ${fdia(habiles(b))}.`; };
+
   // ---------- Tamaño, precio y cantidad ----------
   function render() {
     const t = S.t;
-    $("#opts").innerHTML = LIENZO.tamanos.map(x => { const [m, extra] = x.etiqueta.split(/\s*\(|\)/); return `<button role="radio" aria-checked="${x.id === t.id}" data-id="${x.id}">${esc(m)}${extra ? `<small>${esc(extra)}</small>` : ""}</button>`; }).join("");
+    $("#opts").innerHTML = LIENZO.tamanos.map(x => { const [m, extra] = x.etiqueta.split(/\s*\(|\)/); return `<button role="radio" aria-checked="${x.id === t.id}" data-id="${x.id}">${extra ? `<em class="sz-b">${esc(extra)}</em>` : ""}<span>${esc(m)}</span><small>${soles(x.precio)}</small></button>`; }).join("");
     $("#optSel").textContent = t.etiqueta.replace(/\s*\(.*\)/, "");
     $("#pNow").textContent = soles(t.precio);
     $("#pWas").hidden = $("#pBadge").hidden = !t.antes;
     if (t.antes) $("#pWas").textContent = soles(t.antes);
+    $("#pSave").hidden = !t.antes;
+    if (t.antes) $("#pSave").textContent = `Ahorras ${soles(t.antes - t.precio)} (${Math.round((1 - t.precio / t.antes) * 100)}%)`;
+    $("#stPrice").textContent = "· " + soles(t.precio * S.qty);
+    $("#eta").innerHTML = `<b>Envío gratis en Lima.</b> ${etaTxt("")}`;
     $("#qty").textContent = S.qty;
     $("#cardPared").innerHTML = IMG.pared ? foto(IMG.pared, `${LIENZO.corto} en una sala`) : wallHTML();
     if (IMG.medidas) { $("#cardMedidas").classList.remove("card--auto"); $("#cardMedidas").innerHTML = foto(IMG.medidas, "Medidas disponibles a escala con una persona"); }
@@ -626,75 +714,138 @@
     }).observe($("#cpb"));
   }
 
-  // ---------- Formulario ----------
-  const REGIONES = ["Amazonas", "Áncash", "Apurímac", "Arequipa", "Ayacucho", "Cajamarca", "Callao", "Cusco", "Huancavelica", "Huanuco", "Ica", "Junín", "La Libertad", "Lambayeque", "Lima (Departamento)", "Lima (Metropolitana)", "Loreto", "Madre de Dios", "Moquegua", "Pasco", "Piura", "Puno", "San Martín", "Tacna", "Tumbes", "Ucayali"];
-  const LIMA = ["Lima (Metropolitana)", "Lima (Departamento)", "Callao"];
-  $("#esRegion").innerHTML = `<option value="">Región</option>` + REGIONES.map(r => `<option>${r}</option>`).join("");
+  // ---------- Formulario contra entrega (simple y rápido) ----------
+  const REGIONES = ["Amazonas", "Áncash", "Apurímac", "Arequipa", "Ayacucho", "Cajamarca", "Callao", "Cusco", "Huancavelica", "Huánuco", "Ica", "Junín", "La Libertad", "Lambayeque", "Lima (Departamento)", "Lima (Metropolitana)", "Loreto", "Madre de Dios", "Moquegua", "Pasco", "Piura", "Puno", "San Martín", "Tacna", "Tumbes", "Ucayali"];
+  const DISTRITOS = {
+    "Lima (Metropolitana)": ["Ancón", "Ate", "Barranco", "Breña", "Carabayllo", "Chaclacayo", "Chorrillos", "Cieneguilla", "Comas", "El Agustino", "Independencia", "Jesús María", "La Molina", "La Victoria", "Lima (Cercado)", "Lince", "Los Olivos", "Lurigancho-Chosica", "Lurín", "Magdalena del Mar", "Miraflores", "Pachacámac", "Pucusana", "Pueblo Libre", "Puente Piedra", "Punta Hermosa", "Punta Negra", "Rímac", "San Bartolo", "San Borja", "San Isidro", "San Juan de Lurigancho", "San Juan de Miraflores", "San Luis", "San Martín de Porres", "San Miguel", "Santa Anita", "Santa María del Mar", "Santa Rosa", "Santiago de Surco", "Surquillo", "Villa El Salvador", "Villa María del Triunfo"],
+    "Callao": ["Bellavista", "Callao (Cercado)", "Carmen de la Legua", "La Perla", "La Punta", "Mi Perú", "Ventanilla"],
+  };
+  const CAMPOS = ["nombre", "telefono", "region", "ciudad", "direccion", "referencia"];
+  const ULT = "cf_lienzo_ultimo";
+  $("#esRegion").innerHTML = `<option value="">Elige tu región</option>` + REGIONES.map(r => `<option>${r}</option>`).join("");
   const form = $("#esForm");
   const ent = store.get("cf_lienzo_form", {});
-  ["nombre", "telefono", "direccion", "region", "ciudad"].forEach(k => ent[k] && (form.elements[k].value = ent[k]));
+  CAMPOS.forEach(k => ent[k] && (form.elements[k].value = ent[k]));
+  const medidaCorta = t => t.etiqueta.replace(/\s*\(.*\)/, "");
   function renderForm() {
-    const t = S.t, sub = t.precio * S.qty, reg = form.elements.region.value;
-    $("#esQty").textContent = S.qty; $("#esName").textContent = LIENZO.nombre; $("#esVar").textContent = t.etiqueta.replace(/\s*\(.*\)/, "");
-    $("#esLine").textContent = soles(sub); $("#esSub").textContent = soles(sub); $("#esTot").textContent = soles(sub);
-    $("#esEnv").textContent = reg ? "GRATIS" : "?";
+    const t = S.t, sub = t.precio * S.qty, reg = form.elements.region.value, distrital = !!DISTRITOS[reg];
+    $("#esName").textContent = LIENZO.nombre;
+    $("#esSizes").innerHTML = LIENZO.tamanos.map(x => `<button type="button" role="radio" aria-checked="${x.id === t.id}" data-id="${x.id}">${esc(medidaCorta(x))}</button>`).join("");
+    $("#esQty").textContent = S.qty;
+    $("#esSub").textContent = soles(sub); $("#esTot").textContent = soles(sub);
+    $("#esEnv").textContent = reg ? "GRATIS" : "Elige tu región";
     $("#esShip").hidden = !reg;
-    $("#esShipName").textContent = LIMA.includes(reg) ? LIENZO.envioLimaNombre : LIENZO.envioProvNombre;
+    $("#esShipName").textContent = esLima(reg) ? LIENZO.envioLimaNombre : LIENZO.envioProvNombre;
+    $("#esShipTxt").textContent = `${esLima(reg) ? LIENZO.envioLimaTexto : LIENZO.envioProvTexto} ${etaTxt(reg)}`;
+    $("#esCiudadL").innerHTML = (distrital ? "Distrito" : "Ciudad") + "<em>*</em>";
+    form.elements.ciudad.placeholder = distrital ? "Ej.: Santiago de Surco" : "Ciudad o provincia";
+    $("#distritos").innerHTML = (DISTRITOS[reg] || []).map(d => `<option value="${d}">`).join("");
     $("#esCta").textContent = `PAGAR AL RECIBIR - ${soles(sub)}`;
   }
+  function showDone(u) {
+    form.hidden = !!u; $("#esDone").hidden = !u;
+    if (!u) return;
+    $("#doneCode").textContent = u.code;
+    $("#doneSum").innerHTML = [["Cuadro", u.prod], ["Total", u.total], ["Entrega", u.lugar], ["Pago", u.pago]].map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
+    $("#doneTxt").innerHTML = `Te escribiremos por WhatsApp al <b>${esc(u.tel)}</b> para confirmar la entrega.`;
+    $("#doneWa").href = u.wa;
+  }
   function openForm(origen) {
+    const u = store.get(ULT, null), reciente = u && Date.now() - u.ts < 30 * 60 * 1000;
+    showDone(reciente ? u : null);
     renderForm(); $("#esOv").hidden = false; document.body.style.overflow = "hidden";
     sticky.classList.remove("is-on"); document.body.classList.remove("sb-on");
+    if (reciente) return;
     T("add_to_cart", { currency: "PEN", value: S.t.precio * S.qty, items: [item()], via: "lienzo-" + origen });
     T("begin_checkout", { currency: "PEN", value: S.t.precio * S.qty, items: [item()], via: "lienzo" });
+    // En computadora el cursor va al primer campo vacío; en el celular no, para no tapar el resumen con el teclado
+    if (matchMedia("(min-width: 700px)").matches) setTimeout(() => { const f = CAMPOS.map(k => form.elements[k]).find(x => !x.value && x.name !== "referencia"); f && f.focus(); }, 150);
   }
   const closeForm = () => { $("#esOv").hidden = true; document.body.style.overflow = ""; };
   $("#cpb").onclick = () => openForm("boton");
   $("#cpbSticky").onclick = () => openForm("fijo");
-  $("#cartBtn").onclick = () => openForm("carrito");
   $("#esX").onclick = closeForm;
   $("#esOv").addEventListener("click", e => { if (e.target.id === "esOv") closeForm(); });
+  $("#doneNew").onclick = () => { store.set(ULT, null); showDone(null); renderForm(); };
+  $("#esSizes").addEventListener("click", e => {
+    const b = e.target.closest("[data-id]"); if (!b) return;
+    S.t = byId(b.dataset.id); render(); renderSlides(); renderForm();
+    T("select_item", { item_list_name: "Tamaño lienzo (formulario)", items: [item()] });
+  });
+  $("#esMinus").onclick = () => { S.qty = Math.max(1, S.qty - 1); render(); renderForm(); };
+  $("#esPlus").onclick = () => { S.qty = Math.min(20, S.qty + 1); render(); renderForm(); };
   $("#menuBtn").onclick = () => $("#menu").hidden = false;
   $("#menuX").onclick = () => $("#menu").hidden = true;
   $("#menu").addEventListener("click", e => { if (e.target.id === "menu") $("#menu").hidden = true; });
   addEventListener("keydown", e => { if (e.key === "Escape") { closeForm(); $("#zoom").hidden = $("#menu").hidden = true; } });
-  form.elements.telefono.addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 12); });
+  // Celular: solo números, y si pegan +51 se quita
+  form.elements.telefono.addEventListener("input", e => { let d = e.target.value.replace(/\D/g, ""); if (d.length > 9 && d.startsWith("51")) d = d.slice(2); e.target.value = d.slice(0, 9); });
+  function errDe(k, v) {
+    if (k === "referencia") return "";
+    if (!v) return k === "region" ? "Elige tu región" : "Este campo es obligatorio";
+    if (k === "telefono" && !/^9\d{8}$/.test(v)) return "Escribe un celular de 9 dígitos que empiece con 9";
+    if (k === "nombre" && v.length < 3) return "Escribe tu nombre completo";
+    if (k === "direccion" && v.length < 5) return "Escribe tu dirección completa";
+    return "";
+  }
+  function marcar(k) {
+    const f = form.querySelector(`[data-f="${k}"]`), m = errDe(k, form.elements[k].value.trim());
+    f.classList.toggle("err", !!m); f.querySelector(".err-msg")?.remove();
+    if (m) f.insertAdjacentHTML("beforeend", `<p class="err-msg">${m}</p>`);
+    return !m;
+  }
+  form.addEventListener("focusout", e => { const k = e.target.name; if (k && CAMPOS.includes(k) && form.elements[k].value.trim()) marcar(k); });
   form.addEventListener("input", e => {
-    const f = e.target.closest("[data-f]"); if (f) { f.classList.remove("err"); f.querySelector(".err-msg")?.remove(); }
-    if (e.target.name === "region") renderForm();
-    store.set("cf_lienzo_form", Object.fromEntries(["nombre", "telefono", "direccion", "region", "ciudad"].map(k => [k, form.elements[k].value.trim()])));
+    const k = e.target.name, f = e.target.closest("[data-f]");
+    if (f && f.classList.contains("err")) marcar(k);
+    if (k === "region") { renderForm(); if (f.classList.contains("err")) marcar(k); }
+    store.set("cf_lienzo_form", Object.fromEntries(CAMPOS.map(c => [c, form.elements[c].value.trim()])));
   });
   function validar() {
-    const v = Object.fromEntries(["nombre", "telefono", "direccion", "region", "ciudad"].map(k => [k, form.elements[k].value.trim()]));
-    const malo = {};
-    ["nombre", "direccion", "region", "ciudad"].forEach(k => { if (!v[k]) malo[k] = "Este campo es obligatorio"; });
-    const tel = v.telefono.replace(/^51/, "");
-    if (!tel) malo.telefono = "Este campo es obligatorio"; else if (!/^9\d{8}$/.test(tel)) malo.telefono = "Ingrese un número de celular válido";
-    $$("#esForm [data-f]").forEach(f => { f.classList.toggle("err", !!malo[f.dataset.f]); f.querySelector(".err-msg")?.remove(); if (malo[f.dataset.f]) f.insertAdjacentHTML("beforeend", `<p class="err-msg">${malo[f.dataset.f]}</p>`); });
-    const primero = $("#esForm .err input, #esForm .err select"); if (primero) primero.focus();
-    return Object.keys(malo).length ? null : { ...v, telefono: tel };
+    const ok = CAMPOS.map(marcar).every(Boolean);
+    if (!ok) { const f = $("#esForm .err input, #esForm .err select"); if (f) { f.focus({ preventScroll: true }); f.closest("[data-f]").scrollIntoView({ block: "center", behavior: "smooth" }); } return null; }
+    return Object.fromEntries(CAMPOS.map(k => [k, form.elements[k].value.trim()]));
   }
   let enviando = false;
   form.addEventListener("submit", e => {
     e.preventDefault();
     if (enviando) return;
-    const v = validar(); if (!v) return;
+    const v = validar();
+    if (!v) { T("formulario_error", { item_id: LIENZO.slug }); return; }
+    enviando = true;
     const pago = (e.submitter && e.submitter.dataset.pago) || "Contra entrega";
-    const t = S.t, tot = t.precio * S.qty, lima = LIMA.includes(v.region);
+    const t = S.t, tot = t.precio * S.qty, lima = esLima(v.region);
     const code = window.CFTrack ? CFTrack.codigo() : "CF-" + Date.now().toString(36).slice(-4).toUpperCase();
-    const direccion = `${v.direccion}, ${v.ciudad}, ${v.region}`;
+    const direccion = `${v.direccion}${v.referencia ? ` (Ref.: ${v.referencia})` : ""}, ${v.ciudad}, ${v.region}`;
     // Mismo mensaje que envía la app de contra entrega al redirigir a WhatsApp
-    const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n *${LIENZO.nombre} - ${t.etiqueta.replace(/\s*\(.*\)/, "")} x ${S.qty}*  por un importe de *${soles(tot)}*\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : ""}`;
-    const it = item();
+    const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n *${LIENZO.nombre} - ${medidaCorta(t)} x ${S.qty}*  por un importe de *${soles(tot)}*\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : ""}`;
+    const waUrl = wa(msg), it = item();
     T("add_shipping_info", { currency: "PEN", value: tot, shipping_tier: lima ? "lima" : "provincia", items: [it] });
     T("add_payment_info", { currency: "PEN", value: tot, payment_type: pago, items: [it] });
     T("generate_lead", { currency: "PEN", value: tot, transaction_id: code, items: [it], via: "lienzo", ...((window.CFTrack && CFTrack.origen()) || {}) });
     window.CFTrack && CFTrack.pedido({ codigo: code, via: "lienzo", lugar: `${v.ciudad}, ${v.region}`, pago, regalo: false,
       cliente: v.nombre, telefono: v.telefono, direccion, envio_tipo: lima ? "lima" : "provincia",
       items: [{ s: it.item_id, n: it.item_name, qty: S.qty, precio: t.precio }] });
-    enviando = true; $("#esBody").hidden = true; $("#esSending").hidden = false;
-    setTimeout(() => { location.href = wa(msg); setTimeout(() => { enviando = false; $("#esBody").hidden = false; $("#esSending").hidden = true; closeForm(); }, 1500); }, 700);
+    // Confirmación en la página (aunque no envíe el WhatsApp, el pedido ya quedó registrado) y se abre WhatsApp
+    const u = { code, ts: Date.now(), prod: `${medidaCorta(t)} x ${S.qty}`, total: soles(tot), lugar: `${v.ciudad}, ${v.region}`,
+      pago: pago !== "Contra entrega" ? "Tarjeta (te enviamos el enlace)" : lima ? "Al recibir" : "Adelanto de S/ 30 y saldo al recoger",
+      tel: v.telefono.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3"), wa: waUrl };
+    store.set(ULT, u); showDone(u); $(".es").scrollTop = 0;
+    const w = window.open(waUrl, "_blank");
+    if (!w) setTimeout(() => { location.href = waUrl; }, 400);
+    enviando = false;
   });
+
+  // ---------- Preguntas frecuentes ----------
+  const DIAS_DEV = (CFG.devoluciones && CFG.devoluciones.dias) || 7;
+  const FAQ = [
+    ["¿Cuándo pago?", `Al recibir tu cuadro. En Lima pagas todo cuando te lo entregamos en casa. A provincia se envía por Shalom u Olva Courier con un adelanto de S/ 30 (Yape o Plin) y el resto lo pagas al recoger.`],
+    ["¿Cuánto demora?", `En Lima, de ${LIENZO.diasLima[0]} a ${LIENZO.diasLima[1]} días hábiles. A provincia, de ${LIENZO.diasProvincia[0]} a ${LIENZO.diasProvincia[1]} días hábiles hasta la agencia.`],
+    ["¿Cómo confirmo mi pedido?", "Al enviar el formulario te escribimos por WhatsApp para confirmar tu dirección y la fecha de entrega. No pagas nada en la web."],
+    ["¿Viene listo para colgar?", "Sí. Llega montado en su bastidor de madera, con el kit de instalación (colgadores y pernos)."],
+    ["¿Y si llega dañado?", `Lo reponemos sin costo. Además tienes ${DIAS_DEV} días desde que lo recibes para pedir un cambio o devolución.`],
+  ];
+  $("#faq").innerHTML = FAQ.map(([q, r], i) => `<details${i ? "" : " open"}><summary>${q}</summary><p>${r}</p></details>`).join("");
 
   // ---------- You may also like (tus cuadros religiosos) ----------
   const rel = (CAT.productos || []).filter(x => x.c === "fe" && !x.set && !x.p && !x.baja).sort((a, b) => (b.pts || 0) - (a.pts || 0)).slice(0, 4);
