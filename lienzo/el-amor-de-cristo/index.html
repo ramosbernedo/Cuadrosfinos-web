@@ -2,6 +2,7 @@
 <html lang="es-PE">
 <head>
   <meta charset="utf-8">
+  <script>try{var t=new URLSearchParams(location.search).get("tema");if(t==="marca"||t==="oscuro")document.documentElement.dataset.tema=t}catch(e){}</script>
   <script>if(location.hostname==="cuadrosfinos.pages.dev")location.replace("https://cuadrosfinos.plantify.pe"+location.pathname+location.search+location.hash)</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CUADRO EL AMOR DE CRISTO EN LIENZO – Cuadros Finos</title>
@@ -19,7 +20,7 @@
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Montserrat:ital,wght@0,600;0,700;1,700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Montserrat:ital,wght@0,600;0,700;1,700&family=Archivo:wdth,wght@112,400;112,500;112,600&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="preload" as="image" href="/img/lienzo/el-amor-de-cristo/obra.webp" fetchpriority="high">
   <style>
     /* Réplica del tema Dawn de Shopify + formulario EasySell (pago contra entrega) */
@@ -82,14 +83,15 @@
     .wall .canvas__edge{display:none}
     .sizes-svg{width:94%;height:auto}
 
-    .proof{font:700 15px/27px var(--body);letter-spacing:.6px;text-transform:uppercase;color:var(--ink-75);margin-bottom:14px}
+    .proof{font:700 13px/20px var(--body);letter-spacing:.6px;text-transform:uppercase;color:var(--ink-75);margin-bottom:10px}
+    .proof span{white-space:nowrap}
     .buyers{display:flex;align-items:center;gap:4px;width:max-content;max-width:100%;margin:0 auto 18px;background:var(--pill);border-radius:12px;padding:6px 14px;box-shadow:0 2px 6px rgba(0,0,0,.08);font-size:11.5px;color:#333}
     .buyers .av{display:flex;margin-right:4px}
     .buyers .av i{width:22px;height:22px;border-radius:50%;margin-left:-6px;border:2px solid var(--pill);background:linear-gradient(135deg,#d9c6a5,#9c8565)}
     .buyers .av i:first-child{margin-left:0}
     .buyers b{color:var(--ink)}
     .buyers .ok{width:15px;height:15px;color:#1d9bf0}
-    h1{font:700 30px/39px var(--head);color:var(--ink);text-transform:uppercase;letter-spacing:.6px;margin-bottom:15px}
+    h1{font:700 26px/1.25 var(--head);color:var(--ink);text-transform:uppercase;letter-spacing:.4px;margin-bottom:12px}
     @media (min-width:750px){h1{font-size:40px;line-height:1.3}}
     .price{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-bottom:6px}
     .price s{font-size:13px;color:var(--ink-75);letter-spacing:1.3px}
@@ -98,21 +100,25 @@
     .tax{font-size:10px;line-height:17px;letter-spacing:.7px;color:var(--ink-75);margin:6px 0 15px}
     .tax u{text-underline-offset:3px}
     /* tamaños: botones rectangulares (app de variantes) */
-    .opt-l{font-size:14px;line-height:21px;text-transform:uppercase;color:var(--ink-75);margin-bottom:8px;text-align:center}
+    .opt-l{font-size:13px;line-height:20px;text-transform:uppercase;color:var(--ink-75);margin-bottom:8px}
+    .opt-l span{color:var(--ink);font-weight:600}
     .opt-l span{text-transform:none}
-    .opts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
-    .opts button{border:1px solid #000;padding:6px 14px;min-height:37px;font-size:13px;line-height:23.4px;color:#000;background:#fff;letter-spacing:normal}
+    .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
+    .opts button{border:1px solid #000;padding:6px 4px;min-height:52px;font-size:13.5px;line-height:1.2;color:#000;background:#fff;letter-spacing:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+    .opts button small{font-size:10.5px;opacity:.75}
     .opts button[aria-checked="true"]{background:var(--ink);color:#fff}
-    .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 22px;margin-bottom:24px}
-    .pills>span{display:flex;align-items:center;gap:8px;background:var(--pill);border-radius:12px;padding:8px 14px;box-shadow:0 2px 6px rgba(0,0,0,.1);color:#333;font-size:12px}
+    .pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
+    .pills>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;background:var(--pill);border-radius:12px;padding:10px 6px;box-shadow:0 2px 6px rgba(0,0,0,.08);color:#333;font-size:11.5px;line-height:1.3;letter-spacing:.2px}
+    .pills>span b{display:block;font-size:12px}
     .pills b{color:#333}
     .pills .i{width:22px;height:22px;color:var(--ink);stroke-width:1.8}
     .qty-l{font-size:13px;letter-spacing:.4px;color:var(--ink-75);margin-bottom:6px}
-    .qty{display:inline-flex;align-items:center;border:1px solid var(--ink-55);height:46px;margin-bottom:18px}
-    .qty button{width:46px;height:100%;font-size:1.2rem;color:var(--ink)}
-    .qty output{width:46px;text-align:center;color:var(--ink)}
+    .buyrow{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:stretch}
+    .qty{display:inline-flex;align-items:center;border:1px solid var(--ink-55);height:56px}
+    .qty button{width:40px;height:100%;font-size:1.2rem;color:var(--ink)}
+    .qty output{width:28px;text-align:center;color:var(--ink)}
     /* botón «PAGAR AL RECIBIR» con su animación */
-    .cpb{display:flex;align-items:center;justify-content:center;width:100%;min-height:62px;padding:8px 14px;background:#000;color:#fff;font-weight:700;font-size:16px;text-align:center;line-height:1.3}
+    .cpb{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:8px 14px;background:#000;color:#fff;font-weight:700;font-size:16px;text-align:center;line-height:1.3}
     .cpb .i{width:20px;height:20px;margin:0 10px}
     .cpb b{display:block;font-weight:700;letter-spacing:.04em}
     .cpb small{display:block;font-weight:400;font-size:.92rem}
@@ -132,16 +138,17 @@
     .desc>.card+*{margin-top:18px}
     .desc .hook{font:italic 700 15px/27px var(--body);color:var(--ink-75)}
     .desc .name{font:italic 700 15px/27px var(--body);text-transform:uppercase}
-    .desc .cap{font:italic 700 8.75px/15.75px var(--body);color:var(--ink-75)}
+    .desc .cap{font:italic 400 12.5px/1.5 var(--body);color:var(--ink-55)}
     .desc .verse{text-align:left;font-size:15px;line-height:27px}
     .desc .verse b{color:#000;text-decoration:underline;text-underline-offset:4px}
     .desc h2{font:700 17px/22.1px var(--head);color:var(--ink);letter-spacing:.6px;margin-top:32px}
     .desc h3{font:700 17px/22.1px var(--head);color:var(--ink);text-transform:uppercase;letter-spacing:.6px;margin-top:36px}
-    .desc h3.sm{font:700 15px/27px var(--body);color:var(--ink-75)}
-    .desc .caps{text-transform:uppercase;font-size:15px;line-height:27px}
-    .desc .caps b{color:var(--ink-75)}
-    .desc .ticks{font:900 8.75px/22px var(--head);color:var(--ink);letter-spacing:.6px}
-    .desc .ticks.up{text-transform:uppercase}
+        .desc .caps{font-size:15px;line-height:1.75}
+    .desc .caps b{color:var(--ink)}
+    .desc .ticks{list-style:none;display:inline-flex;flex-direction:column;gap:8px;text-align:left;font:600 14px/1.35 var(--body);color:var(--ink);letter-spacing:.2px}
+    .desc .ticks li{display:flex;gap:10px;align-items:flex-start}
+    .desc .ticks li::before{content:"";flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:#1f9d55 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat}
+    
     .desc .sz{font:900 15px/27px var(--body);color:var(--ink-75);letter-spacing:.6px}
     .desc .sz{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px}
     .desc .sz span{white-space:nowrap}
@@ -151,15 +158,14 @@
     .desc .card img{width:100%;height:100%;object-fit:cover}
     .desc .pay{display:inline-flex;align-items:center;gap:10px;margin-top:30px!important;padding:8px 18px;border-radius:12px;background:var(--pill);box-shadow:0 2px 6px rgba(0,0,0,.1);font:700 15px/27px var(--body);color:var(--ink);letter-spacing:.6px}
     .desc .pay svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-    .wa-card{aspect-ratio:auto!important;padding:24px 22px;text-align:left;display:block!important;background:#fff;margin-top:20px!important}
-    .wa-card p{font:800 1.85rem/1.25 var(--body);color:#111;letter-spacing:0}
-    .wa-card p span{color:#25d366}
-    .wa-card .brand{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-    .wa-card .brand big{font:800 1.9rem/1 var(--body);color:#111}
-    .wa-card .brand img{height:30px;width:auto}
-    .wa-card .wa{display:flex;align-items:flex-end;flex-direction:row-reverse;justify-content:space-between;gap:12px;margin-top:6px}
-    .wa-card .wa svg{width:64px;height:64px;flex:none}
-    .wa-card .wa svg.agent{width:62%;height:auto;max-width:240px}
+    .wa-card{aspect-ratio:auto!important;padding:22px 20px;text-align:left;display:block!important;background:#fff;margin-top:20px!important}
+    .wa-card .brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+    .wa-card .brand big{font:800 1.5rem/1 var(--body);color:#111}
+    .wa-card .brand img{height:28px;width:auto}
+    .wa-card .row{display:flex;align-items:center;gap:16px}
+    .wa-card .row svg{width:58px;height:58px;flex:none}
+    .wa-card p{font:800 1.3rem/1.3 var(--body);color:#111;letter-spacing:0}
+    .wa-card p span{color:#1fa855}
 
     /* también te puede gustar */
     .rel{padding:44px 0 10px;border-top:1px solid var(--line);margin-top:10px}
@@ -253,6 +259,32 @@
       .hd__in{grid-template-columns:auto auto 1fr;gap:12px}
       .hd__in>div:last-child{justify-content:flex-end}
     }
+
+    /* ===== Variantes para decidir fuentes y fondo (se ven con ?tema=marca o ?tema=oscuro) ===== */
+    [data-tema] body{--head:"Archivo",sans-serif;--body:"Inter",sans-serif;font-size:14.5px}
+    [data-tema] h1{font-stretch:112%;font-weight:500;letter-spacing:.05em}
+    [data-tema] .desc h2,[data-tema] .desc h3,[data-tema] .rel h2,[data-tema] .ft h2,[data-tema] .ann{font-stretch:112%;font-weight:600;letter-spacing:.06em}
+    [data-tema] .desc .hook,[data-tema] .desc .name{font-weight:600}
+    [data-tema] .cpb b{font-size:15px;letter-spacing:.02em;white-space:nowrap}
+    [data-tema] .cpb .i{margin:0 8px 0 0}
+    [data-tema="marca"] body,[data-tema="marca"] .hd,[data-tema="marca"] .slide{background:#f7f5f0}
+    [data-tema="marca"] .desc .card,[data-tema="marca"] .pills>span,[data-tema="marca"] .desc .pay,[data-tema="marca"] .wa-card{background:#fff!important}
+    [data-tema="oscuro"]{--ink:#f3f1ec;--ink-75:rgba(243,241,236,.78);--ink-55:rgba(243,241,236,.55);--line:rgba(255,255,255,.14);--pill:#1a1a1a}
+    [data-tema="oscuro"] body,[data-tema="oscuro"] .hd,[data-tema="oscuro"] .slide,[data-tema="oscuro"] .menu nav{background:#0b0b0b;color:var(--ink-75)}
+    [data-tema="oscuro"] .ann{background:#1a1a1a}
+    [data-tema="oscuro"] .desc .card,[data-tema="oscuro"] .wa-card,[data-tema="oscuro"] .badges,[data-tema="oscuro"] .rel__img{background:#141414!important}
+    [data-tema="oscuro"] .pills>span,[data-tema="oscuro"] .pills b,[data-tema="oscuro"] .buyers,[data-tema="oscuro"] .desc .pay{color:var(--ink)}
+    [data-tema="oscuro"] .pills>span,[data-tema="oscuro"] .desc .pay{box-shadow:0 0 0 1px var(--line)}
+    [data-tema="oscuro"] .opts button{background:transparent;color:var(--ink);border-color:var(--ink-55)}
+    [data-tema="oscuro"] .opts button[aria-checked="true"]{background:var(--ink);color:#0b0b0b;border-color:var(--ink)}
+    [data-tema="oscuro"] .badge{background:var(--ink);color:#0b0b0b}
+    [data-tema="oscuro"] .cpb{background:#f3f1ec!important;color:#0b0b0b!important}
+    [data-tema="oscuro"] .badges div{color:var(--ink)}
+    [data-tema="oscuro"] .badges svg{stroke:var(--ink)}
+    [data-tema="oscuro"] .wa-card p,[data-tema="oscuro"] .wa-card .brand big,[data-tema="oscuro"] .desc .verse b{color:var(--ink)}
+    [data-tema="oscuro"] .zoom-ic,[data-tema="oscuro"] .qty,[data-tema="oscuro"] .news__f,[data-tema="oscuro"] .news__f input{background:#0b0b0b;color:var(--ink)}
+    [data-tema="oscuro"] .news__f button,[data-tema="oscuro"] .hd button,[data-tema="oscuro"] .hd a.ic{color:var(--ink)}
+    [data-tema="oscuro"] .media__track .slide:first-child,[data-tema="oscuro"] .media__frame{box-shadow:0 0 0 1px var(--line)}
   </style>
 </head>
 <body>
@@ -288,25 +320,23 @@
       </div>
 
       <div class="info">
-        <p class="proof">Obra que ya forma parte de miles de hogares 🙏🏡</p>
+        <p class="proof">Obra que ya forma parte de miles de <span>hogares 🙏🏡</span></p>
         <div class="buyers" id="buyers" hidden></div>
         <h1 id="title"></h1>
         <div class="price"><s id="pWas" hidden></s><b id="pNow"></b><span class="badge" id="pBadge" hidden>Oferta</span></div>
-        <p class="tax">Impuesto incluido. Los <u>gastos de envío</u> se calculan en la pantalla de pago.</p>
+        <p class="tax">Impuesto incluido. Envío gratis en Lima Metropolitana.</p>
 
         <p class="opt-l">Tamaño: <span id="optSel"></span></p>
         <div class="opts" id="opts" role="radiogroup" aria-label="Tamaño"></div>
 
         <div class="pills">
-          <span><svg class="i" viewBox="0 0 24 24"><path d="M12 21a8 8 0 1 0-8-8"/><path d="M4 13v-4M4 13h4"/><path d="M12 8v5l3 2"/></svg><span><b>Un cuadro eterno</b> - vida útil +30 años</span></span>
-          <span><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Garantía</b> incluida</span></span>
-          <span><svg class="i" viewBox="0 0 24 24"><path d="M6 9h12l-1 11H7L6 9Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/><path d="m10 14 2 2 3-3"/></svg><b>Compra Segura</b></span>
+          <span><svg class="i" viewBox="0 0 24 24"><path d="M12 21a8 8 0 1 0-8-8"/><path d="M4 13v-4M4 13h4"/><path d="M12 8v5l3 2"/></svg><span><b>Un cuadro eterno</b>vida útil +30 años</span></span>
+          <span><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Garantía</b>incluida</span></span>
+          <span><svg class="i" viewBox="0 0 24 24"><path d="M6 9h12l-1 11H7L6 9Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/><path d="m10 14 2 2 3-3"/></svg><span><b>Compra</b>Segura</span></span>
         </div>
 
         <p class="qty-l">Cantidad</p>
-        <div class="qty"><button id="qMinus" aria-label="Reducir cantidad">−</button><output id="qty">1</output><button id="qPlus" aria-label="Aumentar cantidad">+</button></div>
-
-        <button class="cpb shake" id="cpb"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR</b><small class="stock" hidden></small></span></button>
+        <div class="buyrow"><div class="qty"><button id="qMinus" aria-label="Reducir cantidad">−</button><output id="qty">1</output><button id="qPlus" aria-label="Aumentar cantidad">+</button></div><button class="cpb shake" id="cpb"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR</b><small class="stock" hidden></small></span></button></div>
 
         <div class="badges" aria-label="Garantías">
           <div><svg viewBox="0 0 40 30"><rect x="2" y="7" width="22" height="15" rx="1"/><path d="M24 11h8l5 6v5H24"/><circle cx="9" cy="24" r="3"/><circle cx="30" cy="24" r="3"/><path d="M5 11h10M5 15h7"/></svg>Envíos a todo Perú</div>
@@ -317,41 +347,41 @@
         </div>
 
         <div class="desc">
-          <p class="hook">Ten la presencia de Dios tu hogar con la representación de Dios a través de este Hermoso Cuadro Religioso</p>
+          <p class="hook">Ten la presencia de Dios en tu hogar con la representación de Dios a través de este hermoso cuadro religioso</p>
           <p class="name" id="dName"></p>
           <div class="card" id="cardLienzo"></div>
-          <p class="cap">El amor de cristo es un símbolo cristiano que recuerda la Pasión de Jesús.</p>
-          <p class="verse"><b>Salmo 18:6</b>: “En mi angustia invoqué al Señor;clamé a mi Dios,y él me escuchó desde su templo; ¡mi clamor llegó a sus oídos!”</p>
-          <h2>Es una excelente pieza de decoración que puedes ubicar en cualquier lugar<br>•</h2>
-          <p>Decora tu hogar con esta obra de arte y sorprende a tus invitados .</p>
+          <p class="cap">El amor de Cristo es un símbolo cristiano que recuerda la Pasión de Jesús.</p>
+          <p class="verse"><b>Salmo 18:6</b>: “En mi angustia invoqué al Señor; clamé a mi Dios, y él me escuchó desde su templo; ¡mi clamor llegó a sus oídos!”</p>
+          <h2>Es una excelente pieza de decoración que puedes ubicar en cualquier lugar</h2>
+          <p>Decora tu hogar con esta obra de arte y sorprende a tus invitados.</p>
           <div class="card" id="cardPared"></div>
           <h3>¡UN CUADRO PARA TODA LA VIDA!</h3>
-          <p class="caps">Los cuadros en lienzo son eternos puede tener una <b>duracion por mas de 3 decadas .</b> Esta realizado de materiales de alta calidad que lo hace lucir <b>elegante moderno y duradero</b></p>
-          <p class="ticks">✔ Listo para Instalar<br>✔ Fácil de Limpiar<br>✔ Alta Resistencia</p>
+          <p class="caps">Los cuadros en lienzo son eternos: pueden tener una <b>duración de más de 3 décadas</b>. Están hechos con materiales de alta calidad que los hacen lucir <b>elegantes, modernos y duraderos</b>.</p>
+          <ul class="ticks"><li>Listo para instalar</li><li>Fácil de limpiar</li><li>Alta resistencia</li></ul>
           <h3>Materiales</h3>
-          <p class="ticks up">✔ Lienzo artistico canvax con grado de algodon<br>✔Bastidor interno de madera con tratamiento antipolilla<br>✔Kit de instalacion ( colgadores y pernos)</p>
+          <ul class="ticks"><li>Lienzo artístico canvas con grado de algodón</li><li>Bastidor interno de madera con tratamiento antipolilla</li><li>Kit de instalación (colgadores y pernos)</li></ul>
           <div class="card" id="cardCanto"></div>
           <h3>Medidas disponibles</h3>
           <p class="sz" id="dSizes"></p>
           <div class="card card--auto" id="cardMedidas"></div>
-          <h3 class="sm">Trabajo garantizado de alta calidad</h3>
-          <p>Utilizamos materiales de alta calidad y maquinas sofisticadas , para brindar el mejor trabajo a nuestros clientes .</p>
+          <h3>Trabajo garantizado de alta calidad</h3>
+          <p>Utilizamos materiales de alta calidad y máquinas sofisticadas para brindar el mejor trabajo a nuestros clientes.</p>
           <div class="card" id="cardDetalle"></div>
-          <h3 class="sm">Somos fabricantes</h3>
+          <h3>Somos fabricantes</h3>
           <p id="dFab"></p>
           <div class="card" id="cardTaller"></div>
           <p class="pay"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/></svg>Pago Contra-entrega</p>
           <div class="card wa-card">
             <div class="brand"><big>En</big><img src="/img/marca/logo-negro.svg" alt="Cuadros Finos"></div>
-            <p>Te contactaremos por <span>WhatsApp</span> al realizar tu pedido.</p>
-            <div class="wa"><svg class="agent" viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="120" cy="146" rx="78" ry="4" fill="#eee"/><path d="M40 70l18 66h62" fill="none" stroke="#333" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 142c0-34 16-58 42-62 24-3 42 14 46 42 2 12-4 20-16 20H96z" fill="#4cc15b"/><path d="M118 128c10-6 24-8 36-4" fill="none" stroke="#3aa748" stroke-width="5" stroke-linecap="round"/><circle cx="140" cy="50" r="22" fill="#f6d2b8"/><path d="M116 52c-2-22 12-36 30-34 18 2 28 18 24 38-2 10-6 20-10 24 2-12 0-22-6-30-6 4-18 6-32 2z" fill="#333"/><path d="M118 50a22 22 0 0 1 44 0" fill="none" stroke="#555" stroke-width="4"/><rect x="156" y="44" width="10" height="16" rx="4" fill="#e9e9e9" stroke="#555" stroke-width="2.5"/><path d="M160 60c-2 10-8 14-18 14" fill="none" stroke="#555" stroke-width="2.5"/><circle cx="141" cy="74" r="2.5" fill="#555"/><path d="M132 52c1 2 3 2 4 0M146 52c1 2 3 2 4 0" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/><path d="M137 62c3 3 7 3 9 0" fill="none" stroke="#c46" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#25d366"/><path d="M34 24a10 10 0 0 1-14.8 8.7L14 34l1.4-5A10 10 0 1 1 34 24Z" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M20 20c0 4 3.6 7.6 7.6 7.6l1.3-1.8-2.6-1.3-1.2 1a5.6 5.6 0 0 1-3-3l1-1.2-1.3-2.6L20 20Z" fill="#fff"/></svg></div>
+            <div class="row"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#25d366"/><path d="M34 24a10 10 0 0 1-14.8 8.7L14 34l1.4-5A10 10 0 1 1 34 24Z" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M20 20c0 4 3.6 7.6 7.6 7.6l1.3-1.8-2.6-1.3-1.2 1a5.6 5.6 0 0 1-3-3l1-1.2-1.3-2.6L20 20Z" fill="#fff"/></svg>
+            <p>Te contactaremos por <span>WhatsApp</span> al realizar tu pedido.</p></div>
           </div>
         </div>
       </div>
     </section>
 
     <section class="rel" id="rel" hidden>
-      <h2>You may also like</h2>
+      <h2>También te puede gustar</h2>
       <div class="rel__grid" id="relGrid"></div>
     </section>
   </main>
@@ -360,7 +390,7 @@
     <img class="logo-ft" src="/img/marca/logo-negro.svg" alt="Cuadros Finos" loading="lazy">
     <p id="ftData"></p>
     <form class="news" id="news" novalidate>
-      <h2>Suscribete a nuestra red de clientes</h2>
+      <h2>Suscríbete a nuestra red de clientes</h2>
       <div class="news__f"><input type="email" id="newsMail" autocomplete="email" placeholder="Correo electrónico" aria-label="Correo electrónico"><button aria-label="Suscribirse"><svg class="i" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button></div>
       <p class="news__msg" id="newsMsg" role="status"></p>
     </form>
@@ -380,20 +410,20 @@
         <div class="es__item"><div class="es__thumb"><i id="esQty">1</i></div><div><b id="esName"></b><span id="esVar"></span></div><strong id="esLine"></strong></div>
         <div class="es__sum">
           <div><span>Subtotal</span><b id="esSub"></b></div>
-          <div><span>Envio</span><b id="esEnv">?</b></div>
+          <div><span>Envío</span><b id="esEnv">?</b></div>
           <div class="t"><span>Total</span><span id="esTot"></span></div>
         </div>
         <div class="es__ship" id="esShip" hidden>
-          <h3>Opciones de envio</h3>
+          <h3>Opciones de envío</h3>
           <div class="es__opt"><i></i><span id="esShipName"></span><b>GRATIS</b></div>
         </div>
         <form id="esForm" novalidate>
           <label class="f" data-f="nombre"><span>Nombre<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.5c1.5-2.4 3.6-3.5 6-3.5s4.5 1.1 6 3.5"/></svg></i><input name="nombre" autocomplete="name" placeholder="Nombre Completo"></div></label>
-          <label class="f" data-f="telefono"><span>Telefono<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4.1A8 8 0 1 1 20 12Z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-1-.4-1.9-1.3-2.3-2.3l.8-1-1-2L9 9.5Z"/></svg></i><input name="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Whatsaap"></div></label>
-          <label class="f" data-f="direccion"><span>Direccion<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="direccion" autocomplete="street-address" placeholder="Direccion"></div></label>
+          <label class="f" data-f="telefono"><span>Teléfono<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4.1A8 8 0 1 1 20 12Z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-1-.4-1.9-1.3-2.3-2.3l.8-1-1-2L9 9.5Z"/></svg></i><input name="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="WhatsApp"></div></label>
+          <label class="f" data-f="direccion"><span>Dirección<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="direccion" autocomplete="street-address" placeholder="Dirección"></div></label>
           <label class="f" data-f="region"><span>Región<em>*</em></span><select class="full" name="region" id="esRegion"></select></label>
           <label class="f" data-f="ciudad"><span>Ciudad<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="ciudad" autocomplete="address-level2" placeholder="Lima"></div></label>
-          <p class="note">Lo contactaremos para la coordinación de la entrega de su pedido .</p>
+          <p class="note">Lo contactaremos para coordinar la entrega de su pedido.</p>
           <button type="submit" class="go pulse" data-pago="Contra entrega"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="esCta"></span></button>
           <button type="submit" class="go card" data-pago="Tarjeta (pago online)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>PAGAR ONLINE CON TARJETA</button>
           <p class="txt" id="esTxtLima"></p>
@@ -420,15 +450,15 @@
     fotos: [],                                         // fotos reales opcionales para la galería
     tamanos: [
       { id: "67x47",  etiqueta: "67 x 47 cm",               nombre: "Mediano", ancho: 47, alto: 67,  precio: 139.90, antes: 279.90 },
-      { id: "97x67",  etiqueta: "97 x 67 cm (Mas popular)", nombre: "Grande",  ancho: 67, alto: 97,  precio: 229.90, antes: 459.90 },
+      { id: "97x67",  etiqueta: "97 x 67 cm (Más popular)", nombre: "Grande",  ancho: 67, alto: 97,  precio: 229.90, antes: 459.90 },
       { id: "135x97", etiqueta: "135 x 97 cm",              nombre: "Gigante", ancho: 97, alto: 135, precio: 339.00, antes: 670.90 },
     ],
     porDefecto: "67x47",
     // Envío (textos del formulario)
-    envioLimaTexto: "🚚 ENVIO GRATIS A TODO LIMA METROPOLITANA",
-    envioProvTexto: "📦ENVIO A PROVINCIA CONTRAENTREGA PREVIO PAGO DE S/30 RECOJO EN SHALOM O OLVA COURIER",
-    envioLimaNombre: "Envio a Lima",
-    envioProvNombre: "Envio a Provincia   (Shalom o Olva Courier)",
+    envioLimaTexto: "🚚 ENVÍO GRATIS A TODA LIMA METROPOLITANA",
+    envioProvTexto: "📦 ENVÍO A PROVINCIA: CONTRAENTREGA PREVIO PAGO DE S/ 30, RECOJO EN SHALOM U OLVA COURIER",
+    envioLimaNombre: "Envío a Lima",
+    envioProvNombre: "Envío a provincia (Shalom u Olva Courier)",
     // ---- DATO REAL: se muestran solo si los llenas ----
     anuncio: "",            // ej.: "MAS DE 10 AÑOS LLEVANDO CUADROS DE CALIDAD A TODO EL PERÚ 🇵🇪"
     compradores: { nombre: "", total: null },  // ej.: { nombre: "Carlos", total: 891 } → «Carlos ✔ y 891 personas compraron»
@@ -446,7 +476,7 @@
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const T = (n, p) => { try { window.CFTrack && CFTrack.track(n, p); } catch {} };
-  const soles = n => `S/. ${Number(n).toFixed(2)} PEN`;
+  const soles = n => `S/ ${Number(n).toFixed(2)}`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const wa = msg => `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(msg)}`;
   const byId = id => LIENZO.tamanos.find(t => t.id === id);
@@ -461,7 +491,7 @@
   $("#ann").textContent = LIENZO.anuncio || "LLEVANDO CUADROS DE CALIDAD A TODO EL PERÚ 🇵🇪";
   $("#title").textContent = LIENZO.nombre;
   $("#dName").textContent = LIENZO.corto;
-  $("#dFab").textContent = LIENZO.fabricantes || "Fabricamos cada cuadro en nuestro taller de Lima .";
+  $("#dFab").textContent = LIENZO.fabricantes || "Fabricamos cada cuadro en nuestro taller de Lima.";
   $("#dSizes").innerHTML = LIENZO.tamanos.map(t => `<span>→${t.nombre.toUpperCase()} : ${t.alto} x ${t.ancho} cm</span>`).join(" ");
   $$(".stock").forEach(e => { e.textContent = LIENZO.stock; e.hidden = !LIENZO.stock; });
   $("#esTxtLima").textContent = LIENZO.envioLimaTexto; $("#esTxtProv").textContent = LIENZO.envioProvTexto;
@@ -552,7 +582,7 @@
   // ---------- Tamaño, precio y cantidad ----------
   function render() {
     const t = S.t;
-    $("#opts").innerHTML = LIENZO.tamanos.map(x => `<button role="radio" aria-checked="${x.id === t.id}" data-id="${x.id}">${esc(x.etiqueta)}</button>`).join("");
+    $("#opts").innerHTML = LIENZO.tamanos.map(x => { const [m, extra] = x.etiqueta.split(/\s*\(|\)/); return `<button role="radio" aria-checked="${x.id === t.id}" data-id="${x.id}">${esc(m)}${extra ? `<small>${esc(extra)}</small>` : ""}</button>`; }).join("");
     $("#optSel").textContent = t.etiqueta.replace(/\s*\(.*\)/, "");
     $("#pNow").textContent = soles(t.precio);
     $("#pWas").hidden = $("#pBadge").hidden = !t.antes;
@@ -671,6 +701,8 @@
       T("sign_up", { method: "boletin" });
     } catch { msg.textContent = "No se pudo enviar. Inténtalo de nuevo."; msg.className = "news__msg err"; }
   });
+
+  if (document.documentElement.dataset.tema === "oscuro") $$('img[src="/img/marca/logo-negro.svg"]').forEach(i => i.src = "/img/marca/logo-blanco.svg");
 
   render(); renderSlides();
   T("view_item", { currency: "PEN", value: S.t.precio, items: [item()], via: "lienzo" });
