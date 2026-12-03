@@ -762,13 +762,6 @@
     .es .ig select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161616' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center/16px no-repeat;padding-right:40px;color:var(--ink)}
     .es .ig select:disabled{color:var(--ink-55);background-color:#fafafa}
 
-    /* recojo en agencia: Shalom u Olva */
-    .ag{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .ag label{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border:1px solid #c9c9c9;border-radius:4px;background:#fff;cursor:pointer}
-    .ag input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
-    .ag label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-    .es .err .ag label{border-color:var(--err)}
-    .ag__nota{margin:8px 0 0;font-size:var(--fs-sm);color:var(--ink-75)}
   </style>
 </head>
 <body>
@@ -890,7 +883,7 @@
             <div><span>Envío</span><b id="esEnv">Elige tu región</b></div>
             <div class="t"><span>Total</span><span id="esTot"></span></div>
             <div id="esAdeR" class="split" hidden><span>Adelanto (Yape o Plin)</span><b id="esAde"></b></div>
-            <div id="esSalR" class="split" hidden><span>Pagas al recoger</span><b id="esSal"></b></div>
+            <div id="esSalR" class="split" hidden><span>Resto (antes de recoger)</span><b id="esSal"></b></div>
           </div>
           <label class="f" data-f="nombre"><span>Nombre<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.5c1.5-2.4 3.6-3.5 6-3.5s4.5 1.1 6 3.5"/></svg></i><input name="nombre" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Nombre Completo"></div></label>
           <label class="f" data-f="region"><span>Región<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></i><select name="region" id="esRegion" autocomplete="address-level1"></select></div></label>
@@ -898,7 +891,6 @@
           <label class="f" data-f="distrito"><span>Distrito<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><select name="distrito" id="esDist" autocomplete="address-level3"></select></div></label>
           <label class="f" data-f="direccion"><span>Dirección<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="direccion" autocomplete="street-address" enterkeyhint="next" placeholder="Calle, número, dpto."></div></label>
           <label class="f" data-f="referencia"><span>Referencia <small>(opcional)</small></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="referencia" enterkeyhint="done" placeholder="Ej.: frente al parque, puerta verde"></div></label>
-          <div class="f" data-f="agencia" hidden><span>Recojo en agencia<em>*</em></span><div class="ag"><label><input type="radio" name="agencia" value="Shalom"><b>Shalom</b></label><label><input type="radio" name="agencia" value="Olva Courier"><b>Olva Courier</b></label></div><p class="ag__nota">Adelanto de S/ <span id="esAgAde">20</span> por Yape o Plin. El resto lo pagas al recoger.</p></div>
           <div class="es__ship" id="esShip" hidden><b id="esShipName"></b><span id="esShipTxt"></span></div>
           <p class="ver" id="esVer" hidden></p>
         </div>
@@ -956,9 +948,9 @@
     pagosLima: "efectivo, Yape, Plin o transferencia",
     pagosCorto: "efectivo, Yape o Plin",  // con qué paga el cliente al recibir en Lima
     envioLimaTexto: "Pagas al recibir.",
-    envioProvNombre: "Shalom u Olva · envío gratis",
-    adelantoProvincia: 20,  // S/ que adelanta el cliente de provincia (Yape o Plin); el resto lo paga al recoger
-    envioProvTexto: "Recoges y pagas el saldo en la agencia.",
+    envioProvNombre: "Envío por Olva o Shalom GRATIS",
+    adelantoProvincia: 20,  // S/ que adelanta el cliente de provincia (Yape o Plin); el resto lo paga antes de recoger (se le da la clave)
+    envioProvTexto: "Adelantas S/ 20 y pagas el resto antes de recoger: ahí te damos la clave de recojo.",
     diasLima: [2, 3],       // días hábiles para entregar en Lima
     diasProvincia: [3, 4],  // días hábiles hasta la agencia de provincia
     // ---- DATO REAL: se muestran solo si los llenas ----
@@ -1151,7 +1143,7 @@
   }
 
   // ---------- Formulario contra entrega (simple y rápido) ----------
-  const CAMPOS = ["nombre", "region", "provincia", "distrito", "direccion", "referencia", "agencia"];
+  const CAMPOS = ["nombre", "region", "provincia", "distrito", "direccion", "referencia"];
   const UBI = window.UBIGEO || {};
   const ULT = "cf_lienzo_ultimo";
   const PRIMERAS = ["Lima (Metropolitana)", "Callao", "Lima (Provincias)"];
@@ -1195,12 +1187,10 @@
       : "🔒 No pagas nada ahora.";
     $("#esShip").hidden = !reg;
     $("#esShipName").textContent = esLima(reg) ? LIENZO.envioLimaNombre : LIENZO.envioProvNombre;
-    $("#esShipTxt").textContent = `${etaTxt(reg)} ${esLima(reg) ? LIENZO.envioLimaTexto : LIENZO.envioProvTexto}`;
+    $("#esShipTxt").textContent = esLima(reg) ? `${etaTxt(reg)} ${LIENZO.envioLimaTexto}` : `${LIENZO.envioProvTexto.replace("S/ 20", "S/ " + ade.toFixed(2).replace(/\.00$/, ""))} ${etaTxt(reg)}`;
     const agencia = reg && !esLima(reg);
     listas();
     form.querySelector('[data-f="direccion"]').hidden = form.querySelector('[data-f="referencia"]').hidden = agencia;
-    form.querySelector('[data-f="agencia"]').hidden = !agencia;
-    $("#esAgAde").textContent = ade.toFixed(2).replace(/\.00$/, "");
     $("#esCta").textContent = `PAGAR AL RECIBIR - ${soles(tot)}`;
   }
   function showDone(u) {
@@ -1320,8 +1310,7 @@
     if (k === "referencia") return "";
     const agencia = !!(form.elements.region.value && !esLima(form.elements.region.value));
     if (k === "direccion" && agencia) return "";
-    if (k === "agencia" && !agencia) return "";
-    if (!v) return { region: "Elige tu región", provincia: "Elige tu provincia", distrito: "Elige tu distrito", agencia: "Elige Shalom u Olva" }[k] || "Este campo es obligatorio";
+    if (!v) return { region: "Elige tu región", provincia: "Elige tu provincia", distrito: "Elige tu distrito" }[k] || "Este campo es obligatorio";
     if (k === "nombre" && v.length < 3) return "Escribe tu nombre completo";
     if (k === "direccion" && v.length < 5) return "Escribe tu dirección completa";
     return "";
@@ -1356,7 +1345,7 @@
     const code = window.CFTrack ? CFTrack.codigo() : "CF-" + Date.now().toString(36).slice(-4).toUpperCase();
     const regTxt = NOMBRE_REG[v.region] || v.region;
     const lugar = `${v.distrito}, ${v.provincia}, ${regTxt}`;
-    const direccion = lima ? `${v.direccion}${v.referencia ? ` (Ref.: ${v.referencia})` : ""}, ${lugar}` : `Recojo en agencia ${v.agencia}, ${lugar}`;
+    const direccion = lima ? `${v.direccion}${v.referencia ? ` (Ref.: ${v.referencia})` : ""}, ${lugar}` : `Recojo en agencia Shalom u Olva, ${lugar}`;
     // Mismo mensaje que envía la app de contra entrega al redirigir a WhatsApp
     const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n${lin.map(l => ` *${nombreLinea(l)} - ${medidaCorta(l.t)} x ${l.qty}*`).join("\n")}\npor un importe de *${soles(tot)}*${desc ? ` (incluye ${pctDe(n)}% de descuento por ${n} cuadros)` : ""}\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : ""}`;
     const waUrl = wa(msg), its = lin.map(itemDe);
@@ -1368,7 +1357,7 @@
       items: its.map(i => ({ s: i.item_id, n: i.item_name, qty: i.quantity, precio: i.price })), descuento: desc });
     // Confirmación en la página (aunque no envíe el WhatsApp, el pedido ya quedó registrado) y se abre WhatsApp
     const u = { code, ts: Date.now(), prod: n > 1 ? `${n} cuadros` : `${medidaCorta(lin[0].t)}`, total: soles(tot), lugar,
-      pago: pago !== "Contra entrega" ? "Adelantado (te enviamos los datos)" : lima ? `Al recibir (${LIENZO.pagosLima})` : `Adelanto de S/ ${LIENZO.adelantoProvincia} y saldo al recoger`,
+      pago: pago !== "Contra entrega" ? "Adelantado (te enviamos los datos)" : lima ? `Al recibir (${LIENZO.pagosLima})` : `Adelanto de S/ ${LIENZO.adelantoProvincia} y el resto antes de recoger (te damos la clave de recojo)`,
       wa: waUrl };
     store.set(ULT, u); showDone(u); $(".es").scrollTop = 0;
     const w = window.open(waUrl, "_blank");
@@ -1379,7 +1368,7 @@
   // ---------- Preguntas frecuentes ----------
   const DIAS_DEV = (CFG.devoluciones && CFG.devoluciones.dias) || 7;
   const FAQ = [
-    ["¿Cuándo pago?", `Al recibir tu cuadro. En Lima pagas todo cuando te lo entregamos en casa, con ${LIENZO.pagosLima}. A provincia se envía por Shalom u Olva Courier con un adelanto de S/ ${LIENZO.adelantoProvincia} (Yape o Plin) y el resto lo pagas al recoger.`],
+    ["¿Cuándo pago?", `Al recibir tu cuadro. En Lima pagas todo cuando te lo entregamos en casa, con ${LIENZO.pagosLima}. A provincia se envía por Shalom u Olva Courier con un adelanto de S/ ${LIENZO.adelantoProvincia} (Yape o Plin); el resto lo pagas antes de recoger y te damos la clave de recojo.`],
     ["¿Cuánto demora?", `En Lima, de ${LIENZO.diasLima[0]} a ${LIENZO.diasLima[1]} días hábiles. A provincia, de ${LIENZO.diasProvincia[0]} a ${LIENZO.diasProvincia[1]} días hábiles hasta la agencia.`],
     ["¿Cómo confirmo mi pedido?", "Al enviar el formulario te escribimos por WhatsApp para confirmar tu dirección y la fecha de entrega. Solo enviamos pedidos confirmados, y no pagas nada en la web."],
     ["¿Viene listo para colgar?", "Sí. Llega montado en su bastidor de madera, con el kit de instalación (colgadores y pernos)."],
