@@ -20,7 +20,7 @@
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,400;112,600&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="preload" as="image" href="/img/lienzo/el-amor-de-cristo/lienzo-principal.webp" fetchpriority="high">
   <style>
     /* Réplica del tema Dawn de Shopify + formulario EasySell (pago contra entrega) */
@@ -592,6 +592,22 @@
     :root:not([data-tema="oscuro"]) .pills>span,.pills>span{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:6px!important;font-size:var(--fs-xs);color:var(--ink-75);font-weight:500}
     .pills>span + span{border-left:1px solid var(--line)}
     .pills .i{width:22px;height:22px}
+
+    /* ===== Encabezado del producto como la web de Cuadros Finos ===== */
+    .info .proof{letter-spacing:.18em;color:var(--ink-55);margin-bottom:10px}
+    .info h1{font-weight:500;letter-spacing:.06em;margin-bottom:8px}
+    .frase{font-size:var(--fs-lg);color:var(--ink-75);margin-bottom:18px;line-height:1.4}
+    .price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+    .price b{font-family:var(--head);font-stretch:112%;font-weight:400;font-size:34px;letter-spacing:.02em;line-height:1}
+    .price s{font-size:var(--fs-md);color:var(--ink-55)}
+    .price .badge{align-self:center;font-size:var(--fs-xs);font-weight:700;padding:5px 8px;border-radius:6px}
+    .pnote{margin-top:8px;font-size:var(--fs-md);color:var(--ink-55)}
+    .ofer{border:1px solid var(--line);background:#fff!important;border-radius:10px;padding:14px 16px!important;margin:14px 0 0!important;font-size:var(--fs-md)!important;color:var(--ink)!important}
+    .ofer span{color:var(--ink-55)}
+    .assure{gap:10px;margin-top:16px}
+    .assure li{align-items:flex-start}
+    .assure .i{width:18px;height:18px;margin-top:2px;stroke-width:2.2}
+    .assure b{font-weight:600}
   </style>
 </head>
 <body>
@@ -622,10 +638,11 @@
       </div>
 
       <div class="info">
-        <p class="proof">Cuadro en lienzo</p>
+        <p class="proof">Colección Religiosos · Lienzo</p>
         <h1 id="title"></h1>
-        <div class="price"><s id="pWas" hidden></s><b id="pNow"></b><span class="badge" id="pBadge" hidden>Oferta</span></div>
-        <p class="meta"><span class="buyers" id="buyers" hidden></span></p>
+        <p class="frase" id="frase"></p>
+        <div class="price"><b id="pNow"></b><s id="pWas" hidden></s><span class="badge" id="pBadge" hidden>Oferta</span></div>
+        <p class="pnote" id="pNote"></p>
 
         <p class="opt-l">Tamaño: <span id="optSel"></span></p>
         <div class="opts" id="opts" role="radiogroup" aria-label="Tamaño"></div>
@@ -641,9 +658,10 @@
 
         <p class="ofer" id="ofer"></p>
         <ul class="assure">
-          <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span>Pagas con <span id="pagosTxt"></span></span></li>
-          <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6.5" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg><span id="eta"></span></li>
-          <li><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4.1A8 8 0 1 1 20 12Z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-1-.4-1.9-1.3-2.3-2.3l.8-1-1-2L9 9.5Z"/></svg><span>Confirmamos por WhatsApp antes de enviar</span></li>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span id="eta"></span></li>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span><b>Pagas al recibir</b> · <span id="pagosTxt"></span></span></li>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span><b>Confirmamos por WhatsApp</b> · antes de enviar</span></li>
+          <li id="ventasLi" hidden><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span id="ventasTxt"></span></li>
         </ul>
 
         <div class="desc">
@@ -755,6 +773,7 @@
     slug: "lienzo-el-amor-de-cristo",
     nombre: "CUADRO EL AMOR DE CRISTO EN LIENZO",
     titulo: "El Amor de Cristo",
+    frase: "La presencia de Dios en tu hogar.",
     corto: "CUADRO EL AMOR DE CRISTO",
     obra: "/img/lienzo/el-amor-de-cristo/amor-de-cristo.webp",   // la obra plana, vertical 47:67 (ej. 1400 × 2000 px)
     detalle: "30% 20%",                                // punto de la obra para la foto de detalle (x% y%)
@@ -811,6 +830,7 @@
   const root = document.documentElement.style;
   root.setProperty("--art", `url("${LIENZO.obra}")`); root.setProperty("--det", LIENZO.detalle);
   const medida = t => `${t.alto} x ${t.ancho} cm`;
+  const medidaCorta = t => t.etiqueta.replace(/\s*\(.*\)/, "");
   // Totales con la oferta por cantidad (ej.: desde 2 cuadros, 15 % menos)
   const TRAMOS = (LIENZO.oferta || []).slice().sort((a, b) => a.desde - b.desde);
   const pctDe = n => TRAMOS.filter(x => n >= x.desde).reduce((a, x) => x.pct, 0);
@@ -833,6 +853,7 @@
 
   // ---------- Textos ----------
   $("#title").textContent = LIENZO.titulo || LIENZO.nombre;
+  $("#frase").textContent = LIENZO.frase || "";
   $("#dFab").textContent = LIENZO.fabricantes || "Lo fabricamos en nuestro taller de Lima, con impresión profesional.";
   $("#dSizes").innerHTML = LIENZO.tamanos.map(t => `<li><span>${t.nombre}</span><b>${t.alto} × ${t.ancho} cm</b></li>`).join("");
   $$(".stock").forEach(e => { e.textContent = LIENZO.stock; e.hidden = !LIENZO.stock; });
@@ -841,14 +862,7 @@
     CFG.correo && `Correo: ${esc(CFG.correo)}`, `WhatsApp: <a href="${wa("Hola")}" target="_blank" rel="noopener">${esc(CFG.whatsappVisible)}</a>`].filter(Boolean).join("<br>");
   $("#yr").textContent = new Date().getFullYear();
   const cb = LIENZO.compradores;
-  if (LIENZO.vendidos && !(cb && cb.total)) {
-    $("#buyers").hidden = false;
-    $("#buyers").innerHTML = `<svg class="i ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>${esc(LIENZO.vendidos)}`;
-  }
-  if (cb && cb.total) {
-    $("#buyers").hidden = false;
-    $("#buyers").innerHTML = `<span class="av"><i></i><i></i><i></i></span>${cb.nombre ? `<b>${esc(cb.nombre)}</b><svg class="i ok" viewBox="0 0 24 24" style="fill:#1d9bf0;stroke:#fff"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg> y ` : ""}<b>${Number(cb.total).toLocaleString("es-PE")}</b>&nbsp;personas compraron`;
-  }
+  if (LIENZO.vendidos) { $("#ventasLi").hidden = false; $("#ventasTxt").innerHTML = `<b>${esc(LIENZO.vendidos)}</b>`; }
   if (LIENZO.fotoTaller) $("#cardTaller").innerHTML = `<img src="${LIENZO.fotoTaller}" alt="Nuestro taller" loading="lazy">`; else $("#cardTaller").hidden = true;
 
   $("#pagosTxt").textContent = LIENZO.pagosLima;
@@ -946,13 +960,14 @@
     const t = S.t;
     $("#opts").innerHTML = LIENZO.tamanos.map(x => { const [m, extra] = x.etiqueta.split(/\s*\(|\)/); return `<button role="radio" aria-checked="${x.id === t.id}" data-id="${x.id}"><span>${esc(m)}</span><small>${soles(x.precio)}</small><em class="sz-tag">${extra ? esc(extra) : "&nbsp;"}</em></button>`; }).join("");
     $("#optSel").textContent = t.etiqueta.replace(/\s*\(.*\)/, "");
-    $("#pNow").textContent = soles(t.precio);
+    $("#pNow").textContent = soles(t.precio).replace(".00", "");
+    $("#pNote").textContent = `${medidaCorta(t).replace(/ x /, " × ")} en lienzo. Listo para colgar.`;
     $("#pWas").hidden = $("#pBadge").hidden = !t.antes;
-    if (t.antes) $("#pWas").textContent = soles(t.antes);
+    if (t.antes) $("#pWas").textContent = soles(t.antes).replace(".00", "");
     if (t.antes) $("#pBadge").textContent = `-${Math.round((1 - t.precio / t.antes) * 100)}%`;
     $("#stPrice").textContent = "· " + soles(totales().tot);
-    if (TRAMOS.length) $("#ofer").innerHTML = `🎁 <b>Lleva más:</b> ${TRAMOS.map(x => `${x.desde}${x === TRAMOS[TRAMOS.length - 1] ? "+" : ""} = -${x.pct}%`).join(" · ")}`;
-    $("#eta").innerHTML = `<b>Envío gratis.</b> En Lima llega ${rango("")}`;
+    if (TRAMOS.length) $("#ofer").innerHTML = `<b>Lleva 2: -${TRAMOS[0].pct}%</b> · 3: -${TRAMOS[1] ? TRAMOS[1].pct : ""}% · 4+: -${TRAMOS[TRAMOS.length - 1].pct}% <span>combinando tamaños</span>`;
+    $("#eta").innerHTML = `<b>Envío gratis</b> · en Lima llega ${rango("")}`;
     $("#qty").textContent = S.qty;
     $("#cardPared").innerHTML = IMG.pared ? foto(IMG.pared, `${LIENZO.corto} en una sala`) : wallHTML();
     if (IMG.medidas) { $("#cardMedidas").classList.remove("card--auto"); $("#cardMedidas").innerHTML = foto(IMG.medidas, "Medidas disponibles a escala con una persona"); }
@@ -988,7 +1003,6 @@
   const form = $("#esForm");
   const ent = store.get("cf_lienzo_form", {});
   CAMPOS.forEach(k => ent[k] && (form.elements[k].value = ent[k]));
-  const medidaCorta = t => t.etiqueta.replace(/\s*\(.*\)/, "");
   function renderForm() {
     const t = S.t, { sub, desc, tot } = totales(), reg = form.elements.region.value, distrital = !!DISTRITOS[reg];
     $("#esName").textContent = `${LIENZO.titulo || LIENZO.nombre} · lienzo`;
