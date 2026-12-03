@@ -219,9 +219,9 @@
     .es__opt i::after{content:"";width:10px;height:10px;border-radius:50%;background:#000}
     .es__opt span{flex:1;line-height:1.4}
     .es__opt b{font-weight:700}
-    .es label.f{display:block;margin-bottom:14px}
-    .es label.f>span{display:block;font-weight:700;margin-bottom:6px}
-    .es label.f>span em{color:var(--err);font-style:normal}
+    .es .f{display:block;margin-bottom:14px}
+    .es .f>span{display:block;font-weight:700;margin-bottom:6px}
+    .es .f>span em{color:var(--err);font-style:normal}
     .es .ig{display:flex;border:1px solid #c9c9c9;border-radius:4px;overflow:hidden;min-height:52px;background:#fff}
     .es .ig>i{width:44px;display:grid;place-items:center;background:#e9e9e9;border-right:1px solid #c9c9c9;flex:none}
     .es .ig>i svg{width:20px;height:20px;fill:none;stroke:#000;stroke-width:1.7}
@@ -304,7 +304,7 @@
     .qty--sm button{width:36px}
     .qty--sm output{width:26px}
     .es__sum{margin:4px 0 16px}
-    .es label.f>span small{font-weight:400;color:#777}
+    .es .f>span small{font-weight:400;color:#777}
     .es .ig>i.pre{font:600 15px/1 var(--body);font-style:normal;color:#333;width:54px}
     .es__ship{border:1px solid #cfe9d8;background:#f2fbf5;border-radius:8px;padding:10px 12px;margin:2px 0 12px;font-size:14px;line-height:1.45}
     .es__ship b{display:block;color:#1f7a3f;margin-bottom:2px}
@@ -378,8 +378,8 @@
     .desc .pay{font-size:var(--fs-md);font-weight:600;letter-spacing:0}
     .faq summary{font-weight:600}
     /* texto secundario */
-    .assure,.pills>span,.pills>span b,.qty-l,.ofer,.save,.buyers,.opts button span,.opts button small,.es__sizes button,.rel h3,.ft p,.news__msg,.go2,.es__link,.es__ship,.es__ofer,.es label.f>span,.es__item b,.es__it b,.es .err-msg,.consent,.consent .btn,.menu nav a{font-size:var(--fs-sm);letter-spacing:0;line-height:1.45}
-    .pills>span b,.opts button span,.rel h3,.save,.es label.f>span,.ofer b{font-weight:600}
+    .assure,.pills>span,.pills>span b,.qty-l,.ofer,.save,.buyers,.opts button span,.opts button small,.es__sizes button,.rel h3,.ft p,.news__msg,.go2,.es__link,.es__ship,.es__ofer,.es .f>span,.es__item b,.es__it b,.es .err-msg,.consent,.consent .btn,.menu nav a{font-size:var(--fs-sm);letter-spacing:0;line-height:1.45}
+    .pills>span b,.opts button span,.rel h3,.save,.es .f>span,.ofer b{font-weight:600}
     .opts button small{font-weight:500;opacity:.8}
     .rel h3{font-family:var(--body);text-transform:none}
     /* letra chica */
@@ -401,7 +401,7 @@
     .es__sum div,.es__qtyrow{font-size:var(--fs-md)}
     .es__sum .t{font-size:var(--fs-lg)}
     .es__done h3{font-size:var(--fs-xl);font-weight:700}
-    .es label.f>span small{font-size:inherit;font-weight:400}
+    .es .f>span small{font-size:inherit;font-weight:400}
     .es .ig input,.es .ig select,.es select.full,.news__f input{font-size:16px}
     .es .ig>i.pre{font-size:var(--fs-md);font-weight:600}
     /* tarjeta de WhatsApp */
@@ -761,6 +761,14 @@
     /* selects con el mismo formato que los campos de texto */
     .es .ig select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161616' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center/16px no-repeat;padding-right:40px;color:var(--ink)}
     .es .ig select:disabled{color:var(--ink-55);background-color:#fafafa}
+
+    /* recojo en agencia: Shalom u Olva */
+    .ag{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .ag label{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border:1px solid #c9c9c9;border-radius:4px;background:#fff;cursor:pointer}
+    .ag input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+    .ag label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+    .es .err .ag label{border-color:var(--err)}
+    .ag__nota{margin:8px 0 0;font-size:var(--fs-sm);color:var(--ink-75)}
   </style>
 </head>
 <body>
@@ -886,9 +894,11 @@
           </div>
           <label class="f" data-f="nombre"><span>Nombre<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.5c1.5-2.4 3.6-3.5 6-3.5s4.5 1.1 6 3.5"/></svg></i><input name="nombre" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Nombre Completo"></div></label>
           <label class="f" data-f="region"><span>Región<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></i><select name="region" id="esRegion" autocomplete="address-level1"></select></div></label>
-          <label class="f" data-f="ciudad"><span id="esCiudadL">Provincia<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><select name="ciudad" id="esCiudad" autocomplete="address-level2"></select></div></label>
-          <label class="f" data-f="direccion"><span id="esDirL">Dirección<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="direccion" autocomplete="street-address" enterkeyhint="next" placeholder="Calle, número, dpto."></div></label>
+          <label class="f" data-f="provincia"><span>Provincia<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><select name="provincia" id="esProv" autocomplete="address-level2"></select></div></label>
+          <label class="f" data-f="distrito"><span>Distrito<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><select name="distrito" id="esDist" autocomplete="address-level3"></select></div></label>
+          <label class="f" data-f="direccion"><span>Dirección<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="direccion" autocomplete="street-address" enterkeyhint="next" placeholder="Calle, número, dpto."></div></label>
           <label class="f" data-f="referencia"><span>Referencia <small>(opcional)</small></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="referencia" enterkeyhint="done" placeholder="Ej.: frente al parque, puerta verde"></div></label>
+          <div class="f" data-f="agencia" hidden><span>Recojo en agencia<em>*</em></span><div class="ag"><label><input type="radio" name="agencia" value="Shalom"><b>Shalom</b></label><label><input type="radio" name="agencia" value="Olva Courier"><b>Olva Courier</b></label></div><p class="ag__nota">Adelanto de S/ <span id="esAgAde">20</span> por Yape o Plin. El resto lo pagas al recoger.</p></div>
           <div class="es__ship" id="esShip" hidden><b id="esShipName"></b><span id="esShipTxt"></span></div>
           <p class="ver" id="esVer" hidden></p>
         </div>
@@ -911,6 +921,7 @@
   </div>
   <div class="zoom" id="zoom" hidden><img id="zoomImg" alt=""><button id="zoomX" aria-label="Cerrar">×</button></div>
 
+  <script src="/lienzo/ubigeo.js"></script>
   <script>
   /* =========================================================
      CONFIGURACIÓN DEL EXPERIMENTO — cambia aquí precios, textos y datos.
@@ -1140,48 +1151,36 @@
   }
 
   // ---------- Formulario contra entrega (simple y rápido) ----------
-  const REGIONES = ["Lima (Provincias)", "Amazonas", "Áncash", "Apurímac", "Arequipa", "Ayacucho", "Cajamarca", "Callao", "Cusco", "Huancavelica", "Huánuco", "Ica", "Junín", "La Libertad", "Lambayeque", "Lima (Departamento)", "Lima (Metropolitana)", "Loreto", "Madre de Dios", "Moquegua", "Pasco", "Piura", "Puno", "San Martín", "Tacna", "Tumbes", "Ucayali"];
-  const DISTRITOS = {
-    "Lima (Metropolitana)": ["Ancón", "Ate", "Barranco", "Breña", "Carabayllo", "Chaclacayo", "Chorrillos", "Cieneguilla", "Comas", "El Agustino", "Independencia", "Jesús María", "La Molina", "La Victoria", "Lima (Cercado)", "Lince", "Los Olivos", "Lurigancho-Chosica", "Lurín", "Magdalena del Mar", "Miraflores", "Pachacámac", "Pucusana", "Pueblo Libre", "Puente Piedra", "Punta Hermosa", "Punta Negra", "Rímac", "San Bartolo", "San Borja", "San Isidro", "San Juan de Lurigancho", "San Juan de Miraflores", "San Luis", "San Martín de Porres", "San Miguel", "Santa Anita", "Santa María del Mar", "Santa Rosa", "Santiago de Surco", "Surquillo", "Villa El Salvador", "Villa María del Triunfo"],
-    "Callao": ["Bellavista", "Callao (Cercado)", "Carmen de la Legua", "La Perla", "La Punta", "Mi Perú", "Ventanilla"],
-  };
-  const PROVINCIAS = {
-    "Lima (Provincias)": ["Barranca", "Cajatambo", "Canta", "Cañete", "Huaral", "Huarochirí", "Huaura", "Oyón", "Yauyos"],
-    "Amazonas": ["Chachapoyas", "Bagua", "Bongará", "Condorcanqui", "Luya", "Rodríguez de Mendoza", "Utcubamba"],
-    "Áncash": ["Huaraz", "Chimbote (Santa)", "Aija", "Antonio Raymondi", "Asunción", "Bolognesi", "Carhuaz", "Carlos Fermín Fitzcarrald", "Casma", "Corongo", "Huari", "Huarmey", "Huaylas", "Mariscal Luzuriaga", "Ocros", "Pallasca", "Pomabamba", "Recuay", "Sihuas", "Yungay"],
-    "Apurímac": ["Abancay", "Andahuaylas", "Antabamba", "Aymaraes", "Chincheros", "Cotabambas", "Grau"],
-    "Arequipa": ["Arequipa", "Camaná", "Caravelí", "Castilla", "Caylloma", "Condesuyos", "Islay (Mollendo)", "La Unión"],
-    "Ayacucho": ["Huamanga", "Cangallo", "Huanca Sancos", "Huanta", "La Mar", "Lucanas", "Parinacochas", "Páucar del Sara Sara", "Sucre", "Víctor Fajardo", "Vilcas Huamán"],
-    "Cajamarca": ["Cajamarca", "Jaén", "Cajabamba", "Celendín", "Chota", "Contumazá", "Cutervo", "Hualgayoc", "San Ignacio", "San Marcos", "San Miguel", "San Pablo", "Santa Cruz"],
-    "Cusco": ["Cusco", "Acomayo", "Anta", "Calca", "Canas", "Canchis (Sicuani)", "Chumbivilcas", "Espinar", "La Convención (Quillabamba)", "Paruro", "Paucartambo", "Quispicanchi", "Urubamba"],
-    "Huancavelica": ["Huancavelica", "Acobamba", "Angaraes", "Castrovirreyna", "Churcampa", "Huaytará", "Tayacaja"],
-    "Huánuco": ["Huánuco", "Ambo", "Dos de Mayo", "Huacaybamba", "Huamalíes", "Leoncio Prado (Tingo María)", "Marañón", "Pachitea", "Puerto Inca", "Lauricocha", "Yarowilca"],
-    "Ica": ["Ica", "Chincha", "Nasca", "Palpa", "Pisco"],
-    "Junín": ["Huancayo", "Chanchamayo (La Merced)", "Chupaca", "Concepción", "Jauja", "Junín", "Satipo", "Tarma", "Yauli (La Oroya)"],
-    "La Libertad": ["Trujillo", "Ascope", "Bolívar", "Chepén", "Gran Chimú", "Julcán", "Otuzco", "Pacasmayo", "Pataz", "Sánchez Carrión (Huamachuco)", "Santiago de Chuco", "Virú"],
-    "Lambayeque": ["Chiclayo", "Ferreñafe", "Lambayeque"],
-    "Loreto": ["Iquitos (Maynas)", "Alto Amazonas (Yurimaguas)", "Datem del Marañón", "Loreto", "Mariscal Ramón Castilla", "Putumayo", "Requena", "Ucayali"],
-    "Madre de Dios": ["Tambopata (Puerto Maldonado)", "Manu", "Tahuamanu"],
-    "Moquegua": ["Mariscal Nieto (Moquegua)", "Ilo", "General Sánchez Cerro"],
-    "Pasco": ["Pasco (Cerro de Pasco)", "Daniel Alcides Carrión", "Oxapampa"],
-    "Piura": ["Piura", "Sullana", "Ayabaca", "Huancabamba", "Morropón", "Paita", "Sechura", "Talara"],
-    "Puno": ["Puno", "Juliaca (San Román)", "Azángaro", "Carabaya", "Chucuito", "El Collao", "Huancané", "Lampa", "Melgar", "Moho", "San Antonio de Putina", "Sandia", "Yunguyo"],
-    "San Martín": ["Moyobamba", "Tarapoto (San Martín)", "Bellavista", "El Dorado", "Huallaga", "Lamas", "Mariscal Cáceres", "Picota", "Rioja", "Tocache"],
-    "Tacna": ["Tacna", "Candarave", "Jorge Basadre", "Tarata"],
-    "Tumbes": ["Tumbes", "Contralmirante Villar", "Zarumilla"],
-    "Ucayali": ["Pucallpa (Coronel Portillo)", "Atalaya", "Padre Abad", "Purús"],
-  };
-  const CAMPOS = ["nombre", "region", "ciudad", "direccion", "referencia"];
+  const CAMPOS = ["nombre", "region", "provincia", "distrito", "direccion", "referencia", "agencia"];
+  const UBI = window.UBIGEO || {};
   const ULT = "cf_lienzo_ultimo";
   const PRIMERAS = ["Lima (Metropolitana)", "Callao", "Lima (Provincias)"];
   const NOMBRE_REG = { "Lima (Metropolitana)": "Lima Metropolitana", "Lima (Provincias)": "Lima Provincias" };
   $("#esRegion").innerHTML = `<option value="">Elige tu región</option>` +
-    [...PRIMERAS, ...REGIONES.filter(r => !PRIMERAS.includes(r) && r !== "Lima (Departamento)")].map(r => `<option value="${r}">${NOMBRE_REG[r] || r}</option>`).join("");
+    [...PRIMERAS, ...Object.keys(UBI).filter(r => !PRIMERAS.includes(r)).sort(new Intl.Collator("es").compare)].map(r => `<option value="${r}">${NOMBRE_REG[r] || r}</option>`).join("");
   const form = $("#esForm");
   const ent = store.get("cf_lienzo_form", {});
-  CAMPOS.forEach(k => ent[k] && (form.elements[k].value = ent[k]));
+  CAMPOS.forEach(k => ent[k] && k !== "provincia" && k !== "distrito" && (form.elements[k].value = ent[k]));
+  // Región → provincia → distrito: cada lista se arma según la anterior (Lima Metropolitana y Callao tienen una sola provincia)
+  function listas(pp, pd) {
+    const reg = form.elements.region.value, provs = Object.keys(UBI[reg] || {}), sp = $("#esProv"), sd = $("#esDist");
+    if (sp.dataset.reg !== reg) {
+      const prev = pp ?? sp.value;
+      sp.innerHTML = `<option value="">${reg ? "Elige tu provincia" : "Elige primero tu región"}</option>` + provs.map(o => `<option>${esc(o)}</option>`).join("");
+      sp.disabled = !reg; sp.dataset.reg = reg;
+      sp.value = provs.length === 1 ? provs[0] : provs.includes(prev) ? prev : "";
+    }
+    const pv = sp.value, dists = (UBI[reg] || {})[pv] || [];
+    if (sd.dataset.k !== reg + "|" + pv) {
+      const prev = pd ?? sd.value;
+      sd.innerHTML = `<option value="">${pv ? "Elige tu distrito" : "Elige primero tu provincia"}</option>` + dists.map(o => `<option>${esc(o)}</option>`).join("");
+      sd.disabled = !pv; sd.dataset.k = reg + "|" + pv;
+      sd.value = dists.includes(prev) ? prev : "";
+    }
+  }
+  listas(ent.provincia || "", ent.distrito || "");
   function renderForm() {
-    const t = S.t, { sub, desc, tot } = totales(), reg = form.elements.region.value, distrital = !!DISTRITOS[reg];
+    const t = S.t, { sub, desc, tot } = totales(), reg = form.elements.region.value;
     renderCart();
     $("#esSub").textContent = soles(sub); $("#esTot").textContent = soles(tot);
     const n = piezas();
@@ -1198,18 +1197,10 @@
     $("#esShipName").textContent = esLima(reg) ? LIENZO.envioLimaNombre : LIENZO.envioProvNombre;
     $("#esShipTxt").textContent = `${etaTxt(reg)} ${esLima(reg) ? LIENZO.envioLimaTexto : LIENZO.envioProvTexto}`;
     const agencia = reg && !esLima(reg);
-    $("#esCiudadL").innerHTML = (distrital ? "Provincia y distrito" : "Provincia") + "<em>*</em>";
-    // La lista de provincias (o distritos en Lima y Callao) se arma solo cuando cambia la región
-    if ($("#esCiudad").dataset.reg !== reg) {
-      const previo = form.elements.ciudad.value, ops = DISTRITOS[reg] || PROVINCIAS[reg] || [];
-      const provDe = reg === "Callao" ? "Callao" : "Lima";
-      $("#esCiudad").innerHTML = `<option value="">${reg ? (distrital ? "Elige tu distrito" : "Elige tu provincia") : "Elige primero tu región"}</option>` + ops.map(d => `<option value="${esc(d)}">${distrital ? `${provDe} · ${esc(d)}` : esc(d)}</option>`).join("");
-      $("#esCiudad").disabled = !reg; $("#esCiudad").dataset.reg = reg;
-      if (ops.includes(previo)) form.elements.ciudad.value = previo;
-    }
-    $("#esDirL").innerHTML = agencia ? "Agencia de recojo <small>(opcional)</small>" : "Dirección<em>*</em>";
-    form.elements.direccion.placeholder = agencia ? "Ej.: Shalom de la Av. Grau · o te ayudamos" : "Calle, número, dpto.";
-    form.querySelector('[data-f="referencia"]').hidden = agencia;
+    listas();
+    form.querySelector('[data-f="direccion"]').hidden = form.querySelector('[data-f="referencia"]').hidden = agencia;
+    form.querySelector('[data-f="agencia"]').hidden = !agencia;
+    $("#esAgAde").textContent = ade.toFixed(2).replace(/\.00$/, "");
     $("#esCta").textContent = `PAGAR AL RECIBIR - ${soles(tot)}`;
   }
   function showDone(u) {
@@ -1230,7 +1221,7 @@
     T("add_to_cart", { currency: "PEN", value: totales().tot, items: items(), via: "lienzo-" + origen });
     T("begin_checkout", { currency: "PEN", value: totales().tot, items: items(), via: "lienzo" });
     // En computadora el cursor va al primer campo vacío; en el celular no, para no tapar el resumen con el teclado
-    if (matchMedia("(min-width: 700px)").matches) setTimeout(() => { const f = CAMPOS.map(k => form.elements[k]).find(x => !x.value && x.name !== "referencia"); f && f.focus(); }, 150);
+    if (matchMedia("(min-width: 700px)").matches) setTimeout(() => { const f = CAMPOS.map(k => form.elements[k]).find(x => x.focus && !x.disabled && !x.closest("[hidden]") && !x.value && x.name !== "referencia"); f && f.focus(); }, 150);
   }
   const ocultar = () => { $("#esOv").hidden = true; document.body.style.overflow = ""; };
   const closeForm = () => { if ($("#esOv").hidden) return; if (history.state && history.state.pedido) history.back(); else ocultar(); };
@@ -1327,9 +1318,10 @@
   // Celular: solo números, y si pegan +51 se quita
   function errDe(k, v) {
     if (k === "referencia") return "";
-    const agencia = (form.elements.region.value && !esLima(form.elements.region.value));
+    const agencia = !!(form.elements.region.value && !esLima(form.elements.region.value));
     if (k === "direccion" && agencia) return "";
-    if (!v) return k === "region" ? "Elige tu región" : k === "ciudad" ? "Elige una opción" : "Este campo es obligatorio";
+    if (k === "agencia" && !agencia) return "";
+    if (!v) return { region: "Elige tu región", provincia: "Elige tu provincia", distrito: "Elige tu distrito", agencia: "Elige Shalom u Olva" }[k] || "Este campo es obligatorio";
     if (k === "nombre" && v.length < 3) return "Escribe tu nombre completo";
     if (k === "direccion" && v.length < 5) return "Escribe tu dirección completa";
     return "";
@@ -1344,7 +1336,7 @@
   form.addEventListener("input", e => {
     const k = e.target.name, f = e.target.closest("[data-f]");
     if (f && f.classList.contains("err")) marcar(k);
-    if (k === "region") { renderForm(); if (f.classList.contains("err")) marcar(k); }
+    if (k === "region" || k === "provincia") { renderForm(); if (f.classList.contains("err")) marcar(k); }
     store.set("cf_lienzo_form", Object.fromEntries(CAMPOS.map(c => [c, form.elements[c].value.trim()])));
   });
   function validar() {
@@ -1363,18 +1355,19 @@
     const lin = lineas(), n = piezas(lin), { desc, tot } = totales(lin), lima = esLima(v.region);
     const code = window.CFTrack ? CFTrack.codigo() : "CF-" + Date.now().toString(36).slice(-4).toUpperCase();
     const regTxt = NOMBRE_REG[v.region] || v.region;
-    const direccion = lima ? `${v.direccion}${v.referencia ? ` (Ref.: ${v.referencia})` : ""}, ${v.ciudad}, ${regTxt}` : `Recojo en agencia${v.direccion ? `: ${v.direccion}` : " (por coordinar)"}, ${v.ciudad}, ${regTxt}`;
+    const lugar = `${v.distrito}, ${v.provincia}, ${regTxt}`;
+    const direccion = lima ? `${v.direccion}${v.referencia ? ` (Ref.: ${v.referencia})` : ""}, ${lugar}` : `Recojo en agencia ${v.agencia}, ${lugar}`;
     // Mismo mensaje que envía la app de contra entrega al redirigir a WhatsApp
     const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n${lin.map(l => ` *${nombreLinea(l)} - ${medidaCorta(l.t)} x ${l.qty}*`).join("\n")}\npor un importe de *${soles(tot)}*${desc ? ` (incluye ${pctDe(n)}% de descuento por ${n} cuadros)` : ""}\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : ""}`;
     const waUrl = wa(msg), its = lin.map(itemDe);
     T("add_shipping_info", { currency: "PEN", value: tot, shipping_tier: lima ? "lima" : "provincia", items: its });
     T("add_payment_info", { currency: "PEN", value: tot, payment_type: pago, items: its });
     T("generate_lead", { currency: "PEN", value: tot, transaction_id: code, items: its, via: "lienzo", ...((window.CFTrack && CFTrack.origen()) || {}) });
-    window.CFTrack && CFTrack.pedido({ codigo: code, via: "lienzo", lugar: `${v.ciudad}, ${regTxt}`, pago, regalo: false,
+    window.CFTrack && CFTrack.pedido({ codigo: code, via: "lienzo", lugar, pago, regalo: false,
       cliente: v.nombre, direccion, envio_tipo: lima ? "lima" : "provincia",
       items: its.map(i => ({ s: i.item_id, n: i.item_name, qty: i.quantity, precio: i.price })), descuento: desc });
     // Confirmación en la página (aunque no envíe el WhatsApp, el pedido ya quedó registrado) y se abre WhatsApp
-    const u = { code, ts: Date.now(), prod: n > 1 ? `${n} cuadros` : `${medidaCorta(lin[0].t)}`, total: soles(tot), lugar: `${v.ciudad}, ${regTxt}`,
+    const u = { code, ts: Date.now(), prod: n > 1 ? `${n} cuadros` : `${medidaCorta(lin[0].t)}`, total: soles(tot), lugar,
       pago: pago !== "Contra entrega" ? "Adelantado (te enviamos los datos)" : lima ? `Al recibir (${LIENZO.pagosLima})` : `Adelanto de S/ ${LIENZO.adelantoProvincia} y saldo al recoger`,
       wa: waUrl };
     store.set(ULT, u); showDone(u); $(".es").scrollTop = 0;
