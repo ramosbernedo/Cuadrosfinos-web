@@ -548,6 +548,10 @@
     .rel__sub{font-size:var(--fs-sm);color:var(--ink-75);margin:-14px 0 16px}
     .rel__grid button{text-align:left;color:var(--ink)}
     .rel__grid button p{font-size:var(--fs-sm);font-weight:600}
+
+    .es__fix{display:block;font-size:var(--fs-sm);color:var(--ink-75);margin-top:4px}
+    .es__thumbs small{display:block;color:var(--ink-55);margin-top:2px}
+    .rel__add{display:block;margin-top:8px;font-size:var(--fs-sm);font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
   </style>
 </head>
 <body>
@@ -664,6 +668,7 @@
           <div class="es__item"><div class="es__thumb"></div><div class="es__it"><b id="esName"></b><div class="es__sizes" id="esSizes" role="radiogroup" aria-label="Tamaño"></div></div></div>
           <div class="es__qtyrow"><span>Cantidad</span><div class="qty qty--sm"><button type="button" id="esMinus" aria-label="Quitar uno">−</button><output id="esQty">1</output><button type="button" id="esPlus" aria-label="Agregar uno">+</button></div></div>
           <div id="esExtra"></div>
+          <div class="es__pick" id="esPick" hidden><p>¿Qué agregas?</p><div class="es__thumbs" id="esThumbs"></div></div>
           <button type="button" class="es__ofer" id="esOfer" hidden></button>
           <div class="es__sum">
             <div><span>Subtotal</span><b id="esSub"></b></div>
@@ -777,7 +782,12 @@
   const lineas = () => [{ s: LIENZO.slug, n: LIENZO.titulo || LIENZO.nombre, img: LIENZO.obra, t: S.t, qty: S.qty }, ...S.extra.map(x => ({ ...x, qty: 1 }))];
   const piezas = (lin = lineas()) => lin.reduce((a, l) => a + l.qty, 0);
   const totales = (lin = lineas()) => { const sub = Math.round(lin.reduce((a, l) => a + l.t.precio * l.qty, 0) * 100) / 100, desc = Math.round(sub * pctDe(piezas(lin))) / 100; return { sub, desc, tot: Math.round((sub - desc) * 100) / 100 }; };
-  const itemDe = l => ({ item_id: `${l.s === LIENZO.slug ? l.s : "lienzo-" + l.s}-${l.t.id}`, item_name: `${l.s === LIENZO.slug ? LIENZO.nombre : "Lienzo " + l.n} ${medida(l.t)}`, item_category: "Lienzos", item_variant: l.t.id, price: l.t.precio, quantity: l.qty });
+  // Cuadro con marco del catálogo (producto que ya existe): 30 × 37 cm al precio de la web
+  const MARCO = () => ({ id: "marco", etiqueta: "30 x 37 cm", alto: 30, ancho: 37, precio: (CFG.precio && CFG.precio.pieza) || 84 });
+  const nombreLinea = l => l.marco ? `CUADRO ${l.n.toUpperCase()} CON MARCO` : LIENZO.nombre;
+  const itemDe = l => l.marco
+    ? { item_id: l.s, item_name: `${l.n} · 30 × 37 cm con marco`, item_category: "Cuadros con marco", item_variant: "30x37", price: l.t.precio, quantity: l.qty }
+    : { item_id: `${LIENZO.slug}-${l.t.id}`, item_name: `${LIENZO.nombre} ${medida(l.t)}`, item_category: "Lienzos", item_variant: l.t.id, price: l.t.precio, quantity: l.qty };
   const items = () => lineas().map(itemDe);
   const item = () => itemDe(lineas()[0]);
   const E = LIENZO.empresa || {};
@@ -948,11 +958,13 @@
     $("#esName").textContent = `${LIENZO.titulo || LIENZO.nombre} · lienzo`;
     $("#esSizes").innerHTML = LIENZO.tamanos.map(x => `<button type="button" role="radio" aria-checked="${x.id === t.id}" data-id="${x.id}">${esc(medidaCorta(x))}</button>`).join("");
     $("#esQty").textContent = S.qty;
-    $("#esExtra").innerHTML = S.extra.map((x, i) => `<div class="es__item es__item--x"><img class="es__thumb" src="${x.img}" alt=""><div class="es__it"><b>${esc(x.n)} · lienzo</b><div class="es__sizes" data-i="${i}">${LIENZO.tamanos.map(z => `<button type="button" data-id="${z.id}" aria-checked="${z.id === x.t.id}">${esc(medidaCorta(z))}</button>`).join("")}</div></div><button type="button" class="es__rm" data-rm="${i}" aria-label="Quitar ${esc(x.n)}">×</button></div>`).join("");
+    $("#esExtra").innerHTML = S.extra.map((x, i) => `<div class="es__item es__item--x"><img class="es__thumb" src="${x.img}" alt=""><div class="es__it"><b>${esc(x.n)} · ${x.marco ? "con marco" : "lienzo"}</b>${x.marco
+      ? `<span class="es__fix">30 × 37 cm · ${soles(x.t.precio)}</span>`
+      : `<div class="es__sizes" data-i="${i}">${LIENZO.tamanos.map(z => `<button type="button" data-id="${z.id}" aria-checked="${z.id === x.t.id}">${esc(medidaCorta(z))}</button>`).join("")}</div>`}</div><button type="button" class="es__rm" data-rm="${i}" aria-label="Quitar ${esc(x.n)}">×</button></div>`).join("");
     $("#esSub").textContent = soles(sub); $("#esTot").textContent = soles(tot);
     const n = piezas();
     $("#esDescR").hidden = !desc; $("#esDescL").textContent = `Descuento ${n} cuadros (-${pctDe(n)}%)`; $("#esDesc").textContent = "- " + soles(desc);
-    $("#esOfer").hidden = n >= MAX;
+    $("#esOfer").hidden = n >= MAX || !$("#esPick").hidden;
     const sg = siguiente(n);
     $("#esOfer").innerHTML = sg ? `🎁 <b>Lleva ${sg.desde}: -${sg.pct}%</b> <u>Agregar otro</u>` : `<b>-${pctDe(n)}% aplicado · ¿uno más?</b> <u>Agregar</u>`;
     $("#esEnv").textContent = reg ? "GRATIS" : "Elige tu región";
@@ -1001,13 +1013,23 @@
     S.t = byId(b.dataset.id); render(); renderSlides(); renderForm();
     T("select_item", { item_list_name: "Tamaño lienzo (formulario)", items: [item()] });
   });
-  // Combo: otro lienzo de este mismo cuadro, en el tamaño que elija (se agrega como línea aparte)
+  // Combo con lo que existe: otro lienzo de este cuadro (cualquier tamaño) o un cuadro con marco del catálogo
+  const OPCIONES = [{ s: LIENZO.slug, n: LIENZO.titulo || LIENZO.nombre, img: LIENZO.obra, marco: false },
+    ...(CAT.productos || []).filter(x => x.c === "fe" && x.o === "vertical" && !x.set && !x.p && !x.baja && !x.q && !x.pr)
+      .sort((a, b) => (b.pts || 0) - (a.pts || 0)).map(x => ({ s: x.s, n: x.n, img: `/img/cuadros/t/${x.s}.webp`, marco: true }))];
+  const agregar = o => {
+    if (piezas() >= MAX) return;
+    S.extra.push({ ...o, t: o.marco ? MARCO() : S.t });
+    $("#esPick").hidden = true; render(); renderForm();
+    T("oferta_cantidad", { item_id: o.s, via: o.marco ? "combo_marco" : "combo_lienzo", piezas: piezas() });
+  };
   function abrirSelector() {
     if (piezas() >= MAX) return;
-    S.extra.push({ s: LIENZO.slug, n: LIENZO.titulo || LIENZO.nombre, img: LIENZO.obra, t: S.t });
-    render(); renderForm();
-    T("oferta_cantidad", { item_id: LIENZO.slug, via: "combo", piezas: piezas() });
+    $("#esThumbs").innerHTML = OPCIONES.map((o, i) => `<button type="button" data-o="${i}"><img src="${o.img}" alt="" loading="lazy"><span>${esc(o.n)}</span><small>${o.marco ? `Con marco · ${soles(MARCO().precio)}` : `Lienzo · desde ${soles(LIENZO.tamanos[0].precio)}`}</small></button>`).join("");
+    $("#esPick").hidden = false; renderForm();
+    $("#esPick").scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
+  $("#esThumbs").addEventListener("click", e => { const b = e.target.closest("[data-o]"); if (b) agregar(OPCIONES[+b.dataset.o]); });
   $("#esOfer").onclick = abrirSelector;
   $("#esExtra").addEventListener("click", e => {
     const rm = e.target.closest("[data-rm]"), sz = e.target.closest(".es__sizes [data-id]");
@@ -1068,7 +1090,7 @@
     const code = window.CFTrack ? CFTrack.codigo() : "CF-" + Date.now().toString(36).slice(-4).toUpperCase();
     const direccion = `${v.direccion}${v.referencia ? ` (Ref.: ${v.referencia})` : ""}, ${v.ciudad}, ${v.region}`;
     // Mismo mensaje que envía la app de contra entrega al redirigir a WhatsApp
-    const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n${lin.map(l => ` *${l.s === LIENZO.slug ? LIENZO.nombre : "CUADRO " + l.n.toUpperCase() + " EN LIENZO"} - ${medidaCorta(l.t)} x ${l.qty}*`).join("\n")}\npor un importe de *${soles(tot)}*${desc ? ` (incluye ${pctDe(n)}% de descuento por ${n} cuadros)` : ""}\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : ""}`;
+    const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n${lin.map(l => ` *${nombreLinea(l)} - ${medidaCorta(l.t)} x ${l.qty}*`).join("\n")}\npor un importe de *${soles(tot)}*${desc ? ` (incluye ${pctDe(n)}% de descuento por ${n} cuadros)` : ""}\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : ""}`;
     const waUrl = wa(msg), its = lin.map(itemDe);
     T("add_shipping_info", { currency: "PEN", value: tot, shipping_tier: lima ? "lima" : "provincia", items: its });
     T("add_payment_info", { currency: "PEN", value: tot, payment_type: pago, items: its });
@@ -1102,7 +1124,12 @@
   if (rel.length) {
     $("#rel").hidden = false;
     const precio = CFG.precio && CFG.precio.pieza;
-    $("#relGrid").innerHTML = rel.map(x => `<a href="/cuadro/${x.s}/"><div class="rel__img"><img src="/img/cuadros/t/${x.s}.webp" alt="${esc(x.n)}" loading="lazy"></div><h3>${esc(x.n)}</h3><p>${precio ? soles(precio) : ""}</p></a>`).join("");
+    $("#relGrid").innerHTML = rel.map(x => `<div class="rel__card"><a href="/cuadro/${x.s}/"><div class="rel__img"><img src="/img/cuadros/t/${x.s}.webp" alt="${esc(x.n)}" loading="lazy"></div><h3>${esc(x.n)}</h3><p>${precio ? soles(precio) : ""}</p></a><button type="button" class="rel__add" data-rel="${x.s}">+ Agregar al pedido</button></div>`).join("");
+    $("#relGrid").addEventListener("click", e => {
+      const b = e.target.closest("[data-rel]"); if (!b) return;
+      const o = OPCIONES.find(x => x.s === b.dataset.rel);
+      openForm("sugerencia"); if (o) agregar(o);
+    });
   }
 
   // ---------- Suscripción (los correos se ven en el panel: Marketing) ----------
