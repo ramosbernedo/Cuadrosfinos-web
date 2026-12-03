@@ -881,7 +881,6 @@
             <div id="esSalR" class="split" hidden><span>Pagas al recoger</span><b id="esSal"></b></div>
           </div>
           <label class="f" data-f="nombre"><span>Nombre<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.5c1.5-2.4 3.6-3.5 6-3.5s4.5 1.1 6 3.5"/></svg></i><input name="nombre" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Nombre Completo"></div></label>
-          <label class="f" data-f="telefono"><span>Teléfono (WhatsApp)<em>*</em></span><div class="ig"><i class="pre">+51</i><input name="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" enterkeyhint="next" placeholder="9XX XXX XXX"></div></label>
           <label class="f" data-f="region"><span>Departamento<em>*</em></span><select class="full" name="region" id="esRegion" autocomplete="address-level1"></select></label>
           <label class="f" data-f="ciudad"><span id="esCiudadL">Ciudad<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="ciudad" list="distritos" autocomplete="address-level2" enterkeyhint="next" placeholder="Ciudad o provincia"></div></label>
           <datalist id="distritos"></datalist>
@@ -1169,7 +1168,7 @@
     "Tumbes": ["Tumbes", "Contralmirante Villar", "Zarumilla"],
     "Ucayali": ["Pucallpa (Coronel Portillo)", "Atalaya", "Padre Abad", "Purús"],
   };
-  const CAMPOS = ["nombre", "telefono", "region", "ciudad", "direccion", "referencia"];
+  const CAMPOS = ["nombre", "region", "ciudad", "direccion", "referencia"];
   const ULT = "cf_lienzo_ultimo";
   const PRIMERAS = ["Lima (Metropolitana)", "Callao", "Lima (Provincias)"];
   const NOMBRE_REG = { "Lima (Metropolitana)": "Lima Metropolitana", "Lima (Provincias)": "Lima Provincias" };
@@ -1209,7 +1208,7 @@
     if (!u) return;
     $("#doneCode").textContent = u.code;
     $("#doneSum").innerHTML = [["Cuadro", u.prod], ["Total", u.total], ["Entrega", u.lugar], ["Pago", u.pago]].map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
-    $("#doneTxt").innerHTML = `Te escribiremos por WhatsApp al <b>${esc(u.tel)}</b> para confirmar tu pedido antes de enviarlo.`;
+    $("#doneTxt").innerHTML = `<b>Envíanos el mensaje de WhatsApp</b> para confirmar tu pedido. Sin él no podemos contactarte.`;
     $("#doneWa").href = u.wa;
   }
   function openForm(origen) {
@@ -1317,13 +1316,11 @@
   addEventListener("scroll", () => nav.classList.toggle("is-scrolled", scrollY > 10), { passive: true });
   addEventListener("keydown", e => { if (e.key === "Escape") { closeForm(); setNav(false); cerrarDd(); $("#zoom").hidden = true; } });
   // Celular: solo números, y si pegan +51 se quita
-  form.elements.telefono.addEventListener("input", e => { let d = e.target.value.replace(/\D/g, ""); if (d.length > 9 && d.startsWith("51")) d = d.slice(2); e.target.value = d.slice(0, 9); });
   function errDe(k, v) {
     if (k === "referencia") return "";
     const agencia = (form.elements.region.value && !esLima(form.elements.region.value));
     if (k === "direccion" && agencia) return "";
     if (!v) return k === "region" ? "Elige tu departamento" : "Este campo es obligatorio";
-    if (k === "telefono" && !/^9\d{8}$/.test(v)) return "Escribe un celular de 9 dígitos que empiece con 9";
     if (k === "nombre" && v.length < 3) return "Escribe tu nombre completo";
     if (k === "direccion" && v.length < 5) return "Escribe tu dirección completa";
     return "";
@@ -1365,12 +1362,12 @@
     T("add_payment_info", { currency: "PEN", value: tot, payment_type: pago, items: its });
     T("generate_lead", { currency: "PEN", value: tot, transaction_id: code, items: its, via: "lienzo", ...((window.CFTrack && CFTrack.origen()) || {}) });
     window.CFTrack && CFTrack.pedido({ codigo: code, via: "lienzo", lugar: `${v.ciudad}, ${regTxt}`, pago, regalo: false,
-      cliente: v.nombre, telefono: v.telefono, direccion, envio_tipo: lima ? "lima" : "provincia",
+      cliente: v.nombre, direccion, envio_tipo: lima ? "lima" : "provincia",
       items: its.map(i => ({ s: i.item_id, n: i.item_name, qty: i.quantity, precio: i.price })), descuento: desc });
     // Confirmación en la página (aunque no envíe el WhatsApp, el pedido ya quedó registrado) y se abre WhatsApp
     const u = { code, ts: Date.now(), prod: n > 1 ? `${n} cuadros` : `${medidaCorta(lin[0].t)}`, total: soles(tot), lugar: `${v.ciudad}, ${regTxt}`,
       pago: pago !== "Contra entrega" ? "Adelantado (te enviamos los datos)" : lima ? `Al recibir (${LIENZO.pagosLima})` : `Adelanto de S/ ${LIENZO.adelantoProvincia} y saldo al recoger`,
-      tel: v.telefono.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3"), wa: waUrl };
+      wa: waUrl };
     store.set(ULT, u); showDone(u); $(".es").scrollTop = 0;
     const w = window.open(waUrl, "_blank");
     if (!w) setTimeout(() => { location.href = waUrl; }, 400);
