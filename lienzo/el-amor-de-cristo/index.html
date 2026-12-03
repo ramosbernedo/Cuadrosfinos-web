@@ -840,7 +840,8 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const wa = msg => `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(msg)}`;
   const byId = id => LIENZO.tamanos.find(t => t.id === id);
-  const S = { t: byId(new URLSearchParams(location.search).get("t")) || byId(LIENZO.porDefecto) || LIENZO.tamanos[0], qty: 1, i: 0 };
+  // Tamaño elegido al abrir: el de la URL (?t=), si no el «más elegido», si no el por defecto
+  const S = { t: byId(new URLSearchParams(location.search).get("t")) || LIENZO.tamanos.find(x => /\(/.test(x.etiqueta)) || byId(LIENZO.porDefecto) || LIENZO.tamanos[0], qty: 1, i: 0 };
   const root = document.documentElement.style;
   root.setProperty("--art", `url("${LIENZO.obra}")`); root.setProperty("--det", LIENZO.detalle);
   const medida = t => `${t.alto} x ${t.ancho} cm`;
