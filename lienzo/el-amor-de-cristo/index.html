@@ -738,6 +738,24 @@
     .juego__zoom .jz__t{margin:0}
     .juego__zoom .jz__add{grid-column:1/-1}
     .jz__x{right:8px!important;top:8px!important;width:28px!important;height:28px!important;font-size:18px!important}
+
+    /* ===== Combina con: tarjetas grandes en carrusel ===== */
+    .juego__row{grid-auto-columns:76%!important;gap:12px!important;scroll-snap-type:x mandatory}
+    .jc{scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+    .jc img{width:100%;aspect-ratio:4/5;object-fit:cover;background:#111;display:block}
+    .jc__b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
+    .jc__b b{font-size:var(--fs-md);font-weight:600;line-height:1.25}
+    .jc__b span{font-size:var(--fs-sm);color:var(--ink-75)}
+    .jc__b em{font-style:normal;font-size:var(--fs-xs);font-weight:600;color:var(--ink)}
+    .jc__add{margin-top:auto;min-height:44px;border-radius:10px;background:var(--ink);color:#fff;font-weight:700;font-size:var(--fs-sm)}
+    .jc__b .jc__add{margin-top:8px}
+    .jc.on{border-color:var(--ink)}
+    .jc.on .jc__add{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+
+    .juego .jc .jc__add{color:#fff!important;text-align:center;display:flex;align-items:center;justify-content:center;font-size:var(--fs-sm)!important}
+    .juego .jc.on .jc__add{color:var(--ink)!important;background:#fff!important}
+    .jc__b{gap:4px}
+    .jc__b .jc__add{margin-top:10px}
   </style>
 </head>
 <body>
@@ -852,7 +870,6 @@
           <div class="juego" id="juego" hidden>
             <div class="juego__hd"><b>Combina con</b><button type="button" class="juego__ok" id="juegoOk">Listo</button></div>
             <div class="juego__row" id="esThumbs"></div>
-            <div class="juego__zoom" id="juegoZoom" hidden></div>
           </div>
           <div class="es__sum">
             <div><span>Subtotal</span><b id="esSub"></b></div>
@@ -1206,17 +1223,13 @@
         .map(x => ({ s: x.s, n: x.n, img: `/img/cuadros/t/${x.s}.webp`, full: `/img/cuadros/${x.s}.webp`, marco: true, c: x.c, f: x.f, set: setDe(x.s) }))];
   };
   ordenar();
+  // Tarjetas grandes en carrusel: foto, nombre, precio y botón (se ve completo sin abrir nada)
   const tile = (o, i) => { const dentro = o.marco && S.extra.some(x => x.s === o.s);
-    return `<button type="button" data-v="${i}" class="${dentro ? "on" : ""}"><span class="tw"><img src="${o.img}" alt="" loading="lazy">${dentro ? "<i>✓</i>" : ""}</span><span class="tn">${esc(o.n)}</span><small>${o.marco ? soles(MARCO().precio) : `desde ${soles(LIENZO.tamanos[0].precio)}`}</small></button>`; };
-  function verGrande(i) {
-    const o = OPCIONES[i], dentro = o.marco && S.extra.some(x => x.s === o.s), z = $("#juegoZoom");
-    z.innerHTML = `<button type="button" class="jz__x" data-cerrar aria-label="Cerrar">×</button>
-      <img src="${o.full || o.img}" alt="${esc(o.n)}">
-      <div class="jz__t"><b>${esc(o.n)}</b><span>${o.marco ? `Con marco · 30 × 37 cm · ${soles(MARCO().precio)}` : `Lienzo · desde ${soles(LIENZO.tamanos[0].precio)}`}</span>
-      ${o.f ? `<p>${esc(o.f)}</p>` : ""}${o.set ? `<p class="jz__set">Forma el tríptico «${esc(o.set.n.replace(/^Tríptico\s+/i, ""))}»</p>` : ""}</div>
-      <button type="button" class="jz__add" data-o="${i}">${dentro ? "Quitar del pedido" : "+ Agregar al pedido"}</button>`;
-    z.hidden = false; T("juego_ver", { item_id: o.s });
-  }
+    return `<div class="jc${dentro ? " on" : ""}">
+      <img src="${o.full || o.img}" alt="${esc(o.n)}" loading="lazy">
+      <div class="jc__b"><b>${esc(o.n)}</b><span>${o.marco ? `Con marco · 30 × 37 cm · ${soles(MARCO().precio)}` : `Lienzo · desde ${soles(LIENZO.tamanos[0].precio)}`}</span>
+      ${o.set ? `<em>Parte del tríptico ${esc(o.set.n.replace(/^Tríptico\s+/i, ""))}</em>` : ""}
+      <button type="button" class="jc__add" data-o="${i}">${dentro ? "✓ Agregado · quitar" : "+ Agregar"}</button></div></div>`; };
   // Pedido: una fila por cuadro (foto · nombre y tamaño · precio · quitar)
   const selTam = (t, i) => `<select class="cart__sel" data-i="${i}" aria-label="Tamaño">${LIENZO.tamanos.map(z => `<option value="${z.id}"${z.id === t.id ? " selected" : ""}>${esc(medidaCorta(z).replace(/ x /, " × "))}</option>`).join("")}</select>`;
   function renderCart() {
@@ -1242,12 +1255,11 @@
     T("oferta_cantidad", { item_id: o.s, via: o.marco ? "juego_marco" : "juego_lienzo", piezas: piezas() });
   };
   $("#addMore").onclick = () => abrirJuego($("#juego").hidden);
-  $("#juegoOk").onclick = () => { $("#juegoZoom").hidden = true; abrirJuego(false); };
+  $("#juegoOk").onclick = () => abrirJuego(false);
   $("#juego").addEventListener("click", e => {
-    const v = e.target.closest("[data-v]"), add = e.target.closest("[data-o]"), x = e.target.closest("[data-cerrar]");
-    if (v) return verGrande(+v.dataset.v);
-    if (add) { const o = OPCIONES[+add.dataset.o]; agregar(o); ordenar(); $("#juegoZoom").hidden = true; renderJuego(); return; }
-    if (x) $("#juegoZoom").hidden = true;
+    const add = e.target.closest("[data-o]"); if (!add) return;
+    const fila = $("#esThumbs"), x0 = fila.scrollLeft;
+    agregar(OPCIONES[+add.dataset.o]); renderJuego(); fila.scrollLeft = x0;   // sin reordenar mientras desliza
   });
   $("#cart").addEventListener("click", e => { const rm = e.target.closest("[data-rm]"); if (!rm) return; S.extra.splice(+rm.dataset.rm, 1); render(); renderForm(); });
   $("#cart").addEventListener("change", e => {
