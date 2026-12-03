@@ -543,6 +543,11 @@
     .es__thumbs{display:grid;grid-auto-flow:column;grid-auto-columns:92px;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
     .es__thumbs button{text-align:left;font-size:var(--fs-xs);line-height:1.25;color:var(--ink)}
     .es__thumbs img{width:92px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--line);margin-bottom:4px;background:#eee}
+
+    body.nav-open .sticky{display:none}
+    .rel__sub{font-size:var(--fs-sm);color:var(--ink-75);margin:-14px 0 16px}
+    .rel__grid button{text-align:left;color:var(--ink)}
+    .rel__grid button p{font-size:var(--fs-sm);font-weight:600}
   </style>
 </head>
 <body>
@@ -604,7 +609,7 @@
           <p class="cap">El amor de Cristo es un símbolo cristiano que recuerda la Pasión de Jesús.</p>
           <p class="verse"><b>Salmo 18:6</b>: “En mi angustia invoqué al Señor; clamé a mi Dios, y él me escuchó desde su templo; ¡mi clamor llegó a sus oídos!”</p>
           <h2>Decora cualquier ambiente</h2>
-          <p>Decora tu hogar con esta obra de arte y sorprende a tus invitados.</p>
+          <p>Luce en la sala, el comedor o la oficina.</p>
           <div class="card" id="cardPared"></div>
           <h3>Para toda la vida</h3>
           <p class="caps">Un lienzo puede durar <b>más de 3 décadas</b> y luce elegante y moderno.</p>
@@ -616,8 +621,6 @@
           <ul class="sz" id="dSizes"></ul>
           <div class="card card--auto" id="cardMedidas"></div>
           <h3>Calidad garantizada</h3>
-          <p>Materiales de primera e impresión profesional.</p>
-          <h3>Somos fabricantes</h3>
           <p id="dFab"></p>
           <div class="card" id="cardTaller"></div>
         </div>
@@ -630,7 +633,8 @@
     </section>
 
     <section class="rel" id="rel" hidden>
-      <h2>También te puede gustar</h2>
+      <h2>Combínalo con</h2>
+      <p class="rel__sub" id="relSub"></p>
       <div class="rel__grid" id="relGrid"></div>
     </section>
   </main>
@@ -639,7 +643,7 @@
     <img class="logo-ft" src="/img/marca/logo-negro.svg" alt="Cuadros Finos" loading="lazy">
     <p id="ftData"></p>
     <form class="news" id="news" novalidate>
-      <h2>Suscríbete a nuestra red de clientes</h2>
+      <h2>Recibe nuestras ofertas</h2>
       <div class="news__f"><input type="email" id="newsMail" autocomplete="email" placeholder="Correo electrónico" aria-label="Correo electrónico"><button aria-label="Suscribirse"><svg class="i" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button></div>
       <p class="news__msg" id="newsMsg" role="status"></p>
     </form>
@@ -778,7 +782,7 @@
 
   // ---------- Textos ----------
   $("#title").textContent = LIENZO.titulo || LIENZO.nombre;
-  $("#dFab").textContent = LIENZO.fabricantes || "Fabricamos cada cuadro en nuestro taller de Lima.";
+  $("#dFab").textContent = LIENZO.fabricantes || "Lo fabricamos en nuestro taller de Lima, con impresión profesional.";
   $("#dSizes").innerHTML = LIENZO.tamanos.map(t => `<li><span>${t.nombre}</span><b>${t.alto} × ${t.ancho} cm</b></li>`).join("");
   $$(".stock").forEach(e => { e.textContent = LIENZO.stock; e.hidden = !LIENZO.stock; });
   if (E.ruc) { $("#esVer").hidden = false; $("#esVer").textContent = `✔️ EMPRESA VERIFICADA EN SUNAT-  RUC : ${E.ruc}${E.razonSocial ? " - " + E.razonSocial.toUpperCase() : ""}`; }
@@ -946,7 +950,7 @@
     const n = piezas();
     $("#esDescR").hidden = !desc; $("#esDescL").textContent = `Descuento ${n} cuadros (-${OF.pct}%)`; $("#esDesc").textContent = "- " + soles(desc);
     $("#esOfer").hidden = n >= MAX || !$("#esPick").hidden;
-    $("#esOfer").innerHTML = n < OF.desde ? `🎁 <b>Arma tu combo: ${OF.desde} o ${MAX} cuadros -${OF.pct}%</b> <u>Agregar</u>` : `<b>+ Agregar otro cuadro</b> <u>Agregar</u>`;
+    $("#esOfer").innerHTML = n < OF.desde ? `🎁 <b>${OF.desde} o ${MAX} cuadros: -${OF.pct}%</b> <u>Agregar</u>` : `<b>¿Uno más? Hasta ${MAX} cuadros</b> <u>Agregar</u>`;
     $("#esEnv").textContent = reg ? "GRATIS" : "Elige tu región";
     const prov = reg && !esLima(reg), ade = Math.min(LIENZO.adelantoProvincia, tot);
     $("#esAdeR").hidden = $("#esSalR").hidden = !prov;
@@ -1022,7 +1026,7 @@
   $("#esPlus").onclick = () => { if (piezas() < MAX) { S.qty++; render(); renderForm(); } };
   // Menú de la web: abrir/cerrar en el celular, «Por tema» como desplegable, buscador al catálogo
   const nav = $("#nav"), tog = $("#navToggle"), dds = $$(".nav__dd");
-  const setNav = o => { nav.classList.toggle("open", o); tog.setAttribute("aria-expanded", String(o)); tog.setAttribute("aria-label", o ? "Cerrar menú" : "Abrir menú"); };
+  const setNav = o => { nav.classList.toggle("open", o); document.body.classList.toggle("nav-open", o); tog.setAttribute("aria-expanded", String(o)); tog.setAttribute("aria-label", o ? "Cerrar menú" : "Abrir menú"); };
   const cerrarDd = () => dds.forEach(b => b.setAttribute("aria-expanded", "false"));
   tog.addEventListener("click", () => setNav(!nav.classList.contains("open")));
   dds.forEach(b => b.addEventListener("click", () => { const o = b.getAttribute("aria-expanded") !== "true"; cerrarDd(); b.setAttribute("aria-expanded", String(o)); }));
@@ -1100,11 +1104,18 @@
   $("#faq").innerHTML = FAQ.map(([q, r], i) => `<details${i ? "" : " open"}><summary>${q}</summary><p>${r}</p></details>`).join("");
 
   // ---------- You may also like (tus cuadros religiosos) ----------
-  const rel = (CAT.productos || []).filter(x => x.c === "fe" && !x.set && !x.p && !x.baja).sort((a, b) => (b.pts || 0) - (a.pts || 0)).slice(0, 4);
+  const rel = (CAT.productos || []).filter(x => x.c === "fe" && x.o === "vertical" && !x.set && !x.p && !x.baja && !x.q).sort((a, b) => (b.pts || 0) - (a.pts || 0)).slice(0, 4);
   if (rel.length) {
     $("#rel").hidden = false;
-    const precio = CFG.precio && CFG.precio.pieza;
-    $("#relGrid").innerHTML = rel.map(x => `<a href="/cuadro/${x.s}/"><div class="rel__img"><img src="/img/cuadros/t/${x.s}.webp" alt="${esc(x.n)}" loading="lazy"></div><h3>${esc(x.n)}</h3><p>${precio ? soles(precio) : ""}</p></a>`).join("");
+    $("#relSub").textContent = `En lienzo, desde ${soles(LIENZO.tamanos[0].precio)}. 2 o 3 cuadros: -${OF.pct}%.`;
+    $("#relGrid").innerHTML = rel.map(x => `<button type="button" data-rel="${x.s}"><div class="rel__img"><img src="/img/cuadros/t/${x.s}.webp" alt="${esc(x.n)}" loading="lazy"></div><h3>${esc(x.n)}</h3><p>+ Agregar al pedido</p></button>`).join("");
+    $("#relGrid").addEventListener("click", e => {
+      const b = e.target.closest("[data-rel]"); if (!b) return;
+      const d = DISENOS.find(x => x.s === b.dataset.rel);
+      openForm("sugerencia");
+      if (d && piezas() < MAX) { S.extra.push({ ...d, t: S.t }); render(); renderForm(); }
+      T("oferta_cantidad", { item_id: b.dataset.rel, via: "sugerencia", piezas: piezas() });
+    });
   }
 
   // ---------- Suscripción (los correos se ven en el panel: Marketing) ----------
