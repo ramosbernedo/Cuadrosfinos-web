@@ -623,6 +623,10 @@
     .opts button{min-height:64px;padding:10px 4px}
     .pills{margin:18px 0}
     .buyrow{margin-top:0}
+
+    .desc .card--obra{aspect-ratio:auto!important;display:block!important}
+    .desc .card--obra img{width:100%;height:auto!important;object-fit:contain}
+    :root:not([data-tema="oscuro"]) .desc h2{text-transform:uppercase!important;letter-spacing:.04em!important}
   </style>
 </head>
 <body>
@@ -679,11 +683,10 @@
         </ul>
 
         <div class="desc">
-          <p class="hook">Ten la presencia de Dios en tu hogar con este hermoso cuadro religioso.</p>
-          <div class="card" id="cardLienzo"></div>
+          <div class="card card--obra" id="cardLienzo"></div>
           <p class="cap">El amor de Cristo es un símbolo cristiano que recuerda la Pasión de Jesús.</p>
           <p class="verse"><b>Salmo 18:6</b>: “En mi angustia invoqué al Señor; clamé a mi Dios, y él me escuchó desde su templo; ¡mi clamor llegó a sus oídos!”</p>
-          <h2>Decora cualquier ambiente</h2>
+          <h2>Para tu hogar</h2>
           <p>Luce en la sala, el comedor o la oficina.</p>
           <div class="card" id="cardPared"></div>
           <h3>Para toda la vida</h3>
@@ -957,7 +960,8 @@
   const zoom = () => { $("#zoomImg").src = (SLIDES[S.i] && SLIDES[S.i].src) || LIENZO.obra; $("#zoom").hidden = false; T("zoom", { item_id: LIENZO.slug }); };
   $("#zoomBtn").onclick = zoom; track.addEventListener("click", zoom);
   $("#zoomX").onclick = $("#zoom").onclick = () => $("#zoom").hidden = true;
-  $("#cardLienzo").innerHTML = IMG.principal ? `<div class="slide slide--foto foto--contain">${foto(IMG.principal, LIENZO.nombre)}</div>` : `<div class="slide slide--lienzo">${canvasHTML()}</div>`;
+  // En la descripción va la obra de frente (la galería ya muestra el lienzo de costado)
+  $("#cardLienzo").innerHTML = foto(LIENZO.obra, LIENZO.corto);
   $("#cardCanto").innerHTML = IMG.vistas ? foto(IMG.vistas, "Vista lateral y trasera del lienzo") : vistasSVG();
 
   // ---------- Fecha estimada de entrega (días hábiles, lunes a viernes) ----------
@@ -976,7 +980,7 @@
     $("#opts").innerHTML = LIENZO.tamanos.map(x => { const [m, extra] = x.etiqueta.split(/\s*\(|\)/); return `<button role="radio" aria-checked="${x.id === t.id}" data-id="${x.id}"><span>${esc(m)}</span><small>${soles(x.precio)}</small></button>`; }).join("");
     $("#optSel").textContent = t.etiqueta.replace(/\s*\(.*\)/, "");
     const pop = LIENZO.tamanos.find(x => /\(/.test(x.etiqueta));
-    $("#optPop").textContent = pop ? `Más elegido: ${medidaCorta(pop).replace(/ x /, " × ")}` : "";
+    $("#optPop").textContent = pop && pop !== t ? `Más elegido: ${medidaCorta(pop).replace(/ x /, " × ")}` : pop ? "★ El más elegido" : "";
     $("#pNow").textContent = soles(t.precio).replace(".00", "");
     $("#pNote").textContent = `${medidaCorta(t).replace(/ x /, " × ")} en lienzo. Listo para colgar.`;
     $("#pWas").hidden = $("#pBadge").hidden = !t.antes;
