@@ -531,6 +531,18 @@
       .icon-btn--bag{padding:0}
     }
     @media (max-width:400px){.topbar{letter-spacing:.1em}.topbar__extra{display:none}}
+
+    /* combo: otros cuadros en el formulario */
+    .es__thumb{border-radius:8px!important}
+    .es__item--x{grid-template-columns:56px 1fr auto}
+    .es__item--x .es__thumb{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#eee}
+    .es__rm{width:32px;height:32px;font-size:20px;color:var(--ink-55)}
+    .es__pick{margin:8px 0 4px}
+    .es__pick p{font-size:var(--fs-sm);font-weight:600;margin-bottom:8px}
+    .es__pick small{font-weight:400;color:var(--ink-55)}
+    .es__thumbs{display:grid;grid-auto-flow:column;grid-auto-columns:92px;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+    .es__thumbs button{text-align:left;font-size:var(--fs-xs);line-height:1.25;color:var(--ink)}
+    .es__thumbs img{width:92px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--line);margin-bottom:4px;background:#eee}
   </style>
 </head>
 <body>
@@ -541,7 +553,6 @@
       <nav class="nav__links" id="navLinks" aria-label="Principal"><button class="nav__search" data-open-search aria-label="Buscar cuadros"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Busca: león, Jesús, abogado…</button><div class="nav__grp"><button class="nav__dd" aria-expanded="false" aria-controls="ddTem">Por tema</button><div class="nav__panel nav__panel--tem" id="ddTem"><p class="nav__ph">¿Qué te gusta?</p><div class="nav__list"><a href="/cuadros-motivacionales/">Motivacionales<small>19</small></a><a href="/cuadros-religiosos/">Religiosos<small>24</small></a><a href="/cuadros-abstractos/">Abstractos<small>11</small></a><a href="/cuadros-botanicos/">Botánicos<small>3</small></a><a href="/cuadros-de-peru-y-ciudades/">Perú y ciudades<small>6</small></a><a href="/cuadros-de-geometria-sagrada/">Geometría y cielo<small>7</small></a><a href="/cuadros-para-profesionales/">Profesionales<small>8</small></a><a href="/cuadros-del-papa-leon-xiv/">Papa León XIV<small>10</small></a><a href="/cuadros-personalizados/">Personalizados<small>5</small></a></div></div></div><a class="nav__top" href="/mas-pedidos/">Más pedidos</a><a class="nav__top" href="/nuevos/">Nuevos</a><a class="nav__top" href="/cuadros/">Todos los cuadros</a><div class="nav__help"><a href="/#como">Cómo se pide</a><a href="/#faq">Preguntas</a></div></nav>
       <div class="nav__actions">
         <button class="icon-btn" id="openSearch" aria-label="Buscar cuadro" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
-        <button class="icon-btn icon-btn--bag" id="openBag" aria-label="Mi selección" aria-controls="bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="icon-btn__lbl">Mi selección</span></button>
         <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
       </div>
     </div>
@@ -648,6 +659,8 @@
         <div class="es__scroll">
           <div class="es__item"><div class="es__thumb"></div><div class="es__it"><b id="esName"></b><div class="es__sizes" id="esSizes" role="radiogroup" aria-label="Tamaño"></div></div></div>
           <div class="es__qtyrow"><span>Cantidad</span><div class="qty qty--sm"><button type="button" id="esMinus" aria-label="Quitar uno">−</button><output id="esQty">1</output><button type="button" id="esPlus" aria-label="Agregar uno">+</button></div></div>
+          <div id="esExtra"></div>
+          <div class="es__pick" id="esPick" hidden><p>Elige otro cuadro <small>(mismo precio por tamaño)</small></p><div class="es__thumbs" id="esThumbs"></div></div>
           <button type="button" class="es__ofer" id="esOfer" hidden></button>
           <div class="es__sum">
             <div><span>Subtotal</span><b id="esSub"></b></div>
@@ -728,7 +741,8 @@
     compradores: { nombre: "", total: null },  // ej.: { nombre: "Carlos", total: 891 } → «Carlos ✔ y 891 personas compraron»
     vendidos: "Más de 50 vendidos",            // línea de confianza bajo «Obra que ya forma parte…» (dato real)
     stock: "Solo 19 und disponibles",          // debajo de PAGAR AL RECIBIR (texto fijo)
-    oferta: { desde: 2, pct: 15 },             // descuento por cantidad: desde 2 cuadros, 15 % del total
+    oferta: { desde: 2, pct: 15 },
+    combo: { max: 3, coleccion: "fe" },      // arma tu combo: de 1 a 3 cuadros, cualquier diseño de la colección y cualquier tamaño             // descuento por cantidad: desde 2 cuadros, 15 % del total
     fabricantes: "",        // ej.: "Mas de 10 años de Experiencia en el Mercado ."
     fotoTaller: "",         // foto de tu taller, ej.: "/img/lienzo/el-amor-de-cristo/taller.webp"
     empresa: { razonSocial: "", ruc: "", direccion: "" },  // pie de página y «EMPRESA VERIFICADA EN SUNAT» del formulario
@@ -752,8 +766,14 @@
   const medida = t => `${t.alto} x ${t.ancho} cm`;
   // Totales con la oferta por cantidad (ej.: desde 2 cuadros, 15 % menos)
   const OF = LIENZO.oferta || {};
-  const totales = (t = S.t, q = S.qty) => { const sub = Math.round(t.precio * q * 100) / 100, desc = OF.pct && q >= OF.desde ? Math.round(sub * OF.pct) / 100 : 0; return { sub, desc, tot: Math.round((sub - desc) * 100) / 100 }; };
-  const item = () => ({ item_id: `${LIENZO.slug}-${S.t.id}`, item_name: `${LIENZO.nombre} ${medida(S.t)}`, item_category: "Lienzos", item_variant: S.t.id, price: S.t.precio, quantity: S.qty });
+  const MAX = (LIENZO.combo && LIENZO.combo.max) || 3;
+  S.extra = [];   // otros cuadros del combo: { s, n, img, t }
+  const lineas = () => [{ s: LIENZO.slug, n: LIENZO.titulo || LIENZO.nombre, img: LIENZO.obra, t: S.t, qty: S.qty }, ...S.extra.map(x => ({ ...x, qty: 1 }))];
+  const piezas = (lin = lineas()) => lin.reduce((a, l) => a + l.qty, 0);
+  const totales = (lin = lineas()) => { const sub = Math.round(lin.reduce((a, l) => a + l.t.precio * l.qty, 0) * 100) / 100, desc = OF.pct && piezas(lin) >= OF.desde ? Math.round(sub * OF.pct) / 100 : 0; return { sub, desc, tot: Math.round((sub - desc) * 100) / 100 }; };
+  const itemDe = l => ({ item_id: `${l.s === LIENZO.slug ? l.s : "lienzo-" + l.s}-${l.t.id}`, item_name: `${l.s === LIENZO.slug ? LIENZO.nombre : "Lienzo " + l.n} ${medida(l.t)}`, item_category: "Lienzos", item_variant: l.t.id, price: l.t.precio, quantity: l.qty });
+  const items = () => lineas().map(itemDe);
+  const item = () => itemDe(lineas()[0]);
   const E = LIENZO.empresa || {};
 
   // ---------- Textos ----------
@@ -877,7 +897,7 @@
     $("#pSave").hidden = !t.antes;
     if (t.antes) $("#pSave").textContent = `Ahorras ${soles(t.antes - t.precio)} (${Math.round((1 - t.precio / t.antes) * 100)}%)`;
     $("#stPrice").textContent = "· " + soles(totales().tot);
-    if (OF.pct) { const on = S.qty >= OF.desde; $("#ofer").classList.toggle("on", on); $("#ofer").innerHTML = on ? `✓ <b>-${OF.pct}% aplicado:</b> pagas ${soles(totales().tot)} por ${S.qty} cuadros` : `<b>${OF.desde} cuadros: -${OF.pct}%</b>`; }
+    if (OF.pct) { const on = piezas() >= OF.desde; $("#ofer").classList.toggle("on", on); $("#ofer").innerHTML = on ? `✓ <b>-${OF.pct}% aplicado</b>` : `<b>${OF.desde} o ${MAX} cuadros: -${OF.pct}%</b>`; }
     $("#eta").innerHTML = `<b>Envío gratis.</b> En Lima llega ${rango("")}`;
     $("#qty").textContent = S.qty;
     $("#cardPared").innerHTML = IMG.pared ? foto(IMG.pared, `${LIENZO.corto} en una sala`) : wallHTML();
@@ -889,9 +909,10 @@
     S.t = byId(b.dataset.id); render(); renderSlides();
     T("select_item", { item_list_name: "Tamaño lienzo", items: [item()] });
   });
-  $("#ofer").onclick = () => { if (S.qty < OF.desde) { S.qty = OF.desde; render(); T("oferta_cantidad", { item_id: LIENZO.slug, via: "ficha" }); } };
+  // «2 o 3 cuadros: -15%» abre el formulario con el selector para armar el combo
+  $("#ofer").onclick = () => { openForm("oferta"); abrirSelector(); T("oferta_cantidad", { item_id: LIENZO.slug, via: "ficha" }); };
   $("#qMinus").onclick = () => { S.qty = Math.max(1, S.qty - 1); render(); };
-  $("#qPlus").onclick = () => { S.qty = Math.min(20, S.qty + 1); render(); };
+  $("#qPlus").onclick = () => { if (piezas() < MAX) { S.qty++; render(); } };
 
   // ---------- Botón fijo: aparece cuando el botón principal sale de la pantalla ----------
   const sticky = $("#sticky");
@@ -920,10 +941,12 @@
     $("#esName").textContent = `${LIENZO.titulo || LIENZO.nombre} · lienzo`;
     $("#esSizes").innerHTML = LIENZO.tamanos.map(x => `<button type="button" role="radio" aria-checked="${x.id === t.id}" data-id="${x.id}">${esc(medidaCorta(x))}</button>`).join("");
     $("#esQty").textContent = S.qty;
+    $("#esExtra").innerHTML = S.extra.map((x, i) => `<div class="es__item es__item--x"><img class="es__thumb" src="${x.img}" alt=""><div class="es__it"><b>${esc(x.n)} · lienzo</b><div class="es__sizes" data-i="${i}">${LIENZO.tamanos.map(z => `<button type="button" data-id="${z.id}" aria-checked="${z.id === x.t.id}">${esc(medidaCorta(z))}</button>`).join("")}</div></div><button type="button" class="es__rm" data-rm="${i}" aria-label="Quitar ${esc(x.n)}">×</button></div>`).join("");
     $("#esSub").textContent = soles(sub); $("#esTot").textContent = soles(tot);
-    $("#esDescR").hidden = !desc; $("#esDescL").textContent = `Descuento ${S.qty} cuadros (-${OF.pct}%)`; $("#esDesc").textContent = "- " + soles(desc);
-    $("#esOfer").hidden = !OF.pct || S.qty >= OF.desde;
-    if (OF.pct) $("#esOfer").innerHTML = `🎁 <b>${OF.desde} cuadros: -${OF.pct}%</b> · ${soles(totales(t, OF.desde).tot)} <u>Agregar</u>`;
+    const n = piezas();
+    $("#esDescR").hidden = !desc; $("#esDescL").textContent = `Descuento ${n} cuadros (-${OF.pct}%)`; $("#esDesc").textContent = "- " + soles(desc);
+    $("#esOfer").hidden = n >= MAX || !$("#esPick").hidden;
+    $("#esOfer").innerHTML = n < OF.desde ? `🎁 <b>Arma tu combo: ${OF.desde} o ${MAX} cuadros -${OF.pct}%</b> <u>Agregar</u>` : `<b>+ Agregar otro cuadro</b> <u>Agregar</u>`;
     $("#esEnv").textContent = reg ? "GRATIS" : "Elige tu región";
     const prov = reg && !esLima(reg), ade = Math.min(LIENZO.adelantoProvincia, tot);
     $("#esAdeR").hidden = $("#esSalR").hidden = !prov;
@@ -953,8 +976,8 @@
     renderForm(); $("#esOv").hidden = false; document.body.style.overflow = "hidden";
     sticky.classList.remove("is-on"); document.body.classList.remove("sb-on");
     if (reciente) return;
-    T("add_to_cart", { currency: "PEN", value: totales().tot, items: [item()], via: "lienzo-" + origen });
-    T("begin_checkout", { currency: "PEN", value: totales().tot, items: [item()], via: "lienzo" });
+    T("add_to_cart", { currency: "PEN", value: totales().tot, items: items(), via: "lienzo-" + origen });
+    T("begin_checkout", { currency: "PEN", value: totales().tot, items: items(), via: "lienzo" });
     // En computadora el cursor va al primer campo vacío; en el celular no, para no tapar el resumen con el teclado
     if (matchMedia("(min-width: 700px)").matches) setTimeout(() => { const f = CAMPOS.map(k => form.elements[k]).find(x => !x.value && x.name !== "referencia"); f && f.focus(); }, 150);
   }
@@ -965,13 +988,38 @@
   $("#esOv").addEventListener("click", e => { if (e.target.id === "esOv") closeForm(); });
   $("#doneNew").onclick = () => { store.set(ULT, null); showDone(null); renderForm(); };
   $("#esSizes").addEventListener("click", e => {
+    if (e.target.closest("#esExtra")) return;
     const b = e.target.closest("[data-id]"); if (!b) return;
     S.t = byId(b.dataset.id); render(); renderSlides(); renderForm();
     T("select_item", { item_list_name: "Tamaño lienzo (formulario)", items: [item()] });
   });
-  $("#esOfer").onclick = () => { S.qty = Math.max(S.qty, OF.desde); render(); renderForm(); T("oferta_cantidad", { item_id: LIENZO.slug, via: "formulario" }); };
+  // Combo: diseños de la colección (este cuadro primero) que se pueden agregar en cualquier tamaño
+  const DISENOS = [{ s: LIENZO.slug, n: LIENZO.titulo || LIENZO.nombre, img: LIENZO.obra },
+    ...(CAT.productos || []).filter(x => x.c === ((LIENZO.combo && LIENZO.combo.coleccion) || "fe") && x.o === "vertical" && !x.p && !x.set && !x.baja && !x.q)
+      .sort((a, b) => (b.pts || 0) - (a.pts || 0)).map(x => ({ s: x.s, n: x.n, img: `/img/cuadros/t/${x.s}.webp` }))];
+  function abrirSelector() {
+    if (piezas() >= MAX) return;
+    $("#esThumbs").innerHTML = DISENOS.map((d, i) => `<button type="button" data-d="${i}"><img src="${d.img}" alt="" loading="lazy"><span>${esc(d.n)}</span></button>`).join("");
+    $("#esPick").hidden = false; renderForm();
+    $("#esPick").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  $("#esOfer").onclick = abrirSelector;
+  $("#esThumbs").addEventListener("click", e => {
+    const b = e.target.closest("[data-d]"); if (!b) return;
+    const d = DISENOS[+b.dataset.d];
+    if (d.s === LIENZO.slug) S.qty++; else S.extra.push({ ...d, t: S.t });
+    $("#esPick").hidden = true; render(); renderForm();
+    T("oferta_cantidad", { item_id: d.s, via: "combo", piezas: piezas() });
+  });
+  $("#esExtra").addEventListener("click", e => {
+    const rm = e.target.closest("[data-rm]"), sz = e.target.closest(".es__sizes [data-id]");
+    if (rm) S.extra.splice(+rm.dataset.rm, 1);
+    else if (sz) S.extra[+sz.parentNode.dataset.i].t = byId(sz.dataset.id);
+    else return;
+    render(); renderForm();
+  });
   $("#esMinus").onclick = () => { S.qty = Math.max(1, S.qty - 1); render(); renderForm(); };
-  $("#esPlus").onclick = () => { S.qty = Math.min(20, S.qty + 1); render(); renderForm(); };
+  $("#esPlus").onclick = () => { if (piezas() < MAX) { S.qty++; render(); renderForm(); } };
   // Menú de la web: abrir/cerrar en el celular, «Por tema» como desplegable, buscador al catálogo
   const nav = $("#nav"), tog = $("#navToggle"), dds = $$(".nav__dd");
   const setNav = o => { nav.classList.toggle("open", o); tog.setAttribute("aria-expanded", String(o)); tog.setAttribute("aria-label", o ? "Cerrar menú" : "Abrir menú"); };
@@ -980,7 +1028,6 @@
   dds.forEach(b => b.addEventListener("click", () => { const o = b.getAttribute("aria-expanded") !== "true"; cerrarDd(); b.setAttribute("aria-expanded", String(o)); }));
   document.addEventListener("click", e => { if (!e.target.closest(".nav__grp")) cerrarDd(); });
   $$("#openSearch,[data-open-search]").forEach(b => b.addEventListener("click", () => { location.href = "/cuadros/"; }));
-  $("#openBag").addEventListener("click", () => openForm("cabecera"));
   addEventListener("scroll", () => nav.classList.toggle("is-scrolled", scrollY > 10), { passive: true });
   addEventListener("keydown", e => { if (e.key === "Escape") { closeForm(); setNav(false); cerrarDd(); $("#zoom").hidden = true; } });
   // Celular: solo números, y si pegan +51 se quita
@@ -1019,20 +1066,20 @@
     if (!v) { T("formulario_error", { item_id: LIENZO.slug }); return; }
     enviando = true;
     const pago = (e.submitter && e.submitter.dataset.pago) || "Contra entrega";
-    const t = S.t, { desc, tot } = totales(), lima = esLima(v.region);
+    const lin = lineas(), n = piezas(lin), { desc, tot } = totales(lin), lima = esLima(v.region);
     const code = window.CFTrack ? CFTrack.codigo() : "CF-" + Date.now().toString(36).slice(-4).toUpperCase();
     const direccion = `${v.direccion}${v.referencia ? ` (Ref.: ${v.referencia})` : ""}, ${v.ciudad}, ${v.region}`;
     // Mismo mensaje que envía la app de contra entrega al redirigir a WhatsApp
-    const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n *${LIENZO.nombre} - ${medidaCorta(t)} x ${S.qty}*  por un importe de *${soles(tot)}*${desc ? ` (incluye ${OF.pct}% de descuento por ${S.qty} cuadros)` : ""}\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : ""}`;
-    const waUrl = wa(msg), it = item();
-    T("add_shipping_info", { currency: "PEN", value: tot, shipping_tier: lima ? "lima" : "provincia", items: [it] });
-    T("add_payment_info", { currency: "PEN", value: tot, payment_type: pago, items: [it] });
-    T("generate_lead", { currency: "PEN", value: tot, transaction_id: code, items: [it], via: "lienzo", ...((window.CFTrack && CFTrack.origen()) || {}) });
+    const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n${lin.map(l => ` *${l.s === LIENZO.slug ? LIENZO.nombre : "CUADRO " + l.n.toUpperCase() + " EN LIENZO"} - ${medidaCorta(l.t)} x ${l.qty}*`).join("\n")}\npor un importe de *${soles(tot)}*${desc ? ` (incluye ${OF.pct}% de descuento por ${n} cuadros)` : ""}\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : ""}`;
+    const waUrl = wa(msg), its = lin.map(itemDe);
+    T("add_shipping_info", { currency: "PEN", value: tot, shipping_tier: lima ? "lima" : "provincia", items: its });
+    T("add_payment_info", { currency: "PEN", value: tot, payment_type: pago, items: its });
+    T("generate_lead", { currency: "PEN", value: tot, transaction_id: code, items: its, via: "lienzo", ...((window.CFTrack && CFTrack.origen()) || {}) });
     window.CFTrack && CFTrack.pedido({ codigo: code, via: "lienzo", lugar: `${v.ciudad}, ${v.region}`, pago, regalo: false,
       cliente: v.nombre, telefono: v.telefono, direccion, envio_tipo: lima ? "lima" : "provincia",
-      items: [{ s: it.item_id, n: it.item_name, qty: S.qty, precio: t.precio }], descuento: desc });
+      items: its.map(i => ({ s: i.item_id, n: i.item_name, qty: i.quantity, precio: i.price })), descuento: desc });
     // Confirmación en la página (aunque no envíe el WhatsApp, el pedido ya quedó registrado) y se abre WhatsApp
-    const u = { code, ts: Date.now(), prod: `${medidaCorta(t)} x ${S.qty}`, total: soles(tot), lugar: `${v.ciudad}, ${v.region}`,
+    const u = { code, ts: Date.now(), prod: n > 1 ? `${n} cuadros` : `${medidaCorta(lin[0].t)}`, total: soles(tot), lugar: `${v.ciudad}, ${v.region}`,
       pago: pago !== "Contra entrega" ? "Adelantado (te enviamos los datos)" : lima ? `Al recibir (${LIENZO.pagosLima})` : `Adelanto de S/ ${LIENZO.adelantoProvincia} y saldo al recoger`,
       tel: v.telefono.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3"), wa: waUrl };
     store.set(ULT, u); showDone(u); $(".es").scrollTop = 0;
