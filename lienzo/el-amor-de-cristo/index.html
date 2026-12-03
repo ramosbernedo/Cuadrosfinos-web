@@ -646,6 +646,25 @@
 
     .sumline{margin:10px 0 0;font-size:var(--fs-sm);color:var(--ink-75)}
     .sumline b{color:var(--ink)}
+
+    /* ===== Cantidad con descuento (lista) y botón a todo el ancho ===== */
+    .bundles{display:grid;gap:8px;margin-bottom:14px}
+    .bundles button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);text-align:left}
+    .bundles button[aria-checked="true"]{border:1.5px solid var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+    .bundles .rd{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ink-55);display:grid;place-items:center}
+    .bundles [aria-checked="true"] .rd{border-color:var(--ink)}
+    .bundles [aria-checked="true"] .rd::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--ink)}
+    .bundles .bl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .bundles .bl b{font-size:var(--fs-md);font-weight:600}
+    .bundles .bl em{font-style:normal;font-size:var(--fs-xs);font-weight:700;background:var(--ink);color:#fff;padding:3px 6px;border-radius:5px}
+    .bundles .bp{text-align:right;line-height:1.2}
+    .bundles .bp b{display:block;font-size:var(--fs-md);font-weight:700}
+    .bundles .bp s{font-size:var(--fs-xs);color:var(--ink-55)}
+    .bundles .stp{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+    .bundles .stp span{width:30px;height:28px;display:grid;place-items:center;font-size:16px}
+    .bundles .stp span + span{border-left:1px solid var(--line)}
+    #cpb{width:100%;min-height:58px}
+    .assure{margin-top:16px}
   </style>
 </head>
 <body>
@@ -685,23 +704,15 @@
         <p class="opt-l"><span class="opt-t">Tamaño: <span id="optSel"></span></span><small id="optPop"></small></p>
         <div class="opts" id="opts" role="radiogroup" aria-label="Tamaño"></div>
 
-        <div class="pills">
-          <span><svg class="i" viewBox="0 0 24 24"><path d="M12 21a8 8 0 1 0-8-8"/><path d="M4 13v-4M4 13h4"/><path d="M12 8v5l3 2"/></svg><span>+30 años de vida</span></span>
-          <span><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Garantía</span></span>
-          <span><svg class="i" viewBox="0 0 24 24"><path d="M6 9h12l-1 11H7L6 9Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/><path d="m10 14 2 2 3-3"/></svg><span>Compra segura</span></span>
-        </div>
-
-        <div class="buyrow"><div class="qty"><button id="qMinus" aria-label="Reducir cantidad">−</button><output id="qty">1</output><button id="qPlus" aria-label="Aumentar cantidad">+</button></div><button class="cpb shake" id="cpb"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR</b><small class="stock" hidden></small></span></button></div>
-
-        <p class="sumline" id="sumLine" hidden></p>
-        <div class="tiers-w" id="tiersW">
-          <p class="tiers-t">Lleva más y ahorra <span>combinando tamaños</span></p>
-          <div class="tiers" id="tiers" role="group" aria-label="Descuento por cantidad"></div>
-        </div>
+        <p class="opt-l"><span class="opt-t">Cantidad</span><small>Lleva más y ahorra</small></p>
+        <div class="bundles" id="bundles" role="radiogroup" aria-label="Cantidad"></div>
+        <button class="cpb shake" id="cpb"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR <span class="sp" id="cpbPrice"></span></b><small class="stock" hidden></small></span></button>
         <ul class="assure">
           <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6.5" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg><span id="eta"></span></li>
           <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span><b>Pagas al recibir</b> · <span id="pagosTxt"></span></span></li>
           <li><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4.1A8 8 0 1 1 20 12Z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-1-.4-1.9-1.3-2.3-2.3l.8-1-1-2L9 9.5Z"/></svg><span><b>Te confirmamos</b> por WhatsApp</span></li>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Garantía</b> · si llega dañado, lo reponemos</span></li>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M12 21a8 8 0 1 0-8-8"/><path d="M4 13v-4M4 13h4"/><path d="M12 8v5l3 2"/></svg><span><b>+30 años</b> de vida útil</span></li>
           <li id="ventasLi" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9L12 3Z"/></svg><span id="ventasTxt"></span></li>
         </ul>
 
@@ -1011,14 +1022,19 @@
     if (t.antes) $("#pWas").textContent = soles(t.antes).replace(".00", "");
     if (t.antes) $("#pBadge").textContent = `-${Math.round((1 - t.precio / t.antes) * 100)}%`;
     $("#stPrice").textContent = "· " + soles(totales().tot);
-    { const n = piezas(), tt = totales(); $("#sumLine").hidden = n < 2;
-      if (n > 1) $("#sumLine").innerHTML = `${n} cuadros: <b>${soles(tt.tot)}</b> · ahorras ${soles(tt.desc)}`; }
-    // Tramos de descuento como opciones: tocar uno ajusta la cantidad
-    $("#tiersW").hidden = !TRAMOS.length;
-    const nP = piezas(), act = TRAMOS.filter(x => nP >= x.desde).pop();
-    $("#tiers").innerHTML = TRAMOS.map((x, i) => `<button type="button" data-n="${x.desde}" aria-pressed="${x === act}"><b>${x.desde}${i === TRAMOS.length - 1 ? "+" : ""} cuadros</b><span>-${x.pct}%</span></button>`).join("");
+    // Cantidad con descuento: 1, 2, 3 y 4+ (con − / + desde 4)
+    { const nP = piezas(), ext = S.extra.length, opciones = [1, ...TRAMOS.map(x => x.desde)];
+      const ult = opciones[opciones.length - 1];
+      $("#bundles").innerHTML = opciones.map(n => {
+        const on = n === ult ? nP >= n : nP === n, q = n === ult && on ? nP : n;
+        const tt = totales([{ t: S.t, qty: Math.max(1, q - ext) }, ...S.extra.map(x => ({ ...x, qty: 1 }))]);
+        const pc = pctDe(q), sin = Math.round(tt.sub * 100) / 100;
+        return `<button type="button" role="radio" aria-checked="${on}" data-n="${n}">
+          <i class="rd"></i>
+          <span class="bl"><b>${n === ult ? (on ? `${q} cuadros` : `${n} o más`) : n === 1 ? "1 cuadro" : `${n} cuadros`}</b>${pc ? `<em>-${pc}%</em>` : ""}${n === ult && on ? `<span class="stp"><span data-d="-1" role="button" aria-label="Uno menos">−</span><span data-d="1" role="button" aria-label="Uno más">+</span></span>` : ""}</span>
+          <span class="bp"><b>${soles(tt.tot)}</b>${pc ? `<s>${soles(sin)}</s>` : ""}</span></button>`; }).join(""); }
+    $("#cpbPrice").textContent = "· " + soles(totales().tot);
     $("#eta").innerHTML = `<b>Envío gratis</b> · llega ${rango("")}`;
-    $("#qty").textContent = S.qty;
     $("#cardPared").innerHTML = IMG.pared ? foto(IMG.pared, `${LIENZO.corto} en una sala`) : wallHTML();
     if (IMG.medidas) { $("#cardMedidas").classList.remove("card--auto"); $("#cardMedidas").innerHTML = foto(IMG.medidas, "Medidas disponibles a escala con una persona"); }
     else $("#cardMedidas").innerHTML = sizesSVG("d");
@@ -1028,14 +1044,13 @@
     S.t = byId(b.dataset.id); render(); renderSlides();
     T("select_item", { item_list_name: "Tamaño lienzo", items: [item()] });
   });
-  // «2 o 3 cuadros: -15%» abre el formulario con el selector para armar el combo
-  $("#tiers").addEventListener("click", e => {
-    const b = e.target.closest("[data-n]"); if (!b) return;
-    S.qty = Math.max(1, Math.min(MAX, +b.dataset.n - S.extra.length)); render();
-    T("oferta_cantidad", { item_id: LIENZO.slug, via: "tramos", piezas: piezas() });
+  $("#bundles").addEventListener("click", e => {
+    const d = e.target.closest("[data-d]"), b = e.target.closest("[data-n]"); if (!b) return;
+    if (d) S.qty = Math.max(1, Math.min(MAX - S.extra.length, S.qty + +d.dataset.d));
+    else S.qty = Math.max(1, Math.min(MAX, +b.dataset.n - S.extra.length));
+    render();
+    T("oferta_cantidad", { item_id: LIENZO.slug, via: "ficha", piezas: piezas() });
   });
-  $("#qMinus").onclick = () => { S.qty = Math.max(1, S.qty - 1); render(); };
-  $("#qPlus").onclick = () => { if (piezas() < MAX) { S.qty++; render(); } };
 
   // ---------- Botón fijo: aparece cuando el botón principal sale de la pantalla ----------
   const sticky = $("#sticky");
