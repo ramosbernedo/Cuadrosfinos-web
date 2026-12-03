@@ -757,6 +757,10 @@
     .jc__b{gap:4px}
     .jc__b .jc__add{margin-top:10px}
 
+
+    /* selects con el mismo formato que los campos de texto */
+    .es .ig select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161616' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center/16px no-repeat;padding-right:40px;color:var(--ink)}
+    .es .ig select:disabled{color:var(--ink-55);background-color:#fafafa}
   </style>
 </head>
 <body>
@@ -881,9 +885,8 @@
             <div id="esSalR" class="split" hidden><span>Pagas al recoger</span><b id="esSal"></b></div>
           </div>
           <label class="f" data-f="nombre"><span>Nombre<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.5c1.5-2.4 3.6-3.5 6-3.5s4.5 1.1 6 3.5"/></svg></i><input name="nombre" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Nombre Completo"></div></label>
-          <label class="f" data-f="region"><span>Departamento<em>*</em></span><select class="full" name="region" id="esRegion" autocomplete="address-level1"></select></label>
-          <label class="f" data-f="ciudad"><span id="esCiudadL">Ciudad<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="ciudad" list="distritos" autocomplete="address-level2" enterkeyhint="next" placeholder="Ciudad o provincia"></div></label>
-          <datalist id="distritos"></datalist>
+          <label class="f" data-f="region"><span>Región<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></i><select name="region" id="esRegion" autocomplete="address-level1"></select></div></label>
+          <label class="f" data-f="ciudad"><span id="esCiudadL">Provincia<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><select name="ciudad" id="esCiudad" autocomplete="address-level2"></select></div></label>
           <label class="f" data-f="direccion"><span id="esDirL">Dirección<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="direccion" autocomplete="street-address" enterkeyhint="next" placeholder="Calle, número, dpto."></div></label>
           <label class="f" data-f="referencia"><span>Referencia <small>(opcional)</small></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="referencia" enterkeyhint="done" placeholder="Ej.: frente al parque, puerta verde"></div></label>
           <div class="es__ship" id="esShip" hidden><b id="esShipName"></b><span id="esShipTxt"></span></div>
@@ -1172,7 +1175,7 @@
   const ULT = "cf_lienzo_ultimo";
   const PRIMERAS = ["Lima (Metropolitana)", "Callao", "Lima (Provincias)"];
   const NOMBRE_REG = { "Lima (Metropolitana)": "Lima Metropolitana", "Lima (Provincias)": "Lima Provincias" };
-  $("#esRegion").innerHTML = `<option value="">Elige tu departamento</option>` +
+  $("#esRegion").innerHTML = `<option value="">Elige tu región</option>` +
     [...PRIMERAS, ...REGIONES.filter(r => !PRIMERAS.includes(r) && r !== "Lima (Departamento)")].map(r => `<option value="${r}">${NOMBRE_REG[r] || r}</option>`).join("");
   const form = $("#esForm");
   const ent = store.get("cf_lienzo_form", {});
@@ -1195,9 +1198,15 @@
     $("#esShipName").textContent = esLima(reg) ? LIENZO.envioLimaNombre : LIENZO.envioProvNombre;
     $("#esShipTxt").textContent = `${etaTxt(reg)} ${esLima(reg) ? LIENZO.envioLimaTexto : LIENZO.envioProvTexto}`;
     const agencia = reg && !esLima(reg);
-    $("#esCiudadL").innerHTML = (distrital ? "Distrito" : "Provincia") + "<em>*</em>";
-    form.elements.ciudad.placeholder = distrital ? "Ej.: Santiago de Surco" : reg ? `Ej.: ${(PROVINCIAS[reg] || ["tu provincia"])[0]}` : "Elige primero tu departamento";
-    $("#distritos").innerHTML = (DISTRITOS[reg] || PROVINCIAS[reg] || []).map(d => `<option value="${d}">`).join("");
+    $("#esCiudadL").innerHTML = (distrital ? "Provincia y distrito" : "Provincia") + "<em>*</em>";
+    // La lista de provincias (o distritos en Lima y Callao) se arma solo cuando cambia la región
+    if ($("#esCiudad").dataset.reg !== reg) {
+      const previo = form.elements.ciudad.value, ops = DISTRITOS[reg] || PROVINCIAS[reg] || [];
+      const provDe = reg === "Callao" ? "Callao" : "Lima";
+      $("#esCiudad").innerHTML = `<option value="">${reg ? (distrital ? "Elige tu distrito" : "Elige tu provincia") : "Elige primero tu región"}</option>` + ops.map(d => `<option value="${esc(d)}">${distrital ? `${provDe} · ${esc(d)}` : esc(d)}</option>`).join("");
+      $("#esCiudad").disabled = !reg; $("#esCiudad").dataset.reg = reg;
+      if (ops.includes(previo)) form.elements.ciudad.value = previo;
+    }
     $("#esDirL").innerHTML = agencia ? "Agencia de recojo <small>(opcional)</small>" : "Dirección<em>*</em>";
     form.elements.direccion.placeholder = agencia ? "Ej.: Shalom de la Av. Grau · o te ayudamos" : "Calle, número, dpto.";
     form.querySelector('[data-f="referencia"]').hidden = agencia;
@@ -1320,7 +1329,7 @@
     if (k === "referencia") return "";
     const agencia = (form.elements.region.value && !esLima(form.elements.region.value));
     if (k === "direccion" && agencia) return "";
-    if (!v) return k === "region" ? "Elige tu departamento" : "Este campo es obligatorio";
+    if (!v) return k === "region" ? "Elige tu región" : k === "ciudad" ? "Elige una opción" : "Este campo es obligatorio";
     if (k === "nombre" && v.length < 3) return "Escribe tu nombre completo";
     if (k === "direccion" && v.length < 5) return "Escribe tu dirección completa";
     return "";
