@@ -565,6 +565,14 @@
     .ofer{display:block;background:none!important;padding:0;margin:12px 0 0;font-size:var(--fs-sm);color:var(--ink-75);line-height:1.5;border-radius:0}
     .ofer b{color:var(--ink);font-weight:600}
     .assure{margin-top:14px}
+
+    /* precio + una sola línea de datos */
+    .meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:8px 0 0;font-size:var(--fs-sm);color:var(--ink-75)}
+    .meta .buyers{display:inline-flex!important;align-items:center;gap:6px;margin:0!important;padding:0!important;background:none!important;border:0!important;color:var(--ink);font-size:var(--fs-sm);font-weight:600}
+    .meta .buyers[hidden]{display:none!important}
+    .meta .buyers .ok{width:16px;height:16px}
+    .meta .buyers:not([hidden]) + .tax::before{content:"·";margin-right:10px;color:var(--ink-55)}
+    .meta .tax{margin:0;font-size:var(--fs-sm)}
   </style>
 </head>
 <body>
@@ -598,9 +606,7 @@
         <p class="proof">Cuadro en lienzo</p>
         <h1 id="title"></h1>
         <div class="price"><s id="pWas" hidden></s><b id="pNow"></b><span class="badge" id="pBadge" hidden>Oferta</span></div>
-        <p class="save" id="pSave" hidden></p>
-        <div class="buyers" id="buyers" hidden></div>
-        <p class="tax">Impuesto incluido.</p>
+        <p class="meta"><span class="buyers" id="buyers" hidden></span><span class="tax">Impuesto incluido</span></p>
 
         <p class="opt-l">Tamaño: <span id="optSel"></span></p>
         <div class="opts" id="opts" role="radiogroup" aria-label="Tamaño"></div>
@@ -818,7 +824,7 @@
   const cb = LIENZO.compradores;
   if (LIENZO.vendidos && !(cb && cb.total)) {
     $("#buyers").hidden = false;
-    $("#buyers").innerHTML = `<svg class="i ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg><b>${esc(LIENZO.vendidos)}</b>`;
+    $("#buyers").innerHTML = `<svg class="i ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>${esc(LIENZO.vendidos)}`;
   }
   if (cb && cb.total) {
     $("#buyers").hidden = false;
@@ -924,8 +930,7 @@
     $("#pNow").textContent = soles(t.precio);
     $("#pWas").hidden = $("#pBadge").hidden = !t.antes;
     if (t.antes) $("#pWas").textContent = soles(t.antes);
-    $("#pSave").hidden = !t.antes;
-    if (t.antes) $("#pSave").textContent = `Ahorras ${soles(t.antes - t.precio)} (${Math.round((1 - t.precio / t.antes) * 100)}%)`;
+    if (t.antes) $("#pBadge").textContent = `-${Math.round((1 - t.precio / t.antes) * 100)}%`;
     $("#stPrice").textContent = "· " + soles(totales().tot);
     if (TRAMOS.length) $("#ofer").innerHTML = `🎁 <b>Lleva más:</b> ${TRAMOS.map(x => `${x.desde}${x === TRAMOS[TRAMOS.length - 1] ? "+" : ""} = -${x.pct}%`).join(" · ")}`;
     $("#eta").innerHTML = `<b>Envío gratis.</b> En Lima llega ${rango("")}`;
