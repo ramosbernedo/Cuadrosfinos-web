@@ -603,9 +603,13 @@
   $("#dSizes").innerHTML = LIENZO.tamanos.map(t => `<span>→${t.nombre.toUpperCase()} : ${t.alto} x ${t.ancho} cm</span>`).join(" ");
   // Unidades del lote: las calcula /api/stock con los pedidos reales; si no responde, la línea no se muestra
   const pintarStock = n => $$(".stock").forEach(e => { e.hidden = !(n > 0); if (n > 0) e.textContent = LIENZO.stock.replace("{n}", n); });
+  // Si el servidor no responde, se muestra el último número real que dio (de las últimas 24 h); nunca uno inventado
+  const STK = "cf_stock_" + LIENZO.slug;
+  const ultimoStock = () => { const c = store.get(STK, null); return c && Date.now() - c.ts < 864e5 ? c.n : 0; };
   const cargarStock = (fresco = false) => LIENZO.stock && fetch(`/api/stock?p=${encodeURIComponent(LIENZO.slug)}${fresco ? "&t=" + Date.now() : ""}`)
-    .then(r => r.json()).then(d => pintarStock(d.ok ? d.stock : 0)).catch(() => pintarStock(0));
-  pintarStock(0); cargarStock();
+    .then(r => r.json()).then(d => { if (!d.ok) throw 0; store.set(STK, { n: d.stock, ts: Date.now() }); pintarStock(d.stock); })
+    .catch(() => pintarStock(ultimoStock()));
+  pintarStock(ultimoStock()); cargarStock();
   if (E.ruc) { $("#esVer").hidden = false; $("#esVer").textContent = `✔️ EMPRESA VERIFICADA EN SUNAT-  RUC : ${E.ruc}${E.razonSocial ? " - " + E.razonSocial.toUpperCase() : ""}`; }
   $("#ftData").innerHTML = [E.razonSocial && `Razon Social : ${esc(E.razonSocial)}`, E.ruc && `Ruc : ${esc(E.ruc)}`, E.direccion && `Dirección : ${esc(E.direccion)}`,
     CFG.correo && `Email : ${esc(CFG.correo)}`, `WhatsApp : <a href="${wa("Hola")}" target="_blank" rel="noopener">${esc(CFG.whatsappVisible)}</a>`].filter(Boolean).join("<br>");
