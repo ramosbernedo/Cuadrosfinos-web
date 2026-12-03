@@ -730,6 +730,14 @@
     .es__scroll{padding-top:12px!important}
     .es__foot{background:#fff}
     .es__hd .es__back{font-size:var(--fs-sm)!important;line-height:1}
+
+    /* vista ampliada compacta: foto, datos y botón en una pantalla; botón siempre legible */
+    .juego .jz__add,.juego button.jz__add[data-o]{color:#fff!important;background:var(--ink)!important;text-align:center;display:flex;align-items:center;justify-content:center}
+    .juego__zoom{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:start}
+    .juego__zoom img{width:140px!important;height:175px!important;max-height:none!important;object-fit:cover!important;border-radius:8px}
+    .juego__zoom .jz__t{margin:0}
+    .juego__zoom .jz__add{grid-column:1/-1}
+    .jz__x{right:8px!important;top:8px!important;width:28px!important;height:28px!important;font-size:18px!important}
   </style>
 </head>
 <body>
