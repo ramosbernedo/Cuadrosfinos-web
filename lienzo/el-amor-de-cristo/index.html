@@ -264,6 +264,9 @@
 
     /* ===== Mejoras de UX: compra contra entrega simple y rápida ===== */
     .media__frame{width:100%;max-width:480px;aspect-ratio:1}
+    /* menos aire: galería 4:5 y fotos a todo el recuadro (el lienzo y la pared llenan el espacio) */
+    @media (max-width:989px){.media__track .foto--contain img{object-fit:cover}}
+    @media (min-width:990px){.media__track .slide:first-child{width:80%!important}.media__track .foto--contain img{object-fit:cover}}
     .save{font-size:12.5px;color:#1f7a3f;font-weight:700;margin:-2px 0 8px;letter-spacing:.2px}
     .opts{row-gap:14px;margin-top:12px}
     .opts button{position:relative;padding:12px 4px 8px;min-height:58px}
@@ -452,7 +455,7 @@
     :root:not([data-tema="oscuro"]) .wa-card p span{color:#1fa855}
 
     /* ===== Contra entrega: precio y «paga al recibir» en la primera pantalla; formulario compacto ===== */
-    @media (max-width:989px){.media__frame{aspect-ratio:6/5}}
+    @media (max-width:989px){.media__frame{aspect-ratio:4/5}}   /* vertical, como el lienzo: sin aire a los lados */
     :root:not([data-tema="oscuro"]) .buyers{background:none;border:0;padding:0;margin:2px 0 8px;width:auto}
     .es__qtyrow{padding:6px 0}
     .es__item{padding:10px 0}
@@ -748,10 +751,10 @@
     .fr{display:block;position:relative;aspect-ratio:29.8/37.4;background:linear-gradient(145deg,#1c1c1c,#050505 55%,#121212);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 14px 22px -10px rgba(0,0,0,.55),0 4px 8px -4px rgba(0,0,0,.4)}
     .fr::after{content:"";position:absolute;inset:4.4% 5.5%;box-shadow:inset 2px 2px 5px rgba(0,0,0,.65),inset 0 0 0 1px rgba(0,0,0,.6);pointer-events:none}
     .fr img{position:absolute!important;inset:4.4% 5.5%!important;width:89%!important;height:91.2%!important;object-fit:cover!important;border:0!important;border-radius:0!important;margin:0!important;aspect-ratio:auto!important;background:#1a1a1a!important}
-    .rel__img{display:grid!important;place-items:center;background:#efece6!important}
-    .rel__img .fr{width:56%}
+    .rel__img{display:grid!important;place-items:center;background:#efece6!important;aspect-ratio:4/5!important;padding:8%}
+    .rel__img .fr{width:100%}
     .jc__ph{aspect-ratio:4/5;display:grid;place-items:center;background:#efece6}
-    .jc__ph .fr{width:62%}
+    .jc__ph{padding:7%}.jc__ph .fr{width:100%}
     .jc__ph>img{width:100%;height:100%;aspect-ratio:auto;object-fit:contain;background:#fff}
     .cart__fr{width:52px}
     .jc__b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
@@ -776,7 +779,7 @@
   </style>
 </head>
 <body>
-  <div class="topbar"><div class="wrap topbar__in"><span>Lima: paga al recibir · Provincia: adelanto S/ 20<span class="topbar__extra"> · Envío gratis a todo el Perú</span></span><span class="topbar__r">Si llega dañado, se repone</span></div></div>
+  <div class="topbar"><div class="wrap topbar__in"><span>Envío gratis a todo el Perú 🇵🇪</span><span class="topbar__r">Si llega dañado, se repone</span></div></div>
   <header class="nav" id="nav">
     <div class="wrap nav__in">
       <a href="/" class="brand" aria-label="Cuadros Finos, inicio"><img class="brand__logo" src="/img/marca/logo-blanco.svg?v=61d7bace" alt="" width="157" height="40"></a>
