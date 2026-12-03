@@ -573,6 +573,25 @@
     .meta .buyers .ok{width:16px;height:16px}
     .meta .buyers:not([hidden]) + .tax::before{content:"·";margin-right:10px;color:var(--ink-55)}
     .meta .tax{margin:0;font-size:var(--fs-sm)}
+
+    /* ===== Bloque de compra, versión final: precio en una fila, tarjetas iguales, sellos centrados ===== */
+    .info h1{margin-bottom:10px}
+    .price{display:flex;align-items:center;flex-wrap:nowrap;gap:10px;margin:0}
+    .price b{order:1;font-size:28px;font-weight:700;line-height:1}
+    .price s{order:2;font-size:var(--fs-md);color:var(--ink-55)}
+    .price .badge{order:3;font-size:var(--fs-xs);font-weight:700;padding:5px 8px;border-radius:6px;line-height:1}
+    .meta{margin:10px 0 0}
+    .opt-l{margin:24px 0 10px}
+    .opts{gap:8px;row-gap:8px;margin-bottom:20px}
+    .opts button{position:static;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:76px;padding:10px 4px}
+    .opts button span{font-size:var(--fs-md);font-weight:600}
+    .opts button small{font-size:var(--fs-sm);font-weight:500;opacity:.85}
+    .sz-tag{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;line-height:1;color:var(--ink-55)}
+    .opts button[aria-checked="true"] .sz-tag{color:#fff;opacity:.8}
+    .pills{grid-template-columns:repeat(3,1fr);justify-content:stretch;gap:0;padding:14px 0}
+    :root:not([data-tema="oscuro"]) .pills>span,.pills>span{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:6px!important;font-size:var(--fs-xs);color:var(--ink-75);font-weight:500}
+    .pills>span + span{border-left:1px solid var(--line)}
+    .pills .i{width:22px;height:22px}
   </style>
 </head>
 <body>
@@ -606,15 +625,15 @@
         <p class="proof">Cuadro en lienzo</p>
         <h1 id="title"></h1>
         <div class="price"><s id="pWas" hidden></s><b id="pNow"></b><span class="badge" id="pBadge" hidden>Oferta</span></div>
-        <p class="meta"><span class="buyers" id="buyers" hidden></span><span class="tax">Impuesto incluido</span></p>
+        <p class="meta"><span class="buyers" id="buyers" hidden></span></p>
 
         <p class="opt-l">Tamaño: <span id="optSel"></span></p>
         <div class="opts" id="opts" role="radiogroup" aria-label="Tamaño"></div>
 
         <div class="pills">
-          <span><svg class="i" viewBox="0 0 24 24"><path d="M12 21a8 8 0 1 0-8-8"/><path d="M4 13v-4M4 13h4"/><path d="M12 8v5l3 2"/></svg><span><b>+30 años</b>de vida útil</span></span>
-          <span><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Garantía</b>incluida</span></span>
-          <span><svg class="i" viewBox="0 0 24 24"><path d="M6 9h12l-1 11H7L6 9Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/><path d="m10 14 2 2 3-3"/></svg><span><b>Compra</b>segura</span></span>
+          <span><svg class="i" viewBox="0 0 24 24"><path d="M12 21a8 8 0 1 0-8-8"/><path d="M4 13v-4M4 13h4"/><path d="M12 8v5l3 2"/></svg><span>+30 años de vida</span></span>
+          <span><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Garantía</span></span>
+          <span><svg class="i" viewBox="0 0 24 24"><path d="M6 9h12l-1 11H7L6 9Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/><path d="m10 14 2 2 3-3"/></svg><span>Compra segura</span></span>
         </div>
 
         <p class="qty-l">Cantidad</p>
@@ -925,7 +944,7 @@
   // ---------- Tamaño, precio y cantidad ----------
   function render() {
     const t = S.t;
-    $("#opts").innerHTML = LIENZO.tamanos.map(x => { const [m, extra] = x.etiqueta.split(/\s*\(|\)/); return `<button role="radio" aria-checked="${x.id === t.id}" data-id="${x.id}">${extra ? `<em class="sz-b">${esc(extra)}</em>` : ""}<span>${esc(m)}</span><small>${soles(x.precio)}</small></button>`; }).join("");
+    $("#opts").innerHTML = LIENZO.tamanos.map(x => { const [m, extra] = x.etiqueta.split(/\s*\(|\)/); return `<button role="radio" aria-checked="${x.id === t.id}" data-id="${x.id}"><span>${esc(m)}</span><small>${soles(x.precio)}</small><em class="sz-tag">${extra ? esc(extra) : "&nbsp;"}</em></button>`; }).join("");
     $("#optSel").textContent = t.etiqueta.replace(/\s*\(.*\)/, "");
     $("#pNow").textContent = soles(t.precio);
     $("#pWas").hidden = $("#pBadge").hidden = !t.antes;
