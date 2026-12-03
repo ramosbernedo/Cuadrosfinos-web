@@ -449,6 +449,21 @@
     :root:not([data-tema="oscuro"]) .pills>span,:root:not([data-tema="oscuro"]) .es__link{color:var(--ink-75)}
     :root:not([data-tema="oscuro"]) .pills b,:root:not([data-tema="oscuro"]) .wa-card p,:root:not([data-tema="oscuro"]) .wa-card .brand big{color:var(--ink)}
     :root:not([data-tema="oscuro"]) .wa-card p span{color:#1fa855}
+
+    /* ===== Contra entrega: precio y «paga al recibir» en la primera pantalla; formulario compacto ===== */
+    @media (max-width:989px){.media__frame{aspect-ratio:6/5}}
+    :root:not([data-tema="oscuro"]) .buyers{background:none;border:0;padding:0;margin:2px 0 8px;width:auto}
+    .es__qtyrow{padding:6px 0}
+    .es__item{padding:10px 0}
+    .es__ofer{margin:6px 0 0;padding:8px 12px}
+    .es__sum{margin:10px 0 14px;padding:6px 12px}
+    .es__sum div{padding:4px 0}
+    .es__sum .t{margin-top:4px;padding-top:8px}
+    .es__sum .split{font-size:var(--fs-sm);color:var(--ink-75)}
+    .es__sum .split b{color:var(--ink)}
+    .es__fine{margin:8px 0 2px}
+    .es__alt{display:block;width:100%;text-align:center;font-size:var(--fs-sm);color:var(--ink-75);text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+    :root:not([data-tema="oscuro"]) .es__done .go{background:#25d366;color:#05301a}
   </style>
 </head>
 <body>
@@ -484,10 +499,10 @@
 
       <div class="info">
         <p class="proof">Obra que ya forma parte de miles de <span>hogares 🙏🏡</span></p>
-        <div class="buyers" id="buyers" hidden></div>
         <h1 id="title"></h1>
         <div class="price"><s id="pWas" hidden></s><b id="pNow"></b><span class="badge" id="pBadge" hidden>Oferta</span></div>
         <p class="save" id="pSave" hidden></p>
+        <div class="buyers" id="buyers" hidden></div>
         <p class="tax">Impuesto incluido. Envío gratis en Lima Metropolitana.</p>
 
         <p class="opt-l">Tamaño: <span id="optSel"></span></p>
@@ -503,12 +518,13 @@
         <div class="buyrow"><div class="qty"><button id="qMinus" aria-label="Reducir cantidad">−</button><output id="qty">1</output><button id="qPlus" aria-label="Aumentar cantidad">+</button></div><button class="cpb shake" id="cpb"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR</b><small class="stock" hidden></small></span></button></div>
 
         <ul class="assure">
-          <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span><b>Pagas al recibir.</b> No pagas nada ahora.</span></li>
+          <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span><b>Pagas al recibir:</b> <span id="pagosTxt"></span>.</span></li>
           <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6.5" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg><span id="eta"></span></li>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4.1A8 8 0 1 1 20 12Z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-1-.4-1.9-1.3-2.3-2.3l.8-1-1-2L9 9.5Z"/></svg><span><b>Te confirmamos por WhatsApp</b> antes de enviarlo.</span></li>
         </ul>
         <div class="badges" aria-label="Garantías">
           <div><svg viewBox="0 0 40 30"><rect x="2" y="7" width="22" height="15" rx="1"/><path d="M24 11h8l5 6v5H24"/><circle cx="9" cy="24" r="3"/><circle cx="30" cy="24" r="3"/><path d="M5 11h10M5 15h7"/></svg>Envíos a todo Perú</div>
-          <div><svg viewBox="0 0 40 30"><path d="M6 12h28l-3-8H9l-3 8Z"/><path d="M8 12v14h24V12"/><path d="M16 26v-8h8v8"/><path d="M6 12c0 2 2 3 4 3s4-1 4-3c0 2 2 3 4 3s4-1 4-3c0 2 2 3 4 3s4-1 4-3c0 2 2 3 4 3"/></svg>Tienda verificada</div>
+          <div><svg viewBox="0 0 40 30"><path d="M30 15a10 10 0 0 1-14.8 8.7L9 25l1.6-5.6A10 10 0 1 1 30 15Z"/><path d="m15 15 3 3 6-6"/></svg>Confirmamos por WhatsApp</div>
           <div><svg viewBox="0 0 40 30"><rect x="8" y="3" width="20" height="13" rx="2"/><path d="M14 9.5h8"/><path d="M6 27c3-4 6-6 10-6h8c2 0 2 3 0 3h-6"/><path d="M26 23l6-4c2-1 3 1 2 2l-8 6H6"/></svg>Pago contraentrega</div>
         </div>
 
@@ -585,6 +601,8 @@
             <div id="esDescR" hidden><span id="esDescL"></span><b id="esDesc" class="green"></b></div>
             <div><span>Envío</span><b id="esEnv">Elige tu región</b></div>
             <div class="t"><span>Total</span><span id="esTot"></span></div>
+            <div id="esAdeR" class="split" hidden><span>Adelanto ahora (Yape o Plin)</span><b id="esAde"></b></div>
+            <div id="esSalR" class="split" hidden><span>Pagas al recoger</span><b id="esSal"></b></div>
           </div>
           <label class="f" data-f="nombre"><span>Nombre<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.5c1.5-2.4 3.6-3.5 6-3.5s4.5 1.1 6 3.5"/></svg></i><input name="nombre" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Nombre Completo"></div></label>
           <label class="f" data-f="telefono"><span>Teléfono (WhatsApp)<em>*</em></span><div class="ig"><i class="pre">+51</i><input name="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" enterkeyhint="next" placeholder="9XX XXX XXX"></div></label>
@@ -598,8 +616,8 @@
         </div>
         <div class="es__foot">
           <button type="submit" class="go pulse" data-pago="Contra entrega"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="esCta"></span></button>
-          <button type="submit" class="go2" data-pago="Tarjeta (pago online)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>Pagar online con tarjeta</button>
-          <p class="es__fine">🔒 No pagas nada ahora. Te escribimos por WhatsApp para confirmar.</p>
+          <p class="es__fine" id="esFine"></p>
+          <button type="submit" class="es__alt" data-pago="Pago adelantado (Yape, Plin o transferencia)">Prefiero pagar antes por Yape, Plin o transferencia</button>
         </div>
       </form>
       <div class="es__done" id="esDone" hidden role="status">
@@ -644,7 +662,8 @@
     porDefecto: "67x47",
     // Envío (textos del formulario)
     envioLimaNombre: "Envío a domicilio · GRATIS",
-    envioLimaTexto: "Te lo llevamos a tu casa y pagas todo al recibirlo.",
+    pagosLima: "efectivo, Yape, Plin o transferencia",  // con qué paga el cliente al recibir en Lima
+    envioLimaTexto: "Te lo llevamos a tu casa y pagas al recibirlo.",
     envioProvNombre: "Envío por Shalom u Olva Courier · GRATIS",
     adelantoProvincia: 20,  // S/ que adelanta el cliente de provincia (Yape o Plin); el resto lo paga al recoger
     envioProvTexto: "Contraentrega con adelanto de S/ 20 (Yape o Plin). El resto lo pagas al recoger en la agencia.",
@@ -684,7 +703,7 @@
   const E = LIENZO.empresa || {};
 
   // ---------- Textos ----------
-  $("#ann").textContent = LIENZO.anuncio || "LLEVANDO CUADROS DE CALIDAD A TODO EL PERÚ 🇵🇪";
+  $("#ann").textContent = LIENZO.anuncio || "PAGA AL RECIBIR · ENVÍO GRATIS EN LIMA";
   $("#title").textContent = LIENZO.nombre;
   $("#dName").textContent = LIENZO.corto;
   $("#dFab").textContent = LIENZO.fabricantes || "Fabricamos cada cuadro en nuestro taller de Lima.";
@@ -714,6 +733,9 @@
     $("#buyers").innerHTML = `<span class="av"><i></i><i></i><i></i></span>${cb.nombre ? `<b>${esc(cb.nombre)}</b><svg class="i ok" viewBox="0 0 24 24" style="fill:#1d9bf0;stroke:#fff"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg> y ` : ""}<b>${Number(cb.total).toLocaleString("es-PE")}</b>&nbsp;personas compraron`;
   }
   if (LIENZO.fotoTaller) $("#cardTaller").innerHTML = `<img src="${LIENZO.fotoTaller}" alt="Nuestro taller" loading="lazy">`; else $("#cardTaller").hidden = true;
+
+  $("#pagosTxt").textContent = LIENZO.pagosLima;
+  $("#esFine").textContent = `🔒 No pagas nada ahora. Al recibir: ${LIENZO.pagosLima}.`;
 
   // ---------- Galería (6 vistas desde una sola imagen) ----------
   const canvasHTML = () => `<div class="canvas"><div class="canvas__face"></div><div class="canvas__edge"></div></div>`;
@@ -858,6 +880,12 @@
     $("#esOfer").hidden = !OF.pct || S.qty >= OF.desde;
     if (OF.pct) $("#esOfer").innerHTML = `🎁 <b>Lleva ${OF.desde} y ahorra ${OF.pct}%</b> · pagas ${soles(totales(t, OF.desde).tot)} por ${OF.desde} <u>Agregar</u>`;
     $("#esEnv").textContent = reg ? "GRATIS" : "Elige tu región";
+    const prov = reg && !esLima(reg), ade = Math.min(LIENZO.adelantoProvincia, tot);
+    $("#esAdeR").hidden = $("#esSalR").hidden = !prov;
+    $("#esAde").textContent = soles(ade); $("#esSal").textContent = soles(tot - ade);
+    $("#esFine").textContent = prov
+      ? `🔒 Adelanto de ${soles(ade)} por Yape o Plin cuando te confirmemos; el resto al recoger.`
+      : `🔒 No pagas nada ahora. Al recibir: ${LIENZO.pagosLima}.`;
     $("#esShip").hidden = !reg;
     $("#esShipName").textContent = esLima(reg) ? LIENZO.envioLimaNombre : LIENZO.envioProvNombre;
     $("#esShipTxt").textContent = `${esLima(reg) ? LIENZO.envioLimaTexto : LIENZO.envioProvTexto} ${etaTxt(reg)}`;
@@ -871,7 +899,7 @@
     if (!u) return;
     $("#doneCode").textContent = u.code;
     $("#doneSum").innerHTML = [["Cuadro", u.prod], ["Total", u.total], ["Entrega", u.lugar], ["Pago", u.pago]].map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
-    $("#doneTxt").innerHTML = `Te escribiremos por WhatsApp al <b>${esc(u.tel)}</b> para confirmar la entrega.`;
+    $("#doneTxt").innerHTML = `Te escribiremos por WhatsApp al <b>${esc(u.tel)}</b> para confirmar tu pedido antes de enviarlo.`;
     $("#doneWa").href = u.wa;
   }
   function openForm(origen) {
@@ -953,7 +981,7 @@
       items: [{ s: it.item_id, n: it.item_name, qty: S.qty, precio: t.precio }], descuento: desc });
     // Confirmación en la página (aunque no envíe el WhatsApp, el pedido ya quedó registrado) y se abre WhatsApp
     const u = { code, ts: Date.now(), prod: `${medidaCorta(t)} x ${S.qty}`, total: soles(tot), lugar: `${v.ciudad}, ${v.region}`,
-      pago: pago !== "Contra entrega" ? "Tarjeta (te enviamos el enlace)" : lima ? "Al recibir" : `Adelanto de S/ ${LIENZO.adelantoProvincia} y saldo al recoger`,
+      pago: pago !== "Contra entrega" ? "Adelantado (te enviamos los datos)" : lima ? `Al recibir (${LIENZO.pagosLima})` : `Adelanto de S/ ${LIENZO.adelantoProvincia} y saldo al recoger`,
       tel: v.telefono.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3"), wa: waUrl };
     store.set(ULT, u); showDone(u); $(".es").scrollTop = 0;
     setTimeout(() => cargarStock(true), 2500); // el número baja con este pedido
@@ -965,9 +993,9 @@
   // ---------- Preguntas frecuentes ----------
   const DIAS_DEV = (CFG.devoluciones && CFG.devoluciones.dias) || 7;
   const FAQ = [
-    ["¿Cuándo pago?", `Al recibir tu cuadro. En Lima pagas todo cuando te lo entregamos en casa. A provincia se envía por Shalom u Olva Courier con un adelanto de S/ ${LIENZO.adelantoProvincia} (Yape o Plin) y el resto lo pagas al recoger.`],
+    ["¿Cuándo pago?", `Al recibir tu cuadro. En Lima pagas todo cuando te lo entregamos en casa, con ${LIENZO.pagosLima}. A provincia se envía por Shalom u Olva Courier con un adelanto de S/ ${LIENZO.adelantoProvincia} (Yape o Plin) y el resto lo pagas al recoger.`],
     ["¿Cuánto demora?", `En Lima, de ${LIENZO.diasLima[0]} a ${LIENZO.diasLima[1]} días hábiles. A provincia, de ${LIENZO.diasProvincia[0]} a ${LIENZO.diasProvincia[1]} días hábiles hasta la agencia.`],
-    ["¿Cómo confirmo mi pedido?", "Al enviar el formulario te escribimos por WhatsApp para confirmar tu dirección y la fecha de entrega. No pagas nada en la web."],
+    ["¿Cómo confirmo mi pedido?", "Al enviar el formulario te escribimos por WhatsApp para confirmar tu dirección y la fecha de entrega. Solo enviamos pedidos confirmados, y no pagas nada en la web."],
     ["¿Viene listo para colgar?", "Sí. Llega montado en su bastidor de madera, con el kit de instalación (colgadores y pernos)."],
     ["¿Y si llega dañado?", `Lo reponemos sin costo. Además tienes ${DIAS_DEV} días desde que lo recibes para pedir un cambio o devolución.`],
   ];
