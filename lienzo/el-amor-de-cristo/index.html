@@ -608,6 +608,21 @@
     .assure li{align-items:flex-start}
     .assure .i{width:18px;height:18px;margin-top:2px;stroke-width:2.2}
     .assure b{font-weight:600}
+
+    /* ===== Ritmo vertical y alineación del bloque de compra ===== */
+    .info .proof{margin:0 0 8px}
+    .info h1{margin:0 0 6px;line-height:1.15}
+    .frase{margin:0 0 16px;font-size:var(--fs-md)}
+    .price{align-items:center;gap:10px;margin:0}
+    .price b{font-size:30px;line-height:1}
+    .price s{font-size:var(--fs-md);line-height:1}
+    .price .badge{align-self:center;line-height:1}
+    .pnote{margin:6px 0 0;font-size:var(--fs-sm)}
+    .opt-l{display:flex;justify-content:space-between;align-items:baseline;margin:24px 0 10px}
+    .opt-l small{font-size:var(--fs-xs);font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink-55)}
+    .opts button{min-height:64px;padding:10px 4px}
+    .pills{margin:18px 0}
+    .buyrow{margin-top:0}
   </style>
 </head>
 <body>
@@ -644,7 +659,7 @@
         <div class="price"><b id="pNow"></b><s id="pWas" hidden></s><span class="badge" id="pBadge" hidden>Oferta</span></div>
         <p class="pnote" id="pNote"></p>
 
-        <p class="opt-l">Tamaño: <span id="optSel"></span></p>
+        <p class="opt-l"><span class="opt-t">Tamaño: <span id="optSel"></span></span><small id="optPop"></small></p>
         <div class="opts" id="opts" role="radiogroup" aria-label="Tamaño"></div>
 
         <div class="pills">
@@ -653,7 +668,6 @@
           <span><svg class="i" viewBox="0 0 24 24"><path d="M6 9h12l-1 11H7L6 9Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/><path d="m10 14 2 2 3-3"/></svg><span>Compra segura</span></span>
         </div>
 
-        <p class="qty-l">Cantidad</p>
         <div class="buyrow"><div class="qty"><button id="qMinus" aria-label="Reducir cantidad">−</button><output id="qty">1</output><button id="qPlus" aria-label="Aumentar cantidad">+</button></div><button class="cpb shake" id="cpb"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR</b><small class="stock" hidden></small></span></button></div>
 
         <p class="ofer" id="ofer"></p>
@@ -958,8 +972,10 @@
   // ---------- Tamaño, precio y cantidad ----------
   function render() {
     const t = S.t;
-    $("#opts").innerHTML = LIENZO.tamanos.map(x => { const [m, extra] = x.etiqueta.split(/\s*\(|\)/); return `<button role="radio" aria-checked="${x.id === t.id}" data-id="${x.id}"><span>${esc(m)}</span><small>${soles(x.precio)}</small><em class="sz-tag">${extra ? esc(extra) : "&nbsp;"}</em></button>`; }).join("");
+    $("#opts").innerHTML = LIENZO.tamanos.map(x => { const [m, extra] = x.etiqueta.split(/\s*\(|\)/); return `<button role="radio" aria-checked="${x.id === t.id}" data-id="${x.id}"><span>${esc(m)}</span><small>${soles(x.precio)}</small></button>`; }).join("");
     $("#optSel").textContent = t.etiqueta.replace(/\s*\(.*\)/, "");
+    const pop = LIENZO.tamanos.find(x => /\(/.test(x.etiqueta));
+    $("#optPop").textContent = pop ? `Más elegido: ${medidaCorta(pop).replace(/ x /, " × ")}` : "";
     $("#pNow").textContent = soles(t.precio).replace(".00", "");
     $("#pNote").textContent = `${medidaCorta(t).replace(/ x /, " × ")} en lienzo. Listo para colgar.`;
     $("#pWas").hidden = $("#pBadge").hidden = !t.antes;
