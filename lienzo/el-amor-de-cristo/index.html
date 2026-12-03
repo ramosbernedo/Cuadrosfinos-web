@@ -627,6 +627,25 @@
     .desc .card--obra{aspect-ratio:auto!important;display:block!important}
     .desc .card--obra img{width:100%;height:auto!important;object-fit:contain}
     :root:not([data-tema="oscuro"]) .desc h2{text-transform:uppercase!important;letter-spacing:.04em!important}
+
+    /* ===== Descuento por cantidad (opciones) y garantías en una tarjeta ===== */
+    .tiers-w{margin:16px 0 0}
+    .tiers-t{font-size:var(--fs-sm);font-weight:600;color:var(--ink);margin-bottom:8px}
+    .tiers-t span{font-weight:400;color:var(--ink-55)}
+    .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .tiers button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border:1px dashed var(--ink-55);border-radius:10px;background:transparent;color:var(--ink)}
+    .tiers button b{font-size:var(--fs-sm);font-weight:600}
+    .tiers button span{font-size:var(--fs-lg);font-weight:700;line-height:1.1}
+    .tiers button[aria-pressed="true"]{border:1px solid var(--ink);background:var(--ink);color:#fff}
+    .assure{list-style:none;margin:16px 0 0;padding:4px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;display:block}
+    .assure li{display:flex;align-items:center;gap:12px;padding:11px 0;font-size:var(--fs-sm);color:var(--ink-75);line-height:1.35}
+    .assure li + li{border-top:1px solid var(--line)}
+    .assure .i{width:20px;height:20px;margin:0;stroke-width:1.7;color:var(--ink);flex:none}
+    .assure b{color:var(--ink);font-weight:600}
+    .info .desc{margin-top:28px}
+
+    .sumline{margin:10px 0 0;font-size:var(--fs-sm);color:var(--ink-75)}
+    .sumline b{color:var(--ink)}
   </style>
 </head>
 <body>
@@ -674,12 +693,16 @@
 
         <div class="buyrow"><div class="qty"><button id="qMinus" aria-label="Reducir cantidad">−</button><output id="qty">1</output><button id="qPlus" aria-label="Aumentar cantidad">+</button></div><button class="cpb shake" id="cpb"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR</b><small class="stock" hidden></small></span></button></div>
 
-        <p class="ofer" id="ofer"></p>
+        <p class="sumline" id="sumLine" hidden></p>
+        <div class="tiers-w" id="tiersW">
+          <p class="tiers-t">Lleva más y ahorra <span>combinando tamaños</span></p>
+          <div class="tiers" id="tiers" role="group" aria-label="Descuento por cantidad"></div>
+        </div>
         <ul class="assure">
-          <li><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span id="eta"></span></li>
-          <li><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span><b>Pagas al recibir</b> · <span id="pagosTxt"></span></span></li>
-          <li><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span><b>Confirmamos por WhatsApp</b> · antes de enviar</span></li>
-          <li id="ventasLi" hidden><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span id="ventasTxt"></span></li>
+          <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6.5" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg><span id="eta"></span></li>
+          <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span><b>Pagas al recibir</b> · <span id="pagosTxt"></span></span></li>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4.1A8 8 0 1 1 20 12Z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-1-.4-1.9-1.3-2.3-2.3l.8-1-1-2L9 9.5Z"/></svg><span><b>Te confirmamos</b> por WhatsApp</span></li>
+          <li id="ventasLi" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9L12 3Z"/></svg><span id="ventasTxt"></span></li>
         </ul>
 
         <div class="desc">
@@ -812,7 +835,8 @@
     porDefecto: "67x47",
     // Envío (textos del formulario)
     envioLimaNombre: "Envío a domicilio gratis",
-    pagosLima: "efectivo, Yape, Plin o transferencia",  // con qué paga el cliente al recibir en Lima
+    pagosLima: "efectivo, Yape, Plin o transferencia",
+    pagosCorto: "efectivo, Yape o Plin",  // con qué paga el cliente al recibir en Lima
     envioLimaTexto: "Pagas al recibir.",
     envioProvNombre: "Shalom u Olva · envío gratis",
     adelantoProvincia: 20,  // S/ que adelanta el cliente de provincia (Yape o Plin); el resto lo paga al recoger
@@ -883,7 +907,7 @@
   if (LIENZO.vendidos) { $("#ventasLi").hidden = false; $("#ventasTxt").innerHTML = `<b>${esc(LIENZO.vendidos)}</b>`; }
   if (LIENZO.fotoTaller) $("#cardTaller").innerHTML = `<img src="${LIENZO.fotoTaller}" alt="Nuestro taller" loading="lazy">`; else $("#cardTaller").hidden = true;
 
-  $("#pagosTxt").textContent = LIENZO.pagosLima;
+  $("#pagosTxt").textContent = LIENZO.pagosCorto || LIENZO.pagosLima;
   $("#esFine").textContent = "🔒 No pagas nada ahora.";
 
   // ---------- Galería (6 vistas desde una sola imagen) ----------
@@ -987,8 +1011,13 @@
     if (t.antes) $("#pWas").textContent = soles(t.antes).replace(".00", "");
     if (t.antes) $("#pBadge").textContent = `-${Math.round((1 - t.precio / t.antes) * 100)}%`;
     $("#stPrice").textContent = "· " + soles(totales().tot);
-    if (TRAMOS.length) $("#ofer").innerHTML = `<b>Lleva 2: -${TRAMOS[0].pct}%</b> · 3: -${TRAMOS[1] ? TRAMOS[1].pct : ""}% · 4+: -${TRAMOS[TRAMOS.length - 1].pct}% <span>combinando tamaños</span>`;
-    $("#eta").innerHTML = `<b>Envío gratis</b> · en Lima llega ${rango("")}`;
+    { const n = piezas(), tt = totales(); $("#sumLine").hidden = n < 2;
+      if (n > 1) $("#sumLine").innerHTML = `${n} cuadros: <b>${soles(tt.tot)}</b> · ahorras ${soles(tt.desc)}`; }
+    // Tramos de descuento como opciones: tocar uno ajusta la cantidad
+    $("#tiersW").hidden = !TRAMOS.length;
+    const nP = piezas(), act = TRAMOS.filter(x => nP >= x.desde).pop();
+    $("#tiers").innerHTML = TRAMOS.map((x, i) => `<button type="button" data-n="${x.desde}" aria-pressed="${x === act}"><b>${x.desde}${i === TRAMOS.length - 1 ? "+" : ""} cuadros</b><span>-${x.pct}%</span></button>`).join("");
+    $("#eta").innerHTML = `<b>Envío gratis</b> · llega ${rango("")}`;
     $("#qty").textContent = S.qty;
     $("#cardPared").innerHTML = IMG.pared ? foto(IMG.pared, `${LIENZO.corto} en una sala`) : wallHTML();
     if (IMG.medidas) { $("#cardMedidas").classList.remove("card--auto"); $("#cardMedidas").innerHTML = foto(IMG.medidas, "Medidas disponibles a escala con una persona"); }
@@ -1000,6 +1029,11 @@
     T("select_item", { item_list_name: "Tamaño lienzo", items: [item()] });
   });
   // «2 o 3 cuadros: -15%» abre el formulario con el selector para armar el combo
+  $("#tiers").addEventListener("click", e => {
+    const b = e.target.closest("[data-n]"); if (!b) return;
+    S.qty = Math.max(1, Math.min(MAX, +b.dataset.n - S.extra.length)); render();
+    T("oferta_cantidad", { item_id: LIENZO.slug, via: "tramos", piezas: piezas() });
+  });
   $("#qMinus").onclick = () => { S.qty = Math.max(1, S.qty - 1); render(); };
   $("#qPlus").onclick = () => { if (piezas() < MAX) { S.qty++; render(); } };
 
