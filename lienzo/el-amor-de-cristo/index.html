@@ -566,7 +566,7 @@
     anuncio: "",            // ej.: "MAS DE 10 AÑOS LLEVANDO CUADROS DE CALIDAD A TODO EL PERÚ 🇵🇪"
     compradores: { nombre: "", total: null },  // ej.: { nombre: "Carlos", total: 891 } → «Carlos ✔ y 891 personas compraron»
     vendidos: "Más de 50 vendidos",            // línea de confianza bajo «Obra que ya forma parte…» (dato real)
-    stock: "Solo 19 und disponibles",          // debajo de PAGAR AL RECIBIR
+    stock: "Solo {n} und disponibles",         // debajo de PAGAR AL RECIBIR; {n} lo calcula el servidor con las ventas reales (functions/_lib/stock.js)
     oferta: { desde: 2, pct: 15 },             // descuento por cantidad: desde 2 cuadros, 15 % del total
     fabricantes: "",        // ej.: "Mas de 10 años de Experiencia en el Mercado ."
     fotoTaller: "",         // foto de tu taller, ej.: "/img/lienzo/el-amor-de-cristo/taller.webp"
@@ -601,7 +601,11 @@
   $("#dName").textContent = LIENZO.corto;
   $("#dFab").textContent = LIENZO.fabricantes || "Fabricamos cada cuadro en nuestro taller de Lima.";
   $("#dSizes").innerHTML = LIENZO.tamanos.map(t => `<span>→${t.nombre.toUpperCase()} : ${t.alto} x ${t.ancho} cm</span>`).join(" ");
-  $$(".stock").forEach(e => { e.textContent = LIENZO.stock; e.hidden = !LIENZO.stock; });
+  // Unidades del lote: las calcula /api/stock con los pedidos reales; si no responde, la línea no se muestra
+  const pintarStock = n => $$(".stock").forEach(e => { e.hidden = !(n > 0); if (n > 0) e.textContent = LIENZO.stock.replace("{n}", n); });
+  const cargarStock = (fresco = false) => LIENZO.stock && fetch(`/api/stock?p=${encodeURIComponent(LIENZO.slug)}${fresco ? "&t=" + Date.now() : ""}`)
+    .then(r => r.json()).then(d => pintarStock(d.ok ? d.stock : 0)).catch(() => pintarStock(0));
+  pintarStock(0); cargarStock();
   if (E.ruc) { $("#esVer").hidden = false; $("#esVer").textContent = `✔️ EMPRESA VERIFICADA EN SUNAT-  RUC : ${E.ruc}${E.razonSocial ? " - " + E.razonSocial.toUpperCase() : ""}`; }
   $("#ftData").innerHTML = [E.razonSocial && `Razon Social : ${esc(E.razonSocial)}`, E.ruc && `Ruc : ${esc(E.ruc)}`, E.direccion && `Dirección : ${esc(E.direccion)}`,
     CFG.correo && `Email : ${esc(CFG.correo)}`, `WhatsApp : <a href="${wa("Hola")}" target="_blank" rel="noopener">${esc(CFG.whatsappVisible)}</a>`].filter(Boolean).join("<br>");
@@ -861,6 +865,7 @@
       pago: pago !== "Contra entrega" ? "Tarjeta (te enviamos el enlace)" : lima ? "Al recibir" : `Adelanto de S/ ${LIENZO.adelantoProvincia} y saldo al recoger`,
       tel: v.telefono.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3"), wa: waUrl };
     store.set(ULT, u); showDone(u); $(".es").scrollTop = 0;
+    setTimeout(() => cargarStock(true), 2500); // el número baja con este pedido
     const w = window.open(waUrl, "_blank");
     if (!w) setTimeout(() => { location.href = waUrl; }, 400);
     enviando = false;
