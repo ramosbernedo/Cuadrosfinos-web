@@ -648,23 +648,29 @@
     .sumline b{color:var(--ink)}
 
     /* ===== Cantidad con descuento (lista) y botón a todo el ancho ===== */
-    .bundles{display:grid;gap:8px;margin-bottom:14px}
-    .bundles button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);text-align:left}
-    .bundles button[aria-checked="true"]{border:1.5px solid var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
-    .bundles .rd{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ink-55);display:grid;place-items:center}
-    .bundles [aria-checked="true"] .rd{border-color:var(--ink)}
-    .bundles [aria-checked="true"] .rd::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--ink)}
-    .bundles .bl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .bundles .bl b{font-size:var(--fs-md);font-weight:600}
-    .bundles .bl em{font-style:normal;font-size:var(--fs-xs);font-weight:700;background:var(--ink);color:#fff;padding:3px 6px;border-radius:5px}
-    .bundles .bp{text-align:right;line-height:1.2}
-    .bundles .bp b{display:block;font-size:var(--fs-md);font-weight:700}
-    .bundles .bp s{font-size:var(--fs-xs);color:var(--ink-55)}
-    .bundles .stp{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-    .bundles .stp span{width:30px;height:28px;display:grid;place-items:center;font-size:16px}
-    .bundles .stp span + span{border-left:1px solid var(--line)}
     #cpb{width:100%;min-height:58px}
     .assure{margin-top:16px}
+
+    /* ===== Ficha simple + «Completa tu juego» en el formulario ===== */
+    #cpb{width:100%;min-height:58px;margin-top:4px}
+    .juego-h{margin:10px 0 0;font-size:var(--fs-sm);color:var(--ink-75);line-height:1.45}
+    .juego-h b{color:var(--ink)}
+    .juego{margin:10px 0 14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fafafa}
+    .juego__hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;font-size:var(--fs-sm)}
+    .juego__hd span{color:var(--ink-75)}
+    .juego__hd span b{color:var(--ink)}
+    .juego .es__thumbs{grid-auto-columns:96px}
+    .juego button[data-o]{text-align:left;font-size:var(--fs-xs);line-height:1.25;color:var(--ink)}
+    .juego .tw{position:relative;display:block;margin-bottom:4px}
+    .juego .tw img{width:96px;height:124px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#eee;margin:0}
+    .juego .tw i{position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--ink);font-style:normal;font-weight:700;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+    .juego button.on .tw img{outline:2px solid var(--ink);outline-offset:-2px}
+    .juego button.on .tw i{background:var(--ink);color:#fff}
+    .juego small{display:block;color:var(--ink-55);margin-top:2px}
+    .juego__ver{display:block;width:100%;margin-top:10px;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:var(--fs-sm);font-weight:600;color:var(--ink)}
+    .juego__col{font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-55);margin:14px 0 8px}
+    .juego__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .juego__grid .tw img{width:100%;height:auto;aspect-ratio:4/5}
   </style>
 </head>
 <body>
@@ -704,9 +710,8 @@
         <p class="opt-l"><span class="opt-t">Tamaño: <span id="optSel"></span></span><small id="optPop"></small></p>
         <div class="opts" id="opts" role="radiogroup" aria-label="Tamaño"></div>
 
-        <p class="opt-l"><span class="opt-t">Cantidad</span><small>Lleva más y ahorra</small></p>
-        <div class="bundles" id="bundles" role="radiogroup" aria-label="Cantidad"></div>
         <button class="cpb shake" id="cpb"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR <span class="sp" id="cpbPrice"></span></b><small class="stock" hidden></small></span></button>
+        <p class="juego-h" id="juegoH"></p>
         <ul class="assure">
           <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6.5" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg><span id="eta"></span></li>
           <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span><b>Pagas al recibir</b> · <span id="pagosTxt"></span></span></li>
@@ -776,8 +781,12 @@
           <div class="es__item"><div class="es__thumb"></div><div class="es__it"><b id="esName"></b><div class="es__sizes" id="esSizes" role="radiogroup" aria-label="Tamaño"></div></div></div>
           <div class="es__qtyrow"><span>Cantidad</span><div class="qty qty--sm"><button type="button" id="esMinus" aria-label="Quitar uno">−</button><output id="esQty">1</output><button type="button" id="esPlus" aria-label="Agregar uno">+</button></div></div>
           <div id="esExtra"></div>
-          <div class="es__pick" id="esPick" hidden><p>¿Qué agregas?</p><div class="es__thumbs" id="esThumbs"></div></div>
-          <button type="button" class="es__ofer" id="esOfer" hidden></button>
+          <div class="juego" id="juego">
+            <div class="juego__hd"><b>Completa tu juego</b><span id="juegoMsg"></span></div>
+            <div class="es__thumbs" id="esThumbs"></div>
+            <div class="juego__mas" id="juegoMas" hidden></div>
+            <button type="button" class="juego__ver" id="juegoVer">Ver más cuadros</button>
+          </div>
           <div class="es__sum">
             <div><span>Subtotal</span><b id="esSub"></b></div>
             <div id="esDescR" hidden><span id="esDescL"></span><b id="esDesc" class="green"></b></div>
@@ -1022,17 +1031,7 @@
     if (t.antes) $("#pWas").textContent = soles(t.antes).replace(".00", "");
     if (t.antes) $("#pBadge").textContent = `-${Math.round((1 - t.precio / t.antes) * 100)}%`;
     $("#stPrice").textContent = "· " + soles(totales().tot);
-    // Cantidad con descuento: 1, 2, 3 y 4+ (con − / + desde 4)
-    { const nP = piezas(), ext = S.extra.length, opciones = [1, ...TRAMOS.map(x => x.desde)];
-      const ult = opciones[opciones.length - 1];
-      $("#bundles").innerHTML = opciones.map(n => {
-        const on = n === ult ? nP >= n : nP === n, q = n === ult && on ? nP : n;
-        const tt = totales([{ t: S.t, qty: Math.max(1, q - ext) }, ...S.extra.map(x => ({ ...x, qty: 1 }))]);
-        const pc = pctDe(q), sin = Math.round(tt.sub * 100) / 100;
-        return `<button type="button" role="radio" aria-checked="${on}" data-n="${n}">
-          <i class="rd"></i>
-          <span class="bl"><b>${n === ult ? (on ? `${q} cuadros` : `${n} o más`) : n === 1 ? "1 cuadro" : `${n} cuadros`}</b>${pc ? `<em>-${pc}%</em>` : ""}${n === ult && on ? `<span class="stp"><span data-d="-1" role="button" aria-label="Uno menos">−</span><span data-d="1" role="button" aria-label="Uno más">+</span></span>` : ""}</span>
-          <span class="bp"><b>${soles(tt.tot)}</b>${pc ? `<s>${soles(sin)}</s>` : ""}</span></button>`; }).join(""); }
+    if (TRAMOS.length) $("#juegoH").innerHTML = `🎁 <b>Arma tu juego</b> en el siguiente paso: ${TRAMOS.map((x, i) => `${x.desde}${i === TRAMOS.length - 1 ? "+" : ""} cuadros -${x.pct}%`).join(" · ")}`;
     $("#cpbPrice").textContent = "· " + soles(totales().tot);
     $("#eta").innerHTML = `<b>Envío gratis</b> · llega ${rango("")}`;
     $("#cardPared").innerHTML = IMG.pared ? foto(IMG.pared, `${LIENZO.corto} en una sala`) : wallHTML();
@@ -1043,13 +1042,6 @@
     const b = e.target.closest("[data-id]"); if (!b) return;
     S.t = byId(b.dataset.id); render(); renderSlides();
     T("select_item", { item_list_name: "Tamaño lienzo", items: [item()] });
-  });
-  $("#bundles").addEventListener("click", e => {
-    const d = e.target.closest("[data-d]"), b = e.target.closest("[data-n]"); if (!b) return;
-    if (d) S.qty = Math.max(1, Math.min(MAX - S.extra.length, S.qty + +d.dataset.d));
-    else S.qty = Math.max(1, Math.min(MAX, +b.dataset.n - S.extra.length));
-    render();
-    T("oferta_cantidad", { item_id: LIENZO.slug, via: "ficha", piezas: piezas() });
   });
 
   // ---------- Botón fijo: aparece cuando el botón principal sale de la pantalla ----------
@@ -1084,9 +1076,7 @@
     $("#esSub").textContent = soles(sub); $("#esTot").textContent = soles(tot);
     const n = piezas();
     $("#esDescR").hidden = !desc; $("#esDescL").textContent = `Descuento ${n} cuadros (-${pctDe(n)}%)`; $("#esDesc").textContent = "- " + soles(desc);
-    $("#esOfer").hidden = n >= MAX || !$("#esPick").hidden;
-    const sg = siguiente(n);
-    $("#esOfer").innerHTML = sg ? `🎁 <b>Lleva ${sg.desde}: -${sg.pct}%</b> <u>Agregar otro</u>` : `<b>-${pctDe(n)}% aplicado · ¿uno más?</b> <u>Agregar</u>`;
+    renderJuego();
     $("#esEnv").textContent = reg ? "GRATIS" : "Elige tu región";
     const prov = reg && !esLima(reg), ade = Math.min(LIENZO.adelantoProvincia, tot);
     $("#esAdeR").hidden = $("#esSalR").hidden = !prov;
@@ -1133,24 +1123,38 @@
     S.t = byId(b.dataset.id); render(); renderSlides(); renderForm();
     T("select_item", { item_list_name: "Tamaño lienzo (formulario)", items: [item()] });
   });
-  // Combo con lo que existe: otro lienzo de este cuadro (cualquier tamaño) o un cuadro con marco del catálogo
-  const OPCIONES = [{ s: LIENZO.slug, n: LIENZO.titulo || LIENZO.nombre, img: LIENZO.obra, marco: false },
-    ...(CAT.productos || []).filter(x => x.c === "fe" && x.o === "vertical" && !x.set && !x.p && !x.baja && !x.q && !x.pr)
-      .sort((a, b) => (b.pts || 0) - (a.pts || 0)).map(x => ({ s: x.s, n: x.n, img: `/img/cuadros/t/${x.s}.webp`, marco: true }))];
-  const agregar = o => {
-    if (piezas() >= MAX) return;
-    S.extra.push({ ...o, t: o.marco ? MARCO() : S.t });
-    $("#esPick").hidden = true; render(); renderForm();
-    T("oferta_cantidad", { item_id: o.s, via: o.marco ? "combo_marco" : "combo_lienzo", piezas: piezas() });
-  };
-  function abrirSelector() {
-    if (piezas() >= MAX) return;
-    $("#esThumbs").innerHTML = OPCIONES.map((o, i) => `<button type="button" data-o="${i}"><img src="${o.img}" alt="" loading="lazy"><span>${esc(o.n)}</span><small>${o.marco ? `Con marco · ${soles(MARCO().precio)}` : `Lienzo · desde ${soles(LIENZO.tamanos[0].precio)}`}</small></button>`).join("");
-    $("#esPick").hidden = false; renderForm();
-    $("#esPick").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  // ---------- Completa tu juego: productos que existen, ordenados por cercanía al tema ----------
+  // 1) otro lienzo de este cuadro  2) religiosos (Jesús, Virgen y santos, símbolos, hogar)  3) Papa León XIV  4) el resto de colecciones
+  const ORDEN_SUB = ["jesus", "virgen-santos", "simbolos", "hogar"];
+  const ORDEN_COL = ["fe", "papa", "poder", "cosmos", "abstracto", "botanico", "lugares", "oficio"];
+  const NOM_COL = Object.fromEntries((CAT.colecciones || []).map(c => [c.id, c.nombre]));
+  const rango2 = x => ORDEN_COL.indexOf(x.c) * 10 + (x.c === "fe" ? Math.max(0, ORDEN_SUB.indexOf(x.u)) : 0);
+  const OPCIONES = [{ s: LIENZO.slug, n: `${LIENZO.titulo || LIENZO.nombre} (otro tamaño)`, img: LIENZO.obra, marco: false, c: "fe" },
+    ...(CAT.productos || []).filter(x => x.o === "vertical" && !x.set && !x.p && !x.baja && !x.q && !x.pr && ORDEN_COL.includes(x.c))
+      .sort((a, b) => rango2(a) - rango2(b) || (b.pts || 0) - (a.pts || 0))
+      .map(x => ({ s: x.s, n: x.n, img: `/img/cuadros/t/${x.s}.webp`, marco: true, c: x.c }))];
+  const PRIMEROS = 8;
+  const tile = (o, i) => { const dentro = o.marco && S.extra.some(x => x.s === o.s);
+    return `<button type="button" data-o="${i}" class="${dentro ? "on" : ""}" aria-pressed="${dentro}"><span class="tw"><img src="${o.img}" alt="" loading="lazy"><i>${dentro ? "✓" : "+"}</i></span><span>${esc(o.n)}</span><small>${o.marco ? `Con marco · ${soles(MARCO().precio)}` : `Lienzo · desde ${soles(LIENZO.tamanos[0].precio)}`}</small></button>`; };
+  function renderJuego() {
+    const n = piezas(), sg = siguiente(n), pc = pctDe(n);
+    $("#juegoMsg").innerHTML = n >= MAX ? `máximo ${MAX} cuadros` : sg ? `agrega ${sg.desde - n} más: <b>-${sg.pct}%</b>${pc ? ` (ya tienes -${pc}%)` : ""}` : `<b>-${pc}% aplicado</b>`;
+    $("#esThumbs").innerHTML = OPCIONES.slice(0, PRIMEROS).map(tile).join("");
+    if (!$("#juegoMas").hidden) {
+      const resto = OPCIONES.map((o, i) => [o, i]).slice(PRIMEROS);
+      const grupos = [...new Set(resto.map(([o]) => o.c))];
+      $("#juegoMas").innerHTML = grupos.map(c => `<p class="juego__col">${esc(NOM_COL[c] || c)}</p><div class="juego__grid">${resto.filter(([o]) => o.c === c).map(([o, i]) => tile(o, i)).join("")}</div>`).join("");
+    }
   }
-  $("#esThumbs").addEventListener("click", e => { const b = e.target.closest("[data-o]"); if (b) agregar(OPCIONES[+b.dataset.o]); });
-  $("#esOfer").onclick = abrirSelector;
+  const agregar = o => {
+    if (o.marco && S.extra.some(x => x.s === o.s)) { S.extra = S.extra.filter(x => x.s !== o.s); render(); renderForm(); return; }
+    if (piezas() >= MAX) return;
+    S.extra.push({ ...o, n: o.marco ? o.n : (LIENZO.titulo || LIENZO.nombre), t: o.marco ? MARCO() : S.t });
+    render(); renderForm();
+    T("oferta_cantidad", { item_id: o.s, via: o.marco ? "juego_marco" : "juego_lienzo", piezas: piezas() });
+  };
+  $("#juego").addEventListener("click", e => { const b = e.target.closest("[data-o]"); if (b) agregar(OPCIONES[+b.dataset.o]); });
+  $("#juegoVer").onclick = () => { const ab = $("#juegoMas").hidden; $("#juegoMas").hidden = !ab; $("#juegoVer").textContent = ab ? "Ver menos" : "Ver más cuadros"; renderJuego(); T("juego_ver_mas", { item_id: LIENZO.slug }); };
   $("#esExtra").addEventListener("click", e => {
     const rm = e.target.closest("[data-rm]"), sz = e.target.closest(".es__sizes [data-id]");
     if (rm) S.extra.splice(+rm.dataset.rm, 1);
