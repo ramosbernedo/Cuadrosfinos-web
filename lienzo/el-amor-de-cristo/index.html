@@ -406,6 +406,49 @@
     .es .ig>i.pre{font-size:var(--fs-md);font-weight:600}
     /* tarjeta de WhatsApp */
     .wa-card p,.wa-card .brand big{font-family:var(--body);font-size:var(--fs-lg);font-weight:700;line-height:1.35}
+
+    /* ===== Armonía visual: fondo marfil, tarjetas blancas, un solo borde, un solo acento (dorado, solo ofertas),
+       verde solo para WhatsApp y la confirmación; esquinas 10 px (controles) y 16 px (tarjetas); todo a la izquierda ===== */
+    :root:not([data-tema="oscuro"]){--ink:#1c1a17;--ink-75:#5f5a52;--ink-55:#8c867c;--line:#e7e2d9;--pill:#fff;--accent:#a8762f;--accent-bg:#f4ecdd;--bg:#f7f5f0}
+    :root:not([data-tema="oscuro"]) body,:root:not([data-tema="oscuro"]) .hd,:root:not([data-tema="oscuro"]) .slide{background:var(--bg)}
+    :root:not([data-tema="oscuro"]) .ann{background:var(--ink)}
+    :root:not([data-tema="oscuro"]) .cpb,:root:not([data-tema="oscuro"]) .es .go{background:var(--ink);border-radius:10px}
+    :root:not([data-tema="oscuro"]) .sticky .cpb{border-radius:0}
+    :root:not([data-tema="oscuro"]) .opts button{border:1px solid var(--line);color:var(--ink);background:#fff;border-radius:10px}
+    :root:not([data-tema="oscuro"]) .opts button[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+    :root:not([data-tema="oscuro"]) .qty{border:1px solid var(--line);border-radius:10px;background:#fff}
+    :root:not([data-tema="oscuro"]) .go2,:root:not([data-tema="oscuro"]) .news__f,:root:not([data-tema="oscuro"]) .es .ig,:root:not([data-tema="oscuro"]) .es select.full{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    :root:not([data-tema="oscuro"]) .es .ig>i{background:var(--bg);border-right:1px solid var(--line)}
+    :root:not([data-tema="oscuro"]) .es__sizes button{border-color:var(--line);color:var(--ink)}
+    :root:not([data-tema="oscuro"]) .es__sizes button[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+    :root:not([data-tema="oscuro"]) .pills>span,:root:not([data-tema="oscuro"]) .badges,:root:not([data-tema="oscuro"]) .desc .card,:root:not([data-tema="oscuro"]) .wa-card,:root:not([data-tema="oscuro"]) .rel__img,:root:not([data-tema="oscuro"]) .es__sum,:root:not([data-tema="oscuro"]) .es__ship,:root:not([data-tema="oscuro"]) .media__frame{background:#fff;border:1px solid var(--line);box-shadow:none;border-radius:16px}
+    :root:not([data-tema="oscuro"]) .pills>span{border-radius:12px}
+    :root:not([data-tema="oscuro"]) .buyers{background:#fff;border:1px solid var(--line);box-shadow:none;border-radius:999px;margin:0 0 14px}
+    :root:not([data-tema="oscuro"]) .buyers .ok{fill:var(--accent);stroke:#fff}
+    :root:not([data-tema="oscuro"]) .badge,:root:not([data-tema="oscuro"]) .sz-b{background:var(--accent);color:#fff}
+    :root:not([data-tema="oscuro"]) .save{color:var(--accent)}
+    :root:not([data-tema="oscuro"]) .ofer,:root:not([data-tema="oscuro"]) .ofer.on{background:var(--accent-bg);color:var(--accent)}
+    :root:not([data-tema="oscuro"]) .es__ofer{background:var(--accent-bg);border:1px solid var(--accent-bg);color:var(--ink);border-radius:12px}
+    :root:not([data-tema="oscuro"]) .es__ofer u{color:var(--accent)}
+    :root:not([data-tema="oscuro"]) .es__sum b.green{color:var(--accent)}
+    :root:not([data-tema="oscuro"]) .assure .i,:root:not([data-tema="oscuro"]) .pills .i{color:var(--ink)}
+    :root:not([data-tema="oscuro"]) .desc .ticks li::before{background-color:var(--ink)}
+    :root:not([data-tema="oscuro"]) .es__ship b{color:var(--ink)}
+    :root:not([data-tema="oscuro"]) .desc,:root:not([data-tema="oscuro"]) .desc h2,:root:not([data-tema="oscuro"]) .desc h3,:root:not([data-tema="oscuro"]) .faq h2{text-align:left}
+    :root:not([data-tema="oscuro"]) .desc h2{text-transform:none;letter-spacing:.01em}
+    :root:not([data-tema="oscuro"]) .desc .ticks{display:flex}
+    :root:not([data-tema="oscuro"]) .desc .sz{list-style:none;display:grid;gap:0;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+    :root:not([data-tema="oscuro"]) .desc .sz li{display:flex;justify-content:space-between;padding:12px 14px;border-top:1px solid var(--line);font-weight:500;color:var(--ink-75)}
+    :root:not([data-tema="oscuro"]) .desc .sz li:first-child{border-top:0}
+    :root:not([data-tema="oscuro"]) .desc .sz b{color:var(--ink);font-weight:600}
+    :root:not([data-tema="oscuro"]) .faq summary{color:var(--ink)}
+    :root:not([data-tema="oscuro"]) .desc .verse b{color:var(--ink)}
+    @media (min-width:990px){:root:not([data-tema="oscuro"]) .media__frame{border:0;background:transparent}:root:not([data-tema="oscuro"]) .media__track .slide{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}}
+    :root:not([data-tema="oscuro"]) .desc .sz{justify-content:stretch;text-align:left}
+    :root:not([data-tema="oscuro"]) .desc .sz li span{white-space:normal}
+    :root:not([data-tema="oscuro"]) .pills>span,:root:not([data-tema="oscuro"]) .es__link{color:var(--ink-75)}
+    :root:not([data-tema="oscuro"]) .pills b,:root:not([data-tema="oscuro"]) .wa-card p,:root:not([data-tema="oscuro"]) .wa-card .brand big{color:var(--ink)}
+    :root:not([data-tema="oscuro"]) .wa-card p span{color:#1fa855}
   </style>
 </head>
 <body>
@@ -485,15 +528,13 @@
           <ul class="ticks"><li>Lienzo artístico canvas con grado de algodón</li><li>Bastidor interno de madera con tratamiento antipolilla</li><li>Kit de instalación (colgadores y pernos)</li></ul>
           <div class="card" id="cardCanto"></div>
           <h3>Medidas disponibles</h3>
-          <p class="sz" id="dSizes"></p>
+          <ul class="sz" id="dSizes"></ul>
           <div class="card card--auto" id="cardMedidas"></div>
           <h3>Trabajo garantizado de alta calidad</h3>
           <p>Utilizamos materiales de alta calidad y máquinas sofisticadas para brindar el mejor trabajo a nuestros clientes.</p>
-          <div class="card" id="cardDetalle"></div>
           <h3>Somos fabricantes</h3>
           <p id="dFab"></p>
           <div class="card" id="cardTaller"></div>
-          <p class="pay"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/></svg>Pago Contra-entrega</p>
           <div class="card wa-card">
             <div class="brand"><big>En</big><img src="/img/marca/logo-negro.svg" alt="Cuadros Finos"></div>
             <div class="row"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#25d366"/><path d="M34 24a10 10 0 0 1-14.8 8.7L14 34l1.4-5A10 10 0 1 1 34 24Z" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M20 20c0 4 3.6 7.6 7.6 7.6l1.3-1.8-2.6-1.3-1.2 1a5.6 5.6 0 0 1-3-3l1-1.2-1.3-2.6L20 20Z" fill="#fff"/></svg>
@@ -647,7 +688,7 @@
   $("#title").textContent = LIENZO.nombre;
   $("#dName").textContent = LIENZO.corto;
   $("#dFab").textContent = LIENZO.fabricantes || "Fabricamos cada cuadro en nuestro taller de Lima.";
-  $("#dSizes").innerHTML = LIENZO.tamanos.map(t => `<span>→${t.nombre.toUpperCase()} : ${t.alto} x ${t.ancho} cm</span>`).join(" ");
+  $("#dSizes").innerHTML = LIENZO.tamanos.map(t => `<li><span>${t.nombre}</span><b>${t.alto} × ${t.ancho} cm</b></li>`).join("");
   // Unidades del lote: las calcula /api/stock con los pedidos reales; si no responde, la línea no se muestra
   const pintarStock = n => $$(".stock").forEach(e => { e.hidden = !(n > 0); if (n > 0) e.textContent = LIENZO.stock.replace("{n}", n); });
   // Si el servidor no responde, se muestra el último número real que dio (de las últimas 24 h); nunca uno inventado
@@ -666,7 +707,7 @@
   const cb = LIENZO.compradores;
   if (LIENZO.vendidos && !(cb && cb.total)) {
     $("#buyers").hidden = false;
-    $("#buyers").innerHTML = `<svg class="i ok" viewBox="0 0 24 24" style="fill:#1f9d55;stroke:#fff"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg><b>${esc(LIENZO.vendidos)}</b>`;
+    $("#buyers").innerHTML = `<svg class="i ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg><b>${esc(LIENZO.vendidos)}</b>`;
   }
   if (cb && cb.total) {
     $("#buyers").hidden = false;
@@ -750,7 +791,6 @@
   $("#zoomX").onclick = $("#zoom").onclick = () => $("#zoom").hidden = true;
   $("#cardLienzo").innerHTML = IMG.principal ? `<div class="slide slide--foto foto--contain">${foto(IMG.principal, LIENZO.nombre)}</div>` : `<div class="slide slide--lienzo">${canvasHTML()}</div>`;
   $("#cardCanto").innerHTML = IMG.vistas ? foto(IMG.vistas, "Vista lateral y trasera del lienzo") : vistasSVG();
-  $("#cardDetalle").innerHTML = `<div class="slide slide--detalle"></div>`;
 
   // ---------- Fecha estimada de entrega (días hábiles, lunes a viernes) ----------
   const habiles = n => { const d = new Date(); let k = 0; while (k < n) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) k++; } return d; };
