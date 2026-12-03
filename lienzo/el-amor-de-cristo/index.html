@@ -718,6 +718,18 @@
     .jz__set{font-weight:600;color:var(--ink)!important}
     .jz__add{width:100%;min-height:48px;border-radius:10px;background:var(--ink);color:#fff;font-weight:700;font-size:var(--fs-md)}
     .cart__fix{white-space:nowrap}
+
+    /* ===== Formulario a pantalla completa (paso 2: «Tu pedido») ===== */
+    .es-ov{align-items:stretch!important;justify-content:center;padding:0!important;background:var(--bg,#f3f3f2)!important}
+    .es{width:100%!important;max-width:560px;max-height:none!important;height:100%;height:100dvh;border-radius:0!important;animation:none!important;background:var(--bg,#f3f3f2)}
+    @media (min-width:600px){.es{box-shadow:0 0 0 1px var(--line)}}
+    .es__hd{display:grid!important;grid-template-columns:90px 1fr 90px;align-items:center;padding:10px 12px!important;background:#fff;border-bottom:1px solid var(--line)}
+    .es__hd h2{text-align:center!important;font-size:var(--fs-md)!important}
+    .es__back{display:inline-flex;align-items:center;gap:2px;font-size:var(--fs-sm);font-weight:600;color:var(--ink);height:40px;width:auto!important}
+    .es__back .i{width:20px;height:20px}
+    .es__scroll{padding-top:12px!important}
+    .es__foot{background:#fff}
+    .es__hd .es__back{font-size:var(--fs-sm)!important;line-height:1}
   </style>
 </head>
 <body>
@@ -821,7 +833,7 @@
   <!-- formulario de pedido contra entrega (estilo EasySell: simple y rápido) -->
   <div class="es-ov" id="esOv" hidden>
     <div class="es" role="dialog" aria-modal="true" aria-labelledby="esTitle">
-      <div class="es__hd"><h2 id="esTitle">Completa tus datos</h2><button type="button" id="esX" aria-label="Cerrar">×</button></div>
+      <div class="es__hd"><button type="button" id="esX" class="es__back" aria-label="Volver al cuadro"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Volver</button><h2 id="esTitle">Tu pedido</h2><span class="es__hd-sp"></span></div>
       <form id="esForm" class="es__form" novalidate>
         <div class="es__scroll">
           <div class="cart" id="cart"></div>
@@ -1144,7 +1156,8 @@
   function openForm(origen) {
     const u = store.get(ULT, null), reciente = u && Date.now() - u.ts < 30 * 60 * 1000;
     showDone(reciente ? u : null);
-    renderForm(); $("#esOv").hidden = false; document.body.style.overflow = "hidden";
+    renderForm(); $("#esOv").hidden = false; document.body.style.overflow = "hidden"; $(".es").scrollTop = 0; $(".es__scroll").scrollTop = 0;
+    if (!history.state || !history.state.pedido) history.pushState({ pedido: 1 }, "");
     sticky.classList.remove("is-on"); document.body.classList.remove("sb-on");
     if (reciente) return;
     T("add_to_cart", { currency: "PEN", value: totales().tot, items: items(), via: "lienzo-" + origen });
@@ -1152,7 +1165,9 @@
     // En computadora el cursor va al primer campo vacío; en el celular no, para no tapar el resumen con el teclado
     if (matchMedia("(min-width: 700px)").matches) setTimeout(() => { const f = CAMPOS.map(k => form.elements[k]).find(x => !x.value && x.name !== "referencia"); f && f.focus(); }, 150);
   }
-  const closeForm = () => { $("#esOv").hidden = true; document.body.style.overflow = ""; };
+  const ocultar = () => { $("#esOv").hidden = true; document.body.style.overflow = ""; };
+  const closeForm = () => { if ($("#esOv").hidden) return; if (history.state && history.state.pedido) history.back(); else ocultar(); };
+  addEventListener("popstate", () => { if (!$("#esOv").hidden) ocultar(); });
   $("#cpb").onclick = () => openForm("boton");
   $("#cpbSticky").onclick = () => openForm("fijo");
   $("#esX").onclick = closeForm;
