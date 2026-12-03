@@ -6,14 +6,14 @@
   <script>if(location.hostname==="cuadrosfinos.pages.dev")location.replace("https://cuadrosfinos.plantify.pe"+location.pathname+location.search+location.hash)</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CUADRO EL AMOR DE CRISTO EN LIENZO – Cuadros Finos</title>
-  <meta name="description" content="Ten la presencia de Dios tu hogar con la representación de Dios a través de este hermoso cuadro religioso. Medidas 67 x 47, 97 x 67 y 135 x 97 cm.">
+  <meta name="description" content="Ten la presencia de Dios tu hogar con la representación de Dios a través de este hermoso cuadro religioso. Medidas 47 x 67, 67 x 97 y 97 x 135 cm (ancho x alto).">
   <!-- Página experimental para anuncios: no se indexa ni aparece en el menú ni en el sitemap -->
   <meta name="robots" content="noindex,nofollow">
   <meta property="og:site_name" content="Cuadros Finos">
   <meta property="og:locale" content="es_PE">
   <meta property="og:type" content="product">
   <meta property="og:title" content="CUADRO EL AMOR DE CRISTO EN LIENZO">
-  <meta property="og:description" content="Ten la presencia de Dios en tu hogar. Pagas al recibir.">
+  <meta property="og:description" content="Ten la presencia de Dios en tu hogar. En Lima pagas al recibir.">
   <meta property="og:url" content="https://cuadrosfinos.plantify.pe/lienzo/el-amor-de-cristo/">
   <meta property="og:image" content="https://cuadrosfinos.plantify.pe/img/lienzo/el-amor-de-cristo/lienzo-principal.webp">
   <meta name="theme-color" content="#f3f3f2">
@@ -744,6 +744,16 @@
     .juego__row{grid-auto-columns:76%!important;gap:12px!important;scroll-snap-type:x mandatory}
     .jc{scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
     .jc img{width:100%;aspect-ratio:4/5;object-fit:cover;background:#111;display:block}
+    /* ===== Fotos de producto: el cuadro con su marco negro (30 × 37 cm), no solo la obra ===== */
+    .fr{display:block;position:relative;aspect-ratio:29.8/37.4;background:linear-gradient(145deg,#1c1c1c,#050505 55%,#121212);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 14px 22px -10px rgba(0,0,0,.55),0 4px 8px -4px rgba(0,0,0,.4)}
+    .fr::after{content:"";position:absolute;inset:4.4% 5.5%;box-shadow:inset 2px 2px 5px rgba(0,0,0,.65),inset 0 0 0 1px rgba(0,0,0,.6);pointer-events:none}
+    .fr img{position:absolute!important;inset:4.4% 5.5%!important;width:89%!important;height:91.2%!important;object-fit:cover!important;border:0!important;border-radius:0!important;margin:0!important;aspect-ratio:auto!important;background:#1a1a1a!important}
+    .rel__img{display:grid!important;place-items:center;background:#efece6!important}
+    .rel__img .fr{width:56%}
+    .jc__ph{aspect-ratio:4/5;display:grid;place-items:center;background:#efece6}
+    .jc__ph .fr{width:62%}
+    .jc__ph>img{width:100%;height:100%;aspect-ratio:auto;object-fit:contain;background:#fff}
+    .cart__fr{width:52px}
     .jc__b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
     .jc__b b{font-size:var(--fs-md);font-weight:600;line-height:1.25}
     .jc__b span{font-size:var(--fs-sm);color:var(--ink-75)}
@@ -766,7 +776,7 @@
   </style>
 </head>
 <body>
-  <div class="topbar"><div class="wrap topbar__in"><span>Paga al recibir<span class="topbar__extra"> · Envío gratis a todo el Perú</span></span><span class="topbar__r">Si llega dañado, se repone</span></div></div>
+  <div class="topbar"><div class="wrap topbar__in"><span>Lima: paga al recibir · Provincia: adelanto S/ 20<span class="topbar__extra"> · Envío gratis a todo el Perú</span></span><span class="topbar__r">Si llega dañado, se repone</span></div></div>
   <header class="nav" id="nav">
     <div class="wrap nav__in">
       <a href="/" class="brand" aria-label="Cuadros Finos, inicio"><img class="brand__logo" src="/img/marca/logo-blanco.svg?v=61d7bace" alt="" width="157" height="40"></a>
@@ -805,7 +815,7 @@
         <button class="cpb shake" id="cpb"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR <span class="sp" id="cpbPrice"></span></b><small class="stock" hidden></small></span></button>
         <ul class="assure">
           <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6.5" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg><span id="eta"></span></li>
-          <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span><b>Pagas al recibir</b> · <span id="pagosTxt"></span></span></li>
+          <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span><b>Pago</b> · <span id="pagosTxt"></span></span></li>
           <li><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4.1A8 8 0 1 1 20 12Z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-1-.4-1.9-1.3-2.3-2.3l.8-1-1-2L9 9.5Z"/></svg><span><b>Te confirmamos</b> por WhatsApp</span></li>
           <li><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Garantía</b> · si llega dañado, lo reponemos</span></li>
           <li><svg class="i" viewBox="0 0 24 24"><path d="M12 21a8 8 0 1 0-8-8"/><path d="M4 13v-4M4 13h4"/><path d="M12 8v5l3 2"/></svg><span><b>+30 años</b> de vida útil</span></li>
@@ -814,8 +824,8 @@
 
         <div class="desc">
           <div class="card card--obra" id="cardLienzo"></div>
-          <p class="cap">El amor de Cristo es un símbolo cristiano que recuerda la Pasión de Jesús.</p>
-          <p class="verse"><b>Salmo 18:6</b>: “En mi angustia invoqué al Señor; clamé a mi Dios, y él me escuchó desde su templo; ¡mi clamor llegó a sus oídos!”</p>
+          <p class="cap">La vida de Jesús en una sola obra: su nacimiento, el bautismo, sus milagros, la Última Cena, la cruz y la resurrección, unidos en su rostro.</p>
+          <p class="verse"><b>Juan 15:13</b>: “Nadie tiene mayor amor que este, que uno ponga su vida por sus amigos.”</p>
           <h2>Para tu hogar</h2>
           <p>Luce en la sala, el comedor o la oficina.</p>
           <div class="card" id="cardPared"></div>
@@ -939,9 +949,9 @@
       "/img/lienzo/el-amor-de-cristo/ambiente-consola.webp", "/img/lienzo/el-amor-de-cristo/ambiente-mesa.webp", "/img/lienzo/el-amor-de-cristo/ambiente-oficina.webp", "/img/lienzo/el-amor-de-cristo/ambiente-sala.webp",
     ],
     tamanos: [
-      { id: "67x47",  etiqueta: "67 x 47 cm",               nombre: "Mediano", ancho: 47, alto: 67,  precio: 139.90, antes: 279.90 },
-      { id: "97x67",  etiqueta: "97 x 67 cm (Más popular)", nombre: "Grande",  ancho: 67, alto: 97,  precio: 229.90, antes: 459.90 },
-      { id: "135x97", etiqueta: "135 x 97 cm",              nombre: "Gigante", ancho: 97, alto: 135, precio: 339.00, antes: 670.90 },
+      { id: "67x47",  etiqueta: "47 x 67 cm",               nombre: "Mediano", ancho: 47, alto: 67,  precio: 139.90, antes: 279.90 },
+      { id: "97x67",  etiqueta: "67 x 97 cm (Más popular)", nombre: "Grande",  ancho: 67, alto: 97,  precio: 229.90, antes: 459.90 },
+      { id: "135x97", etiqueta: "97 x 135 cm",              nombre: "Gigante", ancho: 97, alto: 135, precio: 339.00, antes: 670.90 },
     ],
     porDefecto: "67x47",
     // Envío (textos del formulario)
@@ -982,7 +992,7 @@
   const S = { t: byId(new URLSearchParams(location.search).get("t")) || LIENZO.tamanos.find(x => /\(/.test(x.etiqueta)) || byId(LIENZO.porDefecto) || LIENZO.tamanos[0], qty: 1, i: 0 };
   const root = document.documentElement.style;
   root.setProperty("--art", `url("${LIENZO.obra}")`); root.setProperty("--det", LIENZO.detalle);
-  const medida = t => `${t.alto} x ${t.ancho} cm`;
+  const medida = t => `${t.ancho} x ${t.alto} cm`;   // ancho × alto, como en la foto de medidas
   const medidaCorta = t => t.etiqueta.replace(/\s*\(.*\)/, "");
   // Totales con la oferta por cantidad (ej.: desde 2 cuadros, 15 % menos)
   const TRAMOS = (LIENZO.oferta || []).slice().sort((a, b) => a.desde - b.desde);
@@ -1008,7 +1018,7 @@
   $("#title").textContent = LIENZO.titulo || LIENZO.nombre;
   $("#frase").textContent = LIENZO.frase || "";
   $("#dFab").textContent = LIENZO.fabricantes || "Lo fabricamos en nuestro taller de Lima, con impresión profesional.";
-  $("#dSizes").innerHTML = LIENZO.tamanos.map(t => `<li><span>${t.nombre}</span><b>${t.alto} × ${t.ancho} cm</b></li>`).join("");
+  $("#dSizes").innerHTML = LIENZO.tamanos.map(t => `<li><span>${t.nombre}</span><b>${t.ancho} × ${t.alto} cm</b></li>`).join("");
   $$(".stock").forEach(e => { e.textContent = LIENZO.stock; e.hidden = !LIENZO.stock; });
   if (E.ruc) { $("#esVer").hidden = false; $("#esVer").textContent = `✔️ EMPRESA VERIFICADA EN SUNAT-  RUC : ${E.ruc}${E.razonSocial ? " - " + E.razonSocial.toUpperCase() : ""}`; }
   $("#ftData").innerHTML = [E.razonSocial && `Razon Social : ${esc(E.razonSocial)}`, E.ruc && `Ruc : ${esc(E.ruc)}`, E.direccion && `Dirección : ${esc(E.direccion)}`,
@@ -1018,7 +1028,7 @@
   if (LIENZO.vendidos) { $("#ventasLi").hidden = false; $("#ventasTxt").innerHTML = `<b>${esc(LIENZO.vendidos)}</b>`; }
   if (LIENZO.fotoTaller) $("#cardTaller").innerHTML = `<img src="${LIENZO.fotoTaller}" alt="Nuestro taller" loading="lazy">`; else $("#cardTaller").hidden = true;
 
-  $("#pagosTxt").textContent = LIENZO.pagosCorto || LIENZO.pagosLima;
+  $("#pagosTxt").textContent = `en Lima, al recibir (${LIENZO.pagosCorto || LIENZO.pagosLima}); a provincia, adelanto de S/ ${LIENZO.adelantoProvincia} y el resto antes de recoger en agencia`;
   $("#esFine").textContent = "🔒 No pagas nada ahora.";
 
   // ---------- Galería (6 vistas desde una sola imagen) ----------
@@ -1117,13 +1127,13 @@
     const pop = LIENZO.tamanos.find(x => /\(/.test(x.etiqueta));
     $("#optPop").textContent = pop && pop !== t ? `Más elegido: ${medidaCorta(pop).replace(/ x /, " × ")}` : pop ? "★ El más elegido" : "";
     $("#pNow").textContent = soles(t.precio).replace(".00", "");
-    $("#pNote").textContent = `${medidaCorta(t).replace(/ x /, " × ")} en lienzo. Listo para colgar.`;
+    $("#pNote").textContent = `${medidaCorta(t).replace(/ x /, " × ")} (ancho × alto), lienzo vertical. Listo para colgar.`;
     $("#pWas").hidden = $("#pBadge").hidden = !t.antes;
     if (t.antes) $("#pWas").textContent = soles(t.antes).replace(".00", "");
     if (t.antes) $("#pBadge").textContent = `-${Math.round((1 - t.precio / t.antes) * 100)}%`;
     $("#stPrice").textContent = "· " + soles(totales().tot);
     $("#cpbPrice").textContent = "· " + soles(totales().tot);
-    $("#eta").innerHTML = `<b>Envío gratis</b> · llega ${rango("")}`;
+    $("#eta").innerHTML = `<b>Envío gratis</b> · en Lima llega ${rango("")}`;
     $("#cardPared").innerHTML = IMG.pared ? foto(IMG.pared, `${LIENZO.corto} en una sala`) : wallHTML();
     if (IMG.medidas) { $("#cardMedidas").classList.remove("card--auto"); $("#cardMedidas").innerHTML = foto(IMG.medidas, "Medidas disponibles a escala con una persona"); }
     else $("#cardMedidas").innerHTML = sizesSVG("d");
@@ -1242,7 +1252,7 @@
   }
   let OPCIONES = [];
   const ordenar = () => {
-    OPCIONES = [{ s: LIENZO.slug, n: `${LIENZO.titulo || LIENZO.nombre} (otro tamaño)`, img: LIENZO.obra, marco: false, c: "fe", f: "El mismo lienzo en otro tamaño." },
+    OPCIONES = [{ s: LIENZO.slug, n: `${LIENZO.titulo || LIENZO.nombre} (otro tamaño)`, img: IMG.principal || LIENZO.obra, marco: false, c: "fe", f: "El mismo lienzo en otro tamaño." },
       ...BASE.slice().sort((a, b) => afinidad(b) - afinidad(a))
         .map(x => ({ s: x.s, n: x.n, img: `/img/cuadros/t/${x.s}.webp`, full: `/img/cuadros/${x.s}.webp`, marco: true, c: x.c, f: x.f, set: setDe(x.s) }))];
   };
@@ -1250,16 +1260,16 @@
   // Tarjetas grandes en carrusel: foto, nombre, precio y botón (se ve completo sin abrir nada)
   const tile = (o, i) => { const dentro = o.marco && S.extra.some(x => x.s === o.s);
     return `<div class="jc${dentro ? " on" : ""}">
-      <img src="${o.full || o.img}" alt="${esc(o.n)}" loading="lazy">
+      <div class="jc__ph">${o.marco ? `<span class="fr"><img src="${o.full || o.img}" alt="${esc(o.n)} con marco negro" loading="lazy"></span>` : `<img src="${o.img}" alt="${esc(o.n)} en lienzo" loading="lazy">`}</div>
       <div class="jc__b"><b>${esc(o.n)}</b><span>${o.marco ? `Con marco · 30 × 37 cm · ${soles(MARCO().precio)}` : `Lienzo · desde ${soles(LIENZO.tamanos[0].precio)}`}</span>
       ${o.set ? `<em>Parte del tríptico ${esc(o.set.n.replace(/^Tríptico\s+/i, ""))}</em>` : ""}
       <button type="button" class="jc__add" data-o="${i}">${dentro ? "✓ Agregado · quitar" : "+ Agregar"}</button></div></div>`; };
   // Pedido: una fila por cuadro (foto · nombre y tamaño · precio · quitar)
   const selTam = (t, i) => `<select class="cart__sel" data-i="${i}" aria-label="Tamaño">${LIENZO.tamanos.map(z => `<option value="${z.id}"${z.id === t.id ? " selected" : ""}>${esc(medidaCorta(z).replace(/ x /, " × "))}</option>`).join("")}</select>`;
   function renderCart() {
-    const filas = [{ s: LIENZO.slug, n: LIENZO.titulo || LIENZO.nombre, img: LIENZO.obra, t: S.t, marco: false, i: -1 }, ...S.extra.map((x, i) => ({ ...x, i }))];
+    const filas = [{ s: LIENZO.slug, n: LIENZO.titulo || LIENZO.nombre, img: IMG.principal || LIENZO.obra, t: S.t, marco: false, i: -1 }, ...S.extra.map((x, i) => ({ ...x, i }))];
     $("#cart").innerHTML = filas.map(f => `<div class="cart__row">
-      <img class="cart__img" src="${f.img}" alt="">
+      ${f.marco ? `<span class="fr cart__fr"><img src="${f.img}" alt=""></span>` : `<img class="cart__img" src="${f.img}" alt="" style="object-fit:contain;background:#fff">`}
       <div class="cart__info"><b>${esc(f.n)}</b><span class="cart__fix">${f.marco ? `Marco · <select class="cart__sel" data-fijo aria-label="Tamaño"><option>30 × 37 cm</option></select>` : `Lienzo · ${selTam(f.t, f.i)}`}</span></div>
       <div class="cart__end"><b>${soles(f.t.precio)}</b>${f.i >= 0 ? `<button type="button" class="cart__rm" data-rm="${f.i}" aria-label="Quitar ${esc(f.n)}">Quitar</button>` : ""}</div></div>`).join("");
   }
@@ -1382,7 +1392,7 @@
   if (rel.length) {
     $("#rel").hidden = false;
     const precio = CFG.precio && CFG.precio.pieza;
-    $("#relGrid").innerHTML = rel.map(x => `<div class="rel__card"><a href="/cuadro/${x.s}/"><div class="rel__img"><img src="/img/cuadros/t/${x.s}.webp" alt="${esc(x.n)}" loading="lazy"></div><h3>${esc(x.n)}</h3><p>${precio ? soles(precio) : ""}</p></a><button type="button" class="rel__add" data-rel="${x.s}">+ Agregar al pedido</button></div>`).join("");
+    $("#relGrid").innerHTML = rel.map(x => `<div class="rel__card"><a href="/cuadro/${x.s}/"><div class="rel__img"><span class="fr"><img src="/img/cuadros/t/${x.s}.webp" alt="${esc(x.n)} con marco negro" loading="lazy"></span></div><h3>${esc(x.n)}</h3><p>${precio ? soles(precio) : ""}</p></a><button type="button" class="rel__add" data-rel="${x.s}">+ Agregar al pedido</button></div>`).join("");
     $("#relGrid").addEventListener("click", e => {
       const b = e.target.closest("[data-rel]"); if (!b) return;
       const o = OPCIONES.find(x => x.s === b.dataset.rel);
