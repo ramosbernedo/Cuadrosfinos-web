@@ -745,8 +745,8 @@
     compradores: { nombre: "", total: null },  // ej.: { nombre: "Carlos", total: 891 } → «Carlos ✔ y 891 personas compraron»
     vendidos: "Más de 50 vendidos",            // línea de confianza bajo «Obra que ya forma parte…» (dato real)
     stock: "Solo 19 und disponibles",          // debajo de PAGAR AL RECIBIR (texto fijo)
-    oferta: { desde: 2, pct: 15 },
-    combo: { max: 3, coleccion: "fe" },      // arma tu combo: de 1 a 3 cuadros, cualquier diseño de la colección y cualquier tamaño             // descuento por cantidad: desde 2 cuadros, 15 % del total
+    oferta: [{ desde: 2, pct: 15 }, { desde: 3, pct: 25 }, { desde: 4, pct: 35 }],  // descuento por cantidad (sobre el total)
+    combo: { max: 10, coleccion: "fe" },      // arma tu combo: de 1 a 3 cuadros, cualquier diseño de la colección y cualquier tamaño             // descuento por cantidad: desde 2 cuadros, 15 % del total
     fabricantes: "",        // ej.: "Mas de 10 años de Experiencia en el Mercado ."
     fotoTaller: "",         // foto de tu taller, ej.: "/img/lienzo/el-amor-de-cristo/taller.webp"
     empresa: { razonSocial: "", ruc: "", direccion: "" },  // pie de página y «EMPRESA VERIFICADA EN SUNAT» del formulario
@@ -769,12 +769,15 @@
   root.setProperty("--art", `url("${LIENZO.obra}")`); root.setProperty("--det", LIENZO.detalle);
   const medida = t => `${t.alto} x ${t.ancho} cm`;
   // Totales con la oferta por cantidad (ej.: desde 2 cuadros, 15 % menos)
-  const OF = LIENZO.oferta || {};
+  const TRAMOS = (LIENZO.oferta || []).slice().sort((a, b) => a.desde - b.desde);
+  const pctDe = n => TRAMOS.filter(x => n >= x.desde).reduce((a, x) => x.pct, 0);
+  const siguiente = n => TRAMOS.find(x => x.desde > n);   // próximo tramo de descuento
+  const tramosTxt = () => TRAMOS.map(x => `${x.desde}${x === TRAMOS[TRAMOS.length - 1] ? "+" : ""}: -${x.pct}%`).join(" · ");
   const MAX = (LIENZO.combo && LIENZO.combo.max) || 3;
   S.extra = [];   // otros cuadros del combo: { s, n, img, t }
   const lineas = () => [{ s: LIENZO.slug, n: LIENZO.titulo || LIENZO.nombre, img: LIENZO.obra, t: S.t, qty: S.qty }, ...S.extra.map(x => ({ ...x, qty: 1 }))];
   const piezas = (lin = lineas()) => lin.reduce((a, l) => a + l.qty, 0);
-  const totales = (lin = lineas()) => { const sub = Math.round(lin.reduce((a, l) => a + l.t.precio * l.qty, 0) * 100) / 100, desc = OF.pct && piezas(lin) >= OF.desde ? Math.round(sub * OF.pct) / 100 : 0; return { sub, desc, tot: Math.round((sub - desc) * 100) / 100 }; };
+  const totales = (lin = lineas()) => { const sub = Math.round(lin.reduce((a, l) => a + l.t.precio * l.qty, 0) * 100) / 100, desc = Math.round(sub * pctDe(piezas(lin))) / 100; return { sub, desc, tot: Math.round((sub - desc) * 100) / 100 }; };
   const itemDe = l => ({ item_id: `${l.s === LIENZO.slug ? l.s : "lienzo-" + l.s}-${l.t.id}`, item_name: `${l.s === LIENZO.slug ? LIENZO.nombre : "Lienzo " + l.n} ${medida(l.t)}`, item_category: "Lienzos", item_variant: l.t.id, price: l.t.precio, quantity: l.qty });
   const items = () => lineas().map(itemDe);
   const item = () => itemDe(lineas()[0]);
@@ -901,7 +904,8 @@
     $("#pSave").hidden = !t.antes;
     if (t.antes) $("#pSave").textContent = `Ahorras ${soles(t.antes - t.precio)} (${Math.round((1 - t.precio / t.antes) * 100)}%)`;
     $("#stPrice").textContent = "· " + soles(totales().tot);
-    if (OF.pct) { const on = piezas() >= OF.desde; $("#ofer").classList.toggle("on", on); $("#ofer").innerHTML = on ? `✓ <b>-${OF.pct}% aplicado</b>` : `<b>${OF.desde} o ${MAX} cuadros: -${OF.pct}%</b>`; }
+    if (TRAMOS.length) { const n = piezas(), pc = pctDe(n), sg = siguiente(n); $("#ofer").classList.toggle("on", pc > 0);
+      $("#ofer").innerHTML = pc ? `✓ <b>-${pc}%</b>${sg ? ` · ${sg.desde}: -${sg.pct}%` : ""}` : `<b>${tramosTxt()}</b>`; }
     $("#eta").innerHTML = `<b>Envío gratis.</b> En Lima llega ${rango("")}`;
     $("#qty").textContent = S.qty;
     $("#cardPared").innerHTML = IMG.pared ? foto(IMG.pared, `${LIENZO.corto} en una sala`) : wallHTML();
@@ -948,9 +952,10 @@
     $("#esExtra").innerHTML = S.extra.map((x, i) => `<div class="es__item es__item--x"><img class="es__thumb" src="${x.img}" alt=""><div class="es__it"><b>${esc(x.n)} · lienzo</b><div class="es__sizes" data-i="${i}">${LIENZO.tamanos.map(z => `<button type="button" data-id="${z.id}" aria-checked="${z.id === x.t.id}">${esc(medidaCorta(z))}</button>`).join("")}</div></div><button type="button" class="es__rm" data-rm="${i}" aria-label="Quitar ${esc(x.n)}">×</button></div>`).join("");
     $("#esSub").textContent = soles(sub); $("#esTot").textContent = soles(tot);
     const n = piezas();
-    $("#esDescR").hidden = !desc; $("#esDescL").textContent = `Descuento ${n} cuadros (-${OF.pct}%)`; $("#esDesc").textContent = "- " + soles(desc);
+    $("#esDescR").hidden = !desc; $("#esDescL").textContent = `Descuento ${n} cuadros (-${pctDe(n)}%)`; $("#esDesc").textContent = "- " + soles(desc);
     $("#esOfer").hidden = n >= MAX || !$("#esPick").hidden;
-    $("#esOfer").innerHTML = n < OF.desde ? `🎁 <b>${OF.desde} o ${MAX} cuadros: -${OF.pct}%</b> <u>Agregar</u>` : `<b>¿Uno más? Hasta ${MAX} cuadros</b> <u>Agregar</u>`;
+    const sg = siguiente(n);
+    $("#esOfer").innerHTML = sg ? `🎁 <b>Agrega ${sg.desde - n} más: -${sg.pct}%</b> <u>Agregar</u>` : `<b>-${pctDe(n)}% aplicado · ¿uno más?</b> <u>Agregar</u>`;
     $("#esEnv").textContent = reg ? "GRATIS" : "Elige tu región";
     const prov = reg && !esLima(reg), ade = Math.min(LIENZO.adelantoProvincia, tot);
     $("#esAdeR").hidden = $("#esSalR").hidden = !prov;
@@ -1074,7 +1079,7 @@
     const code = window.CFTrack ? CFTrack.codigo() : "CF-" + Date.now().toString(36).slice(-4).toUpperCase();
     const direccion = `${v.direccion}${v.referencia ? ` (Ref.: ${v.referencia})` : ""}, ${v.ciudad}, ${v.region}`;
     // Mismo mensaje que envía la app de contra entrega al redirigir a WhatsApp
-    const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n${lin.map(l => ` *${l.s === LIENZO.slug ? LIENZO.nombre : "CUADRO " + l.n.toUpperCase() + " EN LIENZO"} - ${medidaCorta(l.t)} x ${l.qty}*`).join("\n")}\npor un importe de *${soles(tot)}*${desc ? ` (incluye ${OF.pct}% de descuento por ${n} cuadros)` : ""}\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : ""}`;
+    const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n${lin.map(l => ` *${l.s === LIENZO.slug ? LIENZO.nombre : "CUADRO " + l.n.toUpperCase() + " EN LIENZO"} - ${medidaCorta(l.t)} x ${l.qty}*`).join("\n")}\npor un importe de *${soles(tot)}*${desc ? ` (incluye ${pctDe(n)}% de descuento por ${n} cuadros)` : ""}\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : ""}`;
     const waUrl = wa(msg), its = lin.map(itemDe);
     T("add_shipping_info", { currency: "PEN", value: tot, shipping_tier: lima ? "lima" : "provincia", items: its });
     T("add_payment_info", { currency: "PEN", value: tot, payment_type: pago, items: its });
@@ -1107,7 +1112,7 @@
   const rel = (CAT.productos || []).filter(x => x.c === "fe" && x.o === "vertical" && !x.set && !x.p && !x.baja && !x.q).sort((a, b) => (b.pts || 0) - (a.pts || 0)).slice(0, 4);
   if (rel.length) {
     $("#rel").hidden = false;
-    $("#relSub").textContent = `En lienzo, desde ${soles(LIENZO.tamanos[0].precio)}. 2 o 3 cuadros: -${OF.pct}%.`;
+    $("#relSub").textContent = `En lienzo, desde ${soles(LIENZO.tamanos[0].precio)}. Descuento: ${tramosTxt()}.`;
     $("#relGrid").innerHTML = rel.map(x => `<button type="button" data-rel="${x.s}"><div class="rel__img"><img src="/img/cuadros/t/${x.s}.webp" alt="${esc(x.n)}" loading="lazy"></div><h3>${esc(x.n)}</h3><p>+ Agregar al pedido</p></button>`).join("");
     $("#relGrid").addEventListener("click", e => {
       const b = e.target.closest("[data-rel]"); if (!b) return;
