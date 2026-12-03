@@ -756,6 +756,16 @@
     .juego .jc.on .jc__add{color:var(--ink)!important;background:#fff!important}
     .jc__b{gap:4px}
     .jc__b .jc__add{margin-top:10px}
+
+    /* zona de entrega en botones y aviso de datos guardados */
+    .zona{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .zona button{min-height:48px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:var(--fs-md);font-weight:600;color:var(--ink)}
+    .zona button[aria-checked="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+    #esRegion:not([hidden]){margin-top:8px}
+    .es .err .zona button{border-color:var(--err)}
+    .es__mem{font-size:var(--fs-sm);color:var(--ink-75);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+    .es__mem b{color:var(--ink)}
+    .es__mem button{text-decoration:underline;text-underline-offset:2px;color:var(--ink-55);font-size:var(--fs-sm);margin-left:4px}
   </style>
 </head>
 <body>
@@ -881,7 +891,14 @@
           </div>
           <label class="f" data-f="nombre"><span>Nombre<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.5c1.5-2.4 3.6-3.5 6-3.5s4.5 1.1 6 3.5"/></svg></i><input name="nombre" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Nombre Completo"></div></label>
           <label class="f" data-f="telefono"><span>Teléfono (WhatsApp)<em>*</em></span><div class="ig"><i class="pre">+51</i><input name="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" enterkeyhint="next" placeholder="9XX XXX XXX"></div></label>
-          <label class="f" data-f="region"><span>Región<em>*</em></span><select class="full" name="region" id="esRegion" autocomplete="address-level1"></select></label>
+          <div class="f" data-f="region"><span>¿Dónde lo recibes?<em>*</em></span>
+            <div class="zona" id="zona" role="radiogroup" aria-label="Zona de entrega">
+              <button type="button" role="radio" data-z="Lima (Metropolitana)" aria-checked="false">Lima</button>
+              <button type="button" role="radio" data-z="Callao" aria-checked="false">Callao</button>
+              <button type="button" role="radio" data-z="prov" aria-checked="false">Provincia</button>
+            </div>
+            <select class="full" name="region" id="esRegion" autocomplete="address-level1" hidden aria-label="Departamento"></select>
+          </div>
           <label class="f" data-f="ciudad"><span id="esCiudadL">Ciudad<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="ciudad" list="distritos" autocomplete="address-level2" enterkeyhint="next" placeholder="Ciudad o provincia"></div></label>
           <datalist id="distritos"></datalist>
           <label class="f" data-f="direccion"><span>Dirección<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="direccion" autocomplete="street-address" enterkeyhint="next" placeholder="Calle, número, dpto."></div></label>
@@ -1144,10 +1161,32 @@
   };
   const CAMPOS = ["nombre", "telefono", "region", "ciudad", "direccion", "referencia"];
   const ULT = "cf_lienzo_ultimo";
-  $("#esRegion").innerHTML = `<option value="">Elige tu región</option>` + REGIONES.map(r => `<option>${r}</option>`).join("");
+  $("#esRegion").innerHTML = `<option value="">Elige tu departamento</option>` + REGIONES.filter(r => !["Lima (Metropolitana)", "Callao"].includes(r)).map(r => `<option>${r}</option>`).join("") + `<option value="Lima (Metropolitana)" hidden>Lima</option><option value="Callao" hidden>Callao</option>`;
+  // Botones de zona: Lima y Callao eligen la región de un toque; Provincia muestra la lista de departamentos
+  function pintarZona() {
+    const r = form.elements.region.value, prov = r && !["Lima (Metropolitana)", "Callao"].includes(r);
+    const sel = $("#zona").dataset.prov === "1" || prov ? "prov" : r;
+    $$("#zona [data-z]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.z === sel)));
+    $("#esRegion").hidden = sel !== "prov";
+  }
+  $("#zona").addEventListener("click", e => {
+    const b = e.target.closest("[data-z]"); if (!b) return;
+    if (b.dataset.z === "prov") { $("#zona").dataset.prov = "1"; if (["Lima (Metropolitana)", "Callao"].includes(form.elements.region.value)) form.elements.region.value = ""; pintarZona(); $("#esRegion").focus(); }
+    else { $("#zona").dataset.prov = ""; form.elements.region.value = b.dataset.z; pintarZona(); }
+    form.elements.region.dispatchEvent(new Event("input", { bubbles: true }));
+  });
   const form = $("#esForm");
   const ent = store.get("cf_lienzo_form", {});
   CAMPOS.forEach(k => ent[k] && (form.elements[k].value = ent[k]));
+  pintarZona();
+  // Si ya pidió antes en este celular, se avisa que sus datos están listos
+  if (ent.nombre && ent.telefono) {
+    form.insertAdjacentHTML("afterbegin", "");
+    const aviso = document.createElement("p"); aviso.className = "es__mem";
+    aviso.innerHTML = `✓ Usamos tus datos guardados, <b>${esc(ent.nombre.split(" ")[0])}</b>. <button type="button" id="memX">No soy yo</button>`;
+    const ref = form.querySelector('[data-f="nombre"]'); ref.parentNode.insertBefore(aviso, ref);
+    $("#memX").onclick = () => { CAMPOS.forEach(k => form.elements[k].value = ""); store.set("cf_lienzo_form", {}); $("#zona").dataset.prov = ""; pintarZona(); aviso.remove(); renderForm(); };
+  }
   function renderForm() {
     const t = S.t, { sub, desc, tot } = totales(), reg = form.elements.region.value, distrital = !!DISTRITOS[reg];
     renderCart();
@@ -1259,7 +1298,11 @@
   $("#juego").addEventListener("click", e => {
     const add = e.target.closest("[data-o]"); if (!add) return;
     const fila = $("#esThumbs"), x0 = fila.scrollLeft;
-    agregar(OPCIONES[+add.dataset.o]); renderJuego(); fila.scrollLeft = x0;   // sin reordenar mientras desliza
+    const o = OPCIONES[+add.dataset.o], yaEsta = o.marco && S.extra.some(x => x.s === o.s);
+    agregar(o);
+    if (yaEsta) { renderJuego(); fila.scrollLeft = x0; return; }
+    abrirJuego(false);
+    $("#cart").scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
   $("#cart").addEventListener("click", e => { const rm = e.target.closest("[data-rm]"); if (!rm) return; S.extra.splice(+rm.dataset.rm, 1); render(); renderForm(); });
   $("#cart").addEventListener("change", e => {
