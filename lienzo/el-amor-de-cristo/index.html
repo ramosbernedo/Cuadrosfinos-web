@@ -633,8 +633,8 @@
     </section>
 
     <section class="rel" id="rel" hidden>
-      <h2>Combínalo con</h2>
-      <p class="rel__sub" id="relSub"></p>
+      <h2>También te puede gustar</h2>
+      <p class="rel__sub">Cuadros con marco 30 × 37 cm</p>
       <div class="rel__grid" id="relGrid"></div>
     </section>
   </main>
@@ -664,7 +664,6 @@
           <div class="es__item"><div class="es__thumb"></div><div class="es__it"><b id="esName"></b><div class="es__sizes" id="esSizes" role="radiogroup" aria-label="Tamaño"></div></div></div>
           <div class="es__qtyrow"><span>Cantidad</span><div class="qty qty--sm"><button type="button" id="esMinus" aria-label="Quitar uno">−</button><output id="esQty">1</output><button type="button" id="esPlus" aria-label="Agregar uno">+</button></div></div>
           <div id="esExtra"></div>
-          <div class="es__pick" id="esPick" hidden><p>Elige otro cuadro <small>(mismo precio por tamaño)</small></p><div class="es__thumbs" id="esThumbs"></div></div>
           <button type="button" class="es__ofer" id="esOfer" hidden></button>
           <div class="es__sum">
             <div><span>Subtotal</span><b id="esSub"></b></div>
@@ -746,7 +745,7 @@
     vendidos: "Más de 50 vendidos",            // línea de confianza bajo «Obra que ya forma parte…» (dato real)
     stock: "Solo 19 und disponibles",          // debajo de PAGAR AL RECIBIR (texto fijo)
     oferta: [{ desde: 2, pct: 15 }, { desde: 3, pct: 25 }, { desde: 4, pct: 35 }],  // descuento por cantidad (sobre el total)
-    combo: { max: 10, coleccion: "fe" },      // arma tu combo: de 1 a 3 cuadros, cualquier diseño de la colección y cualquier tamaño             // descuento por cantidad: desde 2 cuadros, 15 % del total
+    combo: { max: 10 },   // de 1 a 10 lienzos de este cuadro, cada uno en su tamaño
     fabricantes: "",        // ej.: "Mas de 10 años de Experiencia en el Mercado ."
     fotoTaller: "",         // foto de tu taller, ej.: "/img/lienzo/el-amor-de-cristo/taller.webp"
     empresa: { razonSocial: "", ruc: "", direccion: "" },  // pie de página y «EMPRESA VERIFICADA EN SUNAT» del formulario
@@ -953,9 +952,9 @@
     $("#esSub").textContent = soles(sub); $("#esTot").textContent = soles(tot);
     const n = piezas();
     $("#esDescR").hidden = !desc; $("#esDescL").textContent = `Descuento ${n} cuadros (-${pctDe(n)}%)`; $("#esDesc").textContent = "- " + soles(desc);
-    $("#esOfer").hidden = n >= MAX || !$("#esPick").hidden;
+    $("#esOfer").hidden = n >= MAX;
     const sg = siguiente(n);
-    $("#esOfer").innerHTML = sg ? `🎁 <b>Agrega ${sg.desde - n} más: -${sg.pct}%</b> <u>Agregar</u>` : `<b>-${pctDe(n)}% aplicado · ¿uno más?</b> <u>Agregar</u>`;
+    $("#esOfer").innerHTML = sg ? `🎁 <b>Lleva ${sg.desde}: -${sg.pct}%</b> <u>Agregar otro</u>` : `<b>-${pctDe(n)}% aplicado · ¿uno más?</b> <u>Agregar</u>`;
     $("#esEnv").textContent = reg ? "GRATIS" : "Elige tu región";
     const prov = reg && !esLima(reg), ade = Math.min(LIENZO.adelantoProvincia, tot);
     $("#esAdeR").hidden = $("#esSalR").hidden = !prov;
@@ -1002,24 +1001,14 @@
     S.t = byId(b.dataset.id); render(); renderSlides(); renderForm();
     T("select_item", { item_list_name: "Tamaño lienzo (formulario)", items: [item()] });
   });
-  // Combo: diseños de la colección (este cuadro primero) que se pueden agregar en cualquier tamaño
-  const DISENOS = [{ s: LIENZO.slug, n: LIENZO.titulo || LIENZO.nombre, img: LIENZO.obra },
-    ...(CAT.productos || []).filter(x => x.c === ((LIENZO.combo && LIENZO.combo.coleccion) || "fe") && x.o === "vertical" && !x.p && !x.set && !x.baja && !x.q)
-      .sort((a, b) => (b.pts || 0) - (a.pts || 0)).map(x => ({ s: x.s, n: x.n, img: `/img/cuadros/t/${x.s}.webp` }))];
+  // Combo: otro lienzo de este mismo cuadro, en el tamaño que elija (se agrega como línea aparte)
   function abrirSelector() {
     if (piezas() >= MAX) return;
-    $("#esThumbs").innerHTML = DISENOS.map((d, i) => `<button type="button" data-d="${i}"><img src="${d.img}" alt="" loading="lazy"><span>${esc(d.n)}</span></button>`).join("");
-    $("#esPick").hidden = false; renderForm();
-    $("#esPick").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    S.extra.push({ s: LIENZO.slug, n: LIENZO.titulo || LIENZO.nombre, img: LIENZO.obra, t: S.t });
+    render(); renderForm();
+    T("oferta_cantidad", { item_id: LIENZO.slug, via: "combo", piezas: piezas() });
   }
   $("#esOfer").onclick = abrirSelector;
-  $("#esThumbs").addEventListener("click", e => {
-    const b = e.target.closest("[data-d]"); if (!b) return;
-    const d = DISENOS[+b.dataset.d];
-    if (d.s === LIENZO.slug) S.qty++; else S.extra.push({ ...d, t: S.t });
-    $("#esPick").hidden = true; render(); renderForm();
-    T("oferta_cantidad", { item_id: d.s, via: "combo", piezas: piezas() });
-  });
   $("#esExtra").addEventListener("click", e => {
     const rm = e.target.closest("[data-rm]"), sz = e.target.closest(".es__sizes [data-id]");
     if (rm) S.extra.splice(+rm.dataset.rm, 1);
@@ -1112,15 +1101,8 @@
   const rel = (CAT.productos || []).filter(x => x.c === "fe" && x.o === "vertical" && !x.set && !x.p && !x.baja && !x.q).sort((a, b) => (b.pts || 0) - (a.pts || 0)).slice(0, 4);
   if (rel.length) {
     $("#rel").hidden = false;
-    $("#relSub").textContent = `En lienzo, desde ${soles(LIENZO.tamanos[0].precio)}. Descuento: ${tramosTxt()}.`;
-    $("#relGrid").innerHTML = rel.map(x => `<button type="button" data-rel="${x.s}"><div class="rel__img"><img src="/img/cuadros/t/${x.s}.webp" alt="${esc(x.n)}" loading="lazy"></div><h3>${esc(x.n)}</h3><p>+ Agregar al pedido</p></button>`).join("");
-    $("#relGrid").addEventListener("click", e => {
-      const b = e.target.closest("[data-rel]"); if (!b) return;
-      const d = DISENOS.find(x => x.s === b.dataset.rel);
-      openForm("sugerencia");
-      if (d && piezas() < MAX) { S.extra.push({ ...d, t: S.t }); render(); renderForm(); }
-      T("oferta_cantidad", { item_id: b.dataset.rel, via: "sugerencia", piezas: piezas() });
-    });
+    const precio = CFG.precio && CFG.precio.pieza;
+    $("#relGrid").innerHTML = rel.map(x => `<a href="/cuadro/${x.s}/"><div class="rel__img"><img src="/img/cuadros/t/${x.s}.webp" alt="${esc(x.n)}" loading="lazy"></div><h3>${esc(x.n)}</h3><p>${precio ? soles(precio) : ""}</p></a>`).join("");
   }
 
   // ---------- Suscripción (los correos se ven en el panel: Marketing) ----------
