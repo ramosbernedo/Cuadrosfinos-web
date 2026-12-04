@@ -105,7 +105,7 @@ async function enviar(p, r, { alt = false } = {}) {
   if (done) r.etapa = Math.max(r.etapa, 5);
   const wa = (await p.evaluate(() => window.__wa))[0] || p.waAbiertos[0] || "";
   if (wa) r.etapa = Math.max(r.etapa, 6);
-  r.wa = wa ? decodeURIComponent(new URL(wa).searchParams.get("text") || "") : "";
+  r.wa = wa ? (new URL(wa).searchParams.get("text") || "") : "";
   return { done, wa: r.wa };
 }
 const errores = p => p.$$eval("#esForm .err-msg", es => es.map(e => e.textContent));
@@ -285,7 +285,7 @@ async function compra(p, r, { url = anuncioURL(p.app, "video"), tam, datos, via,
   grupo("D. Provincias");
   const PROV = [
     ["Arequipa", "Arequipa", "Cayma", "fb_and", "Galaxy A55", "97x67"], ["Cusco", "Cusco", "Wanchaq", "ig_ios", "iPhone 13", "67x47"], ["Piura", "Piura", "Castilla", "tiktok", "Pixel 5", "67x47"],
-    ["La Libertad", "Trujillo", "Víctor Larco Herrera", "fb_and", "Moto G4", "135x97"], ["Junín", "Huancayo", "El Tambo", "fb_and", "Galaxy S8", "67x47"], ["Lambayeque", "Chiclayo", "La Victoria", "ig_and", "Galaxy A55", "97x67"],
+    ["La Libertad", "Trujillo", "Victor Larco Herrera", "fb_and", "Moto G4", "135x97"], ["Junín", "Huancayo", "El Tambo", "fb_and", "Galaxy S8", "67x47"], ["Lambayeque", "Chiclayo", "La Victoria", "ig_and", "Galaxy A55", "97x67"],
     ["Loreto", "Maynas", "Iquitos", "fb_and", "Moto G4", "67x47"], ["Puno", "San Román", "Juliaca", "tiktok", "Galaxy A55", "67x47"], ["Ica", "Ica", "Ica", "fb_ios", "iPhone SE", "97x67"],
     ["Lima (Provincias)", "Huaral", "Huaral", "fb_and", "Pixel 7", "67x47"], ["Áncash", "Santa", "Chimbote", "ig_and", "Galaxy S9+", "67x47"], ["Tacna", "Tacna", "Tacna", "ig_ios", "iPhone 13", "135x97"],
   ];
