@@ -1,6 +1,7 @@
 /* 100 visitas simuladas que llegan desde un anuncio (video o foto en Facebook, Instagram o TikTok)
    a la ficha del lienzo El Amor de Cristo, y dónde se traba la compra.
    Corre contra producción, pero /api/* se intercepta: no crea pedidos ni eventos reales en el panel.
+   CONSENT=no simula a quien ya contestó el aviso de cookies (para ver lo que viene después).
    Uso:  node tools/anuncios-lienzo.js  [--json salida.json]   (BASE=http://localhost:8765 para probar en local) */
 const { chromium, devices } = require("playwright");
 const fs = require("fs"), path = require("path");
@@ -42,12 +43,13 @@ async function visita({ dev = "iPhone 13", app = "fb_ios", red, popup = true, st
   await ctx.route(/wa\.me|api\.whatsapp\.com/, r => { waAbiertos.push(r.request().url()); r.fulfill({ status: 200, contentType: "text/html", body: "<title>WhatsApp</title><p>WhatsApp</p>" }); });
   await ctx.route(/googletagmanager|google-analytics|facebook\.net|clarity\.ms/, r => r.abort());
   if (bloquear) await ctx.route(bloquear, r => r.abort());
-  await ctx.addInitScript(({ popup, zoomTexto }) => {
+  await ctx.addInitScript(({ popup, zoomTexto, consent }) => {
+    if (consent) try { localStorage.getItem("cf_consent") || localStorage.setItem("cf_consent", consent); } catch {}
     window.__wa = []; window.__lcp = 0;
     window.open = (u) => { window.__wa.push(String(u)); return popup ? { closed: false, focus() {} } : null; };
     try { new PerformanceObserver(l => { for (const e of l.getEntries()) window.__lcp = e.startTime; }).observe({ type: "largest-contentful-paint", buffered: true }); } catch {}
     if (zoomTexto) document.addEventListener("DOMContentLoaded", () => { document.documentElement.style.fontSize = zoomTexto; document.body.style.zoom = zoomTexto; });
-  }, { popup, zoomTexto });
+  }, { popup, zoomTexto, consent: process.env.CONSENT || "" });
   const p = await ctx.newPage(); p.errs = []; p.api = api; p.waAbiertos = waAbiertos; p.vp = vp;
   p.on("pageerror", e => p.errs.push(e.message));
   p.on("console", m => { if (m.type() === "error" && !/net::|Failed to load|ERR_|status of 4|status of 5/.test(m.text())) p.errs.push("consola: " + m.text().slice(0, 120)); });
