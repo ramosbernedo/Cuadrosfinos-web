@@ -156,7 +156,7 @@ async function compra(p, r, { url = anuncioURL(p.app, "video"), tam, datos, via,
       F(r, !(b && b.bottom <= p.vp.height), `No se ve ${nom} en la primera pantalla (termina en ${b && Math.round(b.bottom)} px; pantalla ${p.vp.height} px)`);
     }
     const ancho = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); F(r, ancho > 1, `La página se mueve de lado (${ancho} px de más)`);
-    const banner = await p.$(".consent"); if (banner) { const tp = await tapado(p, "#cpb"); r.m.banner_cookies = true; F(r, (await caja(p, ".consent")).top < p.vp.height, "El aviso de cookies ocupa la parte baja de la primera pantalla"); if (tp) F(r, true, `El aviso de cookies tapa el botón (${tp})`); }
+    const banner = await p.$(".consent"); if (banner) { const tp = await tapado(p, "#cpb"); r.m.banner_cookies = true; F(r, (await caja(p, ".consent")).top < p.vp.height, "El aviso de cookies ocupa la parte baja de la primera pantalla"); if (tp && tp !== "fuera de pantalla") F(r, true, `El aviso de cookies tapa el botón (${tp})`); }
   };
   for (const [app, dev, fmt] of [["fb_ios", "iPhone 13", "video"], ["fb_ios", "iPhone SE", "foto"], ["fb_and", "Galaxy A55", "video"], ["fb_and", "Moto G4", "foto"],
     ["ig_ios", "iPhone 15 Pro Max", "reel"], ["ig_ios", "iPhone SE", "historia"], ["ig_and", "Pixel 7", "reel"], ["ig_and", "Galaxy S8", "foto"],
