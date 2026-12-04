@@ -1,6 +1,7 @@
 /* 100 visitas simuladas que llegan desde un anuncio (video o foto en Facebook, Instagram o TikTok)
    a la ficha del lienzo El Amor de Cristo, y dónde se traba la compra.
    Corre contra producción, pero /api/* se intercepta: no crea pedidos ni eventos reales en el panel.
+   LOCAL=1 prueba la ficha del repositorio (sin publicar) con el resto de producción.
    CONSENT=no simula a quien ya contestó el aviso de cookies (para ver lo que viene después).
    Uso:  node tools/anuncios-lienzo.js  [--json salida.json]   (BASE=http://localhost:8765 para probar en local) */
 const { chromium, devices } = require("playwright");
@@ -43,6 +44,8 @@ async function visita({ dev = "iPhone 13", app = "fb_ios", red, popup = true, st
   await ctx.route(/wa\.me|api\.whatsapp\.com/, r => { waAbiertos.push(r.request().url()); r.fulfill({ status: 200, contentType: "text/html", body: "<title>WhatsApp</title><p>WhatsApp</p>" }); });
   await ctx.route(/googletagmanager|google-analytics|facebook\.net|clarity\.ms/, r => r.abort());
   if (bloquear) await ctx.route(bloquear, r => r.abort());
+  // LOCAL=1: la ficha sale del archivo del repositorio (para probar cambios antes de publicarlos); lo demás, de producción
+  if (process.env.LOCAL) await ctx.route(u => u.pathname === PDP, r => r.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: fs.readFileSync(path.join(ROOT, PDP, "index.html"), "utf8") }));
   await ctx.addInitScript(({ popup, zoomTexto, consent }) => {
     if (consent) try { localStorage.getItem("cf_consent") || localStorage.setItem("cf_consent", consent); } catch {}
     window.__wa = []; window.__lcp = 0;

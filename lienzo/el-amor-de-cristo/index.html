@@ -777,6 +777,19 @@
     .es .ig select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161616' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center/16px no-repeat;padding-right:40px;color:var(--ink)}
     .es .ig select:disabled{color:var(--ink-55);background-color:#fafafa}
 
+    /* ===== El aviso de cookies nunca tapa la compra: el formulario y la foto grande van encima; en el celular el aviso es una franja baja ===== */
+    .es-ov{z-index:95}
+    .zoom{z-index:96}
+    body:has(.es-ov:not([hidden])) .consent,body:has(.zoom:not([hidden])) .consent{display:none}
+    @media (max-width:600px){
+      .consent{left:8px;right:8px;bottom:8px;padding:10px 12px;gap:10px;flex-wrap:nowrap;align-items:center}
+      body.sb-on .consent{bottom:76px}
+      .consent p{flex:1 1 auto;font-size:12px;line-height:1.35}
+      .consent div{width:auto;flex:none;flex-direction:column;gap:6px}
+      .consent .btn{min-height:34px;padding:0 12px;font-size:12px;white-space:nowrap}
+    }
+    .dto{margin:10px 0 0;font-size:var(--fs-sm);color:var(--ink-75);text-align:center}
+    .dto b{color:var(--ink);font-weight:600}
   </style>
 </head>
 <body>
@@ -817,6 +830,7 @@
         <div class="opts" id="opts" role="radiogroup" aria-label="Tamaño"></div>
 
         <button class="cpb shake" id="cpb"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR <span class="sp" id="cpbPrice"></span></b><small class="stock" hidden></small></span></button>
+        <p class="dto" id="dto" hidden></p>
         <ul class="assure">
           <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6.5" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg><span id="eta"></span></li>
           <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span><b>Pago</b><span class="bl" id="pagosTxt"></span></span></li>
@@ -1032,6 +1046,7 @@
 
   $("#pagosTxt").innerHTML = `Contraentrega en Lima Metropolitana y Callao<br>Adelanto de S/ ${LIENZO.adelantoProvincia} para provincias`;
   $("#esFine").textContent = "🔒 No pagas nada ahora.";
+  if (TRAMOS.length) { $("#dto").hidden = false; $("#dto").innerHTML = `Lleva más y ahorra: ${TRAMOS.map(x => `<b>${x.desde}${x === TRAMOS[TRAMOS.length - 1] ? "+" : ""} cuadros −${x.pct}%</b>`).join(" · ")}`; }
 
   // ---------- Galería (6 vistas desde una sola imagen) ----------
   const canvasHTML = () => `<div class="canvas"><div class="canvas__face"></div><div class="canvas__edge"></div></div>`;
@@ -1104,9 +1119,11 @@
   }, 90); }, { passive: true });
   $("#count").textContent = `1/${SLIDES.length}`;
   $("#prev").onclick = () => go(S.i - 1); $("#next").onclick = () => go(S.i + 1);
-  const zoom = () => { $("#zoomImg").src = (SLIDES[S.i] && SLIDES[S.i].src) || LIENZO.obra; $("#zoom").hidden = false; T("zoom", { item_id: LIENZO.slug }); };
+  const zoom = () => { $("#zoomImg").src = (SLIDES[S.i] && SLIDES[S.i].src) || LIENZO.obra; $("#zoom").hidden = false; if (!history.state || !history.state.foto) history.pushState({ foto: 1 }, ""); T("zoom", { item_id: LIENZO.slug }); };
   $("#zoomBtn").onclick = zoom; track.addEventListener("click", zoom);
-  $("#zoomX").onclick = $("#zoom").onclick = () => $("#zoom").hidden = true;
+  $("#zoom").onclick = () => {   // la × está dentro: un solo cierre
+    if ($("#zoom").hidden) return; if (history.state && history.state.foto) history.back(); else $("#zoom").hidden = true; };
+  addEventListener("popstate", () => { $("#zoom").hidden = true; });
   // En la descripción va la obra de frente (la galería ya muestra el lienzo de costado)
   $("#cardLienzo").innerHTML = foto(LIENZO.obra, LIENZO.corto);
   $("#cardCanto").innerHTML = IMG.vistas ? foto(IMG.vistas, "Vista lateral y trasera del lienzo") : vistasSVG();
@@ -1167,6 +1184,10 @@
   const ent = store.get("cf_lienzo_form", {});
   CAMPOS.forEach(k => ent[k] && k !== "provincia" && k !== "distrito" && (form.elements[k].value = ent[k]));
   // Región → provincia → distrito: cada lista se arma según la anterior (Lima Metropolitana y Callao tienen una sola provincia)
+  // Cómo la gente busca su distrito (el valor que se guarda sigue siendo el oficial)
+  const ALIAS = { "San Juan de Lurigancho": "San Juan de Lurigancho (SJL)", "San Martín de Porres": "San Martín de Porres (SMP)", "San Juan de Miraflores": "San Juan de Miraflores (SJM)",
+    "Villa El Salvador": "Villa El Salvador (VES)", "Villa Maria del Triunfo": "Villa María del Triunfo (VMT)", "Santiago de Surco": "Santiago de Surco (Surco)", "Lurigancho": "Lurigancho (Chosica)",
+    "Jesus Maria": "Jesús María", "Santa Maria del Mar": "Santa María del Mar", "Lurin": "Lurín", "Victor Larco Herrera": "Víctor Larco Herrera", "Magdalena del Mar": "Magdalena del Mar (Magdalena)" };
   function listas(pp, pd) {
     const reg = form.elements.region.value, provs = Object.keys(UBI[reg] || {}), sp = $("#esProv"), sd = $("#esDist");
     if (sp.dataset.reg !== reg) {
@@ -1178,7 +1199,7 @@
     const pv = sp.value, dists = (UBI[reg] || {})[pv] || [];
     if (sd.dataset.k !== reg + "|" + pv) {
       const prev = pd ?? sd.value;
-      sd.innerHTML = `<option value="">${pv ? "Elige tu distrito" : "Elige primero tu provincia"}</option>` + dists.map(o => `<option>${esc(o)}</option>`).join("");
+      sd.innerHTML = `<option value="">${pv ? "Elige tu distrito" : "Elige primero tu provincia"}</option>` + dists.map(o => `<option value="${esc(o)}">${esc(ALIAS[o] || o)}</option>`).join("");
       sd.disabled = !pv; sd.dataset.k = reg + "|" + pv;
       sd.value = dists.includes(prev) ? prev : "";
     }
@@ -1204,7 +1225,7 @@
     const agencia = reg && !esLima(reg);
     listas();
     form.querySelector('[data-f="direccion"]').hidden = form.querySelector('[data-f="referencia"]').hidden = agencia;
-    $("#esCta").textContent = `PAGAR AL RECIBIR - ${soles(tot)}`;
+    $("#esCta").textContent = prov ? `PEDIR CON S/ ${ade.toFixed(2).replace(/\.00$/, "")} DE ADELANTO` : `PAGAR AL RECIBIR - ${soles(tot)}`;
   }
   function showDone(u) {
     form.hidden = !!u; $("#esDone").hidden = !u;
@@ -1227,7 +1248,8 @@
     if (matchMedia("(min-width: 700px)").matches) setTimeout(() => { const f = CAMPOS.map(k => form.elements[k]).find(x => x.focus && !x.disabled && !x.closest("[hidden]") && !x.value && x.name !== "referencia"); f && f.focus(); }, 150);
   }
   const ocultar = () => { $("#esOv").hidden = true; document.body.style.overflow = ""; };
-  const closeForm = () => { if ($("#esOv").hidden) return; if (history.state && history.state.pedido) history.back(); else ocultar(); };
+  let ultimoCampo = "";
+  const closeForm = () => { if ($("#esOv").hidden) return; if ($("#esDone").hidden) T("formulario_cerrar", { item_id: LIENZO.slug, campo: ultimoCampo || "ninguno", value: totales().tot }); if (history.state && history.state.pedido) history.back(); else ocultar(); };
   addEventListener("popstate", () => { if (!$("#esOv").hidden) ocultar(); });
   $("#cpb").onclick = () => openForm("boton");
   $("#cpbSticky").onclick = () => openForm("fijo");
@@ -1337,6 +1359,7 @@
   form.addEventListener("focusout", e => { const k = e.target.name; if (k && CAMPOS.includes(k) && form.elements[k].value.trim()) marcar(k); });
   form.addEventListener("input", e => {
     const k = e.target.name, f = e.target.closest("[data-f]");
+    if (k) ultimoCampo = k;
     if (f && f.classList.contains("err")) marcar(k);
     if (k === "region" || k === "provincia") { renderForm(); if (f.classList.contains("err")) marcar(k); }
     store.set("cf_lienzo_form", Object.fromEntries(CAMPOS.map(c => [c, form.elements[c].value.trim()])));
@@ -1360,7 +1383,7 @@
     const lugar = `${v.distrito}, ${v.provincia}, ${regTxt}`;
     const direccion = lima ? `${v.direccion}${v.referencia ? ` (Ref.: ${v.referencia})` : ""}, ${lugar}` : `Recojo en agencia Shalom u Olva, ${lugar}`;
     // Mismo mensaje que envía la app de contra entrega al redirigir a WhatsApp
-    const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n${lin.map(l => ` *${nombreLinea(l)} - ${medidaCorta(l.t)} x ${l.qty}*`).join("\n")}\npor un importe de *${soles(tot)}*${desc ? ` (incluye ${pctDe(n)}% de descuento por ${n} cuadros)` : ""}\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : ""}`;
+    const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n${lin.map(l => ` *${nombreLinea(l)} - ${medidaCorta(l.t)} x ${l.qty}*`).join("\n")}\npor un importe de *${soles(tot)}*${desc ? ` (incluye ${pctDe(n)}% de descuento por ${n} cuadros)` : ""}\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : lima ? "" : `\nForma de pago : *Adelanto de ${soles(Math.min(LIENZO.adelantoProvincia, tot))} (Yape o Plin) y el resto antes de recoger*`}`;
     const waUrl = wa(msg), its = lin.map(itemDe);
     T("add_shipping_info", { currency: "PEN", value: tot, shipping_tier: lima ? "lima" : "provincia", items: its });
     T("add_payment_info", { currency: "PEN", value: tot, payment_type: pago, items: its });
