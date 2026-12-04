@@ -100,7 +100,7 @@ async function enviar(p, r, { alt = false } = {}) {
   const btn = alt ? "#esForm .es__alt" : "#esForm .go";
   const vis = await enPantalla(p, btn); F(r, !vis, "El botón de enviar no se ve sin bajar dentro del formulario");
   const tp = await tapado(p, btn); F(r, tp, `Algo tapa el botón de enviar (${tp})`);
-  await p.click(btn, { force: !!tp }); await p.waitForTimeout(700);
+  await p.click(btn, { force: true });   // el botón late sin parar (animación «pulse»): una persona lo toca igual await p.waitForTimeout(700);
   const done = await p.isVisible("#esDone");
   if (done) r.etapa = Math.max(r.etapa, 5);
   const wa = (await p.evaluate(() => window.__wa))[0] || p.waAbiertos[0] || "";
@@ -184,7 +184,7 @@ async function compra(p, r, { url = anuncioURL(p.app, "video"), tam, datos, via,
   /* ================= B. Mira la ficha antes de decidir (16) ================= */
   grupo("B. Mira la ficha");
   await esc("Desliza las 6 fotos", "pasa por todas y vuelve a la 1", { app: "ig_ios" }, async (p, r) => {
-    await llegar(p, anuncioURL("ig_ios", "reel"), r); for (let i = 0; i < 6; i++) { await p.click("#next"); await p.waitForTimeout(450); }
+    await llegar(p, anuncioURL("ig_ios", "reel"), r); for (let i = 0; i < 6; i++) { await p.click("#next"); await p.waitForTimeout(450); } await p.waitForTimeout(1200);
     F(r, (await p.textContent("#count")) !== "1/6", `Contador quedó en ${await p.textContent("#count")}`); });
   await esc("Toca la foto para verla grande", "abre y cierra el zoom", { app: "fb_ios" }, async (p, r) => {
     await llegar(p, anuncioURL("fb_ios", "foto"), r); await p.click("#track"); await p.waitForTimeout(200);
@@ -251,14 +251,14 @@ async function compra(p, r, { url = anuncioURL(p.app, "video"), tam, datos, via,
   await esc("Nombre de una sola palabra «Rosa»", "lo acepta", { app: "fb_and", dev: "Galaxy A55" }, async (p, r) => {
     await compra(p, r, { datos: PERSONA("Rosa", "Comas", "Av. Universitaria 9000") }); });
   await esc("Escribe «Al» como nombre (apurado)", "mensaje claro y llega al campo", { app: "fb_ios", dev: "iPhone SE" }, async (p, r) => {
-    await llegar(p, anuncioURL("fb_ios", "video"), r); await abrirForm(p, r); await llenar(p, PERSONA("Al", "Lince", "Av. Arequipa 2000"), r); await p.click("#esForm .go"); await p.waitForTimeout(500);
+    await llegar(p, anuncioURL("fb_ios", "video"), r); await abrirForm(p, r); await llenar(p, PERSONA("Al", "Lince", "Av. Arequipa 2000"), r); await p.click("#esForm .go", { force: true }); await p.waitForTimeout(500);
     const e = await errores(p); F(r, !e.some(x => /nombre/i.test(x)), `Errores: ${e.join(", ")}`); F(r, !(await enPantalla(p, '[data-f="nombre"] .err-msg')), "El error del nombre queda fuera de la vista"); });
   await esc("Toca enviar sin llenar nada", "ve qué falta, sin perder el resumen", { app: "ig_and", dev: "Galaxy S8" }, async (p, r) => {
-    await llegar(p, anuncioURL("ig_and", "foto"), r); await abrirForm(p, r); await p.click("#esForm .go"); await p.waitForTimeout(500);
+    await llegar(p, anuncioURL("ig_and", "foto"), r); await abrirForm(p, r); await p.click("#esForm .go", { force: true }); await p.waitForTimeout(500);
     const e = await errores(p); r.m.errores = e; F(r, e.length < 4, `Solo marcó ${e.length} errores`); F(r, e.some(x => /primero/i.test(x)), "Un error dice «primero…»");
     const ev = await eventos(p); F(r, !ev.includes("formulario_error"), "No se mide el error del formulario"); });
   await esc("Dirección muy corta «Av 1»", "pide dirección completa", { app: "fb_and", dev: "Moto G4" }, async (p, r) => {
-    await llegar(p, anuncioURL("fb_and", "video"), r); await abrirForm(p, r); await llenar(p, PERSONA("Teresa Huamán", "Rímac", "Av 1"), r); await p.click("#esForm .go"); await p.waitForTimeout(400);
+    await llegar(p, anuncioURL("fb_and", "video"), r); await abrirForm(p, r); await llenar(p, PERSONA("Teresa Huamán", "Rímac", "Av 1"), r); await p.click("#esForm .go", { force: true }); await p.waitForTimeout(400);
     F(r, !(await errores(p)).some(x => /dirección/i.test(x)), "No avisó de la dirección"); });
   await esc("Busca «Surco» en la lista de distritos", "lo encuentra por su nombre común", { app: "ig_ios" }, async (p, r) => {
     await llegar(p, anuncioURL("ig_ios", "video"), r); await abrirForm(p, r); await p.selectOption("#esRegion", LIMA.region); await p.waitForTimeout(100);
@@ -266,11 +266,11 @@ async function compra(p, r, { url = anuncioURL(p.app, "video"), tam, datos, via,
     for (const comun of ["Surco", "SJL", "SMP", "Chosica", "Jesús María", "Magdalena"]) F(r, !ops.some(o => o.toLowerCase().includes(comun.toLowerCase())), `No aparece «${comun}» tal como la gente lo busca`); });
   await esc("Doble toque en enviar (señal lenta)", "un solo pedido", { app: "fb_and", dev: "Galaxy A55", red: RED["3g"] }, async (p, r) => {
     await llegar(p, anuncioURL("fb_and", "video"), r); await abrirForm(p, r); await llenar(p, PERSONA("Julio Chávez", "Surquillo", "Av. Angamos 500"), r);
-    await p.dblclick("#esForm .go"); await p.waitForTimeout(1200); const n = p.api.filter(a => a.ruta === "/api/pedido").length, w = (await p.evaluate(() => window.__wa)).length;
+    await p.dblclick("#esForm .go", { force: true }); await p.waitForTimeout(1200); const n = p.api.filter(a => a.ruta === "/api/pedido").length, w = (await p.evaluate(() => window.__wa)).length;
     r.etapa = n ? 6 : r.etapa; F(r, n !== 1, `Se registraron ${n} pedidos`); F(r, w > 1, `Se abrió WhatsApp ${w} veces`); });
   await esc("Facebook bloquea la ventana nueva", "igual llega a WhatsApp", { dev: "iPhone 13", app: "fb_ios", popup: false }, async (p, r) => {
     await llegar(p, anuncioURL("fb_ios", "video"), r); r.etapa = 2; await abrirForm(p, r); await llenar(p, PERSONA("Martha Ríos", "San Miguel", "Av. La Marina 2000"), r);
-    await p.click("#esForm .go"); await p.waitForTimeout(1500); r.etapa = 5; const fue = p.waAbiertos.length || /wa\.me/.test(p.url()); if (fue) r.etapa = 6; F(r, !fue, "No llegó a WhatsApp"); });
+    await p.click("#esForm .go", { force: true }); await p.waitForTimeout(1500); r.etapa = 5; const fue = p.waAbiertos.length || /wa\.me/.test(p.url()); if (fue) r.etapa = 6; F(r, !fue, "No llegó a WhatsApp"); });
   await esc("Prefiere pagar por adelantado (Yape)", "el mensaje dice la forma de pago", { app: "ig_ios", dev: "iPhone 15 Pro Max" }, async (p, r) => {
     const x = await compra(p, r, { datos: PERSONA("Daniela Soto", "San Borja", "Av. Aviación 3000"), alt: true }); if (x && x.wa) F(r, !/adelantado/i.test(x.wa), "El mensaje no dice que paga adelantado"); });
   await esc("Pide al compás de un video (tamaño Grande, el popular)", "sin tocar tamaños: el que viene marcado", { app: "tiktok", dev: "Pixel 7" }, async (p, r) => {
@@ -369,14 +369,14 @@ async function compra(p, r, { url = anuncioURL(p.app, "video"), tam, datos, via,
   await esc("Sale a WhatsApp, vuelve al día siguiente desde el anuncio", "sus datos están guardados", { app: "fb_and", dev: "Galaxy A55", storage: { cf_lienzo_form: { nombre: "Raúl Pinto", region: "Lima (Metropolitana)", provincia: "Lima", distrito: "Surquillo", direccion: "Av. Tomás Marsano 900", referencia: "" } } }, async (p, r) => {
     await llegar(p, anuncioURL("fb_and", "video"), r); await abrirForm(p, r); F(r, (await p.$eval("#esDist", s => s.value)) !== "Surquillo", "No recordó el distrito"); F(r, (await p.inputValue('#esForm [name="direccion"]')) !== "Av. Tomás Marsano 900", "No recordó la dirección"); });
   await esc("Pidió hace 10 min y quiere otro de regalo", "puede hacer un segundo pedido", { app: "ig_ios", storage: { cf_lienzo_ultimo: { code: "CF-AB23", ts: Date.now() - 600000, prod: "47 x 67 cm", total: "S/ 139.90", lugar: "Lince, Lima, Lima Metropolitana", pago: "Al recibir", wa: "https://wa.me/51944136347?text=hola" } } }, async (p, r) => {
-    await llegar(p, anuncioURL("ig_ios", "reel"), r); await p.click("#cpb"); await p.waitForTimeout(300); r.etapa = 3;
+    await llegar(p, anuncioURL("ig_ios", "reel"), r); await p.click("#cpb", { force: true }); await p.waitForTimeout(300); r.etapa = 3;
     const done = await p.isVisible("#esDone"); r.ok.push(done ? "Ve «¡Pedido recibido!» del anterior" : "Ve el formulario"); if (done) { const vis = await enPantalla(p, "#doneNew"); F(r, !vis, "«Hacer otro pedido» no se ve sin bajar"); await p.click("#doneNew"); }
     F(r, !(await p.isVisible("#esForm")), "No puede volver al formulario"); });
   await esc("Volvió y no envió el WhatsApp del pedido anterior", "puede reenviarlo desde la confirmación", { app: "fb_ios", storage: { cf_lienzo_ultimo: { code: "CF-ZX45", ts: Date.now() - 120000, prod: "67 x 97 cm", total: "S/ 229.90", lugar: "Comas, Lima, Lima Metropolitana", pago: "Al recibir", wa: "https://wa.me/51944136347?text=hola" } } }, async (p, r) => {
-    await llegar(p, anuncioURL("fb_ios", "video"), r); await p.click("#cpb"); await p.waitForTimeout(300); F(r, !(await p.isVisible("#doneWa")), "No ve el botón de WhatsApp"); F(r, !(await enPantalla(p, "#doneWa")), "El botón de WhatsApp queda fuera de la vista"); });
+    await llegar(p, anuncioURL("fb_ios", "video"), r); await p.click("#cpb", { force: true }); await p.waitForTimeout(300); F(r, !(await p.isVisible("#doneWa")), "No ve el botón de WhatsApp"); F(r, !(await enPantalla(p, "#doneWa")), "El botón de WhatsApp queda fuera de la vista"); });
   await esc("Sin internet justo al enviar", "no pierde el pedido", { app: "fb_and", dev: "Moto G4" }, async (p, r) => {
     await llegar(p, anuncioURL("fb_and", "video"), r); await abrirForm(p, r); await llenar(p, PERSONA("Isabel Huanca", "Carabayllo", "Av. Universitaria Norte 11000"), r);
-    await p.ctx.setOffline(true); await p.click("#esForm .go"); await p.waitForTimeout(800); const done = await p.isVisible("#esDone"); r.etapa = done ? 5 : 4;
+    await p.ctx.setOffline(true); await p.click("#esForm .go", { force: true }); await p.waitForTimeout(800); const done = await p.isVisible("#esDone"); r.etapa = done ? 5 : 4;
     F(r, !done, "No llega a la confirmación sin internet"); r.friccion.push("Sin internet el pedido queda solo en el teléfono: /api/pedido no se reintenta y depende de que envíe el WhatsApp"); });
   await esc("Falla la lista de distritos (ubigeo.js no carga)", "aún puede pedir", { app: "fb_and", dev: "Galaxy A55", bloquear: /ubigeo\.js/ }, async (p, r) => {
     await llegar(p, anuncioURL("fb_and", "video"), r); await abrirForm(p, r); const n = await p.$$eval("#esRegion option", o => o.length); F(r, n < 2, `Sin regiones (${n} opción): no hay forma de completar el pedido`); });
