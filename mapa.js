@@ -130,9 +130,9 @@ export function dibujar(ways, loc) {
 export async function armarMapa(q, headers = {}) {
   const loc = await buscarLugar(q, headers);
   let ways = await bajarCalles(loc, headers);
-  // Si adentro quedan pocas calles (distrito grande con cerros vacíos), se pide más detalle: primero secundarias, luego de barrio
+  // Si adentro quedan pocos tramos de calle (distrito grande con cerros vacíos), se pide más detalle: primero secundarias, luego de barrio
   const adentro = ws => ws.filter(w => { const g = w.geometry; if (!g || g.length < 2) return false; const m = g[g.length >> 1]; return dentroDe(m.lon, m.lat, loc.anillos); }).length;
-  while (loc.anillos && (loc.mas || 0) < nivelBase(loc.radio) && adentro(ways) < 500) {
+  while (loc.anillos && (loc.mas || 0) < nivelBase(loc.radio) && adentro(ways) < 3000) {
     loc.mas = (loc.mas || 0) + 1;
     try { ways = await bajarCalles(loc, headers); } catch { loc.mas--; break; }
   }
