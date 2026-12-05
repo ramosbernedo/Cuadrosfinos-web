@@ -838,7 +838,7 @@
         <p class="dto" id="dto" hidden></p>
         <ul class="assure">
           <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6.5" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg><span id="eta"></span></li>
-          <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span><b>Pago</b><span class="bl" id="pagosTxt"></span></span></li>
+          <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span><b>Pagas al recibir</b><span class="bl" id="pagosTxt"></span></span></li>
           <li><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Garantía</b> · si llega dañado, lo reponemos</span></li>
           <li id="ventasLi" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9L12 3Z"/></svg><span id="ventasTxt"></span></li>
         </ul>
@@ -1049,9 +1049,9 @@
   if (LIENZO.vendidos) { $("#ventasLi").hidden = false; $("#ventasTxt").innerHTML = `<b>${esc(LIENZO.vendidos)}</b>`; }
   if (LIENZO.fotoTaller) $("#cardTaller").innerHTML = `<img src="${LIENZO.fotoTaller}" alt="Nuestro taller" loading="lazy">`; else $("#cardTaller").hidden = true;
 
-  $("#pagosTxt").innerHTML = `Contraentrega en Lima y Callao (efectivo, Yape o Plin)<br>Adelanto de S/ ${LIENZO.adelantoProvincia} para provincias`;
+  $("#pagosTxt").innerHTML = `Efectivo, Yape o Plin<br>Provincias: adelanto de S/ ${LIENZO.adelantoProvincia}`;
   $("#esFine").textContent = "🔒 No pagas nada ahora.";
-  if (TRAMOS.length) { $("#dto").hidden = false; $("#dto").innerHTML = `Lleva más y ahorra: ${TRAMOS.map(x => `<b>${x.desde}${x === TRAMOS[TRAMOS.length - 1] ? "+" : ""} cuadros −${x.pct}%</b>`).join(" · ")}`; }
+  if (TRAMOS.length) { $("#dto").hidden = false; $("#dto").innerHTML = `Lleva ${TRAMOS[0].desde} o más y ahorra <b>hasta ${TRAMOS[TRAMOS.length - 1].pct} %</b>`; }
 
   // ---------- Galería (6 vistas desde una sola imagen) ----------
   const canvasHTML = () => `<div class="canvas"><div class="canvas__face"></div><div class="canvas__edge"></div></div>`;
@@ -1152,7 +1152,7 @@
   const esLima = r => LIMA.includes(r);
   const dCorto = d => `${d.toLocaleDateString("es-PE", { weekday: "short" }).replace(".", "")} ${d.getDate()} ${d.toLocaleDateString("es-PE", { month: "short" }).replace(".", "").toLowerCase()}`;
   const rango = reg => { const [a, b] = reg && !esLima(reg) ? LIENZO.diasProvincia : LIENZO.diasLima, x = habiles(a), y = habiles(b);
-    return `${dCorto(x)} – ${dCorto(y)}`; };
+    return x.getMonth() === y.getMonth() ? `${dCorto(x).replace(/ [^ ]+$/, "")} – ${dCorto(y)}` : `${dCorto(x)} – ${dCorto(y)}`; };   // «jue 10 – vie 11 dic»
   const etaTxt = reg => `Llega ${rango(reg)}`;
 
   // ---------- Tamaño, precio y cantidad ----------
@@ -1169,7 +1169,7 @@
     if (t.antes) $("#pBadge").textContent = `-${Math.round((1 - t.precio / t.antes) * 100)}%`;
     $("#stPrice").textContent = "· " + soles(totales().tot);
     $("#cpbPrice").textContent = "· " + soles(totales().tot);
-    $("#eta").innerHTML = `<b>Envío gratis</b><span class="bl">Lima y Callao: llega ${rango(LIMA[0])}, a domicilio<br>Provincias: llega ${rango("provincia")}, a agencia</span>`;
+    $("#eta").innerHTML = `<b>Envío gratis</b><span class="bl">Lima: llega ${rango(LIMA[0])}<br>Provincias: a agencia Olva o Shalom</span>`;
     $("#cardPared").innerHTML = IMG.pared ? fotoTarde(IMG.pared, `${LIENZO.corto} en una sala`) : wallHTML();
     if (IMG.medidas) { $("#cardMedidas").classList.remove("card--auto"); $("#cardMedidas").innerHTML = fotoTarde(IMG.medidas, "Medidas disponibles a escala con una persona"); }
     else $("#cardMedidas").innerHTML = sizesSVG("d");
