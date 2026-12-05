@@ -159,7 +159,13 @@ const SLIDES = LIENZO.fotos.length ? [
   { cls: "medidas", html: () => sizesSVG("g") },
 ];
 const track = $("#track");
-const renderSlides = () => { track.innerHTML = SLIDES.map((s, i) => `<div class="slide ${s.cls.split(" ").map((c, j) => j ? c : "slide--" + c).join(" ")}" role="group" aria-label="${i + 1} de ${SLIDES.length}">${s.html()}</div>`).join(""); track.scrollLeft = S.i * track.clientWidth; };
+let primeraVez = true;
+const renderSlides = () => {
+  const html = SLIDES.map((s, i) => `<div class="slide ${s.cls.split(" ").map((c, j) => j ? c : "slide--" + c).join(" ")}" role="group" aria-label="${i + 1} de ${SLIDES.length}">${s.html()}</div>`);
+  // La primera foto ya viene en el HTML: se conserva (si se rehace, el navegador la vuelve a pintar y la llegada desde el anuncio se ve más lenta)
+  if (primeraVez && track.children.length === 1) track.insertAdjacentHTML("beforeend", html.slice(1).join("")); else track.innerHTML = html.join("");
+  primeraVez = false; track.scrollLeft = S.i * track.clientWidth;
+};
 const go = i => { S.i = (i + SLIDES.length) % SLIDES.length; track.scrollTo({ left: S.i * track.clientWidth, behavior: "smooth" }); };
 let st;
 track.addEventListener("scroll", () => { clearTimeout(st); st = setTimeout(() => {
