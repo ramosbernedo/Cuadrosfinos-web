@@ -1,0 +1,191 @@
+<!-- Plantilla de la ficha de cada cuadro (la llena tools/build.py). Estilos en /pdp.css (se incrustan) y lógica en /pdp.js -->
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <script>/* tema: neutro (gris, blanco y negro) por defecto; ?tema=oscuro para probar el oscuro */try{var t=new URLSearchParams(location.search).get("tema")||"marca";if(t==="marca"||t==="oscuro")document.documentElement.dataset.tema=t}catch(e){document.documentElement.dataset.tema="marca"}</script>
+  <script>if(location.hostname==="cuadrosfinos.pages.dev")location.replace("https://cuadrosfinos.plantify.pe"+location.pathname+location.search+location.hash)</script>
+  {{verif}}
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{title}}</title>
+  <meta name="description" content="{{desc}}">
+  <meta name="robots" content="{{robots}},max-image-preview:large">
+  <link rel="canonical" href="{{url}}">
+  <link rel="alternate" hreflang="es-PE" href="{{url}}">
+  <link rel="alternate" hreflang="x-default" href="{{url}}">
+  <meta property="og:site_name" content="Cuadros Finos">
+  <meta property="og:locale" content="es_PE">
+  <meta property="og:type" content="product">
+  <meta property="og:title" content="{{ogtitle}}">
+  <meta property="og:description" content="{{ogdesc}}">
+  <meta property="og:url" content="{{url}}">
+  <meta property="og:image" content="{{og}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f3f3f2">
+  <link rel="icon" href="/img/favicon.svg?v={{vfav}}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/icon-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- fuentes sin bloquear el pintado: si tardan, se ve el texto con la fuente del sistema -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,400;112,600&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,400;112,600&family=Inter:wght@400;500;600;700&display=swap"></noscript>
+  {{preload}}
+  <style>
+{{css}}
+  </style>
+  {{ld}}
+</head>
+<body data-page="product" data-slug="{{slug}}">
+  <div class="topbar"><div class="wrap topbar__in"><span>Envío gratis a todo el Perú 🇵🇪</span><span class="topbar__r">Si llega dañado, se repone</span></div></div>
+  <header class="nav" id="nav">
+    <div class="wrap nav__in">
+      <a href="/" class="brand" aria-label="Cuadros Finos, inicio"><img class="brand__logo" src="/img/marca/logo-blanco.svg?v={{vlogo}}" alt="" width="157" height="40"></a>
+      <nav class="nav__links" id="navLinks" aria-label="Principal">{{nav}}</nav>
+      <div class="nav__actions">
+        <button class="icon-btn" id="openSearch" aria-label="Buscar cuadro" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+        <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="pd">
+      <div class="media">
+        <div class="media__frame">
+          <button class="zoom-ic" id="zoomBtn" aria-label="Abrir elemento multimedia"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg></button>
+          <div class="media__track" id="track">{{slide1}}</div>
+        </div>
+        <div class="slider-ctl">
+          <button id="prev" aria-label="Diapositiva izquierda"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+          <span id="count">1/{{nslides}}</span>
+          <button id="next" aria-label="Diapositiva derecha"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </div>
+
+      <div class="info">
+        <p class="proof">{{proof}}</p>
+        <h1 id="title">{{h1}}</h1>
+        <p class="frase" id="frase">{{frase}}</p>
+        <div class="price"><b id="pNow">{{pnow}}</b><s id="pWas">{{pwas}}</s><span class="badge" id="pBadge">{{pbadge}}</span></div>
+        <p class="pnote" id="pNote">{{pnote}}</p>
+
+        <p class="opt-l"><span class="opt-t">Tamaño: <span id="optSel">{{optsel}}</span></span><small id="optPop">★ El más elegido</small></p>
+        <div class="opts" id="opts" role="radiogroup" aria-label="Tamaño">{{opts}}</div>
+{{pers}}
+
+        <button class="cpb shake" id="cpb"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR <span class="sp" id="cpbPrice">· {{pnow2}}</span></b><small class="stock" hidden></small></span></button>
+        <p class="dto" id="dto" hidden></p>
+        <ul class="assure">
+          <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6.5" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg><span id="eta"></span></li>
+          <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span><b>Pagas al recibir</b><span class="bl" id="pagosTxt"></span></span></li>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Garantía</b> · si llega dañado, lo reponemos</span></li>
+          <li id="ventasLi" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9L12 3Z"/></svg><span id="ventasTxt"></span></li>
+        </ul>
+
+        <div class="desc">
+          <div class="card card--obra" id="cardLienzo"></div>
+          {{descmid}}
+          <div class="card" id="cardPared"></div>
+          <h3>Para toda la vida</h3>
+          <p class="caps">Un lienzo puede durar <b>más de 3 décadas</b> y luce elegante y moderno.</p>
+          <ul class="ticks"><li>Listo para instalar</li><li>Fácil de limpiar</li><li>Alta resistencia</li></ul>
+          <h3>Materiales</h3>
+          <ul class="ticks"><li>Lienzo canvas de algodón</li><li>Bastidor de madera antipolilla</li><li>Kit para colgar incluido</li></ul>
+          <div class="card" id="cardCanto"></div>
+          <h3>Medidas disponibles</h3>
+          <ul class="sz" id="dSizes"></ul>
+          <div class="card card--auto" id="cardMedidas"></div>
+          <h3>Calidad garantizada</h3>
+          <p id="dFab"></p>
+          <div class="card" id="cardTaller"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq" aria-labelledby="faqT">
+      <h2 id="faqT">Preguntas frecuentes</h2>
+      <div id="faq"></div>
+    </section>
+
+    <section class="rel" id="rel" hidden>
+      <h2>También te puede gustar</h2>
+      <p class="rel__sub">En lienzo, listos para colgar</p>
+      <div class="rel__grid" id="relGrid"></div>
+    </section>
+  </main>
+
+  <footer class="ft">
+    <img class="logo-ft" src="/img/marca/logo-negro.svg" alt="Cuadros Finos" loading="lazy">
+    <p id="ftData"></p>
+    <form class="news" id="news" novalidate>
+      <h2>Recibe nuestras ofertas</h2>
+      <div class="news__f"><input type="email" id="newsMail" autocomplete="email" placeholder="Correo electrónico" aria-label="Correo electrónico"><button aria-label="Suscribirse"><svg class="i" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button></div>
+      <p class="news__msg" id="newsMsg" role="status"></p>
+    </form>
+    <small>© <span id="yr"></span>, Cuadros Finos</small>
+  </footer>
+
+  <!-- botón fijo abajo -->
+  <div class="sticky" id="sticky" aria-hidden="true">
+    <button class="cpb" id="cpbSticky"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR <span class="sp" id="stPrice">· {{pnow2}}</span></b><small class="stock" hidden></small></span></button>
+  </div>
+
+  <!-- formulario de pedido contra entrega (estilo EasySell: simple y rápido) -->
+  <div class="es-ov" id="esOv" hidden>
+    <div class="es" role="dialog" aria-modal="true" aria-labelledby="esTitle">
+      <div class="es__hd"><button type="button" id="esX" class="es__back" aria-label="Volver al cuadro"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Volver</button><h2 id="esTitle">Tu pedido</h2><span class="es__hd-sp"></span></div>
+      <form id="esForm" class="es__form" novalidate>
+        <div class="es__scroll">
+          <div class="cart" id="cart"></div>
+          <button type="button" class="addmore" id="addMore" aria-expanded="false" aria-controls="juego">
+            <span class="addmore__t">+ Agregar más cuadros</span><span class="addmore__m" id="juegoMsg"></span>
+            <span class="addmore__bar"><i id="juegoBar"></i></span>
+          </button>
+          <div class="juego" id="juego" hidden>
+            <div class="juego__hd"><b>Combina con</b><button type="button" class="juego__ok" id="juegoOk">Listo</button></div>
+            <div class="juego__row" id="esThumbs"></div>
+          </div>
+          <div class="es__sum">
+            <div><span>Subtotal</span><b id="esSub"></b></div>
+            <div id="esDescR" hidden><span id="esDescL"></span><b id="esDesc" class="green"></b></div>
+            <div><span>Envío</span><b id="esEnv">Elige tu región</b></div>
+            <div class="t"><span>Total</span><span id="esTot"></span></div>
+            <div id="esAdeR" class="split" hidden><span>Adelanto (Yape o Plin)</span><b id="esAde"></b></div>
+            <div id="esSalR" class="split" hidden><span>Resto (antes de recoger)</span><b id="esSal"></b></div>
+          </div>
+          <label class="f" data-f="nombre"><span>Nombre<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.5c1.5-2.4 3.6-3.5 6-3.5s4.5 1.1 6 3.5"/></svg></i><input name="nombre" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Nombre Completo"></div></label>
+          <label class="f" data-f="region"><span>Región<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></i><select name="region" id="esRegion" autocomplete="address-level1"></select></div></label>
+          <label class="f" data-f="provincia"><span>Provincia<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><select name="provincia" id="esProv" autocomplete="address-level2"></select></div></label>
+          <label class="f" data-f="distrito"><span>Distrito<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><select name="distrito" id="esDist" autocomplete="address-level3"></select></div></label>
+          <label class="f" data-f="direccion"><span>Dirección<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="direccion" autocomplete="street-address" enterkeyhint="next" placeholder="Calle, número, dpto."></div></label>
+          <label class="f" data-f="referencia"><span>Referencia <small>(opcional)</small></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><input name="referencia" enterkeyhint="done" placeholder="Ej.: frente al parque, puerta verde"></div></label>
+          <div class="es__ship" id="esShip" hidden><b id="esShipName"></b><span id="esShipTxt"></span></div>
+          <p class="ver" id="esVer" hidden></p>
+        </div>
+        <div class="es__foot">
+          <button type="submit" class="go pulse" data-pago="Contra entrega"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="esCta"></span></button>
+          <p class="es__fine" id="esFine"></p>
+          <button type="submit" class="es__alt" data-pago="Pago adelantado (Yape, Plin o transferencia)">Prefiero pagar por adelantado</button>
+        </div>
+      </form>
+      <div class="es__done" id="esDone" hidden role="status">
+        <div class="es__ok" aria-hidden="true">✓</div>
+        <h3>¡Pedido recibido!</h3>
+        <p>Tu número de pedido es <b id="doneCode"></b></p>
+        <div class="es__sum" id="doneSum"></div>
+        <p id="doneTxt"></p>
+        <a class="go" id="doneWa" href="#" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4.1A8 8 0 1 1 20 12Z"/></svg>Confirmar por WhatsApp</a>
+        <button type="button" class="es__link" id="doneNew">Hacer otro pedido</button>
+      </div>
+    </div>
+  </div>
+  <div class="zoom" id="zoom" hidden><img id="zoomImg" alt=""><button id="zoomX" aria-label="Cerrar">×</button></div>
+
+  {{personaliza}}<script src="/lienzo/ubigeo.js" defer></script>
+  <script id="pdpData">window.PDP={{pdp}};</script>
+  <script src="/data.js?v={{vdata}}" defer></script>
+  <script src="/medicion.js?v={{vmed}}" defer></script>
+  <script src="/pdp.js?v={{vjs}}" defer></script>
+</body>
+</html>

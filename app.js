@@ -117,7 +117,9 @@ function pf(x, { lazy = true, thumb = false, scene = false } = {}) {
   return `<span class="${cls}"><img src="${imgSrc(x, { thumb })}" alt="${esc(x.n)} — cuadro con marco negro"${ld}></span>`;
 }
 const nombreHtml = n => n.length <= 22 || !n.includes(" · ") ? esc(n) : (([a, ...b]) => `${esc(a)}<span class="t-sub"><span class="sr"> · </span>${esc(b.join(" · "))}</span>`)(n.split(" · "));
-const precioTxt = x => x.q ? "Cotizar" : soles(precioBase(x) + (x.p ? P.personalizar : 0));
+// Todos los cuadros se venden en lienzo: en las tarjetas va el precio del tamaño más chico (config.lienzo, igual que la ficha)
+const desdeLienzo = x => { const L = CONFIG.lienzo, z = L && L.tamanos && L.tamanos[0]; if (!z) return null; const k = x.o === "triptico" ? "triptico" : x.o === "diptico" ? "diptico" : "precio"; return z[k] + (x.p ? L.personalizar || 0 : 0); };
+const precioTxt = x => x.q ? "Cotizar" : desdeLienzo(x) != null ? `Desde S/ ${desdeLienzo(x).toFixed(2)}` : soles(precioBase(x) + (x.p ? P.personalizar : 0));
 // «Nuevo» solo en los más recientes (igual que tools/build.py → NUEVO_TAG)
 const NUEVO_TAG = new Set(CAT.productos.filter(x => x.nw && x.i && !x.t && !x.baja).slice(0, 8).map(x => x.s));
 function card(x, { mini = false, add: conAdd = !mini } = {}) {
@@ -1013,7 +1015,7 @@ function regaloResult(r) {
         <p class="label">El que te recomiendo</p>
         <h3 class="quiz__pick"><a href="${purl(x0)}">${esc(x0.n)}</a></h3>
         <p class="quiz__why">${esc(why0)}</p>
-        <p class="quiz__price"><b>${precioTxt(x0)}</b> con marco${x0.p ? " y personalizado" : ""}<br><small>Envío gratis · llega ${eta()}</small></p>
+        <p class="quiz__price"><b>${precioTxt(x0)}</b> en lienzo${x0.p ? ", personalizado" : ""}<br><small>Envío gratis · llega ${eta()}</small></p>
         <div class="quiz__actions">${accion(x0)}</div>
       </div>
     </div>

@@ -14,10 +14,10 @@
   Cache-Control: public, max-age=31536000, immutable
 /personaliza.js
   Cache-Control: public, max-age=31536000, immutable
+/pdp.js
+  Cache-Control: public, max-age=31536000, immutable
 /medicion.js
   Cache-Control: public, max-age=31536000, immutable
-/lienzo/ubigeo.js
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 /data.js
   Cache-Control: public, max-age=30, stale-while-revalidate=600
 /sw.js

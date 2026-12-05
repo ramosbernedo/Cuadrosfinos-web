@@ -23,6 +23,55 @@
    "ga4": "G-NYNEEJVEV4",
    "metaPixel": "",
    "clarity": ""
+  },
+  "lienzo": {
+   "_nota": "Medidas y precios de las fichas (todos los cuadros se venden en lienzo). corto × largo en cm: en verticales es ancho × alto; en horizontales se giran. Tríptico y díptico: precio del juego completo.",
+   "tamanos": [
+    {
+     "nombre": "Mediano",
+     "corto": 45,
+     "largo": 65,
+     "precio": 139.9,
+     "antes": 279.9,
+     "triptico": 349.9,
+     "diptico": 249.9
+    },
+    {
+     "nombre": "Grande",
+     "corto": 65,
+     "largo": 95,
+     "precio": 229.9,
+     "antes": 459.9,
+     "triptico": 574.9,
+     "diptico": 409.9,
+     "popular": true
+    },
+    {
+     "nombre": "Gigante",
+     "corto": 95,
+     "largo": 135,
+     "precio": 339,
+     "antes": 670.9,
+     "triptico": 849.9,
+     "diptico": 609.9
+    }
+   ],
+   "personalizar": 40,
+   "stock": "Solo 19 und disponibles",
+   "oferta": [
+    {
+     "desde": 2,
+     "pct": 15
+    },
+    {
+     "desde": 3,
+     "pct": 25
+    },
+    {
+     "desde": 4,
+     "pct": 35
+    }
+   ]
   }
  },
  "colecciones": [
@@ -370,6 +419,42 @@
     "trinidad-espiritu-santo"
    ],
    "pts": 9
+  },
+  {
+   "s": "el-amor-de-cristo",
+   "c": "fe",
+   "u": "jesus",
+   "n": "El Amor de Cristo",
+   "f": "La presencia de Dios en tu hogar.",
+   "a": [
+    "sala",
+    "comedor",
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 9,
+   "lz": {
+    "cap": "La vida de Jesús en una sola obra: su nacimiento, el bautismo, sus milagros, la Última Cena, la cruz y la resurrección, unidos en su rostro.",
+    "verso": [
+     "Juan 15:13",
+     "“Nadie tiene mayor amor que este, que uno ponga su vida por sus amigos.”"
+    ],
+    "detalle": "30% 20%",
+    "vendidos": "Más de 50 vendidos",
+    "obra": "/img/lienzo/el-amor-de-cristo/amor-de-cristo.webp",
+    "principal": "/img/lienzo/el-amor-de-cristo/lienzo-principal.webp",
+    "medidas": "/img/lienzo/el-amor-de-cristo/medidas.webp",
+    "vistas": "/img/lienzo/el-amor-de-cristo/vistas-lateral-trasera.webp",
+    "pared": "/img/lienzo/el-amor-de-cristo/ambiente-sala.webp",
+    "fotos": [
+     "/img/lienzo/el-amor-de-cristo/ambiente-consola.webp",
+     "/img/lienzo/el-amor-de-cristo/ambiente-mesa.webp",
+     "/img/lienzo/el-amor-de-cristo/ambiente-oficina.webp",
+     "/img/lienzo/el-amor-de-cristo/ambiente-sala.webp"
+    ]
+   }
   },
   {
    "s": "sagrado-corazon-de-fuego",
