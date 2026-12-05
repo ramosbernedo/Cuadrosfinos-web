@@ -328,3 +328,25 @@ label.f>span{display:block;font-size:.74rem;font-weight:500;color:var(--fg2);mar
   .guardar .btn{flex:1}
   .guardar .menu-mas{flex:none}
 }
+
+/* Publicaciones (Instagram / Facebook) */
+.pub__h{font-size:.95rem;margin:22px 0 12px}
+.pub{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;padding:18px;margin-bottom:18px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+.pub__fotos{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;outline:0}
+.pub__fotos figure{flex:0 0 78%;max-width:340px;margin:0;position:relative;scroll-snap-align:start}
+.pub__fotos img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;background:var(--bg3)}
+.pub__fotos figcaption{position:absolute;top:8px;right:8px;padding:2px 8px;border-radius:12px;background:rgba(0,0,0,.6);color:#fff;font-size:.72rem}
+.pub__info{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pub__cab{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pub__txt{font-size:.84rem;line-height:1.5;min-height:180px}
+.pub__txt[readonly]{opacity:.85}
+.pub__meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pub__meta .mal{color:#d33}
+.pub__redes{display:flex;gap:6px}.pub__redes .chip{cursor:pointer}
+.pub__acc{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pub__nota{display:flex;gap:8px;margin:0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:.84rem}
+.pub__nota--mal{background:rgba(221,51,51,.12)}
+.pub__nota .i{flex:none;width:18px;height:18px;margin-top:1px}
+.pub__pide{display:flex;flex-direction:column;gap:8px}
+.pub__mas{margin-top:22px}.pub__mas summary{cursor:pointer;font-weight:500;margin-bottom:12px}
+@media (max-width:900px){.pub{grid-template-columns:1fr}}

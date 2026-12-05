@@ -31,6 +31,10 @@ const errorIA = (e, que) => /daily free allocation|neurons/i.test(String(e && e.
 const aBase64 = buf => { const b = new Uint8Array(buf); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
 const SLUGIFY = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 
+const TABLA_PUBLICACIONES = `CREATE TABLE IF NOT EXISTS publicaciones (id INTEGER PRIMARY KEY AUTOINCREMENT, creado TEXT NOT NULL DEFAULT (datetime('now')),
+  actualizado TEXT NOT NULL DEFAULT (datetime('now')), estado TEXT NOT NULL DEFAULT 'pendiente', tipo TEXT NOT NULL DEFAULT 'carrusel', titulo TEXT, texto TEXT,
+  imagenes TEXT NOT NULL DEFAULT '[]', redes TEXT NOT NULL DEFAULT 'instagram,facebook', nota TEXT, revisado_por TEXT, revisado_en TEXT, publicado_en TEXT,
+  ig_id TEXT, ig_link TEXT, fb_id TEXT, fb_link TEXT, error TEXT)`;
 const AVANZADOS = ["pagado", "produccion", "listo", "enviado", "entregado"];
 const EN_CURSO = ["pagado", "produccion", "listo", "enviado"];
 const CAMPOS = { cliente: 120, telefono: 30, direccion: 240, notas: 2000, envio_tipo: 20, agencia: 80, guia: 80, lugar: 120, pago: 30,
@@ -109,7 +113,39 @@ export async function onRequest(ctx) {
   if (ruta === "pulso") {
     const r = await env.DB.prepare(`SELECT SUM(estado='nuevo') nuevos, SUM(estado IN ('pagado','produccion','listo') AND fecha_prometida < date('now')) atrasados,
       MAX(creado) ultimo FROM pedidos`).first();
-    return json({ ok: true, nuevos: r.nuevos || 0, atrasados: r.atrasados || 0, ultimo: r.ultimo });
+    let porRevisar = 0;
+    try { porRevisar = await env.DB.prepare("SELECT COUNT(*) n FROM publicaciones WHERE estado = 'pendiente'").first("n") || 0; } catch {}
+    return json({ ok: true, nuevos: r.nuevos || 0, atrasados: r.atrasados || 0, ultimo: r.ultimo, porRevisar });
+  }
+
+  // ---------- Publicaciones para Instagram / Facebook ----------
+  // Claude las propone (tools/redes.py las sube aquí), el dueño las aprueba en el panel y Claude publica las aprobadas.
+  if (ruta === "publicaciones" && m === "GET") {
+    await env.DB.prepare(TABLA_PUBLICACIONES).run();
+    const rs = await env.DB.prepare(`SELECT * FROM publicaciones ORDER BY CASE estado WHEN 'pendiente' THEN 0 WHEN 'cambios' THEN 1 WHEN 'aprobado' THEN 2
+      WHEN 'publicando' THEN 2 WHEN 'error' THEN 3 ELSE 4 END, id DESC LIMIT 60`).all();
+    return json({ ok: true, lista: rs.results.map(x => ({ ...x, imagenes: JSON.parse(x.imagenes || "[]") })) });
+  }
+  const mpub = ruta.match(/^publicaciones\/(\d+)$/);
+  if (mpub && m === "POST") {
+    const d = await body();
+    const p = await env.DB.prepare("SELECT * FROM publicaciones WHERE id = ?1").bind(+mpub[1]).first();
+    if (!p) return error("Publicación no encontrada", 404);
+    const editable = ["pendiente", "cambios", "error"].includes(p.estado);
+    const texto = d.texto !== undefined ? txt(d.texto, 2200) : p.texto;
+    const redes = d.redes !== undefined ? ["instagram", "facebook"].filter(r => String(d.redes).split(",").includes(r)).join(",") : p.redes;
+    if (d.texto !== undefined && !editable) return error("Ya no se puede editar: está " + p.estado);
+    if (!redes) return error("Elige al menos una red");
+    const pasa = { aprobar: [["pendiente", "cambios", "error"], "aprobado"], cambios: [["pendiente", "aprobado", "error"], "cambios"],
+      descartar: [["pendiente", "cambios", "aprobado", "error"], "descartado"], volver: [["aprobado", "descartado"], "pendiente"], guardar: [["pendiente", "cambios", "error"], null] }[d.accion];
+    if (!pasa) return error("Acción no válida");
+    if (!pasa[0].includes(p.estado)) return error(`No se puede: la publicación está «${p.estado}»`, 409);
+    const estado = pasa[1] || p.estado;
+    const nota = d.accion === "cambios" ? txt(d.nota, 1000) : d.accion === "aprobar" ? null : p.nota;
+    if (d.accion === "cambios" && !nota) return error("Cuéntame qué cambio quieres");
+    await env.DB.prepare(`UPDATE publicaciones SET estado = ?1, texto = ?2, redes = ?3, nota = ?4, error = CASE WHEN ?1 = 'aprobado' THEN NULL ELSE error END,
+      revisado_por = ?5, revisado_en = datetime('now'), actualizado = datetime('now') WHERE id = ?6`).bind(estado, texto, redes, nota, quien, p.id).run();
+    return json({ ok: true, estado });
   }
 
   // Resumen de ventas, entregas y embudo

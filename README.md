@@ -18,6 +18,8 @@ Catálogo e imágenes tomados de cuadros.plantify.pe (mismos dueños), con marca
 | `tools/paredes.py` | Convierte fotos reales en paredes vacías calibradas a escala para «En tu pared» |
 | `tools/normalizar.py` | **Estándar de imágenes web**: obra en 1200 × 1800 px (máx. 200 KB), miniatura de 600 px; reduce lo que sobra y lista qué cumple, qué es aceptable y qué hay que redibujar (`--informe`) |
 | `tools/imprimir.py` | **Archivos para la imprenta**: JPG a la medida exacta (30×40 por defecto) a 300 dpi, ampliados con IA y con margen de seguridad. `python3 tools/imprimir.py leon-de-juda --zip` (guía en `.claude/skills/imprimir/`) |
+| `tools/carrusel.py` | **Carruseles para Instagram** (JPG 1080 × 1350): portada, un cuadro por imagen con precio y cierre con WhatsApp. `python3 tools/carrusel.py salida/ --titulo "Los 5 más pedidos" --portada leon-fuerza leon-fuerza ultima-cena …` |
+| `tools/redes.py` | **Publicar en Instagram y Facebook con aprobación**: `nuevo` sube el carrusel al panel (Marketing → Publicaciones), el dueño lo aprueba o pide cambios, y `publicar` publica los aprobados. Usa la API de D1 y la de Meta por el proxy de la sesión de Claude (sin claves en el repositorio) |
 | `personaliza.js`, `tools/personalizados.js` | Diseños en vivo de los personalizados y sus imágenes de catálogo |
 | `medicion.js`, `docs/medicion.md` | Medición (GA4, Píxel de Meta, Clarity): embudo, código de pedido y guía para activarla |
 | `tools/pruebas.js` | Más de 90 pruebas de navegación, SEO, 3D, medición y accesibilidad con Playwright |
