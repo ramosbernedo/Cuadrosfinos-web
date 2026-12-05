@@ -224,8 +224,9 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     await q.keyboard.press("Escape");
     ok("Escape cierra el menú móvil", (await q.getAttribute("#navToggle", "aria-expanded")) === "false");
     await q.goto(BASE + "/", { waitUntil: "networkidle" });
-    await q.locator(".hero__dots button").nth(2).dispatchEvent("click"); await q.waitForTimeout(300); // en el celular los puntos se ocultan; la lógica sigue
-    ok("Portada: los puntos cambian la foto y el pie", (await q.$eval(".hero__slide.is-on", i => i.dataset.pie)) === (await q.textContent("#heroCapTxt")) && (await q.$$eval(".hero__slide", s => s.findIndex(x => x.classList.contains("is-on")))) === 2);
+    const nFotos = await q.$$eval(".hero__slide", s => s.length), k = Math.min(2, nFotos - 1);
+    if (k > 0) { await q.locator(".hero__dots button").nth(k).dispatchEvent("click"); await q.waitForTimeout(300); } // en el celular los puntos se ocultan; la lógica sigue
+    ok("Portada: la foto y su pie coinciden (y los puntos la cambian si hay varias)", (await q.$eval(".hero__slide.is-on", i => i.dataset.pie)) === (await q.textContent("#heroCapTxt")) && (await q.$$eval(".hero__slide", s => s.findIndex(x => x.classList.contains("is-on")))) === k);
     await q.locator("[data-open-quiz]:visible").first().click();
     await q.click('#qOpts [data-v="mi"]'); await q.click('#qOpts [data-v="sala"]'); await q.click('#qOpts [data-back]');
     ok("Guía: «Volver» regresa al paso anterior", (await q.textContent("#qStep")) === "Paso 2 de 4");
