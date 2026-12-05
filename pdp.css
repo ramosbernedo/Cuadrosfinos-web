@@ -1390,3 +1390,5 @@ body:has(.es-ov:not([hidden])) .consent,body:has(.zoom:not([hidden])) .consent{d
 .wall .cset{max-width:92%}
 /* Las obras no se guardan con pulsación larga (iPhone) ni arrastrándolas */
 img{-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;user-select:none}
+/* Lámpara, planta y libros delante del cuadro en «En tu pared» */
+.wall>.wall__fg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}

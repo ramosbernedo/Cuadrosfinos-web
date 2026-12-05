@@ -95,16 +95,16 @@ const unCanvas = (u, cls = "") => `<div class="canvas${cls}"${u ? ` style="--art
 const canvasHTML = () => NP > 1 ? `<div class="cset">${OBRAS.map(u => unCanvas(u)).join("")}</div>` : unCanvas();
 const GAP = 6;   // cm entre piezas colgadas
 const anchoTotal = t => t.ancho * NP + GAP * (NP - 1);
-// Escala medida con el aparador de la foto (≈ 2 m de largo, 75 cm de alto): 0,34 % del ancho por cm.
-// «mueble» = el borde inferior más bajo permitido: encima de la planta y la lámpara, para que no se monten con el cuadro;
-// todos los tamaños cuelgan con su borde inferior a esa altura (cy alto hace que siempre mande «mueble»).
-const PARED = { img: "/img/ambiente/pared-sala.webp", cx: 37, cy: 60, cm: 0.34, techo: 2, mueble: 52 };
+// Escala tomada de la persona de la foto (≈ 1,65 m de pie, a la altura de la pared): 0,48 % del ancho por cm.
+// El cuadro cuelga con su borde inferior unos 20 cm sobre el aparador (60 %); los grandes bajan hasta 67 % sin tocarlo.
+// La lámpara, la planta y los libros van en una capa delante (pared-sala-frente.webp), como en la vida real.
+const PARED = { img: "/img/ambiente/pared-sala.webp", frente: "/img/ambiente/pared-sala-frente.webp", cx: 37, cm: 0.48, techo: 2, base: 60, tope: 67 };
 function wallHTML() {
-  const cabe = t => t.alto * PARED.cm <= PARED.mueble - PARED.techo && anchoTotal(t) * PARED.cm <= 92;
+  const cabe = t => t.alto * PARED.cm <= PARED.tope - PARED.techo && anchoTotal(t) * PARED.cm <= 92;
   const t = cabe(S.t) ? S.t : [...LIENZO.tamanos].filter(cabe).pop() || LIENZO.tamanos[0];
-  const h = t.alto * PARED.cm, cy = Math.min(PARED.cy, PARED.mueble - 3 - h / 2);
+  const h = t.alto * PARED.cm, abajo = Math.min(PARED.tope, Math.max(PARED.base, h + PARED.techo)), cy = abajo - h / 2;
   const cx = Math.max(PARED.cx, Math.min(92, anchoTotal(t) * PARED.cm) / 2 + 3);   // que el juego de piezas no se salga por la izquierda
-  return `<div class="wall" style="--cx:${cx};--cy:${cy};--cm:${PARED.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%"><img src="${PARED.img}" alt="${esc(LIENZO.corto)} de ${medida(t)} en una sala" loading="lazy">${canvasHTML()}</div>`;
+  return `<div class="wall" style="--cx:${cx};--cy:${cy};--cm:${PARED.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%"><img src="${PARED.img}" alt="${esc(LIENZO.corto)} de ${medida(t)} en una sala" loading="lazy">${canvasHTML()}<img class="wall__fg" src="${PARED.frente}" alt="" loading="lazy"></div>`;
 }
 function sizesSVG(uid) {
   // Como la foto de medidas del original: lienzos negros a escala real (1 cm = 1,6 px) colgados en una pared, con flechas de ancho y alto
