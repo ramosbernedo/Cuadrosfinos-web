@@ -78,7 +78,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 /* lienzo dibujado con CSS: cara frontal + canto con la imagen envolvente */
 .canvas{--w:80%;--rot:-14deg;position:relative;width:var(--w);aspect-ratio:47/67;transform:perspective(1300px) rotateY(var(--rot));transform-style:preserve-3d}
 .canvas__face{position:absolute;inset:0;background:var(--art) center/cover;box-shadow:16px 22px 30px -14px rgba(0,0,0,.35)}
-.canvas__face::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.03) 0 1px,transparent 1px 3px)}
+.canvas__face::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 1px,transparent 1px 4px);pointer-events:none}
 .canvas__edge{position:absolute;top:0;bottom:0;left:100%;width:7%;transform-origin:left center;transform:rotateY(90deg);background:var(--art) right center/cover;filter:brightness(.6)}
 .slide--canto .canvas{--w:50%;--rot:-46deg}
 .slide--obra img{max-height:90%;width:auto;box-shadow:0 10px 30px -10px rgba(0,0,0,.35)}
@@ -1579,6 +1579,6 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;u
   <script id="pdpData">window.PDP={"slug":"tu-ciudad","nombre":"CUADRO TU CIUDAD · MAPA EN LIENZO","titulo":"Tu ciudad · mapa","frase":"Más de 80 ciudades listas o cualquier lugar.","corto":"CUADRO TU CIUDAD · MAPA","obra":"/img/cuadros/tu-ciudad.webp","thumb":"/img/cuadros/t/tu-ciudad.webp","detalle":"40% 30%","o":"vertical","c":"lugares","u":"ciudades","a":["sala","oficina"],"tamanos":[{"id":"45x65","nombre":"Mediano","ancho":45,"alto":65,"precio":160,"antes":320,"popular":false},{"id":"65x95","nombre":"Grande","ancho":65,"alto":95,"precio":230,"antes":460,"popular":true},{"id":"95x135","nombre":"Gigante","ancho":95,"alto":135,"precio":360,"antes":720,"popular":false}],"stock":"Solo 19 und disponibles","oferta":[{"desde":2,"pct":15},{"desde":3,"pct":25},{"desde":4,"pct":35}],"img":{},"fotos":[],"campos":[["Ciudad o lugar","Ej.: Miraflores, Lima"],["Texto (opcional)","Ej.: Donde empezó todo"]]};</script>
   <script src="/data.js?v=a66cde82" defer></script>
   <script src="/medicion.js?v=1bf1a711" defer></script>
-  <script src="/pdp.js?v=5ff99f0b" defer></script>
+  <script src="/pdp.js?v=23fb3b27" defer></script>
 </body>
 </html>

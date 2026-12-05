@@ -95,7 +95,10 @@ const unCanvas = (u, cls = "") => `<div class="canvas${cls}"${u ? ` style="--art
 const canvasHTML = () => NP > 1 ? `<div class="cset">${OBRAS.map(u => unCanvas(u)).join("")}</div>` : unCanvas();
 const GAP = 6;   // cm entre piezas colgadas
 const anchoTotal = t => t.ancho * NP + GAP * (NP - 1);
-const PARED = { img: "/img/ambiente/pared-sala.webp", cx: 41.3, cy: 34.98, cm: 0.7022, techo: 2, mueble: 68 };
+// Escala medida con el aparador de la foto (≈ 2 m de largo, 75 cm de alto): 0,34 % del ancho por cm.
+// «mueble» = el borde inferior más bajo permitido: encima de la planta y la lámpara, para que no se monten con el cuadro;
+// todos los tamaños cuelgan con su borde inferior a esa altura (cy alto hace que siempre mande «mueble»).
+const PARED = { img: "/img/ambiente/pared-sala.webp", cx: 37, cy: 60, cm: 0.34, techo: 2, mueble: 52 };
 function wallHTML() {
   const cabe = t => t.alto * PARED.cm <= PARED.mueble - PARED.techo && anchoTotal(t) * PARED.cm <= 92;
   const t = cabe(S.t) ? S.t : [...LIENZO.tamanos].filter(cabe).pop() || LIENZO.tamanos[0];
