@@ -55,17 +55,20 @@ function detalle(radio, mas = 0) {
 }
 const nivelBase = radio => radio <= 3500 ? 0 : radio <= 7000 ? 1 : 2;
 const cajaCuadro = ({ lat, lon, radio }) => { const dy = radio / M_LAT, dx = radio / mLon(lat); return [lat - 1.3 * dy, lon - 1.05 * dx, lat + 1.05 * dy, lon + 1.05 * dx]; };
+// Al generar mapas fuera de la web (tools/mapas.mjs) se puede pedir el detalle completo de una vez y esperar más al servidor
+const ENV = (typeof process !== "undefined" && process.env) || {};
+const ESPERA = +ENV.MAPA_ESPERA || 40;
 const txtCaja = k => k.map(v => v.toFixed(5)).join(",");
 
 // Pide las calles a todos los servidores a la vez y se queda con el primero que responde bien
 export async function bajarCalles(loc, headers = {}) {
   const { dentro, fuera } = detalle(loc.radio, loc.mas || 0), cuadro = txtCaja(cajaCuadro(loc));
   const q = loc.anillos
-    ? `[out:json][timeout:40];(way(${txtCaja(loc.caja)})[highway~"^(${dentro})$"];way(${cuadro})[highway~"^(${fuera})$"];);out geom qt;`
-    : `[out:json][timeout:40];way(${cuadro})[highway~"^(${dentro})$"];out geom qt;`;
+    ? `[out:json][timeout:${ESPERA}];(way(${txtCaja(loc.caja)})[highway~"^(${dentro})$"];way(${cuadro})[highway~"^(${fuera})$"];);out geom qt;`
+    : `[out:json][timeout:${ESPERA}];way(${cuadro})[highway~"^(${dentro})$"];out geom qt;`;
   const ctrls = OVERPASS.map(() => new AbortController());
   const pedidos = OVERPASS.map((url, i) => {
-    const t = setTimeout(() => ctrls[i].abort(), 40000);
+    const t = setTimeout(() => ctrls[i].abort(), ESPERA * 1000);
     return fetch(url, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded", ...headers }, signal: ctrls[i].signal })
       .then(async r => { if (!r.ok) throw new Error("HTTP " + r.status); const j = await r.json(); if (!j.elements || j.elements.length < 15) throw new Error("pocas calles"); return [i, j.elements]; })
       .finally(() => clearTimeout(t));
@@ -129,6 +132,7 @@ export function dibujar(ways, loc) {
 
 export async function armarMapa(q, headers = {}) {
   const loc = await buscarLugar(q, headers);
+  if (+ENV.MAPA_MAS) loc.mas = Math.min(+ENV.MAPA_MAS, nivelBase(loc.radio));
   let ways = await bajarCalles(loc, headers);
   // Si adentro quedan pocos tramos de calle (distrito grande con cerros vacíos), se pide más detalle: primero secundarias, luego de barrio
   const adentro = ws => ws.filter(w => { const g = w.geometry; if (!g || g.length < 2) return false; const m = g[g.length >> 1]; return dentroDe(m.lon, m.lat, loc.anillos); }).length;
