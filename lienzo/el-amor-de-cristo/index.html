@@ -793,6 +793,24 @@
     .cart__sel{font-size:16px!important;min-height:40px}
     .es__hd .es__back{min-height:44px;height:44px}
     .es__alt{min-height:44px;display:flex!important;align-items:center;justify-content:center}
+    /* ===== Revisión estética ===== */
+    /* el botón se sacude solo dos veces al llegar (antes, sin parar: distraía) */
+    .shake{animation-iteration-count:2;animation-delay:1.2s}
+    /* pedido: el selector no choca con el precio; el cuadro con marco no muestra un desplegable falso */
+    .cart__row{grid-template-columns:52px minmax(0,1fr) auto;gap:10px}
+    .cart__fix{flex-wrap:wrap}
+    .cart__tipo{font-size:var(--fs-xs);color:var(--ink-55)}
+    /* computadora: la foto acompaña mientras se lee (antes la columna izquierda quedaba vacía) */
+    @media (min-width:990px){
+      .pd{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;gap:56px!important}
+      .media{position:sticky;top:96px;align-self:start}
+      .media__frame{height:min(720px,calc(100vh - 170px))!important;width:auto!important;max-width:100%;aspect-ratio:4/5!important;margin:0 auto!important;overflow:hidden!important;border-radius:16px;border:1px solid var(--line)!important;background:#fff!important}
+      .media__track{display:flex!important;overflow-x:auto!important;height:100%!important;gap:0!important}
+      .media__track .slide,.media__track .slide:first-child{flex:0 0 100%;width:auto!important;height:100%!important;aspect-ratio:auto!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+      .zoom-ic{left:12px!important}
+      .slider-ctl{display:flex!important}
+      .faq{margin:10px 0 0}
+    }
     .dto{margin:10px 0 0;font-size:var(--fs-sm);color:var(--ink-75);text-align:center}
     .dto b{color:var(--ink);font-weight:600}
   </style>
@@ -1243,7 +1261,7 @@
     const agencia = reg && !esLima(reg);
     listas();
     form.querySelector('[data-f="direccion"]').hidden = form.querySelector('[data-f="referencia"]').hidden = agencia;
-    $("#esCta").textContent = prov ? `PEDIR CON S/ ${ade.toFixed(2).replace(/\.00$/, "")} DE ADELANTO` : `PAGAR AL RECIBIR - ${soles(tot)}`;
+    $("#esCta").textContent = prov ? `PEDIR CON S/ ${ade.toFixed(2).replace(/\.00$/, "")} DE ADELANTO` : `PAGAR AL RECIBIR · ${soles(tot)}`;
   }
   function showDone(u) {
     form.hidden = !!u; $("#esDone").hidden = !u;
@@ -1323,7 +1341,7 @@
     const filas = [{ s: LIENZO.slug, n: LIENZO.titulo || LIENZO.nombre, img: IMG.principal || LIENZO.obra, t: S.t, marco: false, i: -1 }, ...S.extra.map((x, i) => ({ ...x, i }))];
     $("#cart").innerHTML = filas.map(f => `<div class="cart__row">
       ${f.marco ? `<span class="fr cart__fr"><img src="${f.img}" alt=""></span>` : `<img class="cart__img" src="${f.img}" alt="" style="object-fit:contain;background:#fff">`}
-      <div class="cart__info"><b>${esc(f.n)}</b><span class="cart__fix">${f.marco ? `Marco · <select class="cart__sel" data-fijo aria-label="Tamaño"><option>30 × 37 cm</option></select>` : `Lienzo · ${selTam(f.t, f.i)}`}</span></div>
+      <div class="cart__info"><b>${esc(f.n)}</b><span class="cart__fix">${f.marco ? `<span class="cart__tipo">Con marco · 30 × 37 cm</span>` : `<span class="cart__tipo">Lienzo</span>${selTam(f.t, f.i)}`}</span></div>
       <div class="cart__end"><b>${soles(f.t.precio)}</b>${f.i >= 0 ? `<button type="button" class="cart__rm" data-rm="${f.i}" aria-label="Quitar ${esc(f.n)}">Quitar</button>` : ""}</div></div>`).join("");
   }
   function renderJuego() {
@@ -1416,7 +1434,7 @@
     const lin = lineas(), n = piezas(lin), { desc, tot } = totales(lin), lima = esLima(v.region);
     const code = window.CFTrack ? CFTrack.codigo() : "CF-" + Date.now().toString(36).slice(-4).toUpperCase();
     const regTxt = NOMBRE_REG[v.region] || v.region;
-    const lugar = `${v.distrito}, ${v.provincia}, ${regTxt}`;
+    const lugar = lima ? `${v.distrito}, ${regTxt}` : `${v.distrito}, ${v.provincia}, ${regTxt}`;   // «Comas, Lima Metropolitana»
     const direccion = lima ? `${v.direccion}${v.referencia ? ` (Ref.: ${v.referencia})` : ""}, ${lugar}` : `Recojo en agencia Shalom u Olva, ${lugar}`;
     // Mismo mensaje que envía la app de contra entrega al redirigir a WhatsApp
     const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n${lin.map(l => ` *${nombreLinea(l)} - ${medidaCorta(l.t)} x ${l.qty}*`).join("\n")}\npor un importe de *${soles(tot)}*${desc ? ` (incluye ${pctDe(n)}% de descuento por ${n} cuadros)` : ""}\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : lima ? "" : `\nForma de pago : *Adelanto de ${soles(Math.min(LIENZO.adelantoProvincia, tot))} (Yape o Plin) y el resto antes de recoger*`}`;
