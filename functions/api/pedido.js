@@ -18,7 +18,7 @@ export async function onRequestPost({ request, env }) {
   const o = d.origen || {};
   const region = [request.cf && request.cf.city, request.cf && request.cf.region].filter(Boolean).join(", ") || null;
   try {
-    // cliente, telefono, direccion y envio_tipo llegan solo desde formularios que los piden (p. ej. /lienzo/)
+    // cliente, telefono, direccion y envio_tipo llegan solo desde formularios que los piden (p. ej. las fichas /cuadro/)
     const envio = ["lima", "provincia", "recojo"].includes(d.envio_tipo) ? d.envio_tipo : null;
     await env.DB.prepare(`INSERT OR IGNORE INTO pedidos (codigo, via, items, piezas, total, lugar, pago, regalo, fuente, medio, campana, origen, region, cliente, telefono, direccion, envio_tipo)
       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)`)

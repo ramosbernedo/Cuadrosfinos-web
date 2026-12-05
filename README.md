@@ -55,7 +55,7 @@ Todas las fichas `/cuadro/<slug>/` usan el diseño y el flujo de compra que se p
   - Si cambias un precio ahí, se actualizan las fichas, las tarjetas del catálogo («Desde S/ …») y los cuadros del panel.
 - **Fotos reales:** un cuadro puede traer fotos reales en su campo `lz` (`principal`, `fotos`, `medidas`, `vistas`, `pared`, y textos `cap`, `verso`, `vendidos`), como `el-amor-de-cristo`. Sin fotos, la galería se arma con la obra: lienzo 3D, en la sala a escala, canto, detalle, obra y medidas.
 - **Personalizados:** los campos van en la ficha, sobre el botón, y la vista previa del lienzo cambia en vivo (`personaliza.js`). Los datos viajan en el pedido y en el mensaje de WhatsApp.
-- **Dirección antigua del anuncio:** `/lienzo/el-amor-de-cristo/` redirige a `/cuadro/el-amor-de-cristo/` y conserva los parámetros (utm, fbclid, `?t=`). En los anuncios nuevos usa directamente `https://cuadrosfinos.plantify.pe/cuadro/el-amor-de-cristo/?utm_source=facebook&utm_medium=paid&utm_campaign=lienzo-amor-cristo`.
+- **La página experimental `/lienzo/` se dio de baja:** `/lienzo/el-amor-de-cristo/` redirige con 301 a `/cuadro/el-amor-de-cristo/` (`_redirects`). En los anuncios usa directamente `https://cuadrosfinos.plantify.pe/cuadro/el-amor-de-cristo/?utm_source=facebook&utm_medium=paid&utm_campaign=lienzo-amor-cristo`.
 - **Pruebas:** `LOCAL=1 node tools/anuncios-lienzo.js` y `anuncios-lienzo2.js` simulan 200 visitas desde anuncios. Con `PDP=/cuadro/<otro>/` prueban otra ficha.
 
 ## Probar

@@ -39,5 +39,5 @@
 /feeds/*
   X-Robots-Tag: noindex
   Cache-Control: public, max-age=3600
-/lienzo/*
-  X-Robots-Tag: noindex, nofollow
+/ubigeo.js
+  Cache-Control: public, max-age=31536000, immutable

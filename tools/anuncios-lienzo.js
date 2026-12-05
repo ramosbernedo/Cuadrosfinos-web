@@ -9,7 +9,7 @@ const fs = require("fs"), path = require("path");
 const BASE = process.env.BASE || "https://cuadrosfinos.plantify.pe";
 const PDP = process.env.PDP || "/cuadro/el-amor-de-cristo/";   // PDP=/cuadro/<otro>/ para probar otra ficha
 const ROOT = path.join(__dirname, "..");
-const UBI = (() => { const w = {}; new Function("window", fs.readFileSync(path.join(ROOT, "lienzo/ubigeo.js"), "utf8"))(w); return w.UBIGEO; })();
+const UBI = (() => { const w = {}; new Function("window", fs.readFileSync(path.join(ROOT, "ubigeo.js"), "utf8"))(w); return w.UBIGEO; })();
 const PRECIO = { "45x65": 139.9, "65x95": 229.9, "95x135": 339 };
 const soles = n => `S/ ${Number(n).toFixed(2)}`;
 

@@ -937,7 +937,7 @@ def build_product(x, robots="index,follow"):
         "descmid": descmid,
         "personaliza": f'<script src="/personaliza.js?v={ver("personaliza.js")}" defer></script>\n  ' if x.get("p") else "",
         "pdp": json.dumps(pdp, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
-        "vdata": ver("data.js"), "vmed": ver("medicion.js"), "vjs": ver("pdp.js"),
+        "vubi": ver("ubigeo.js"), "vdata": ver("data.js"), "vmed": ver("medicion.js"), "vjs": ver("pdp.js"),
     }
     page = FICHA.split("\n", 1)[1]
     page = re.sub(r"\{\{(\w+)\}\}", lambda mm: rep[mm.group(1)], page)
@@ -1125,13 +1125,13 @@ Sitemap: {h('/sitemap.xml')}
 /feeds/*
   X-Robots-Tag: noindex
   Cache-Control: public, max-age=3600
-/lienzo/*
-  X-Robots-Tag: noindex, nofollow
+/ubigeo.js
+  Cache-Control: public, max-age=31536000, immutable
 """)
     # Clave de IndexNow (tools/indexnow.py avisa a Bing/Yandex de cada cambio)
     clave = re.search(r'CLAVE = "([0-9a-f]+)"', open(os.path.join(ROOT, "tools", "indexnow.py"), encoding="utf-8").read()).group(1)
     write(f"{clave}.txt", clave)
-    write("_redirects", "/todos/ /cuadros/ 301\n/cuadros-de-leon/ /cuadros-motivacionales/ 301\n/cuadros-de-ciudades/ /cuadros-de-peru-y-ciudades/ 301\n/cuadros-para-oficina-y-profesionales/ /cuadros-para-profesionales/ 301\n"
+    write("_redirects", "/todos/ /cuadros/ 301\n/lienzo/el-amor-de-cristo /cuadro/el-amor-de-cristo/ 301\n/lienzo/el-amor-de-cristo/* /cuadro/el-amor-de-cristo/ 301\n/lienzo/* /cuadros/ 301\n/cuadros-de-leon/ /cuadros-motivacionales/ 301\n/cuadros-de-ciudades/ /cuadros-de-peru-y-ciudades/ 301\n/cuadros-para-oficina-y-profesionales/ /cuadros-para-profesionales/ 301\n"
           # cuadros retirados del catálogo (no tenían foto) → su colección
           "/cuadro/paso-a-paso/* /cuadros-motivacionales/ 301\n/cuadro/jesus-en-linea/* /cuadros-religiosos/ 301\n/cuadro/helechos/* /cuadros-botanicos/ 301\n"
           "/cuadro/rama-de-olivo/* /cuadros-botanicos/ 301\n/cuadro/lima-de-noche/* /cuadros-de-peru-y-ciudades/ 301\n/cuadro/balanza-contable/* /cuadros-para-profesionales/ 301\n")

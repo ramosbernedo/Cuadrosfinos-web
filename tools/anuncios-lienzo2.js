@@ -60,7 +60,7 @@ const fechasDe = (txt, anio) => [...txt.matchAll(/(\d{1,2}) (ene|feb|mar|abr|may
     await llegar(p, anuncioURL("tiktok", "video"), r); const rs = await recursos(p); r.m.pedidos = rs.length; F(r, rs.length > 25, `${rs.length} archivos al llegar`); });
   await esc("Al volver de WhatsApp no baja todo otra vez", "fotos y scripts con caché larga", { app: "fb_ios" }, async (p, r) => {
     await llegar(p, anuncioURL("fb_ios", "video"), r); const cortos = [];   // Playwright apaga la caché al interceptar: se revisan las cabeceras
-    for (const u of ["/img/lienzo/el-amor-de-cristo/lienzo-principal.webp", "/lienzo/ubigeo.js", "/data.js", ...await p.$$eval("script[src]", ss => ss.map(x => new URL(x.src).pathname + new URL(x.src).search))].filter(u => u.startsWith("/"))) {
+    for (const u of ["/img/lienzo/el-amor-de-cristo/lienzo-principal.webp", "/ubigeo.js", "/data.js", ...await p.$$eval("script[src]", ss => ss.map(x => new URL(x.src).pathname + new URL(x.src).search))].filter(u => u.startsWith("/"))) {
       const cc = (await p.request.head(BASE + u)).headers()["cache-control"] || ""; const ma = +((cc.match(/max-age=(\d+)/) || [])[1] || 0); if (ma < 600 && !/stale-while-revalidate/.test(cc)) cortos.push(`${u} (${cc || "sin cabecera"})`); }
     F(r, cortos.length, `Se vuelven a pedir en cada visita: ${cortos.join(", ")}`); });
   await esc("La ficha llega comprimida", "HTML con gzip o brotli", { app: "chrome", dev: "Pixel 7" }, async (p, r) => {

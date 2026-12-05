@@ -1,4 +1,4 @@
-// POST /api/suscripcion — correo del formulario «Suscríbete a nuestra red de clientes» (página experimental /lienzo/).
+// POST /api/suscripcion — correo del formulario «Suscríbete a nuestra red de clientes» (fichas /cuadro/).
 // La tabla se crea sola la primera vez; los suscriptores se ven en el panel (Marketing → Análisis).
 import { json, error, txt, mismoOrigen, sinDB } from "../_lib/comun.js";
 
