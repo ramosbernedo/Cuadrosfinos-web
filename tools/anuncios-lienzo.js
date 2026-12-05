@@ -149,7 +149,7 @@ async function compra(p, r, { url = anuncioURL(p.app, "video"), tam, datos, via,
   return { tot, wa, done };
 }
 
-(async () => {
+async function main() {
   browser = await chromium.launch();
   const t0 = Date.now();
 
@@ -423,8 +423,11 @@ async function compra(p, r, { url = anuncioURL(p.app, "video"), tam, datos, via,
     const ev = await eventos(p); F(r, !ev.some(e => /cerrar|abandon|form_cerr/.test(e)), "No se mide el cierre del formulario ni el último campo tocado: no se sabe en qué campo abandonan"); });
 
   await browser.close();
+  resumen(t0);
+}
 
-  /* ---------- Resumen ---------- */
+/* ---------- Resumen ---------- */
+function resumen(t0) {
   const total = R.length, emb = ETAPAS.map((_, i) => R.filter(r => r.etapa >= i).length);
   console.log(`\n================ RESUMEN (${total} visitas, ${((Date.now() - t0) / 1000).toFixed(0)} s) ================`);
   console.log("Embudo (cuántas visitas llegaron al menos a cada etapa):");
@@ -435,4 +438,9 @@ async function compra(p, r, { url = anuncioURL(p.app, "video"), tam, datos, via,
   const pr = k => { const v = R.map(r => r.m[k]).filter(x => typeof x === "number").sort((a, b) => a - b); return v.length ? `mediana ${v[v.length >> 1]} · p90 ${v[Math.floor(v.length * .9)]}` : "—"; };
   console.log(`\nListo para comprar (ms): ${pr("listo_ms")}\nLCP (ms): ${pr("lcp_ms")}\nToques en el formulario: ${pr("toques_form")}\nBotón «Pagar al recibir» termina en y (px): ${pr("y_cpb")}`);
   const j = process.argv.indexOf("--json"); if (j > 0) fs.writeFileSync(process.argv[j + 1], JSON.stringify({ fecha: new Date().toISOString(), base: BASE, R, cuenta }, null, 1));
-})();
+}
+
+// Herramientas compartidas con otras tandas (tools/anuncios-lienzo2.js)
+module.exports = { APPS, RED, PRECIO, PDP, BASE, ROOT, UBI, LIMA, PERSONA, ETAPAS, soles, anuncioURL, visita, llegar, caja, enPantalla, tapado, elegirTamano, abrirForm, llenar, enviar,
+  errores, totalForm, pedidoApi, eventos, compra, esc, F, grupo, resumen, R, iniciar: async () => { browser = await chromium.launch(); return browser; }, cerrar: () => browser.close() };
+if (require.main === module) main();

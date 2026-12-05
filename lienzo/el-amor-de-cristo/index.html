@@ -5,22 +5,24 @@
   <script>/* estilo: marfil + fuentes de la marca por defecto; ?tema=blanco (como Arte Divino) o ?tema=oscuro */try{var t=new URLSearchParams(location.search).get("tema")||"marca";if(t==="marca"||t==="oscuro")document.documentElement.dataset.tema=t}catch(e){document.documentElement.dataset.tema="marca"}</script>
   <script>if(location.hostname==="cuadrosfinos.pages.dev")location.replace("https://cuadrosfinos.plantify.pe"+location.pathname+location.search+location.hash)</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>CUADRO EL AMOR DE CRISTO EN LIENZO – Cuadros Finos</title>
-  <meta name="description" content="Ten la presencia de Dios tu hogar con la representación de Dios a través de este hermoso cuadro religioso. Medidas 47 x 67, 67 x 97 y 97 x 135 cm (ancho x alto).">
+  <title>Cuadro El Amor de Cristo en lienzo – Cuadros Finos</title>
+  <meta name="description" content="Ten la presencia de Dios en tu hogar con la representación de Dios a través de este hermoso cuadro religioso. Medidas 47 x 67, 67 x 97 y 97 x 135 cm (ancho x alto).">
   <!-- Página experimental para anuncios: no se indexa ni aparece en el menú ni en el sitemap -->
   <meta name="robots" content="noindex,nofollow">
   <meta property="og:site_name" content="Cuadros Finos">
   <meta property="og:locale" content="es_PE">
   <meta property="og:type" content="product">
   <meta property="og:title" content="CUADRO EL AMOR DE CRISTO EN LIENZO">
-  <meta property="og:description" content="Ten la presencia de Dios en tu hogar. En Lima pagas al recibir.">
+  <meta property="og:description" content="Ten la presencia de Dios en tu hogar. Lienzo desde S/ 139.90, envío gratis a todo el Perú y en Lima pagas al recibir.">
   <meta property="og:url" content="https://cuadrosfinos.plantify.pe/lienzo/el-amor-de-cristo/">
   <meta property="og:image" content="https://cuadrosfinos.plantify.pe/img/lienzo/el-amor-de-cristo/lienzo-principal.webp">
   <meta name="theme-color" content="#f3f3f2">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,400;112,600&family=Inter:wght@400;500;600;700&display=swap">
+  <!-- fuentes sin bloquear el pintado: si tardan, se ve el texto con la fuente del sistema -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,400;112,600&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,400;112,600&family=Inter:wght@400;500;600;700&display=swap"></noscript>
   <link rel="preload" as="image" href="/img/lienzo/el-amor-de-cristo/lienzo-principal.webp" fetchpriority="high">
   <style>
     /* Réplica del tema Dawn de Shopify + formulario EasySell (pago contra entrega) */
@@ -413,7 +415,7 @@
 
     /* ===== Armonía visual: fondo marfil, tarjetas blancas, un solo borde, un solo acento (dorado, solo ofertas),
        verde solo para WhatsApp y la confirmación; esquinas 10 px (controles) y 16 px (tarjetas); todo a la izquierda ===== */
-    :root:not([data-tema="oscuro"]){--ink:#161616;--ink-75:#555555;--ink-55:#8a8a8a;--line:#e2e2e2;--pill:#fff;--accent:#161616;--accent-bg:#ececec;--bg:#f3f3f2}
+    :root:not([data-tema="oscuro"]){--ink:#161616;--ink-75:#555555;--ink-55:#6e6e6e;--line:#e2e2e2;--pill:#fff;--accent:#161616;--accent-bg:#ececec;--bg:#f3f3f2}
     :root:not([data-tema="oscuro"]) body,:root:not([data-tema="oscuro"]) .hd,:root:not([data-tema="oscuro"]) .slide{background:var(--bg)}
     :root:not([data-tema="oscuro"]) .ann{background:var(--ink)}
     :root:not([data-tema="oscuro"]) .cpb,:root:not([data-tema="oscuro"]) .es .go{background:var(--ink);border-radius:10px}
@@ -788,6 +790,9 @@
       .consent div{width:auto;flex:none;flex-direction:column;gap:6px}
       .consent .btn{min-height:34px;padding:0 12px;font-size:12px;white-space:nowrap}
     }
+    .cart__sel{font-size:16px!important;min-height:40px}
+    .es__hd .es__back{min-height:44px;height:44px}
+    .es__alt{min-height:44px;display:flex!important;align-items:center;justify-content:center}
     .dto{margin:10px 0 0;font-size:var(--fs-sm);color:var(--ink-75);text-align:center}
     .dto b{color:var(--ink);font-weight:600}
   </style>
@@ -821,15 +826,15 @@
 
       <div class="info">
         <p class="proof">Colección Religiosos · Lienzo</p>
-        <h1 id="title"></h1>
-        <p class="frase" id="frase"></p>
-        <div class="price"><b id="pNow"></b><s id="pWas" hidden></s><span class="badge" id="pBadge" hidden>Oferta</span></div>
-        <p class="pnote" id="pNote"></p>
+        <h1 id="title">El Amor de Cristo</h1>
+        <p class="frase" id="frase">La presencia de Dios en tu hogar.</p>
+        <div class="price"><b id="pNow">S/ 229.90</b><s id="pWas">S/ 459.90</s><span class="badge" id="pBadge">-50%</span></div>
+        <p class="pnote" id="pNote">67 × 97 cm (ancho × alto), lienzo vertical. Listo para colgar.</p>
 
-        <p class="opt-l"><span class="opt-t">Tamaño: <span id="optSel"></span></span><small id="optPop"></small></p>
-        <div class="opts" id="opts" role="radiogroup" aria-label="Tamaño"></div>
+        <p class="opt-l"><span class="opt-t">Tamaño: <span id="optSel">67 x 97 cm</span></span><small id="optPop">★ El más elegido</small></p>
+        <div class="opts" id="opts" role="radiogroup" aria-label="Tamaño"><button role="radio" aria-checked="false" data-id="67x47"><span>47 x 67 cm</span><small>S/ 139.90</small></button><button role="radio" aria-checked="true" data-id="97x67"><span>67 x 97 cm</span><small>S/ 229.90</small></button><button role="radio" aria-checked="false" data-id="135x97"><span>97 x 135 cm</span><small>S/ 339.00</small></button></div>
 
-        <button class="cpb shake" id="cpb"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR <span class="sp" id="cpbPrice"></span></b><small class="stock" hidden></small></span></button>
+        <button class="cpb shake" id="cpb"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR <span class="sp" id="cpbPrice">· S/ 229.90</span></b><small class="stock" hidden></small></span></button>
         <p class="dto" id="dto" hidden></p>
         <ul class="assure">
           <li><svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6.5" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg><span id="eta"></span></li>
@@ -886,7 +891,7 @@
 
   <!-- botón fijo abajo -->
   <div class="sticky" id="sticky" aria-hidden="true">
-    <button class="cpb" id="cpbSticky"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR <span class="sp" id="stPrice"></span></b><small class="stock" hidden></small></span></button>
+    <button class="cpb" id="cpbSticky"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>PAGAR AL RECIBIR <span class="sp" id="stPrice">· S/ 229.90</span></b><small class="stock" hidden></small></span></button>
   </div>
 
   <!-- formulario de pedido contra entrega (estilo EasySell: simple y rápido) -->
@@ -940,7 +945,7 @@
   </div>
   <div class="zoom" id="zoom" hidden><img id="zoomImg" alt=""><button id="zoomX" aria-label="Cerrar">×</button></div>
 
-  <script src="/lienzo/ubigeo.js"></script>
+  <script src="/lienzo/ubigeo.js" defer></script>
   <script>
   /* =========================================================
      CONFIGURACIÓN DEL EXPERIMENTO — cambia aquí precios, textos y datos.
@@ -1038,13 +1043,13 @@
   $$(".stock").forEach(e => { e.textContent = LIENZO.stock; e.hidden = !LIENZO.stock; });
   if (E.ruc) { $("#esVer").hidden = false; $("#esVer").textContent = `✔️ EMPRESA VERIFICADA EN SUNAT-  RUC : ${E.ruc}${E.razonSocial ? " - " + E.razonSocial.toUpperCase() : ""}`; }
   $("#ftData").innerHTML = [E.razonSocial && `Razon Social : ${esc(E.razonSocial)}`, E.ruc && `Ruc : ${esc(E.ruc)}`, E.direccion && `Dirección : ${esc(E.direccion)}`,
-    CFG.correo && `Correo: ${esc(CFG.correo)}`, `WhatsApp: <a href="${wa("Hola")}" target="_blank" rel="noopener">${esc(CFG.whatsappVisible)}</a>`].filter(Boolean).join("<br>");
+    CFG.correo && `Correo: ${esc(CFG.correo)}`, `WhatsApp: <a href="${wa("Hola")}" target="_blank" rel="noopener">${esc(CFG.whatsappVisible)}</a>`, `<a href="/libro-de-reclamaciones/">Libro de Reclamaciones</a> · <a href="/privacidad/">Privacidad</a>`].filter(Boolean).join("<br>");
   $("#yr").textContent = new Date().getFullYear();
   const cb = LIENZO.compradores;
   if (LIENZO.vendidos) { $("#ventasLi").hidden = false; $("#ventasTxt").innerHTML = `<b>${esc(LIENZO.vendidos)}</b>`; }
   if (LIENZO.fotoTaller) $("#cardTaller").innerHTML = `<img src="${LIENZO.fotoTaller}" alt="Nuestro taller" loading="lazy">`; else $("#cardTaller").hidden = true;
 
-  $("#pagosTxt").innerHTML = `Contraentrega en Lima Metropolitana y Callao<br>Adelanto de S/ ${LIENZO.adelantoProvincia} para provincias`;
+  $("#pagosTxt").innerHTML = `Contraentrega en Lima y Callao (efectivo, Yape o Plin)<br>Adelanto de S/ ${LIENZO.adelantoProvincia} para provincias`;
   $("#esFine").textContent = "🔒 No pagas nada ahora.";
   if (TRAMOS.length) { $("#dto").hidden = false; $("#dto").innerHTML = `Lleva más y ahorra: ${TRAMOS.map(x => `<b>${x.desde}${x === TRAMOS[TRAMOS.length - 1] ? "+" : ""} cuadros −${x.pct}%</b>`).join(" · ")}`; }
 
@@ -1096,11 +1101,17 @@
   }
   const IMG = LIENZO.img || {};
   const foto = (src, alt, lazy = true) => `<img src="${src}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ""}>`;
+  const fotoTarde = (src, alt) => `<img data-tarde="${src}" alt="${esc(alt)}">`;
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.src = e.target.dataset.tarde; e.target.removeAttribute("data-tarde"); io.unobserve(e.target); } }), { rootMargin: "300px 0px" }) : null;
+  const tarde = () => $$("img[data-tarde]").forEach(i => { if (io) io.observe(i); else { i.src = i.dataset.tarde; i.removeAttribute("data-tarde"); } });
+  let GAL = false;   // false: las fotos 2 a 6 esperan a que el cliente deslice (ahorra ~700 KB en la llegada)
+  const galFoto = (src, alt) => GAL ? foto(src, alt) : `<img data-src="${src}" alt="${esc(alt)}">`;
+  const cargarGaleria = () => { if (GAL) return; GAL = true; $$("#track img[data-src]").forEach(i => { i.src = i.dataset.src; i.removeAttribute("data-src"); }); };
   // Con fotos reales la galería es como la del original (lienzo + ambientes + medidas); sin ellas, vistas generadas con la obra
   const SLIDES = LIENZO.fotos.length ? [
     { cls: "foto foto--contain", src: IMG.principal || LIENZO.obra, html() { return IMG.principal ? foto(this.src, LIENZO.nombre, false) : canvasHTML(); } },
-    ...LIENZO.fotos.map((src, i) => ({ cls: "foto", src, html: () => foto(src, `${LIENZO.corto} en un ambiente (${i + 1})`) })),
-    { cls: IMG.medidas ? "foto" : "medidas", src: IMG.medidas, html: () => IMG.medidas ? foto(IMG.medidas, "Medidas disponibles a escala con una persona") : sizesSVG("g") },
+    ...LIENZO.fotos.map((src, i) => ({ cls: "foto", src, html: () => galFoto(src, `${LIENZO.corto} en un ambiente (${i + 1})`) })),
+    { cls: IMG.medidas ? "foto" : "medidas", src: IMG.medidas, html: () => IMG.medidas ? galFoto(IMG.medidas, "Medidas disponibles a escala con una persona") : sizesSVG("g") },
   ] : [
     { cls: "lienzo", html: canvasHTML },
     { cls: "pared", html: wallHTML },
@@ -1118,18 +1129,24 @@
     if (i !== S.i) { S.i = i; T("ver_foto", { item_id: LIENZO.slug, foto: SLIDES[i].cls }); }
   }, 90); }, { passive: true });
   $("#count").textContent = `1/${SLIDES.length}`;
-  $("#prev").onclick = () => go(S.i - 1); $("#next").onclick = () => go(S.i + 1);
+  $("#prev").onclick = () => { cargarGaleria(); go(S.i - 1); }; $("#next").onclick = () => { cargarGaleria(); go(S.i + 1); };
+  ["touchstart", "pointerdown", "scroll"].forEach(ev => track.addEventListener(ev, cargarGaleria, { passive: true, once: true }));
+  addEventListener("load", () => setTimeout(cargarGaleria, 3000));
   const zoom = () => { $("#zoomImg").src = (SLIDES[S.i] && SLIDES[S.i].src) || LIENZO.obra; $("#zoom").hidden = false; if (!history.state || !history.state.foto) history.pushState({ foto: 1 }, ""); T("zoom", { item_id: LIENZO.slug }); };
   $("#zoomBtn").onclick = zoom; track.addEventListener("click", zoom);
   $("#zoom").onclick = () => {   // la × está dentro: un solo cierre
     if ($("#zoom").hidden) return; if (history.state && history.state.foto) history.back(); else $("#zoom").hidden = true; };
   addEventListener("popstate", () => { $("#zoom").hidden = true; });
   // En la descripción va la obra de frente (la galería ya muestra el lienzo de costado)
-  $("#cardLienzo").innerHTML = foto(LIENZO.obra, LIENZO.corto);
-  $("#cardCanto").innerHTML = IMG.vistas ? foto(IMG.vistas, "Vista lateral y trasera del lienzo") : vistasSVG();
+  $("#cardLienzo").innerHTML = fotoTarde(LIENZO.obra, LIENZO.corto);
+  $("#cardCanto").innerHTML = IMG.vistas ? fotoTarde(IMG.vistas, "Vista lateral y trasera del lienzo") : vistasSVG();
 
   // ---------- Fecha estimada de entrega (días hábiles, lunes a viernes) ----------
-  const habiles = n => { const d = new Date(); let k = 0; while (k < n) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) k++; } return d; };
+  // Feriados nacionales (no hay reparto): fijos de cada año + Jueves y Viernes Santo
+  const FERIADOS = ["01-01", "05-01", "06-07", "06-29", "07-23", "07-28", "07-29", "08-06", "08-30", "10-08", "11-01", "12-08", "12-09", "12-25",
+    "2027-03-25", "2027-03-26", "2028-04-13", "2028-04-14", "2029-03-29", "2029-03-30"];
+  const feriado = d => { const md = String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); return FERIADOS.includes(md) || FERIADOS.includes(d.getFullYear() + "-" + md); };
+  const habiles = n => { const d = new Date(); let k = 0; while (k < n) { d.setDate(d.getDate() + 1); if (d.getDay() % 6 && !feriado(d)) k++; } return d; };
   const fdia = d => d.toLocaleDateString("es-PE", { weekday: "short", day: "numeric", month: "short" }).replace(/\./g, "");
   const LIMA = ["Lima (Metropolitana)", "Callao"];
   const esLima = r => LIMA.includes(r);
@@ -1152,10 +1169,11 @@
     if (t.antes) $("#pBadge").textContent = `-${Math.round((1 - t.precio / t.antes) * 100)}%`;
     $("#stPrice").textContent = "· " + soles(totales().tot);
     $("#cpbPrice").textContent = "· " + soles(totales().tot);
-    $("#eta").innerHTML = `<b>Envío gratis</b><span class="bl">Lima Metropolitana y Callao a domicilio<br>Provincias de todo el Perú a agencia</span>`;
-    $("#cardPared").innerHTML = IMG.pared ? foto(IMG.pared, `${LIENZO.corto} en una sala`) : wallHTML();
-    if (IMG.medidas) { $("#cardMedidas").classList.remove("card--auto"); $("#cardMedidas").innerHTML = foto(IMG.medidas, "Medidas disponibles a escala con una persona"); }
+    $("#eta").innerHTML = `<b>Envío gratis</b><span class="bl">Lima y Callao: llega ${rango(LIMA[0])}, a domicilio<br>Provincias: llega ${rango("provincia")}, a agencia</span>`;
+    $("#cardPared").innerHTML = IMG.pared ? fotoTarde(IMG.pared, `${LIENZO.corto} en una sala`) : wallHTML();
+    if (IMG.medidas) { $("#cardMedidas").classList.remove("card--auto"); $("#cardMedidas").innerHTML = fotoTarde(IMG.medidas, "Medidas disponibles a escala con una persona"); }
     else $("#cardMedidas").innerHTML = sizesSVG("d");
+    tarde();
   }
   $("#opts").addEventListener("click", e => {
     const b = e.target.closest("[data-id]"); if (!b) return;
@@ -1235,7 +1253,9 @@
     $("#doneTxt").innerHTML = `<b>Envíanos el mensaje de WhatsApp</b> para confirmar tu pedido. Sin él no podemos contactarte.`;
     $("#doneWa").href = u.wa;
   }
+  let antesDelForm = null;
   function openForm(origen) {
+    antesDelForm = document.activeElement;
     const u = store.get(ULT, null), reciente = u && Date.now() - u.ts < 30 * 60 * 1000;
     showDone(reciente ? u : null);
     renderForm(); $("#esOv").hidden = false; document.body.style.overflow = "hidden"; $(".es").scrollTop = 0; $(".es__scroll").scrollTop = 0;
@@ -1247,7 +1267,16 @@
     // En computadora el cursor va al primer campo vacío; en el celular no, para no tapar el resumen con el teclado
     if (matchMedia("(min-width: 700px)").matches) setTimeout(() => { const f = CAMPOS.map(k => form.elements[k]).find(x => x.focus && !x.disabled && !x.closest("[hidden]") && !x.value && x.name !== "referencia"); f && f.focus(); }, 150);
   }
-  const ocultar = () => { $("#esOv").hidden = true; document.body.style.overflow = ""; };
+  const ocultar = () => { $("#esOv").hidden = true; document.body.style.overflow = ""; if (antesDelForm && antesDelForm.focus && matchMedia("(min-width: 700px)").matches) antesDelForm.focus({ preventScroll: true }); };
+  // Con el formulario abierto, Tab no se escapa a la ficha de atrás
+  addEventListener("keydown", e => {
+    if (e.key !== "Tab" || $("#esOv").hidden) return;
+    const fs = [...$(".es").querySelectorAll("button, select, input, a[href]")].filter(x => !x.disabled && x.offsetParent);
+    if (!fs.length) return; const a = fs[0], z = fs[fs.length - 1];
+    if (!$(".es").contains(document.activeElement)) { e.preventDefault(); a.focus(); }
+    else if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  });
   let ultimoCampo = "";
   const closeForm = () => { if ($("#esOv").hidden) return; if ($("#esDone").hidden) T("formulario_cerrar", { item_id: LIENZO.slug, campo: ultimoCampo || "ninguno", value: totales().tot }); if (history.state && history.state.pedido) history.back(); else ocultar(); };
   addEventListener("popstate", () => { if (!$("#esOv").hidden) ocultar(); });
@@ -1346,14 +1375,15 @@
     const agencia = !!(form.elements.region.value && !esLima(form.elements.region.value));
     if (k === "direccion" && agencia) return "";
     if (!v) return { region: "Elige tu región", provincia: "Elige tu provincia", distrito: "Elige tu distrito" }[k] || "Este campo es obligatorio";
-    if (k === "nombre" && v.length < 3) return "Escribe tu nombre completo";
+    if (k === "nombre" && (v.length < 3 || !/[a-záéíóúüñ]{2}/i.test(v))) return "Escribe tu nombre completo";
     if (k === "direccion" && v.length < 5) return "Escribe tu dirección completa";
     return "";
   }
   function marcar(k) {
     const f = form.querySelector(`[data-f="${k}"]`), m = errDe(k, form.elements[k].value.trim());
     f.classList.toggle("err", !!m); f.querySelector(".err-msg")?.remove();
-    if (m) f.insertAdjacentHTML("beforeend", `<p class="err-msg">${m}</p>`);
+    form.elements[k].setAttribute("aria-invalid", String(!!m));
+    if (m) { f.insertAdjacentHTML("beforeend", `<p class="err-msg" id="err-${k}">${m}</p>`); form.elements[k].setAttribute("aria-describedby", "err-" + k); } else form.elements[k].removeAttribute("aria-describedby");
     return !m;
   }
   form.addEventListener("focusout", e => { const k = e.target.name; if (k && CAMPOS.includes(k) && form.elements[k].value.trim()) marcar(k); });
@@ -1367,8 +1397,14 @@
   function validar() {
     const ok = CAMPOS.map(marcar).every(Boolean);
     if (!ok) { const f = $("#esForm .err input, #esForm .err select"); if (f) { f.focus({ preventScroll: true }); f.closest("[data-f]").scrollIntoView({ block: "center", behavior: "smooth" }); } return null; }
-    return Object.fromEntries(CAMPOS.map(k => [k, form.elements[k].value.trim()]));
+    return Object.fromEntries(CAMPOS.map(k => [k, form.elements[k].value.trim().replace(/\s+/g, " ")]));
   }
+  // Enter (o «Siguiente» del teclado) en un campo lleva al siguiente campo vacío en vez de enviar con errores en rojo
+  form.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || e.target.tagName !== "INPUT" || e.target.name === "referencia") return;
+    const sig = CAMPOS.map(k => form.elements[k]).find(x => x !== e.target && !x.disabled && !x.closest("[hidden]") && !x.value && x.name !== "referencia");
+    if (sig) { e.preventDefault(); sig.focus(); }
+  });
   let enviando = false;
   form.addEventListener("submit", e => {
     e.preventDefault();
@@ -1406,7 +1442,7 @@
   const FAQ = [
     ["¿Cuándo pago?", `Al recibir tu cuadro. En Lima pagas todo cuando te lo entregamos en casa, con ${LIENZO.pagosLima}. A provincia se envía por Shalom u Olva Courier con un adelanto de S/ ${LIENZO.adelantoProvincia} (Yape o Plin); el resto lo pagas antes de recoger y te damos la clave de recojo.`],
     ["¿Cuánto demora?", `En Lima, de ${LIENZO.diasLima[0]} a ${LIENZO.diasLima[1]} días hábiles. A provincia, de ${LIENZO.diasProvincia[0]} a ${LIENZO.diasProvincia[1]} días hábiles hasta la agencia.`],
-    ["¿Cómo confirmo mi pedido?", "Al enviar el formulario te escribimos por WhatsApp para confirmar tu dirección y la fecha de entrega. Solo enviamos pedidos confirmados, y no pagas nada en la web."],
+    ["¿Cómo confirmo mi pedido?", "Al enviar el formulario se abre WhatsApp con tu pedido listo: envíanos ese mensaje y te confirmamos la dirección y la fecha de entrega. Solo enviamos pedidos confirmados, y no pagas nada en la web."],
     ["¿Viene listo para colgar?", "Sí. Llega montado en su bastidor de madera, con el kit de instalación (colgadores y pernos)."],
     ["¿Y si llega dañado?", `Lo reponemos sin costo. Además tienes ${DIAS_DEV} días desde que lo recibes para pedir un cambio o devolución.`],
   ];
@@ -1448,6 +1484,6 @@
   });
   </script>
   <script src="/data.js" defer></script>
-  <script src="/medicion.js" defer></script>
+  <script src="/medicion.js?v=1bf1a711" defer></script>
 </body>
 </html>
