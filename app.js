@@ -31,7 +31,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const soles = n => "S/ " + n.toLocaleString("es-PE");
+const soles = n => "S/ " + (Number.isInteger(n) ? n.toLocaleString("es-PE") : n.toFixed(2));
 const purl = x => `/cuadro/${x.s}/`;
 const absUrl = x => location.origin + purl(x);
 const waLink = (msg, num = CONFIG.whatsapp) => `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
@@ -61,7 +61,7 @@ const precioBase = x => x.q ? null : x.pr ? x.pr : x.o === "triptico" ? P.tripti
 const imgSrc = (x, { thumb = false, panel = 0 } = {}) => x.m
   ? `/media/${x.s}/${thumb ? "t" : "obra"}${panel ? "-" + panel : ""}.webp?v=${encodeURIComponent(x.m)}`
   : `/img/cuadros/${thumb ? "t/" : ""}${x.s}${panel ? "-" + panel : ""}.webp`;
-const medida = x => x.o === "triptico" ? "Tríptico 3 × (30 × 37 cm) con marco" : x.o === "diptico" ? "Díptico 2 × (30 × 37 cm) con marco" : esH(x) ? "37 × 30 cm con marco (horizontal)" : "30 × 37 cm con marco";
+const medida = x => x.o === "triptico" ? "Tríptico: 3 lienzos de 45 × 65 cm" : x.o === "diptico" ? "Díptico: 2 lienzos de 45 × 65 cm" : esH(x) ? "Lienzo de 65 × 45 cm (horizontal)" : "Lienzo de 45 × 65 cm";
 const AMBS = CAT.ambientes, PERS = VIRTUALES.find(v => v.id === "personalizados") || {};
 const subClaves = x => (colDe(x.c)?.subClaves || {})[x.u] || "";
 // Etiquetas internas «para quién» y «regalo para…» (no son filtros: ayudan a buscar y sugerir)
@@ -114,7 +114,7 @@ function pf(x, { lazy = true, thumb = false, scene = false } = {}) {
   }
   const cls = "pf" + (esH(x) ? " pf--h" : "");
   if (!x.i) return `<span class="${cls}"><span class="ph"><b>${esc(x.n)}</b><i>Vista previa<br>por WhatsApp</i></span></span>`;
-  return `<span class="${cls}"><img src="${imgSrc(x, { thumb })}" alt="${esc(x.n)} — cuadro con marco negro"${ld}></span>`;
+  return `<span class="${cls}"><img src="${imgSrc(x, { thumb })}" alt="${esc(x.n)} — cuadro en lienzo"${ld}></span>`;
 }
 const nombreHtml = n => n.length <= 22 || !n.includes(" · ") ? esc(n) : (([a, ...b]) => `${esc(a)}<span class="t-sub"><span class="sr"> · </span>${esc(b.join(" · "))}</span>`)(n.split(" · "));
 // Todos los cuadros se venden en lienzo: en las tarjetas va el precio del tamaño más chico (config.lienzo, igual que la ficha)
@@ -133,7 +133,7 @@ function card(x, { mini = false, add: conAdd = !mini } = {}) {
 
 function viewsHtml(x) {
   const obra = imgSrc(x, { thumb: true, panel: piezas(x) > 1 ? 1 : 0 });
-  const fotos = [...(x.fotos || []), ...(x.i && !x.m ? [[`detalle-${x.s}`, "El marco negro de cerca"]] : [])];
+  const fotos = [...(x.fotos || [])];
   return `<button class="view is-on" role="tab" id="tabObra" aria-selected="true" aria-controls="pStage" data-tab="obra">${x.i ? `<img src="${obra}" alt="" loading="lazy">` : '<span class="view__ph"></span>'}<span>Obra</span></button>` +
     `<button class="view" role="tab" id="tabPared" aria-selected="false" aria-controls="pWall" data-tab="pared"><img src="/img/ambiente/t/${PAREDES[roomFor(x)].img}.webp" alt="" loading="lazy"><span>En tu pared</span></button>` +
     `<button class="view view--3d" role="tab" aria-selected="false" aria-controls="p3d" data-tab="3d"><span class="view__3d" aria-hidden="true">3D</span><span>3D · AR</span></button>` +
@@ -333,7 +333,7 @@ function openProduct(slug, tab, { push = true } = {}) {
     $("#pSug")?.remove(); inp.insertAdjacentHTML("afterend", `<datalist id="pSug">${l.map(n => `<option value="${esc(n)}">`).join("")}</datalist>`);
     inp.setAttribute("list", "pSug"); inp.autocomplete = "off";
   });
-  $("#pMeasure").textContent = x.o === "triptico" ? "≈ 98 cm de ancho" : x.o === "diptico" ? "≈ 64 cm de ancho" : esH(x) ? "37 × 30 cm" : "30 × 37 cm";
+  $("#pMeasure").textContent = x.o === "triptico" ? "3 × (45 × 65 cm)" : x.o === "diptico" ? "2 × (45 × 65 cm)" : esH(x) ? "65 × 45 cm" : "45 × 65 cm";
   $("#pSize").textContent = medida(x);
   $("#pRooms").textContent = x.a.map(r => r[0].toUpperCase() + r.slice(1)).join(", ");
   $("#pFields").hidden = !x.p;
@@ -345,7 +345,7 @@ function openProduct(slug, tab, { push = true } = {}) {
     $("#pAdd").hidden = true; $("#pWa").textContent = "Cotizar por WhatsApp";
   } else {
     $("#pPrice").textContent = soles(precioBase(x) + (x.p ? P.personalizar : 0));
-    $("#pPriceNote").textContent = x.p ? `Incluye personalización (+ ${soles(P.personalizar)}). Marco negro y envío gratis.` : `${medida(x)}. Listo para colgar.`;
+    $("#pPriceNote").textContent = x.p ? `Incluye personalización (+ ${soles(P.personalizar)}). En lienzo y con envío gratis.` : `${medida(x)}. Listo para colgar.`;
     $("#pAdd").hidden = false; $("#pWa").textContent = "Pedir este por WhatsApp";
   }
   updateProductWa(); refreshAddBtn();
@@ -365,7 +365,7 @@ function openProduct(slug, tab, { push = true } = {}) {
       if (wasOpen && location.pathname.startsWith("/cuadro/")) history.replaceState({ cuadro: x.s }, "", purl(x));
       else { history.pushState({ cuadro: x.s }, "", purl(x)); S.pushed = true; }
     }
-    document.title = `${x.n} · Cuadro con marco | ${CONFIG.marca}`;
+    document.title = `${x.n} · Cuadro en lienzo | ${CONFIG.marca}`;
   }
   recordView(x.s);
   T("view_item", { currency: "PEN", value: item(x).price, items: [item(x)] });
@@ -475,7 +475,7 @@ const loadMV = () => mvLoading || (mvLoading = new Promise((ok, ko) => {
   sc.onload = () => customElements.whenDefined("model-viewer").then(ok); sc.onerror = ko;
   document.head.append(sc);
 }));
-// Recorta la imagen a la ventana del marco (26,5 × 34,4) y la devuelve como dataURL
+// Recorta la imagen a la proporción del cuadro y la devuelve como dataURL
 function artTexture(src, horizontal, svgMarkup) {
   return new Promise((ok, ko) => {
     const img = new Image(); img.crossOrigin = "anonymous";
@@ -509,7 +509,7 @@ async function open3D() {
     mv = $("#mv");
     mv.addEventListener("ar-status", e => { if (e.detail.status === "session-started") T("realidad_aumentada", { item_id: S.x.s, item_name: S.x.n }); if (e.detail.status === "failed") toast("Tu celular no permitió abrir la cámara para la realidad aumentada"); });
   }
-  mv.alt = `${x.n}: cuadro con marco negro en 3D`;
+  mv.alt = `${x.n}: cuadro en lienzo en 3D`;
   const apply = async () => {
     const mats = mv.model ? mv.model.materials : [];
     for (let i = 0; i < n; i++) {
@@ -671,7 +671,7 @@ const pedidoReciente = () => { const r = Date.now() - ultimoPedido < 4000; ultim
 const MAX_QTY = 50;
 let bag = store.get("cf_bag", []).filter(b => b && BY[b.s] && !BY[b.s].q && b.qty > 0);
 const unit = b => precioBase(BY[b.s]) + (b.f && b.f.length ? P.personalizar : 0);
-/* Precio por cantidad: cuadros sueltos (30 × 37) se cobran de 3 en 3 al precio del tríptico y 2 al del díptico */
+/* Precio por cantidad: cuadros sueltos (lienzo de 45 × 65) se cobran de 3 en 3 al precio del tríptico y 2 al del díptico */
 const enPack = x => !!x && !x.q && !x.p && !x.pr && piezas(x) === 1;
 const packPrecio = n => Math.floor(n / 3) * P.triptico + (n % 3 === 2 ? Math.min(P.diptico, 2 * P.pieza) : (n % 3) * P.pieza);
 function packs() { const n = bag.filter(b => enPack(BY[b.s])).reduce((a, b) => a + b.qty, 0); return { n, ahorro: Math.max(0, n * P.pieza - packPrecio(n)) }; }
@@ -946,12 +946,12 @@ function quizResult() {
 }
 function renderPropuesta() {
   const r = $("#qRes"), { set, n } = QS, k = set.length, rm = QROOM[qRoom()], w = PAREDES[rm.pared];
-  const ancho = k * 30 + (k - 1) * 6, total = k === 1 ? P.pieza : packPrecio(k), suelto = k * P.pieza;
+  const ancho = k * 45 + (k - 1) * 5, total = k === 1 ? P.pieza : packPrecio(k), suelto = k * P.pieza;
   const porque = {
-    "1": "En un espacio chico, uno solo de 30 × 37 cm llena sin recargar.",
-    "2": "Sobre una cómoda o un aparador, dos juntos (unos 66 cm) quedan en la proporción justa.",
-    "3": "Sobre un sofá o una cama grande, un cuadro solo se ve perdido. Tres en fila suman ≈ 1 m: la medida que se ve bien sobre ese mueble.",
-    "?": `Como no sabemos la medida, te propongo ${k === 1 ? "uno solo, que va en cualquier pared" : "tres en fila (≈ 1,02 m), lo que mejor queda sobre un sofá, una cama o una mesa"}. Si nos mandas una foto, te confirmamos.`,
+    "1": "En un espacio chico, un solo lienzo de 45 × 65 cm llena sin recargar.",
+    "2": "Sobre una cómoda o un aparador, dos juntos (unos 95 cm) quedan en la proporción justa.",
+    "3": "Sobre un sofá o una cama grande, un cuadro solo se ve perdido. Tres en fila suman ≈ 1,45 m: la medida que se ve bien sobre ese mueble.",
+    "?": `Como no sabemos la medida, te propongo ${k === 1 ? "uno solo, que va en cualquier pared" : "tres en fila (≈ 1,45 m), lo que mejor queda sobre un sofá, una cama o una mesa"}. Si nos mandas una foto, te confirmamos.`,
   }[QA.ancho];
   const sub = k > 1 && set.every(x => x.u === set[0].u) ? subNombre(set[0]) : "";
   const tips = [porque, rm.alto,
@@ -966,7 +966,7 @@ function renderPropuesta() {
       <div class="scene quiz__scene" style="--cx:${w.cx};--cy:${w.cy};--cm:${w.cm};--gap:${w.gap}"><img class="scene__bg" src="/img/ambiente/${w.img}.webp" alt="La combinación a escala en una pared de ${w.nombre.toLowerCase()}"><div class="scene__art">${set.map(x => pf(x, { scene: true })).join("")}</div><span class="scene__measure">${k > 1 ? `${k} × 30 × 37 cm · ≈ ${(ancho / 100).toFixed(2).replace(".", ",")} m` : medida(set[0]).replace(" con marco", "")}</span></div>
       <div class="quiz__side">
         <ol class="qset">${set.map((x, i) => `<li><a class="qset__img" href="${purl(x)}">${pf(x, { thumb: true })}</a><span><a href="${purl(x)}"><b>${esc(x.n)}</b></a><small>${esc(x.f)}</small></span>${QS.alt.length > k ? `<button class="link-btn small" data-swap="${i}">Cambiar</button>` : ""}</li>`).join("")}</ol>
-        <p class="quiz__price"><b>${soles(total)}</b>${k > 1 ? ` los ${k}` : ""} con marco${total < suelto ? ` <s>${soles(suelto)}</s> · ahorras ${soles(suelto - total)}` : ""}<br><small>Envío gratis · llega ${eta()}</small></p>
+        <p class="quiz__price"><b>${soles(total)}</b>${k > 1 ? ` los ${k}` : ""} en lienzo${total < suelto ? ` <s>${soles(suelto)}</s> · ahorras ${soles(suelto - total)}` : ""}<br><small>Envío gratis · llega ${eta()}</small></p>
         <div class="quiz__actions"><button class="btn btn--light" id="qAddAll">${k > 1 ? `Agregar los ${k}` : "Agregar"} a mi selección</button></div>
       </div>
     </div>
@@ -1005,12 +1005,12 @@ function regaloResult(r) {
   $("#qTitle").textContent = g.t;
   const accion = x => x.p ? `<a class="btn btn--light" href="${purl(x)}">Personalizarlo</a>` : `<button class="btn btn--light" data-add-one="${x.s}">Agregar a mi selección</button>`;
   const tips = [
-    x0.p ? "Escribes los nombres, la fecha o la frase y ves cómo queda al instante, antes de pedirlo." : "Va con marco negro y listo para colgar en su pared.",
-    "Si no conoces su pared, uno solo de 30 × 37 cm va en cualquier lado.",
+    x0.p ? "Escribes los nombres, la fecha o la frase y ves cómo queda al instante, antes de pedirlo." : "Va en lienzo, listo para colgar en su pared.",
+    "Si no conoces su pared, un solo lienzo de 45 × 65 cm va en cualquier lado.",
     `Llega ${eta()} con envío gratis a todo el Perú. Al pedir, marca «Es para regalo».`];
   const msg = `Hola, quiero regalar un cuadro a ${qTxt("quien", QA.quien)}${QA.oficio ? ` (${qTxt("oficio", QA.oficio)})` : ""}. Estaba viendo «${x0.n}». ¿Qué me recomiendan?`;
   r.innerHTML = `<div class="quiz__prop">
-      <div class="scene quiz__scene" style="--cx:${w.cx};--cy:${w.cy};--cm:${w.cm};--gap:${w.gap}"><img class="scene__bg" src="/img/ambiente/${w.img}.webp" alt="${esc(x0.n)} a escala en una pared de ${w.nombre.toLowerCase()}"><div class="scene__art">${pf(x0, { scene: true })}</div><span class="scene__measure">${medida(x0).replace(" con marco", "")}</span></div>
+      <div class="scene quiz__scene" style="--cx:${w.cx};--cy:${w.cy};--cm:${w.cm};--gap:${w.gap}"><img class="scene__bg" src="/img/ambiente/${w.img}.webp" alt="${esc(x0.n)} a escala en una pared de ${w.nombre.toLowerCase()}"><div class="scene__art">${pf(x0, { scene: true })}</div><span class="scene__measure">${medida(x0).replace("Lienzo de ", "")}</span></div>
       <div class="quiz__side">
         <p class="label">El que te recomiendo</p>
         <h3 class="quiz__pick"><a href="${purl(x0)}">${esc(x0.n)}</a></h3>

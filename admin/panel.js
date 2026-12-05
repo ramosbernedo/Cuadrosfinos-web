@@ -424,17 +424,17 @@ function textos(dest, link) {
   if (dest[2]) {
     const pr = PRECIO(x), amb = x.a[0] || "sala";
     return [
-      ["Publicación de Instagram / Facebook", `${x.n} 🖤\n${x.f}\n\nCuadro de ${x.o === "triptico" ? "3 piezas de 30 × 37 cm (≈ 98 cm de ancho)" : "30 × 37 cm"} con marco negro, listo para colgar. Hecho a pedido en Lima, con envío a todo el Perú.\n${pr ? "💰 S/ " + pr + "\n" : ""}📲 Míralo en tu pared y pídelo por WhatsApp: ${link}\n\n#cuadrosdecorativos #decoracionperu #cuadrosconmarco #lima ${hash}`],
-      ["Anuncio (Meta) · texto principal", `${x.f} ${x.n} con marco negro${pr ? ", a S/ " + pr : ""}. Míralo en tu pared antes de pedirlo y recíbelo en 4 a 6 días. Hecho en Lima, envío a todo el Perú.`],
+      ["Publicación de Instagram / Facebook", `${x.n} 🖤\n${x.f}\n\nCuadro de ${x.o === "triptico" ? "3 lienzos de 45 × 65 cm" : x.o === "diptico" ? "2 lienzos de 45 × 65 cm" : "lienzo desde 45 × 65 cm"} con bastidor de madera, listo para colgar. Hecho a pedido en Lima, con envío a todo el Perú.\n${pr ? "💰 S/ " + pr + "\n" : ""}📲 Míralo en tu pared y pídelo por WhatsApp: ${link}\n\n#cuadrosdecorativos #decoracionperu #cuadrosconmarco #lima ${hash}`],
+      ["Anuncio (Meta) · texto principal", `${x.f} ${x.n} en lienzo${pr ? ", a S/ " + pr : ""}. Míralo en tu pared antes de pedirlo y recíbelo en 4 a 6 días. Hecho en Lima, envío a todo el Perú.`],
       ["Anuncio · título", `${x.n}${pr ? " · S/ " + pr : ""}`],
       ["Estado de WhatsApp", `Nuevo en Cuadros Finos: ${x.n} 🖤${pr ? " S/ " + pr : ""}. ¿Lo imaginas en tu ${amb}? Míralo aquí 👉 ${link}`],
-      ["Respuesta para comentarios / DM", `¡Hola! 🙌 El ${x.n} cuesta ${pr ? "S/ " + pr : "a cotizar"} con marco negro incluido. Aquí puedes verlo en tu pared y pedirlo: ${link}`],
+      ["Respuesta para comentarios / DM", `¡Hola! 🙌 El ${x.n} cuesta ${pr ? "S/ " + pr : "a cotizar"} en lienzo, listo para colgar. Aquí puedes verlo en tu pared y pedirlo: ${link}`],
     ];
   }
   const nom = dest[1].replace(/^(Colección|Ambiente) · /, "");
   return [
-    ["Publicación de Instagram / Facebook", `${nom === "Inicio (toda la tienda)" ? "Cuadros que dicen quién vive aquí 🖤" : "Cuadros · " + nom + " 🖤"}\n${ps.map(p => "· " + p.n).join("\n")}\n\nCon marco negro desde S/ ${CAT.config.precio.pieza}, tríptico S/ ${CAT.config.precio.triptico}. Hechos a pedido en Lima, envío a todo el Perú.\n📲 Elige el tuyo y míralo en tu pared: ${link}\n\n#cuadrosdecorativos #decoracionperu #cuadrosconmarco #lima`],
-    ["Anuncio (Meta) · texto principal", `${nom === "Inicio (toda la tienda)" ? "Más de 80 cuadros" : "Cuadros " + nom.toLowerCase()} con marco negro desde S/ ${CAT.config.precio.pieza}. Míralos en tu pared antes de pedir. Hechos en Lima, envío a todo el Perú.`],
+    ["Publicación de Instagram / Facebook", `${nom === "Inicio (toda la tienda)" ? "Cuadros que dicen quién vive aquí 🖤" : "Cuadros · " + nom + " 🖤"}\n${ps.map(p => "· " + p.n).join("\n")}\n\nEn lienzo desde S/ ${CAT.config.precio.pieza}, tríptico S/ ${CAT.config.precio.triptico}. Hechos a pedido en Lima, envío a todo el Perú.\n📲 Elige el tuyo y míralo en tu pared: ${link}\n\n#cuadrosdecorativos #decoracionperu #cuadrosconmarco #lima`],
+    ["Anuncio (Meta) · texto principal", `${nom === "Inicio (toda la tienda)" ? "Más de 80 cuadros" : "Cuadros " + nom.toLowerCase()} en lienzo desde S/ ${CAT.config.precio.pieza}. Míralos en tu pared antes de pedir. Hechos en Lima, envío a todo el Perú.`],
     ["Estado de WhatsApp", `¿Buscas un cuadro para tu casa u oficina? 🖤 Mira la colección ${nom.toLowerCase()} 👉 ${link}`],
   ];
 }
@@ -451,7 +451,7 @@ async function imagenSocial(dest, formato) {
     : ps.map(x => `/img/cuadros/${x.s}${x.o === "triptico" || x.o === "diptico" ? "-1" : ""}.webp`);
   const imgs = await Promise.all(piezas.map(cargarImg));
   const n = imgs.length, gap = 30, horiz = n === 1 && dest[2] && ["horizontal", "panoramico"].includes(ps[0].o);
-  const ratio = horiz ? 37.4 / 29.8 : 29.8 / 37.4;
+  const ratio = horiz ? 65 / 45 : 45 / 65;
   let fh = n === 1 ? (horiz ? 560 : (formato === "historia" ? 960 : 720)) : (formato === "historia" ? 560 : 440);
   const maxW = W - 150; if (n * fh * ratio + (n - 1) * gap > maxW) fh = (maxW - (n - 1) * gap) / (n * ratio);
   const fw = Math.round(fh * ratio); fh = Math.round(fh);
@@ -459,7 +459,7 @@ async function imagenSocial(dest, formato) {
   imgs.forEach((im, i) => {
     const x = x0 + i * (fw + gap);
     g.save(); g.shadowColor = "rgba(0,0,0,.7)"; g.shadowBlur = 50; g.shadowOffsetY = 26; g.fillStyle = "#0e0e0e"; g.fillRect(x, y0, fw, fh); g.restore();
-    const mx = fw * (horiz ? .044 : .055), my = fh * (horiz ? .055 : .044), iw = fw - 2 * mx, ih = fh - 2 * my;
+    const mx = 0, my = 0, iw = fw - 2 * mx, ih = fh - 2 * my;
     const cw = im.naturalWidth * .97, ch = im.naturalHeight;   // recorta el borde claro de algunos paneles
     const s = Math.max(iw / cw, ih / ch), sw = iw / s, sh = ih / s;
     g.drawImage(im, (im.naturalWidth - sw) / 2, (ch - sh) / 2, sw, sh, x + mx, y0 + my, iw, ih);
@@ -470,7 +470,7 @@ async function imagenSocial(dest, formato) {
   g.font = "400 58px Archivo"; g.letterSpacing = "6px";
   envolver(g, titulo.toUpperCase(), W - 140).slice(0, 2).forEach(l => { g.fillText(l, W / 2, y); y += 70; });
   g.letterSpacing = "0px"; g.font = "400 32px Inter"; g.fillStyle = "#b9b5ad";
-  const sub = dest[2] ? ps[0].f : `Con marco desde S/ ${CAT.config.precio.pieza} · hechos en Lima`;
+  const sub = dest[2] ? ps[0].f : `En lienzo desde S/ ${CAT.config.precio.pieza} · hechos en Lima`;
   envolver(g, sub, W - 200).slice(0, 2).forEach(l => { g.fillText(l, W / 2, y + 10); y += 44; });
   const pr = dest[2] ? PRECIO(ps[0]) : null;
   if (pr) { g.font = "500 64px Inter"; g.fillStyle = "#f3f1ec"; g.fillText("S/ " + pr, W / 2, y + 90); y += 90; }
@@ -658,9 +658,9 @@ async function imagenOG(im, x, horizontal) {
   await document.fonts.load("600 46px Inter");
   g.fillStyle = "#0b0b0b"; g.fillRect(0, 0, W, H);
   const rg = g.createRadialGradient(380, 300, 40, 380, 300, 520); rg.addColorStop(0, "#302c26"); rg.addColorStop(1, "#0b0b0b"); g.fillStyle = rg; g.fillRect(0, 0, W, H);
-  const fh = horizontal ? 380 : 470, fw = Math.round(fh * (horizontal ? 37.4 / 29.8 : 29.8 / 37.4)), x0 = 380 - fw / 2, y0 = (H - fh) / 2;
+  const fh = horizontal ? 380 : 470, fw = Math.round(fh * (horizontal ? 65 / 45 : 45 / 65)), x0 = 380 - fw / 2, y0 = (H - fh) / 2;
   g.save(); g.shadowColor = "rgba(0,0,0,.75)"; g.shadowBlur = 40; g.shadowOffsetY = 20; g.fillStyle = "#0e0e0e"; g.fillRect(x0, y0, fw, fh); g.restore();
-  const mx = fw * .055, my = fh * .044, iw = fw - 2 * mx, ih = fh - 2 * my, s = Math.max(iw / im.naturalWidth, ih / im.naturalHeight), sw = iw / s, sh = ih / s;
+  const mx = 0, my = 0, iw = fw - 2 * mx, ih = fh - 2 * my, s = Math.max(iw / im.naturalWidth, ih / im.naturalHeight), sw = iw / s, sh = ih / s;
   g.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, x0 + mx, y0 + my, iw, ih);
   const tx = 720; g.fillStyle = "#96928a"; g.font = "500 20px Inter"; g.fillText("CUADROS FINOS", tx, 150);
   g.fillStyle = "#f3f1ec"; g.font = "600 44px Inter"; let y = 205;
@@ -678,7 +678,7 @@ function vistaPrevia(src, horizontal) {
   const w = (CAT.paredes || {}).sala;
   const marco = `<span class="mp-marco ${horizontal ? "h" : ""}">${src ? `<img src="${esc(src)}" alt="">` : `<span class="mp-vacio">Sin imagen</span>`}</span>`;
   return `<div class="mp"><div class="mp-obra">${marco}</div>${w ? `<div class="mp-pared"><img src="/img/ambiente/${w.img}.webp" alt="">
-    <div class="mp-cuadro ${horizontal ? "h" : ""}" style="left:${w.cx}%;top:${w.cy}%;width:${w.cm * (horizontal ? 37.4 : 29.8)}%">${src ? `<img src="${esc(src)}" alt="">` : ""}</div><span>Vista a escala real · 30 × 37 cm</span></div>` : ""}</div>`;
+    <div class="mp-cuadro ${horizontal ? "h" : ""}" style="left:${w.cx}%;top:${w.cy}%;width:${w.cm * (horizontal ? 65 : 45)}%">${src ? `<img src="${esc(src)}" alt="">` : ""}</div><span>Vista a escala real · lienzo de 45 × 65 cm</span></div>` : ""}</div>`;
 }
 function editorProducto(p, alGuardar) {
   const esNuevo = !p, x0 = p ? { ...p.x } : { n: "", f: "", c: CAT.colecciones[0].id, a: ["sala"], o: "vertical", nw: 1 };

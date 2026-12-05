@@ -27,7 +27,7 @@ AMB = CAT["ambientes"]
 AMB_BY = {a["id"]: a for a in AMB}
 
 e = lambda s: html.escape(str(s), quote=True)
-soles = lambda n: f"S/ {n:,}".replace(",", ",")
+soles = lambda n: f"S/ {n:,.2f}" if n != int(n) else f"S/ {int(n):,}"
 
 
 def piezas(x): return 3 if x["o"] == "triptico" else 2 if x["o"] == "diptico" else 1
@@ -39,9 +39,9 @@ def precio_total(x):
     b = precio(x)
     return None if b is None else b + (P["personalizar"] if x.get("p") else 0)
 def medida(x):
-    if x["o"] == "triptico": return "Tríptico 3 × (30 × 37 cm) con marco"
-    if x["o"] == "diptico": return "Díptico 2 × (30 × 37 cm) con marco"
-    return "37 × 30 cm con marco (horizontal)" if es_h(x) else "30 × 37 cm con marco"
+    if x["o"] == "triptico": return "Tríptico: 3 lienzos de 45 × 65 cm"
+    if x["o"] == "diptico": return "Díptico: 2 lienzos de 45 × 65 cm"
+    return "Lienzo de 65 × 45 cm (horizontal)" if es_h(x) else "Lienzo de 45 × 65 cm"
 def sub_nombre(x):
     for k, n in COL[x["c"]]["subs"]:
         if k == x["u"]: return n
@@ -103,7 +103,7 @@ def pf(x, lazy=True, thumb=False, scene=False, prog=False):
     cls = "pf" + (" pf--h" if es_h(x) else "")
     if not x.get("i"):
         return f'<span class="{cls}"><span class="ph"><b>{e(x["n"])}</b><i>Vista previa<br>por WhatsApp</i></span></span>'
-    return f'<span class="{cls}"><img src="{base}{x["s"]}.webp"{full(x["s"] + ".webp")} alt="{e(x["n"])} — cuadro con marco negro"{ld}></span>'
+    return f'<span class="{cls}"><img src="{base}{x["s"]}.webp"{full(x["s"] + ".webp")} alt="{e(x["n"])} — cuadro en lienzo"{ld}></span>'
 
 
 def nombre_html(n):
@@ -141,10 +141,10 @@ ORG = {
     "currenciesAccepted": "PEN", "paymentAccepted": "Yape, Plin, transferencia, tarjeta",
     "address": {"@type": "PostalAddress", "addressLocality": "Lima", "addressRegion": "Lima", "addressCountry": "PE"},
     "areaServed": {"@type": "Country", "name": "Perú"},
-    "description": "Cuadros en blanco y negro con marco negro, hechos a pedido en Lima y enviados a todo el Perú. Pedidos por WhatsApp.",
+    "description": "Cuadros decorativos en lienzo canvas, hechos a pedido en Lima y enviados a todo el Perú. Pedidos por WhatsApp.",
     "contactPoint": {"@type": "ContactPoint", "telephone": "+" + C["whatsapp"], "email": C["correo"], "contactType": "sales", "availableLanguage": "es", "areaServed": "PE"},
     "email": C["correo"],
-    "knowsAbout": ["cuadros decorativos", "cuadros con marco", "cuadros en blanco y negro", "cuadros personalizados", "decoración de interiores"],
+    "knowsAbout": ["cuadros decorativos", "cuadros en lienzo", "cuadros canvas", "cuadros en blanco y negro", "cuadros personalizados", "decoración de interiores"],
 }
 # Perfiles oficiales (Instagram, Facebook, TikTok…): config.redes en data/catalogo.json → sameAs (Google une la marca con ellos)
 if C.get("redes"): ORG["sameAs"] = [u for u in C["redes"].values() if u] if isinstance(C["redes"], dict) else list(C["redes"])
@@ -246,7 +246,7 @@ def footer():
     <div class="wrap footer__grid">
       <div class="footer__brand">
         <a href="/" class="brand"><img class="brand__logo" src="/img/marca/logo-blanco.svg?v={ver('img/marca/logo-blanco.svg')}" alt="{C['marca']}" width="157" height="40" loading="lazy"></a>
-        <p>Cuadros en blanco y negro con marco, hechos a pedido en Lima y enviados a todo el Perú.</p>
+        <p>Cuadros decorativos en lienzo, hechos a pedido en Lima y enviados a todo el Perú.</p>
       </div>
       <nav aria-label="Colecciones"><h2 class="footer__h">Colecciones</h2>{cols}<a href="/cuadros-personalizados/">Personalizados</a><a href="/mas-pedidos/">Más pedidos</a><a href="/nuevos/">Nuevos</a></nav>
       <nav aria-label="Ideas"><h2 class="footer__h">Ideas</h2>{amb}<a href="/mapa/">Mapas de tu ciudad</a><a href="/regalos/">Cuadros para regalar</a><a href="/cuadros-para-profesionales/">Por profesión</a><a href="/cuadros-de-3-piezas/">Cuadros de 3 piezas</a><a href="/guias/">Guías</a><a href="/guias/que-tamano-de-cuadro-elegir/">Calculadora de tamaño</a></nav>
@@ -276,7 +276,7 @@ def scene_html(x, room, lazy=True, ident=False, thumb=False):
     """Cuadro colocado a escala sobre una foto real de pared vacía."""
     w = PAREDES[room]
     art = pf(x, lazy=lazy, thumb=thumb, scene=True) if x else ""
-    meas = ("" if not x else "≈ 98 cm de ancho" if x["o"] == "triptico" else "≈ 64 cm de ancho" if x["o"] == "diptico" else "37 × 30 cm" if es_h(x) else "30 × 37 cm")
+    meas = ("" if not x else "3 × (45 × 65 cm)" if x["o"] == "triptico" else "2 × (45 × 65 cm)" if x["o"] == "diptico" else "65 × 45 cm" if es_h(x) else "45 × 65 cm")
     ids = (' id="pScene"', ' id="pSceneBg"', ' id="pSceneArt"', ' id="pMeasure"') if ident else ("", "", "", "")
     ld = ' loading="lazy"' if lazy else ""
     return (f'<div class="scene"{ids[0]} style="--cx:{w["cx"]};--cy:{w["cy"]};--cm:{w["cm"]};--gap:{w["gap"]}">'
@@ -285,7 +285,7 @@ def scene_html(x, room, lazy=True, ident=False, thumb=False):
 
 
 def fotos(x):
-    return list(x.get("fotos") or []) + ([[f"detalle-{x['s']}", "El marco negro de cerca"]] if x.get("i") else [])
+    return list(x.get("fotos") or [])
 
 
 def views_html(x):
@@ -330,11 +330,11 @@ def pd_markup(x=None, page=False, combo=""):
     g = lambda f, d="": f(x) if x else d
     stage = g(lambda x: pf(x, lazy=False, prog=True))
     scene_art = g(lambda x: pf(x, lazy=False, scene=True, prog=True))
-    measure = g(lambda x: "≈ 98 cm de ancho" if x["o"] == "triptico" else "≈ 64 cm de ancho" if x["o"] == "diptico" else "37 × 30 cm" if es_h(x) else "30 × 37 cm")
+    measure = g(lambda x: "3 × (45 × 65 cm)" if x["o"] == "triptico" else "2 × (45 × 65 cm)" if x["o"] == "diptico" else "65 × 45 cm" if es_h(x) else "45 × 65 cm")
     col = g(lambda x: f"Colección {COL[x['c']]['nombre']}" + (f" · {sub_nombre(x)}" if sub_nombre(x) and len(COL[x['c']]['subs']) > 1 else ""))
     price = g(lambda x: "Cotiza por WhatsApp" if precio_total(x) is None else soles(precio_total(x)))
     note = g(lambda x: "Recuerdo de la visita del Papa: precio a consultar." if x.get("q") else
-             (f"Incluye personalización (+ {soles(P['personalizar'])}). Marco negro y envío gratis." if x.get("p") else f"{medida(x)}. Listo para colgar."))
+             (f"Incluye personalización (+ {soles(P['personalizar'])}). En lienzo y con envío gratis." if x.get("p") else f"{medida(x)}. Listo para colgar."))
     fields = g(lambda x: "".join(
         f'<label class="field"><span>{e(l)}</span><input name="f{i}" data-label="{e(l)}" placeholder="{e(ph)}"{"" if "opcional" in l.lower() else " required"}></label>'
         for i, (l, ph) in enumerate(x.get("k") or [])))
@@ -349,7 +349,7 @@ def pd_markup(x=None, page=False, combo=""):
           {scene_html(x, g(lambda x: room_for(x), "sala"), lazy=True, ident=True)}
           <div class="wall-ctrl">
             <div class="seg" id="sceneRoom" role="radiogroup" aria-label="Ambiente">{"".join(f'<button role="radio" aria-checked="{str(k == g(room_for, "sala")).lower()}" data-v="{k}">{e(v["nombre"])}</button>' for k, v in PAREDES.items())}</div>
-            <p class="wall-note">Foto real a escala: cada cuadro mide {g(lambda x: "37 × 30" if es_h(x) else "30 × 37", "30 × 37")} cm.</p>
+            <p class="wall-note">Foto real a escala: cada lienzo mide {g(lambda x: "65 × 45" if es_h(x) else "45 × 65", "45 × 65")} cm.</p>
           </div>
         </div>
         <div class="pd__3d" id="p3d" role="tabpanel" aria-label="Cuadro en 3D" hidden>
@@ -383,8 +383,8 @@ def pd_markup(x=None, page=False, combo=""):
         {combo}
         {g(lambda x: set_html(x)) if page else ""}
         <dl class="pd__specs">
-          <div><dt>Medida</dt><dd id="pSize">{e(g(medida, "30 × 37 cm con marco"))}</dd></div>
-          <div><dt>Marco</dt><dd>Negro, listo para colgar</dd></div>
+          <div><dt>Medida</dt><dd id="pSize">{e(g(medida, "Lienzo de 45 × 65 cm"))}</dd></div>
+          <div><dt>Acabado</dt><dd>Lienzo canvas en bastidor de madera, listo para colgar</dd></div>
           <div><dt>Va bien en</dt><dd id="pRooms">{e(g(ambientes_txt))}</dd></div>
           <div><dt>Entrega</dt><dd>{C['entrega']}</dd></div>
           <div><dt>Garantía</dt><dd>Si llega dañado, se repone</dd></div>
@@ -517,12 +517,12 @@ def explorar():
 
 
 FAQ = [
-    ("¿Cuánto cuesta un cuadro con marco?", f"{soles(P['pieza'])} cada cuadro de 30 × 37 cm con marco negro incluido y {soles(P['triptico'])} el tríptico de 3 piezas. Personalizar con nombre, fecha o lugar suma {soles(P['personalizar'])}."),
+    ("¿Cuánto cuesta un cuadro en lienzo?", f"Desde {soles(P['pieza'])} el lienzo de 45 × 65 cm y {soles(P['triptico'])} el tríptico de 3 lienzos. También hay 65 × 95 y 95 × 135 cm. Personalizar con nombre, fecha o lugar suma {soles(P['personalizar'])}."),
     ("¿Cuánto demora?", "Se hace a pedido en 4 a 6 días hábiles en Lima. A provincia se suma el tiempo de la agencia. El envío es gratis."),
     ("¿Hacen envíos a provincia?", "Sí, y el envío es gratis a todo el Perú (Arequipa, Trujillo, Cusco, Piura, Chiclayo y más), por agencia y con esquineros. Si llega dañado, se repone."),
     ("¿Cómo se pide?", "Eliges uno o varios cuadros y los pides por WhatsApp; ahí confirmamos la dirección y el pago (Yape, Plin, transferencia o tarjeta). No pagas nada en la web."),
     ("¿Cómo funcionan los personalizados?", "Escribes los datos (apellido, ciudad, fecha) al pedir. Te enviamos la vista previa por WhatsApp y solo imprimimos cuando nos das el OK."),
-    ("¿Qué tamaño tiene un cuadro?", "30 × 37 cm con marco (vertical) o 37 × 30 cm (horizontal). El tríptico son 3 piezas de esa medida: unos 98 cm de ancho, ideal sobre un sofá de 2 m."),
+    ("¿Qué tamaño tiene un cuadro?", "Tres medidas en lienzo: 45 × 65, 65 × 95 y 95 × 135 cm (en los horizontales se giran). El tríptico son 3 lienzos de la medida que elijas."),
     ("¿Hacen pedidos para empresas u oficinas?", "Sí. Escríbenos con la cantidad y el tipo de ambiente y te armamos una propuesta."),
 ]
 if isinstance(C.get("devoluciones"), dict):
@@ -617,7 +617,10 @@ def build_home():
                       f'<span class="card__txt"><b>{e(x["n"].split(" · ")[0])}</b><span class="card__price">{precio_txt(x)}</span></span>'
                       f'<a class="card__open" href="{purl(x)}" aria-label="Ver {e(x["n"])}"></a></article>' for x in [y for y in top if y.get("i")][:4])
     dots = "".join(f'<button role="tab" aria-selected="{"true" if i == 0 else "false"}" aria-label="Foto {i + 1}: {e(sl["pie"])}" data-i="{i}"></button>' for i, sl in enumerate(PORTADA))
-    en_casa = "".join(f'<a class="home-shot rv" href="/cuadro/foco-disciplina-ejecucion/"><img src="/img/ambiente/t/{f}.webp" alt="{e(dict((k, v) for k, v in BY["foco-disciplina-ejecucion"]["fotos"]).get(f, "Cuadros en una casa"))}" loading="lazy"></a>' for f in CAT["enCasa"])
+    ALT_CASA = {"lienzo-sala": "Lienzo El Amor de Cristo sobre el sofá de una sala", "lienzo-oficina": "Lienzo El Amor de Cristo en una oficina",
+                "lienzo-consola": "Lienzo El Amor de Cristo sobre una consola con flores", "lienzo-mesa": "Lienzo El Amor de Cristo junto a una mesa auxiliar",
+                "lienzo-medidas": "Las tres medidas del lienzo a escala junto a una persona"}
+    en_casa = "".join(f'<a class="home-shot rv" href="/cuadro/el-amor-de-cristo/"><img src="/img/ambiente/t/{f}.webp" alt="{e(ALT_CASA.get(f, "Cuadro en lienzo en una casa"))}" loading="lazy"></a>' for f in CAT["enCasa"])
     website = {"@context": "https://schema.org", "@type": "WebSite", "@id": h("/#web"), "name": C["marca"], "url": h("/"), "inLanguage": "es-PE",
                "publisher": {"@id": h("/#tienda")},
                "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": h("/cuadros/?q={search_term_string}")}, "query-input": "required name=search_term_string"}}
@@ -628,9 +631,9 @@ def build_home():
       <div class="hero__shade" aria-hidden="true"></div>
       <div class="wrap hero__in">
         <div class="hero__copy">
-          <p class="kicker">Desde {soles(P['pieza'])} con marco · Envío gratis</p>
+          <p class="kicker">Lienzos desde {soles(P['pieza'])} · Envío gratis</p>
           <h1><b class="l">Cuadros que dicen</b> <span class="l">quién vive aquí</span></h1>
-          <p class="hero__lead">Cuadros en blanco y negro con marco para la sala, el despacho y el dormitorio. Hechos a pedido en Lima, listos para colgar y enviados a todo el Perú.</p>
+          <p class="hero__lead">Cuadros en lienzo para la sala, el despacho y el dormitorio. Hechos a pedido en Lima, listos para colgar y enviados a todo el Perú.</p>
           <div class="hero__cta"><a href="/cuadros/" class="btn btn--light">Ver todos los cuadros</a><button class="btn btn--line" data-open-quiz>Ayúdame a elegir</button></div>
         </div>
         <div class="hero__foot">
@@ -661,7 +664,7 @@ def build_home():
       <div class="wrap wall-teaser">
         <div class="wall-teaser__copy">
           <p class="kicker">Antes de pedir</p><h2 id="wallTitle">Míralo en tu pared</h2>
-          <p>Cada cuadro se coloca a escala real en fotos de una sala, un dormitorio, una oficina y un escritorio. Sin sorpresas al colgarlo: 30 × 37 cm se ven así.</p>
+          <p>Cada cuadro se coloca a escala real en fotos de una sala, un dormitorio, una oficina y un escritorio. Sin sorpresas al colgarlo: así se ve cada medida.</p>
           <a class="btn btn--light" href="/cuadro/tigre-en-el-agua/" data-tab="pared">Probar con un cuadro</a>
         </div>
         <div class="wall-teaser__scene" aria-hidden="true">
@@ -671,7 +674,7 @@ def build_home():
     </section>
     <section class="sec sec--tight" aria-labelledby="casaTitle">
       <div class="wrap">
-        <header class="sec__head"><div><p class="kicker">Así se ven en casa</p><h2 id="casaTitle">En salas, oficinas y dormitorios</h2></div><a class="link-arrow" href="/cuadro/foco-disciplina-ejecucion/">Ver el tríptico de las fotos</a></header>
+        <header class="sec__head"><div><p class="kicker">Así se ven en casa</p><h2 id="casaTitle">En salas, oficinas y dormitorios</h2></div><a class="link-arrow" href="/cuadro/el-amor-de-cristo/">Ver el lienzo de las fotos</a></header>
         <div class="home-shots">{en_casa}</div>
       </div>
     </section>
@@ -690,13 +693,13 @@ def build_home():
     <section class="sec craft" id="como" aria-labelledby="craftTitle">
       <div class="wrap craft__grid">
         <div class="craft__media">
-          <img class="craft__big rv" src="/img/ambiente/taller.webp" alt="Armado a mano de un cuadro con marco negro en el taller" loading="lazy">
-          <img class="craft__sm rv" src="/img/ambiente/t/foco-detalle-marco.webp" alt="Detalle del marco negro de cerca" loading="lazy">
-          <img class="craft__sm2 rv" src="/img/ambiente/t/foco-esc-2.webp" alt="Cuadros recién llegados en su caja con esquineros" loading="lazy">
+          <img class="craft__big rv" src="/img/ambiente/taller.webp" alt="Tensado a mano de un lienzo en su bastidor en el taller" loading="lazy">
+          <img class="craft__sm rv" src="/img/lienzo/el-amor-de-cristo/vistas-lateral-trasera.webp" alt="El canto del lienzo y el bastidor de madera, de cerca" loading="lazy">
+          <img class="craft__sm2 rv" src="/img/lienzo/el-amor-de-cristo/lienzo-principal.webp" alt="Un lienzo terminado, listo para colgar" loading="lazy">
         </div>
         <div class="craft__copy">
           <p class="kicker">Hecho a mano en Lima · Cómo se pide</p><h2 id="craftTitle">Cada cuadro se arma a pedido</h2>
-          <p>Imprimimos la obra, la montamos en su marco negro y la protegemos con esquineros para el viaje. No sale de un almacén, sale del taller. Se pide en tres pasos, sin registrarte:</p>
+          <p>Imprimimos la obra en lienzo canvas, la tensamos en su bastidor de madera y la protegemos con esquineros para el viaje. No sale de un almacén, sale del taller. Se pide en tres pasos, sin registrarte:</p>
           <ol class="steps steps--compact">
             <li><span>01</span><div><h3>Elige</h3><p>Guarda los que te gusten en tu selección y míralos en tu pared.</p></div></li>
             <li><span>02</span><div><h3>Pide por WhatsApp</h3><p>Te llega el pedido armado; confirmamos dirección y pago (Yape, Plin, transferencia o tarjeta).</p></div></li>
@@ -706,9 +709,9 @@ def build_home():
       </div>
       <div class="wrap">
         <div class="spec">
-          <div class="spec__item"><strong>30 × 37 cm</strong><span>Medida única con marco. Vertical u horizontal.</span></div>
-          <div class="spec__item"><strong>Marco negro</strong><span>Impresión + marco, listo para colgar.</span></div>
-          <div class="spec__item"><strong>Tríptico ≈ 98 cm</strong><span>3 piezas iguales con separación, ideal sobre un sofá.</span></div>
+          <div class="spec__item"><strong>3 medidas</strong><span>45 × 65, 65 × 95 y 95 × 135 cm. Vertical u horizontal.</span></div>
+          <div class="spec__item"><strong>Lienzo canvas</strong><span>En bastidor de madera, listo para colgar.</span></div>
+          <div class="spec__item"><strong>Trípticos</strong><span>3 lienzos iguales con separación, ideal sobre un sofá.</span></div>
           <div class="spec__item"><strong>Garantía</strong><span>Si llega dañado, se repone.</span></div>
         </div>
       </div>
@@ -721,8 +724,8 @@ def build_home():
 {faq_html(FAQ)}
 {cta()}
   </main>'''
-    page = head(f"{C['marca']} · Cuadros en blanco y negro con marco en Lima",
-                f"{len(PRODS)} cuadros en blanco y negro con marco, listos para colgar: {soles(P['pieza'])}, tríptico {soles(P['triptico'])}. Hechos a pedido en Lima, envío gratis a todo el Perú.",
+    page = head(f"{C['marca']} · Cuadros en lienzo en Lima",
+                f"{len(PRODS)} cuadros en lienzo, listos para colgar: desde {soles(P['pieza'])}, tríptico {soles(P['triptico'])}. Hechos a pedido en Lima, envío gratis a todo el Perú.",
                 "/", ld=[{"@context": "https://schema.org", **ORG}, website, faq_ld(FAQ), itemlist_ld(top, "Los cuadros más pedidos")],
                 preload=f'<link rel="preload" as="image" href="/img/ambiente/{PORTADA[0]["img"]}.webp" fetchpriority="high">')
     write("index.html", page + header({"tipo": "home"}) + body + footer() + overlays())
@@ -741,11 +744,11 @@ def build_todos():
 {faq_html(faqs)}
 {cta()}
   </main>'''
-    desc = (f"Cuadros con marco en blanco y negro: animales, religiosos, abstractos, Perú y personalizados. "
-            f"{soles(P['pieza'])}, 3 por {soles(P['triptico'])}. Envío gratis a todo el Perú.")
+    desc = (f"Cuadros en lienzo: animales, religiosos, abstractos, Perú y personalizados. "
+            f"Desde {soles(P['pieza'])}, tríptico {soles(P['triptico'])}. Envío gratis a todo el Perú.")
     ld = [crumbs_ld(crumbs), {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Todos los cuadros", "url": h(path), "description": desc,
                               "isPartOf": {"@id": h("/#web")}, "about": {"@id": h("/#tienda")}}, itemlist_ld(items, "Todos los cuadros"), faq_ld(faqs)]
-    page = head(f"Todos los cuadros con marco · {C['marca']}", desc, path, ld=ld)
+    page = head(f"Todos los cuadros en lienzo · {C['marca']}", desc, path, ld=ld)
     write(path + "index.html", page + header({"tipo": "todos"}) + body + footer() + overlays())
     return path
 
@@ -779,7 +782,7 @@ def landing(kind, obj, items):
     con_precio = [x for x in items if precio(x)]
     rango = f"desde {soles(min(precio(x) for x in con_precio))}" if con_precio else "a cotizar"
     ejemplos = ", ".join(x["n"] for x in sorted(items, key=rank)[:4])
-    intro = (f"{n} cuadros con marco negro, {rango}, hechos a pedido en Lima en 4 a 6 días hábiles y enviados a todo el Perú. "
+    intro = (f"{n} cuadros en lienzo, {rango}, hechos a pedido en Lima en 4 a 6 días hábiles y enviados a todo el Perú. "
              f"Entre los más pedidos: {ejemplos}. Puedes verlos a escala en tu pared antes de pedir y armar tu selección para pedirla en un solo WhatsApp.")
     otros = [c for c in COLS if c["id"] != obj["id"]][:8]
     links = "".join(f'<a class="pill" href="/{c["url"]}/">{e(c["nombre"])}</a>' for c in otros) + \
@@ -1057,11 +1060,11 @@ Sitemap: {h('/sitemap.xml')}
 """)
     facts = f"""# {C['marca']}
 
-> Tienda peruana de cuadros decorativos en blanco y negro con marco negro, hechos a pedido en Lima y enviados a todo el Perú. Los pedidos se hacen por WhatsApp (+51 {C['whatsappVisible']}).
+> Tienda peruana de cuadros decorativos en lienzo canvas, hechos a pedido en Lima y enviados a todo el Perú. Los pedidos se hacen por WhatsApp (+51 {C['whatsappVisible']}).
 
 ## Datos clave
-- Precio: {soles(P['pieza'])} por cuadro de 30 × 37 cm con marco negro (medida única, vertical u horizontal).
-- Tríptico (3 piezas, unos 98 cm de ancho): {soles(P['triptico'])}. Díptico: {soles(P['diptico'])}.
+- Precio: desde {soles(P['pieza'])} el lienzo de 45 × 65 cm; también 65 × 95 y 95 × 135 cm (en los horizontales se giran). Lienzo canvas en bastidor de madera.
+- Tríptico (3 lienzos de 45 × 65 cm): desde {soles(P['triptico'])}. Díptico: desde {soles(P['diptico'])}.
 - Personalización con nombre, fecha, apellido o mapa: + {soles(P['personalizar'])}, con vista previa por WhatsApp antes de imprimir.
 - Producción: 4 a 6 días hábiles en Lima. Envío gratis a todo el Perú (provincias por agencia, con esquineros).
 - Garantía: si llega dañado, se repone.{f" Devoluciones: {C['devoluciones']['dias']} días desde la entrega." if isinstance(C.get('devoluciones'), dict) and C['devoluciones'].get('dias') else ""}
@@ -1131,7 +1134,7 @@ Sitemap: {h('/sitemap.xml')}
     # Clave de IndexNow (tools/indexnow.py avisa a Bing/Yandex de cada cambio)
     clave = re.search(r'CLAVE = "([0-9a-f]+)"', open(os.path.join(ROOT, "tools", "indexnow.py"), encoding="utf-8").read()).group(1)
     write(f"{clave}.txt", clave)
-    write("_redirects", "/todos/ /cuadros/ 301\n/cuadros-de-leon/ /cuadros-motivacionales/ 301\n/cuadros-de-ciudades/ /cuadros-de-peru-y-ciudades/ 301\n/cuadros-para-oficina-y-profesionales/ /cuadros-para-profesionales/ 301\n"
+    write("_redirects", "/todos/ /cuadros/ 301\n/cuadros-con-marco-negro/ /cuadros-en-lienzo/ 301\n/cuadros-de-leon/ /cuadros-motivacionales/ 301\n/cuadros-de-ciudades/ /cuadros-de-peru-y-ciudades/ 301\n/cuadros-para-oficina-y-profesionales/ /cuadros-para-profesionales/ 301\n"
           # cuadros retirados del catálogo (no tenían foto) → su colección
           "/cuadro/paso-a-paso/* /cuadros-motivacionales/ 301\n/cuadro/jesus-en-linea/* /cuadros-religiosos/ 301\n/cuadro/helechos/* /cuadros-botanicos/ 301\n"
           "/cuadro/rama-de-olivo/* /cuadros-botanicos/ 301\n/cuadro/lima-de-noche/* /cuadros-de-peru-y-ciudades/ 301\n/cuadro/balanza-contable/* /cuadros-para-profesionales/ 301\n")

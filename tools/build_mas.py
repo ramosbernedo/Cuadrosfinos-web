@@ -106,17 +106,17 @@ def build_mapa(l, lugares):
                    f"para recordar la luna de miel o un viaje, o como regalo para quien se va a vivir allá.")
         ideas = [f"Nuestro viaje", f"Donde dijimos sí", f"Volveremos", coord(l["lat"], l["lon"])]
     title = f"Cuadro con el mapa de {l['corto']}"
-    desc = (f"Cuadro con el mapa de {l['n']}: calles reales en blanco y negro, marco negro y tu texto. "
+    desc = (f"Cuadro con el mapa de {l['n']}: calles reales en blanco y negro, en lienzo y con tu texto. "
             f"{soles(precio)}, vista previa por WhatsApp y envío gratis.")
     faqs = [
         (f"¿El mapa de {l['corto']} tiene las calles reales?", f"Sí. Se dibuja con las calles de OpenStreetMap, centrado en {l['n']} ({coord(l['lat'], l['lon'])}). Lo que ves en la vista previa es lo que se imprime."),
         ("¿Puedo centrarlo en mi calle o mi barrio?", "Sí. Al personalizar escribe la dirección o el barrio, o pídelo por WhatsApp: ajustamos el encuadre y te mandamos la vista previa antes de imprimir."),
         ("¿Qué texto puedo ponerle?", f"El nombre del lugar va siempre; debajo puedes agregar una frase corta, una fecha o las coordenadas. Por ejemplo: «{ideas[0]}»."),
-        ("¿Cuánto cuesta y cuánto demora?", f"{soles(precio)} con marco negro de 30 × 37 cm. Se hace en 4 a 6 días hábiles en Lima; el envío es gratis a todo el Perú."),
+        ("¿Cuánto cuesta y cuánto demora?", f"Desde {soles(precio)} el lienzo de 45 × 65 cm (también 65 × 95 y 95 × 135 cm). Se hace en 4 a 6 días hábiles en Lima; el envío es gratis a todo el Perú."),
     ]
     prod_ld = {"@context": "https://schema.org", "@type": "Product", "name": title, "description": desc, "sku": f"tu-ciudad-{l['s']}",
                "image": B.h(f"/img/mapas/{l['s']}.webp"), "url": B.h(path), "brand": {"@type": "Brand", "name": B.C["marca"]},
-               "color": "Blanco y negro", "material": "Impresión con marco negro", "size": "30 × 37 cm con marco",
+               "color": "Blanco y negro", "material": "Lienzo canvas en bastidor de madera", "size": "45 × 65 cm",
                "offers": B.oferta(path, precio)}
     crumbs = [("Inicio", "/"), ("Mapas", "/mapa/"), (l["corto"], path)]
     otros = prods(["machu-picchu-niebla", "condor-de-los-andes", "acantilados", "luna-sobre-el-mar"] if l["g"] != "mundo" else ["tu-cielo", "nuestra-fecha", "luna-sobre-el-mar", "acantilados"])
@@ -128,7 +128,7 @@ def build_mapa(l, lugares):
         <div>
           <p class="kicker">Mapa personalizado · {e(GRUPO_N[l["g"]])}</p>
           <h1>{e(title)}</h1>
-          <p class="hero__lead">Las calles reales de {e(l["n"])} en blanco y negro, con el nombre del lugar y tu frase. Marco negro de 30 × 37 cm, listo para colgar.</p>
+          <p class="hero__lead">Las calles reales de {e(l["n"])} en blanco y negro, con el nombre del lugar y tu frase. En lienzo de 45 × 65 cm o más grande, listo para colgar.</p>
           <p class="mapa__precio"><b>{soles(precio)}</b> <span class="muted">· vista previa por WhatsApp antes de imprimir</span></p>
           <div class="hero__cta"><a class="btn btn--light" href="{e(personalizar)}">Personalizar con mi texto</a><a class="btn btn--line" href="#" data-wa="Hola, quiero el cuadro con el mapa de {e(l['n'])}.">Pedir por WhatsApp</a></div>
         </div>
@@ -167,7 +167,7 @@ def build_mapas_hub(lugares):
         secs += f'<h2 class="sub-h">{GRUPO_N[g]} <small class="muted">· {len(ls)}</small></h2><div class="mapas">{"".join(mini_mapa(x) for x in ls)}</div>'
     precio = B.P["pieza"] + B.P["personalizar"]
     title = "Cuadros de mapas de ciudades y distritos"
-    desc = f"Cuadros con el mapa de {len(lugares)} lugares: Lima y sus distritos, ciudades del Perú y del mundo, con calles reales y tu texto. {soles(precio)} con marco, envío gratis."
+    desc = f"Cuadros con el mapa de {len(lugares)} lugares: Lima y sus distritos, ciudades del Perú y del mundo, con calles reales y tu texto. En lienzo desde {soles(precio)}, envío gratis."
     crumbs = [("Inicio", "/"), ("Mapas", path)]
     body = f'''
   <main id="main">
@@ -186,11 +186,11 @@ def build_mapas_hub(lugares):
 def tema_page(path, obj, kicker, crumbs, extra_txt, hermanos, faqs, cta_html=""):
     items = prods(obj["s"])
     desde = min(B.precio(x) for x in items if B.precio(x))
-    desc = f"{obj['h1']}: {obj['bajada'].rstrip('.')}. Con marco negro desde {soles(desde)}, hechos en Lima y con envío gratis a todo el Perú."
+    desc = f"{obj['h1']}: {obj['bajada'].rstrip('.')}. En lienzo desde {soles(desde)}, hechos en Lima y con envío gratis a todo el Perú."
     for k in (3, 2, 1):
         if len(desc) <= 158: break
-        desc = f"{obj['h1']} con marco negro desde {soles(desde)}: {', '.join(x['n'] for x in items[:k])}. Hechos en Lima, envío gratis a todo el Perú."
-    if len(desc) > 158: desc = f"{obj['h1']} con marco negro desde {soles(desde)}. Hechos en Lima, envío gratis a todo el Perú."
+        desc = f"{obj['h1']} en lienzo desde {soles(desde)}: {', '.join(x['n'] for x in items[:k])}. Hechos en Lima, envío gratis a todo el Perú."
+    if len(desc) > 158: desc = f"{obj['h1']} en lienzo desde {soles(desde)}. Hechos en Lima, envío gratis a todo el Perú."
     if obj.get("desc"): desc = obj["desc"]
     body = f'''
   <main id="main">
@@ -258,7 +258,7 @@ def build_ocasiones(D):
     body = f'''
   <main id="main">
     {B.crumbs_html(crumbs)}
-    {hero("Regalos", title, "Un cuadro con marco es un regalo que se queda colgado. Elige la ocasión y te mostramos los que mejor funcionan.", arte(prods(["tu-cielo", "familia-apellido", "nuestra-fecha"])))}
+    {hero("Regalos", title, "Un cuadro en lienzo es un regalo que se queda colgado. Elige la ocasión y te mostramos los que mejor funcionan.", arte(prods(["tu-cielo", "familia-apellido", "nuestra-fecha"])))}
     <section class="sec"><div class="wrap"><div class="tiles">{tiles}</div></div></section>
   </main>'''
     out.append(pagina(path, title, desc, body, [B.crumbs_ld(crumbs)], og=B.img_og(B.BY["tu-cielo"])))
@@ -272,7 +272,7 @@ def build_cruces():
     for a, c, path, h1, items in B.cruces():
         ej = ", ".join(x["n"] for x in items[:3])
         desde = min(B.precio(x) for x in items if B.precio(x))
-        desc = f"{h1}: {len(items)} cuadros con marco negro como {ej}. Desde {soles(desde)}, hechos en Lima y con envío gratis a todo el Perú."
+        desc = f"{h1}: {len(items)} cuadros en lienzo como {ej}. Desde {soles(desde)}, hechos en Lima y con envío gratis a todo el Perú."
         obj = {"h1": h1, "bajada": f"{a['bajada']}", "intro": f"{len(items)} cuadros de la colección {c['nombre']} que funcionan en {a['nombre'].lower()}: {c['bajada']}", "s": [x["s"] for x in items]}
         hermanos = [(f"{cc['nombre']} para {a['nombre'].lower()}", f"/{a['url']}/{SLUG_COL[cc['id']]}/") for cc in B.COLS
                     if cc["id"] in SLUG_COL and cc["id"] != c["id"] and len([x for x in B.PRODS if x["c"] == cc["id"] and a["id"] in x["a"] and x.get("i")]) >= 4] + \
@@ -308,7 +308,7 @@ CALC = '''
       <script>
       (()=>{const $=s=>document.querySelector(s);
       function r(){const m=$("#cMueble").value,a=Math.max(40,Math.min(600,+$("#cAncho").value||0)),o=Math.round(a*(m==="pared"?.6:2/3)),
-      p=o<50?["1 cuadro vertical","30 cm de ancho","/mas-pedidos/"]:o<85?["Un díptico o 2 cuadros","≈ 64–68 cm","/cuadros-abstractos/"]:o<140?["Un tríptico","≈ 98 cm","/mas-pedidos/"]:o<175?["4 cuadros en fila","≈ 144 cm con 8 cm entre piezas","/cuadros-para-sala/"]:["2 trípticos o 5–6 cuadros","≈ 190 cm o más","/cuadros-para-sala/"];
+      p=o<55?["1 lienzo mediano","45 × 65 cm","/mas-pedidos/"]:o<80?["1 lienzo grande","65 × 95 cm","/mas-pedidos/"]:o<115?["1 lienzo gigante o un díptico mediano","95 × 135 cm, o 2 lienzos de 45 cm ≈ 95 cm","/cuadros-abstractos/"]:o<175?["Un tríptico mediano","3 lienzos de 45 × 65 cm ≈ 145 cm con 5 cm entre piezas","/mas-pedidos/"]:["Un tríptico grande","3 lienzos de 65 × 95 cm ≈ 205 cm","/cuadros-para-sala/"];
       $("#cRes").innerHTML=`<b>${p[0]}</b><span>Ancho ideal del grupo: unos ${o} cm (${p[1]}).</span><a class="link-arrow" href="${p[2]}">Ver cuadros</a>`;}
       ["input","change"].forEach(t=>$("#calc").addEventListener(t,r));r();})();
       </script>'''
@@ -363,7 +363,7 @@ def build_empresas(D):
     ejemplos = prods(["triptico-fuerza-vision-lealtad", "vara-de-esculapio", "machu-picchu-niebla", "monstera", "themis-justicia", "foco-disciplina-ejecucion", "horizonte", "toro-de-mercado"])
     profs = [(p["nombre"], f"/cuadros-para-{p['id']}/") for p in D["profesiones"]]
     title = "Cuadros para empresas, oficinas y consultorios"
-    desc = f"Cuadros con marco para oficinas, consultorios, restaurantes y hoteles. Propuesta con fotos de tu pared, desde {soles(B.P['pieza'])} por pieza. Hechos en Lima, envío gratis."
+    desc = f"Cuadros en lienzo para oficinas, consultorios, restaurantes y hoteles. Propuesta con fotos de tu pared, desde {soles(B.P['pieza'])} por pieza. Hechos en Lima, envío gratis."
     faqs = [("¿Desde cuántas piezas es un pedido para empresa?", "Desde 5 piezas te armamos una propuesta. Para pedidos de 3 piezas iguales aplica el precio de tríptico."),
             ("¿Me muestran cómo quedan antes de producir?", "Sí. Mándanos fotos de las paredes y te devolvemos los cuadros puestos a escala sobre tus fotos."),
             ("¿Cuánto demora un pedido grande?", "Se hace a pedido en Lima. El plazo depende de la cantidad; te lo confirmamos en la propuesta. El envío es gratis a todo el Perú."),
@@ -435,7 +435,7 @@ def run(build):
     paths.append((build_mapas_hub(lugares), [B.h(B.img_main(B.BY["tu-ciudad"]))]))
     for l in lugares:
         paths.append((build_mapa(l, lugares), [B.h(f"/img/mapas/{l['s']}.webp")]))
-    llms["Mapas de ciudades y distritos"] = [f"- [Mapas]({B.h('/mapa/')}): {len(lugares)} lugares listos (Lima y distritos, ciudades del Perú y del mundo), {soles(B.P['pieza'] + B.P['personalizar'])} con marco"] + \
+    llms["Mapas de ciudades y distritos"] = [f"- [Mapas]({B.h('/mapa/')}): {len(lugares)} lugares listos (Lima y distritos, ciudades del Perú y del mundo), en lienzo desde {soles(B.P['pieza'] + B.P['personalizar'])}"] + \
         [f"- [Mapa de {l['n']}]({B.h(mapa_url(l))})" for l in lugares]
     for p in build_profesiones(D): paths.append((p, []))
     llms["Por profesión o rubro"] = [f"- [{p['h1']}]({B.h('/cuadros-para-' + p['id'] + '/')}): {p['bajada']}" for p in D["profesiones"]]

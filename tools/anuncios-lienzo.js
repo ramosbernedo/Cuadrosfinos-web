@@ -329,7 +329,7 @@ async function main() {
     F(r, !(await p.isVisible("#juego")), "No se abre «Combina con»"); await p.click('#esThumbs [data-o="0"]'); await p.waitForTimeout(300);
     const esp = Math.round(139.9 * 2 * 0.85 * 100) / 100; F(r, (await totalForm(p)) !== soles(esp), `Total ${await totalForm(p)} (se esperaba ${soles(esp)})`);
     F(r, !(await p.isVisible("#esDescR")), "No muestra la línea de descuento"); });
-  await esc("Arma 3 cuadros (lienzo + 2 con marco)", "aplica -25 % y el mensaje lista los 3", { app: "ig_ios", dev: "iPhone 15 Pro Max" }, async (p, r) => {
+  await esc("Arma 3 cuadros (lienzo + 2 más)", "aplica -25 % y el mensaje lista los 3", { app: "ig_ios", dev: "iPhone 15 Pro Max" }, async (p, r) => {
     await llegar(p, anuncioURL("ig_ios", "reel"), r); await abrirForm(p, r);
     for (const i of [1, 2]) { await p.click("#addMore"); await p.waitForTimeout(200); await p.click(`#esThumbs [data-o="${i}"]`); await p.waitForTimeout(250); }
     const filas = await p.$$eval("#cart .cart__row", f => f.length); F(r, filas !== 3, `El pedido tiene ${filas} filas`);

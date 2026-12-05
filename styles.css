@@ -88,13 +88,11 @@ h3{font-size:1rem;letter-spacing:.14em}
 .hero__lead{color:var(--fg-2);max-width:30em;margin:24px 0 34px;font-size:1.05rem}
 .hero__cta{display:flex;gap:12px;flex-wrap:wrap}
 
-/* framed piece: frame outer 29.8×37.4, window 26.5×34.4 */
-.pf{display:block;position:relative;background:linear-gradient(145deg,#1c1c1c,#050505 55%,#121212);aspect-ratio:29.8/37.4;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 0 0 1px rgba(255,255,255,.04),0 30px 50px -18px rgba(0,0,0,.75),0 10px 16px -8px rgba(0,0,0,.6)}
-.pf::after{content:"";position:absolute;inset:4.4% 5.5%;box-shadow:inset 2px 2px 5px rgba(0,0,0,.65),inset 0 0 0 1px rgba(0,0,0,.6);pointer-events:none}
-.pf img,.pf .ph{position:absolute;inset:4.4% 5.5%;width:89%;height:91.2%;object-fit:cover;background:#1a1a1a}
-.pf--h img,.pf--h .ph{inset:5.5% 4.4%;width:91.2%;height:89%}
-.pf--h{aspect-ratio:37.4/29.8}
-.pf--h::after{inset:5.5% 4.4%}
+/* lienzo (canvas en bastidor): medida base 45 × 65 cm; la obra llega al borde y se ve el canto a la derecha */
+.pf{display:block;position:relative;background:#1a1a1a;aspect-ratio:45/65;box-shadow:0 30px 50px -18px rgba(0,0,0,.75),0 10px 16px -8px rgba(0,0,0,.6)}
+.pf::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 96.5%,rgba(0,0,0,.28));box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.08);pointer-events:none}
+.pf img,.pf .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#1a1a1a}
+.pf--h{aspect-ratio:65/45}
 .ph{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:12%;text-align:center;background:radial-gradient(circle at 50% 35%,#2a2a2a,#121212) !important;font:500 .58rem/1.5 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--fg-2)}
 .ph b{font-family:var(--display);font-stretch:112%;font-weight:400;font-size:1.1em;letter-spacing:.12em;color:var(--fg)}
 .ph i{font-style:normal;color:var(--muted);letter-spacing:.14em}
@@ -655,8 +653,8 @@ html.lock{overflow:hidden}
 .scene{position:relative;aspect-ratio:auto;background:#1a1a1a;overflow:hidden;container-type:normal}
 .scene__bg{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
 .scene__art{position:absolute;left:calc(var(--cx) * 1% - 50%);right:auto;width:100%;top:calc(var(--cy) * 1%);transform:translateY(-50%);display:flex;justify-content:center;align-items:center;gap:calc(var(--cm) * var(--gap) * 1%);z-index:2}
-.scene__art .pf{width:calc(var(--cm) * 29.8%);flex:none;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,6px 10px 14px -4px rgba(0,0,0,.45),2px 3px 4px -1px rgba(0,0,0,.35)}
-.scene__art .pf--h{width:calc(var(--cm) * 37.4%)}
+.scene__art .pf{width:calc(var(--cm) * 45%);flex:none;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,6px 10px 14px -4px rgba(0,0,0,.45),2px 3px 4px -1px rgba(0,0,0,.35)}
+.scene__art .pf--h{width:calc(var(--cm) * 65%)}
 .scene__measure{bottom:auto;top:12px;left:12px;transform:none;color:#fff;background:rgba(0,0,0,.55);backdrop-filter:blur(6px)}
 .wall-ctrl{flex-direction:column;align-items:stretch;gap:10px}
 .wall-ctrl .seg{display:flex}
@@ -714,7 +712,7 @@ html.lock{overflow:hidden}
 @media (max-width:620px){.zoom-btn{left:26px;right:auto}}
 
 /* Personalizados en vivo */
-.pf>svg{position:absolute;inset:4.4% 5.5%;width:89%;height:91.2%;display:block}
+.pf>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .zoom__svg{width:min(92vw,calc(84dvh * .77));aspect-ratio:600/780;transition:transform .35s var(--ease);box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .zoom__svg svg{width:100%;height:100%;display:block}
 .zoom.is-z .zoom__svg{transform:scale(2.2)}

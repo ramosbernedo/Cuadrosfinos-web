@@ -376,7 +376,7 @@ export async function onRequest(ctx) {
     const cat = await catalogoBase(env, request);
     const cols = cat.colecciones.map(c => `${c.id} (${c.nombre}: ${c.bajada})`).join("; ");
     const ejemplos = cat.productos.filter(x => x.i).slice(0, 12).map(x => `«${x.n}» — ${x.f}`).join(" | ");
-    const sys = `Eres el redactor de Cuadros Finos, tienda peruana de cuadros en blanco y negro con marco. Estilo: nombres cortos con «·» (ej. «León · Fuerza»), frases breves, poéticas y con fuerza, en español de Perú, sin emojis. Responde SOLO un JSON válido.`;
+    const sys = `Eres el redactor de Cuadros Finos, tienda peruana de cuadros decorativos en lienzo. Estilo: nombres cortos con «·» (ej. «León · Fuerza»), frases breves, poéticas y con fuerza, en español de Perú, sin emojis. Responde SOLO un JSON válido.`;
     const user = `Idea del cuadro: ${idea}\nEjemplos de la tienda: ${ejemplos}\nColecciones posibles: ${cols}\nAmbientes posibles: sala, dormitorio, oficina, comedor.\nDevuelve: {"nombre": "...", "frase": "... (máx. 9 palabras)", "coleccion": "id", "ambientes": ["..."], "descripcion": "2 oraciones para la ficha (sin precio)"}`;
     try {
       const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: 350, temperature: 0.7 });

@@ -6,7 +6,7 @@
    "h1": "Cuadros para abogados",
    "kw": "abogado abogada estudio jurídico",
    "bajada": "Para el estudio, el despacho o el regalo de colegiatura: la justicia, la ley y la estrategia en blanco y negro.",
-   "intro": "Un estudio de abogados transmite orden y criterio antes de que hables. Themis y el mazo dicen a qué te dedicas; el rey de ajedrez y el búho, cómo trabajas. Para la sala de reuniones, un tríptico de 98 cm llena la pared detrás de la mesa.",
+   "intro": "Un estudio de abogados transmite orden y criterio antes de que hables. Themis y el mazo dicen a qué te dedicas; el rey de ajedrez y el búho, cómo trabajas. Para la sala de reuniones, un tríptico en lienzo llena la pared detrás de la mesa.",
    "regalo": "Para la colegiatura o el grado de bachiller en Derecho, Themis · Justicia es el clásico. Si quieres algo más personal, el apellido de la familia o la ciudad donde estudió también funcionan.",
    "s": [
     "themis-justicia",
@@ -26,7 +26,7 @@
    "kw": "médico doctora consultorio clínica",
    "bajada": "La vara de Esculapio para el consultorio y piezas tranquilas para la sala de espera.",
    "intro": "En un consultorio el cuadro tiene dos trabajos: decir que estás en manos de un profesional y bajar la tensión del paciente. La vara de Esculapio cumple el primero; las texturas, el olivo y la monstera, el segundo.",
-   "regalo": "Para la graduación de Medicina o el inicio del residentado, la vara de Esculapio con marco es un regalo que se queda en el consultorio por años.",
+   "regalo": "Para la graduación de Medicina o el inicio del residentado, la vara de Esculapio en lienzo es un regalo que se queda en el consultorio por años.",
    "s": [
     "vara-de-esculapio",
     "mente",
@@ -291,7 +291,7 @@
    "h1": "Cuadros para barberías",
    "kw": "barbería barberia barber shop peluquería salón",
    "bajada": "León, tigre, gorila y frases de disciplina en blanco y negro: carácter para la pared del local.",
-   "intro": "Una barbería vende actitud tanto como el corte. Los animales en blanco y negro con marco negro van con espejos, cuero y madera oscura, y no compiten con la iluminación del local. Detrás de los sillones, un tríptico de 98 cm llena la pared; en la zona de espera, dos o tres piezas sueltas con frases.",
+   "intro": "Una barbería vende actitud tanto como el corte. Los animales en blanco y negro van con espejos, cuero y madera oscura, y no compiten con la iluminación del local. Detrás de los sillones, un tríptico en lienzo llena la pared; en la zona de espera, dos o tres piezas sueltas con frases.",
    "regalo": "Para la inauguración de una barbería, el tríptico Fuerza · Visión · Lealtad o el León · Fuerza son seguros. Con 5 piezas o más te armamos una propuesta con fotos de tu local.",
    "s": [
     "leon-fuerza",
@@ -425,7 +425,7 @@
    "nombre": "Graduación",
    "h1": "Cuadros para regalar en una graduación",
    "cuando": "bachillerato, título o colegiatura",
-   "bajada": "El símbolo de su profesión, con marco, listo para colgar en su primera oficina.",
+   "bajada": "El símbolo de su profesión, en lienzo, listo para colgar en su primera oficina.",
    "intro": "Para una graduación el regalo clásico es el símbolo de la carrera: Themis para Derecho, la vara de Esculapio para Medicina y Enfermería, el plano para Arquitectura, el toro para Contabilidad y Economía, Mente para Psicología.",
    "s": [
     "themis-justicia",
@@ -445,7 +445,7 @@
    "h1": "Cuadros para regalar en la inauguración de un negocio",
    "cuando": "apertura de oficina, tienda o local",
    "bajada": "Fuerza, visión y éxito para la pared de la recepción.",
-   "intro": "Para la apertura de un negocio funcionan los trípticos grandes (98 cm) para la recepción y las frases de disciplina para la oficina del dueño. Si el pedido es de varias piezas, escríbenos y lo armamos como propuesta.",
+   "intro": "Para la apertura de un negocio funcionan los trípticos grandes para la recepción y las frases de disciplina para la oficina del dueño. Si el pedido es de varias piezas, escríbenos y lo armamos como propuesta.",
    "s": [
     "triptico-fuerza-vision-lealtad",
     "foco-disciplina-ejecucion",
@@ -484,7 +484,7 @@
    "titulo": "Qué tamaño de cuadro elegir para tu pared",
    "h1": "¿Qué tamaño de cuadro va en mi pared?",
    "desc": "La regla de los dos tercios, cuántos cuadros poner sobre el sofá o la cama y cuándo conviene un tríptico. Con calculadora.",
-   "resumen": "El cuadro o grupo de cuadros debe ocupar unos dos tercios del ancho del mueble que tiene debajo. Sobre un sofá de 2 m, eso es unos 130 cm: un tríptico (98 cm) o cuatro piezas en fila.",
+   "resumen": "El cuadro o grupo de cuadros debe ocupar unos dos tercios del ancho del mueble que tiene debajo. Sobre un sofá de 2 m, eso es unos 130 cm: un tríptico de 3 lienzos de 45 × 65 cm (unos 145 cm) o un lienzo gigante de 95 × 135 cm.",
    "calc": true,
    "secciones": [
     [
@@ -493,7 +493,7 @@
     ],
     [
      "Sobre el sofá",
-     "Un sofá de 2 m pide un grupo de 100 a 135 cm: un tríptico de 98 cm es la medida justa. Para un sofá de 1,5 m basta un díptico (unos 64 cm) o dos piezas sueltas con 8 cm de separación."
+     "Un sofá de 2 m pide un grupo de 130 a 145 cm: un tríptico de 3 lienzos de 45 × 65 cm es la medida justa. Para un sofá de 1,5 m basta un lienzo de 95 × 135 cm o un díptico de 45 × 65 cm (unos 95 cm con separación)."
     ],
     [
      "Sobre la cama",
@@ -501,7 +501,7 @@
     ],
     [
      "En el escritorio o la oficina",
-     "Frente al escritorio basta una pieza de 30 × 37 cm a la altura de los ojos de quien está sentado. Detrás del escritorio, donde la ve quien entra, un tríptico o tres piezas iguales."
+     "Frente al escritorio basta un lienzo de 45 × 65 cm a la altura de los ojos de quien está sentado. Detrás del escritorio, donde la ve quien entra, un lienzo de 65 × 95 cm o un tríptico."
     ],
     [
      "Paredes sin mueble",
@@ -521,7 +521,7 @@
    "titulo": "A qué altura colgar un cuadro",
    "h1": "¿A qué altura se cuelga un cuadro?",
    "desc": "La medida de 1,50 m al centro, cuánto dejar sobre el sofá y la cama y cómo colgar varios cuadros en línea.",
-   "resumen": "El centro del cuadro va a unos 1,50 m del piso (la altura de los ojos). Sobre un sofá o una cama, deja entre 20 y 30 cm entre el respaldo y el borde inferior del marco.",
+   "resumen": "El centro del cuadro va a unos 1,50 m del piso (la altura de los ojos). Sobre un sofá o una cama, deja entre 20 y 30 cm entre el respaldo y el borde inferior del cuadro.",
    "secciones": [
     [
      "La medida base: 1,50 m al centro",
@@ -529,7 +529,7 @@
     ],
     [
      "Sobre muebles",
-     "Sobre un sofá, la cabecera o un aparador, deja 20 a 30 cm entre el mueble y el borde inferior del marco. Así se leen juntos y no parece que el cuadro flota."
+     "Sobre un sofá, la cabecera o un aparador, deja 20 a 30 cm entre el mueble y el borde inferior del cuadro. Así se leen juntos y no parece que el cuadro flota."
     ],
     [
      "Varios cuadros en fila",
@@ -552,8 +552,8 @@
    "id": "como-colgar-un-cuadro-sin-taladro",
    "titulo": "Cómo colgar un cuadro sin taladro",
    "h1": "Cómo colgar un cuadro sin taladrar la pared",
-   "desc": "Tiras adhesivas, ganchos de clavo fino y rieles: qué funciona para un cuadro con marco de 30 × 37 cm y qué no.",
-   "resumen": "Un cuadro de 30 × 37 cm con marco pesa poco: se puede colgar con tiras adhesivas para cuadros (las de velcro, que se retiran sin dañar la pintura) o con un clavo fino de acero en pared de ladrillo o drywall.",
+   "desc": "Tiras adhesivas, ganchos de clavo fino y rieles: qué funciona para un cuadro en lienzo y qué no.",
+   "resumen": "Un lienzo en bastidor de madera pesa poco: el de 45 × 65 cm se puede colgar con tiras adhesivas para cuadros (las de velcro, que se retiran sin dañar la pintura) o con un clavo fino de acero en pared de ladrillo o drywall. Para 65 × 95 cm o más, mejor dos clavos o un gancho de drywall.",
    "secciones": [
     [
      "Tiras adhesivas para cuadros",
@@ -565,7 +565,7 @@
     ],
     [
      "Paredes de drywall",
-     "En drywall evita los clavos comunes en piezas grandes; para un cuadro de 30 × 37 cm basta un gancho de drywall o tiras adhesivas."
+     "En drywall evita los clavos comunes en piezas grandes; para un lienzo de 45 × 65 cm basta un gancho de drywall o tiras adhesivas."
     ],
     [
      "Lo que no conviene",
@@ -585,11 +585,11 @@
    "titulo": "Qué cuadro poner en la sala",
    "h1": "¿Qué cuadro poner en la sala?",
    "desc": "Cómo elegir el cuadro de la sala según el estilo, el color de la pared y el sofá. Ideas de trípticos, abstractos y botánicos.",
-   "resumen": "En la sala manda la pared del sofá. Para paredes claras funcionan los cuadros en blanco y negro con marco negro: contrastan sin pelearse con los colores del sofá y los cojines.",
+   "resumen": "En la sala manda la pared del sofá. Para paredes claras funcionan los cuadros en blanco y negro: contrastan sin pelearse con los colores del sofá y los cojines.",
    "secciones": [
     [
      "Empieza por la pared del sofá",
-     "Es la pared que más se ve. Un tríptico de 98 cm sobre un sofá de 2 m resuelve la sala de una vez; si prefieres algo más ligero, un díptico abstracto."
+     "Es la pared que más se ve. Un tríptico en lienzo sobre un sofá de 2 m resuelve la sala de una vez; si prefieres algo más ligero, un díptico abstracto."
     ],
     [
      "Elige por el estilo de la casa",
@@ -684,7 +684,7 @@
    "titulo": "Cómo decorar una sala pequeña con cuadros",
    "h1": "¿Cómo decorar una sala pequeña con cuadros?",
    "desc": "Ideas para una sala pequeña: cuántos cuadros poner, de qué tamaño, a qué altura y qué imágenes la hacen ver más amplia.",
-   "resumen": "En una sala pequeña funciona una sola pared protagonista: un tríptico de unos 98 cm o dos cuadros sobre el sofá, con imágenes de mucho aire (horizontes, mar, abstractos claros). Menos piezas y bien alineadas hacen que el espacio se vea más grande.",
+   "resumen": "En una sala pequeña funciona una sola pared protagonista: un lienzo grande o un díptico sobre el sofá, con imágenes de mucho aire (horizontes, mar, abstractos claros). Menos piezas y bien alineadas hacen que el espacio se vea más grande.",
    "secciones": [
     [
      "Una pared, no todas",
@@ -692,7 +692,7 @@
     ],
     [
      "El tamaño correcto",
-     "El grupo de cuadros debe medir unos dos tercios del ancho del mueble de abajo. Sobre un sofá de 1,50 m, dos cuadros de 30 × 37 cm (unos 64 cm con separación) o un tríptico de 98 cm si el sofá es de 1,80 m o más."
+     "El grupo de cuadros debe medir unos dos tercios del ancho del mueble de abajo. Sobre un sofá de 1,50 m, un díptico de 45 × 65 cm (unos 95 cm con separación) o un lienzo de 95 × 135 cm; un tríptico si el sofá es de 1,80 m o más."
     ],
     [
      "Imágenes que abren el espacio",
@@ -722,7 +722,7 @@
    "titulo": "Qué cuadro regalar según la ocasión",
    "h1": "¿Qué cuadro regalar según la ocasión?",
    "desc": "Qué cuadro regalar para un aniversario, Día de la Madre o del Padre, una casa nueva, una graduación o un negocio, con precios y tiempos.",
-   "resumen": "Para regalos personales funcionan los personalizados: el cielo de una fecha, el mapa de un lugar o el apellido de la familia (S/ 124). Para casa nueva, graduación o negocio, un cuadro con significado claro (S/ 84) o un tríptico (S/ 149). Pide con una semana y media de anticipación.",
+   "resumen": "Para regalos personales funcionan los personalizados: el cielo de una fecha, el mapa de un lugar o el apellido de la familia (desde S/ 179.90). Para casa nueva, graduación o negocio, un cuadro con significado claro (desde S/ 139.90) o un tríptico (desde S/ 349.90). Pide con una semana y media de anticipación.",
    "secciones": [
     [
      "Aniversario o pareja",
@@ -746,7 +746,7 @@
     ],
     [
      "Tiempos y precio",
-     "Se hace a pedido en 4 a 6 días hábiles en Lima, más el tiempo de la agencia a provincia. S/ 84 el cuadro, S/ 149 el tríptico y S/ 124 los personalizados, con envío gratis y vista previa por WhatsApp antes de imprimir."
+     "Se hace a pedido en 4 a 6 días hábiles en Lima, más el tiempo de la agencia a provincia. En lienzo desde S/ 139.90 el cuadro, S/ 349.90 el tríptico y S/ 179.90 los personalizados, con envío gratis y vista previa por WhatsApp antes de imprimir."
     ]
    ],
    "s": [
@@ -806,7 +806,7 @@
    "titulo": "Cómo combinar cuadros en una pared",
    "h1": "¿Cómo combinar varios cuadros en una pared?",
    "desc": "Cómo combinar cuadros en una pared: tríptico, fila, cuadrícula o galería. Separaciones, alturas y cómo mezclar temas sin que se vea desordenado.",
-   "resumen": "Para combinar cuadros, elige un orden (fila, tríptico, cuadrícula o galería), un mismo marco y un hilo común entre las imágenes (tema, tono o color). Con 4–5 cm entre piezas y el centro del grupo a 150 cm del piso, casi cualquier combinación se ve armada.",
+   "resumen": "Para combinar cuadros, elige un orden (fila, tríptico, cuadrícula o galería), una misma medida de lienzo y un hilo común entre las imágenes (tema, tono o color). Con 5 cm entre piezas y el centro del grupo a 150 cm del piso, casi cualquier combinación se ve armada.",
    "secciones": [
     [
      "Tríptico o fila",
@@ -822,7 +822,7 @@
     ],
     [
      "Qué une a los cuadros",
-     "Un mismo marco (todos negros) ya da unidad. Además, elige un hilo: el mismo tema (animales, fe, Perú), el mismo tono (todo oscuro o todo claro) o un acento de color repetido (dorado, terracota)."
+     "Lienzos de la misma medida ya dan unidad. Además, elige un hilo: el mismo tema (animales, fe, Perú), el mismo tono (todo oscuro o todo claro) o un acento de color repetido (dorado, terracota)."
     ],
     [
      "Separación y altura",
@@ -830,7 +830,7 @@
     ],
     [
      "Con 3 cuadros a elección",
-     "Si eliges 3 cuadros sueltos, el precio es el mismo que el de un tríptico: S/ 149 los tres, con marco y envío gratis."
+     "Si llevas varios lienzos, el precio baja: 15 % de descuento por 2, 25 % por 3 y 35 % por 4 o más, con envío gratis."
     ]
    ],
    "s": [
@@ -878,8 +878,8 @@
     "poder",
     "fe"
    ],
-   "bajada": "Trípticos con marco negro de unos 98 cm de ancho, o arma el tuyo con 3 cuadros cualquiera por S/ 149.",
-   "intro": "Un juego de 3 piezas es la forma más fácil de llenar una pared grande: sobre un sofá de 2 m, detrás de un escritorio o en el comedor. Cada pieza mide 30 × 37 cm con marco negro y, colgadas con 4 cm de separación, ocupan unos 98 cm. Puedes elegir un tríptico ya armado o juntar 3 cuadros sueltos que te gusten: el precio es el mismo, S/ 149 por los tres.",
+   "bajada": "Trípticos en lienzo para llenar una pared grande, o arma el tuyo con 3 cuadros cualquiera y llévate 25 % de descuento.",
+   "intro": "Un juego de 3 piezas es la forma más fácil de llenar una pared grande: sobre un sofá de 2 m, detrás de un escritorio o en el comedor. Cada pieza es un lienzo de 45 × 65 cm (o más grande) y, colgadas con 5 cm de separación, ocupan unos 145 cm. Puedes elegir un tríptico ya armado (desde S/ 349.90) o juntar 3 cuadros sueltos que te gusten con 25 % de descuento.",
    "tip": [
     "Cómo colgar un tríptico",
     "Deja 4 a 5 cm entre piezas y centra el grupo sobre el mueble, con la parte baja a unos 20–25 cm del respaldo del sofá. El centro del grupo debe quedar a la altura de los ojos, unos 150 cm del piso."
@@ -901,28 +901,28 @@
    "faq": [
     [
      "¿Cuánto cuesta un cuadro de 3 piezas?",
-     "S/ 149 los tres, con marco negro incluido y envío gratis a todo el Perú. Puede ser un tríptico armado o 3 cuadros sueltos que elijas tú."
+     "El tríptico armado, desde S/ 349.90 los tres lienzos, con envío gratis a todo el Perú. Si eliges 3 cuadros sueltos, tienes 25 % de descuento."
     ],
     [
      "¿Qué medida tiene?",
-     "Cada pieza mide 30 × 37 cm con marco. Colgadas con separación ocupan unos 98 cm de ancho: ideal para un sofá de 2 m o una pared de escritorio."
+     "Cada pieza es un lienzo de 45 × 65 cm (también hay 65 × 95 y 95 × 135 cm). Colgadas con separación ocupan unos 145 cm de ancho: ideal para un sofá de 2 m o una pared de escritorio."
     ]
    ],
-   "desc": "Cuadros decorativos de 3 piezas con marco negro: trípticos de 98 cm o 3 cuadros a elección por S/ 149. Hechos en Lima, envío gratis a todo el Perú."
+   "desc": "Cuadros decorativos de 3 piezas en lienzo: trípticos desde S/ 349.90 o 3 cuadros a elección con 25 % de descuento. Hechos en Lima, envío gratis a todo el Perú."
   },
   {
-   "id": "cuadros-con-marco-negro",
-   "nombre": "Cuadros con marco negro",
-   "h1": "Cuadros con marco negro",
-   "kicker": "Marco incluido",
+   "id": "cuadros-en-lienzo",
+   "nombre": "Cuadros en lienzo",
+   "h1": "Cuadros en lienzo",
+   "kicker": "Lienzo canvas",
    "en": [
     "top"
    ],
-   "bajada": "Todos nuestros cuadros vienen con marco negro incluido, listos para colgar. Desde S/ 84.",
-   "intro": "El marco negro es el que mejor funciona con imágenes en blanco y negro: enmarca sin distraer y combina con paredes blancas, grises, beige o de concreto. Todos los cuadros de la tienda se entregan ya enmarcados, con colgador y esquineros para el envío, así que no tienes que pasar por una vidriería ni comprar el marco aparte.",
+   "bajada": "Todos nuestros cuadros son lienzos canvas en bastidor de madera, listos para colgar. Desde S/ 139.90.",
+   "intro": "El lienzo canvas va tensado sobre un bastidor de madera: la imagen llega hasta el borde y da la vuelta por los costados, así que el cuadro se ve limpio y moderno desde cualquier ángulo. Combina con paredes blancas, grises, beige o de concreto. Todos los cuadros de la tienda se entregan listos para colgar y protegidos con esquineros para el envío.",
    "tip": [
-    "¿Marco negro en pared blanca?",
-    "Es la combinación más segura: el contraste hace que el cuadro se vea más grande y ordenado. En paredes oscuras el marco negro desaparece y el cuadro parece flotar."
+    "¿Qué medida elijo?",
+    "45 × 65 cm para un escritorio o una pared angosta, 65 × 95 cm sobre un aparador o la cabecera, y 95 × 135 cm cuando el cuadro es el protagonista de la sala."
    ],
    "s": [
     "leon-fuerza",
@@ -940,12 +940,12 @@
    ],
    "faq": [
     [
-     "¿El marco está incluido en el precio?",
-     "Sí. S/ 84 es el cuadro de 30 × 37 cm ya enmarcado en negro y listo para colgar; el tríptico, S/ 149."
+     "¿Qué medidas tienen los lienzos?",
+     "Tres medidas: 45 × 65 cm desde S/ 139.90, 65 × 95 cm desde S/ 229.90 y 95 × 135 cm desde S/ 339. En los cuadros horizontales se giran."
     ],
     [
-     "¿Tienen otros colores de marco?",
-     "Por ahora trabajamos solo marco negro, que es el que mejor va con el blanco y negro."
+     "¿Vienen listos para colgar?",
+     "Sí. El lienzo va tensado en su bastidor de madera y llega protegido con esquineros; solo necesitas un clavo o un gancho."
     ]
    ]
   },
@@ -963,7 +963,7 @@
    "intro": "Animales con carácter, símbolos de estrategia y texturas oscuras: cuadros sobrios que van con madera, cuero y tonos grises. Funcionan en el dormitorio, en el escritorio de la casa o en el primer departamento, y son de los más pedidos para regalar a un papá, un hermano o la pareja.",
    "tip": [
     "Para el dormitorio",
-    "Sobre la cama, un tríptico de 98 cm o dos piezas horizontales. En la pared del escritorio, una sola pieza con frase a la altura de los ojos cuando estás sentado."
+    "Sobre la cama, un tríptico en lienzo o dos piezas horizontales. En la pared del escritorio, una sola pieza con frase a la altura de los ojos cuando estás sentado."
    ],
    "s": [
     "leon-fuerza",
@@ -988,8 +988,8 @@
    "en": [
     "dormitorio"
    ],
-   "bajada": "Qué cuadro poner sobre la cama, de qué tamaño y a qué altura: piezas tranquilas con marco negro.",
-   "intro": "Sobre una cama de 2 plazas (1,40 m) lo ideal es un grupo de unos 90–100 cm: un tríptico o tres cuadros sueltos de 30 × 37 cm. Para una cama de 1,5 plazas, dos piezas bastan. Para el dormitorio funcionan mejor las imágenes tranquilas: luna, mar, abstractos suaves, botánicos o una imagen de fe.",
+   "bajada": "Qué cuadro poner sobre la cama, de qué tamaño y a qué altura: piezas tranquilas en lienzo.",
+   "intro": "Sobre una cama de 2 plazas (1,40 m) lo ideal es un grupo de unos 90–100 cm: un lienzo de 95 × 135 cm en horizontal o un díptico de 45 × 65 cm. Para una cama de 1,5 plazas, un lienzo de 65 × 95 cm basta. Para el dormitorio funcionan mejor las imágenes tranquilas: luna, mar, abstractos suaves, botánicos o una imagen de fe.",
    "tip": [
     "¿A qué altura?",
     "Deja 20 a 30 cm entre el respaldo de la cama y la parte baja de los cuadros. Si tienes cabecera alta, mide desde la cabecera."
@@ -1012,7 +1012,7 @@
   {
    "id": "cuadros-para-cocina",
    "nombre": "Cuadros para cocina",
-   "h1": "Cuadros para cocina con marco",
+   "h1": "Cuadros para cocina en lienzo",
    "kicker": "Cocina y comedor",
    "en": [
     "comedor",
@@ -1022,7 +1022,7 @@
    "intro": "En la cocina conviene una o dos piezas en la pared libre, lejos de la cocina y el lavadero. Las láminas botánicas y el olivo van con madera y plantas; La Última Cena y Bendice este hogar son los clásicos de la casa peruana. Si la cocina está abierta al comedor, un mismo estilo en ambos espacios une el ambiente.",
    "tip": [
     "Cuidado con el vapor",
-    "Cuelga los cuadros a un metro o más de la cocina y del lavadero. El marco negro con vidrio aguanta bien, pero el vapor directo no le hace bien a ningún cuadro."
+    "Cuelga los cuadros a un metro o más de la cocina y del lavadero. El lienzo aguanta bien, pero el vapor directo no le hace bien a ningún cuadro."
    ],
    "s": [
     "bendice-este-hogar",
@@ -1046,7 +1046,7 @@
     "personalizados",
     "lugares"
    ],
-   "bajada": "El mapa del lugar donde se conocieron, el cielo de esa noche o la fecha: con marco negro y vista previa antes de imprimir.",
+   "bajada": "El mapa del lugar donde se conocieron, el cielo de esa noche o la fecha: en lienzo y con vista previa antes de imprimir.",
    "intro": "Tres formas de regalar ese lugar: el mapa con las calles reales del barrio, la ciudad o la playa donde se conocieron; el cielo con las estrellas exactas de esa fecha y ese lugar; o la fecha con sus nombres. Escribes los datos al pedir y te mandamos la vista previa por WhatsApp antes de imprimir.",
    "tip": [
     "Qué datos necesitamos",
@@ -1061,14 +1061,14 @@
    "faq": [
     [
      "¿Cuánto cuesta?",
-     "S/ 124 con marco negro de 30 × 37 cm, vista previa incluida. Envío gratis a todo el Perú."
+     "Desde S/ 179.90 en lienzo de 45 × 65 cm, vista previa incluida. Envío gratis a todo el Perú."
     ],
     [
      "¿Puede ser un lugar fuera de Lima o del Perú?",
      "Sí, cualquier lugar del mundo: el mapa se dibuja con las calles reales de OpenStreetMap."
     ]
    ],
-   "desc": "Cuadro de dónde nos conocimos: el mapa del lugar, el cielo de esa noche o su fecha, con marco negro a S/ 124. Vista previa por WhatsApp y envío gratis."
+   "desc": "Cuadro de dónde nos conocimos: el mapa del lugar, el cielo de esa noche o su fecha, en lienzo desde S/ 179.90. Vista previa por WhatsApp y envío gratis."
   },
   {
    "id": "cuadros-en-memoria",
@@ -1083,7 +1083,7 @@
    "intro": "Un recordatorio que se queda en la pared. Puedes personalizar el cielo con las estrellas de una fecha y un lugar importantes, con su nombre y una frase, o la fecha con un texto corto. Si prefieres una imagen de fe, el Buen Pastor, Jesús sobre las aguas o las Manos en oración acompañan con serenidad. Antes de imprimir te mandamos la vista previa por WhatsApp.",
    "tip": [
     "Una frase corta",
-    "Las que más se usan son su nombre con las fechas, «Siempre con nosotros» o un versículo corto. Menos texto se lee mejor en 30 × 37 cm."
+    "Las que más se usan son su nombre con las fechas, «Siempre con nosotros» o un versículo corto. Menos texto se lee mejor."
    ],
    "s": [
     "tu-cielo",
@@ -1095,22 +1095,22 @@
     "virgen-del-rosario",
     "cruz-de-piedra"
    ],
-   "desc": "Cuadros en memoria de un ser querido: el cielo de una fecha con su nombre, o una imagen de fe, con marco negro. Vista previa antes de imprimir, envío gratis."
+   "desc": "Cuadros en memoria de un ser querido: el cielo de una fecha con su nombre, o una imagen de fe, en lienzo. Vista previa antes de imprimir, envío gratis."
   },
   {
    "id": "cuadros-decorativos-baratos",
    "nombre": "Cuadros decorativos baratos",
-   "h1": "Cuadros decorativos baratos con marco",
+   "h1": "Cuadros decorativos baratos en lienzo",
    "kicker": "Buen precio",
    "en": [
     "top",
     "nuevos"
    ],
-   "bajada": "S/ 84 con marco negro incluido y envío gratis a todo el Perú; 3 cuadros por S/ 149 (unos S/ 50 cada uno).",
-   "intro": "Precio cerrado y sin sorpresas: S/ 84 el cuadro de 30 × 37 cm ya enmarcado, y S/ 149 si llevas 3, que sale a unos S/ 50 por pieza. El envío es gratis a Lima y provincias, con esquineros, y si llega dañado se repone. No pagas nada en la web: confirmas por WhatsApp y pagas con Yape, Plin, transferencia o tarjeta.",
+   "bajada": "Lienzos desde S/ 139.90 con envío gratis a todo el Perú; llevando 3 tienes 25 % de descuento.",
+   "intro": "Precio cerrado y sin sorpresas: desde S/ 139.90 el lienzo de 45 × 65 cm, y con descuento si llevas varios (15 % por 2, 25 % por 3, 35 % por 4 o más). El envío es gratis a Lima y provincias, con esquineros, y si llega dañado se repone. En Lima pagas al recibir.",
    "tip": [
     "La forma más económica",
-    "Arma 3 cuadros, de la misma colección o mezclados, y paga S/ 149. Es la mejor relación precio por pared."
+    "Arma 3 cuadros, de la misma colección o mezclados, y llévate 25 % de descuento. Es la mejor relación precio por pared."
    ],
    "s": [
     "triptico-fuerza-vision-lealtad",
@@ -1126,7 +1126,7 @@
     "trazo-negro",
     "arcos-terracota"
    ],
-   "desc": "Cuadros decorativos baratos con marco incluido: S/ 84 cada uno o 3 por S/ 149 (unos S/ 50 c/u). Hechos en Lima, envío gratis a todo el Perú."
+   "desc": "Cuadros decorativos baratos en lienzo: desde S/ 139.90 y hasta 35 % de descuento llevando varios. Hechos en Lima, envío gratis a todo el Perú."
   },
   {
    "id": "tienda-de-cuadros-en-lima",
@@ -1134,8 +1134,8 @@
    "h1": "Tienda de cuadros en Lima",
    "kicker": "Cuadros Finos",
    "en": [],
-   "bajada": "Cuadros decorativos con marco, hechos a pedido en Lima: pides por WhatsApp y te llegan a tu casa en 4 a 6 días hábiles.",
-   "intro": "Cuadros Finos es una tienda en línea de cuadros en blanco y negro con marco negro. Hacemos cada cuadro a pedido en Lima: lo imprimimos, lo enmarcamos y lo enviamos gratis a cualquier distrito de Lima y a todo el Perú. Tenemos más de 80 diseños (motivacionales, religiosos, abstractos, botánicos, Perú y personalizados con mapa, fecha o apellido) a S/ 84, y tríptico a S/ 149. No tenemos local de venta al público: eliges en la web, nos escribes por WhatsApp y coordinamos pago y entrega.",
+   "bajada": "Cuadros decorativos en lienzo, hechos a pedido en Lima: pides en la web o por WhatsApp y te llegan a tu casa en 4 a 6 días hábiles.",
+   "intro": "Cuadros Finos es una tienda en línea de cuadros decorativos en lienzo. Hacemos cada cuadro a pedido en Lima: lo imprimimos en lienzo canvas, lo tensamos en su bastidor de madera y lo enviamos gratis a cualquier distrito de Lima y a todo el Perú. Tenemos más de 80 diseños (motivacionales, religiosos, abstractos, botánicos, Perú y personalizados con mapa, fecha o apellido) desde S/ 139.90, y trípticos desde S/ 349.90. No tenemos local de venta al público: eliges en la web y coordinamos pago y entrega.",
    "tip": [
     "Cómo comprar",
     "1. Elige uno o varios cuadros y agrégalos a tu selección. 2. Envía el pedido por WhatsApp. 3. Confirmamos dirección y pago (Yape, Plin, transferencia o tarjeta). 4. En 4 a 6 días hábiles lo recibes listo para colgar."
@@ -1160,7 +1160,7 @@
      "A todos los distritos de Lima y Callao, y a provincias por agencia, siempre con envío gratis."
     ]
    ],
-   "desc": "Tienda de cuadros en Lima: más de 80 cuadros con marco negro desde S/ 84, hechos a pedido. Pides por WhatsApp y llega gratis a tu distrito en 4–6 días."
+   "desc": "Tienda de cuadros en Lima: más de 80 cuadros en lienzo desde S/ 139.90, hechos a pedido. Llega gratis a tu distrito en 4–6 días."
   }
  ]
 }

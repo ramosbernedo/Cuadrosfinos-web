@@ -1,6 +1,6 @@
 # Cuadros Finos — sitio web
 
-Tienda de cuadros en blanco y negro con marco. Sitio estático (HTML, CSS y JS) generado con Python y publicado en Cloudflare Pages.
+Tienda de cuadros decorativos en lienzo canvas. Sitio estático (HTML, CSS y JS) generado con Python y publicado en Cloudflare Pages.
 Catálogo e imágenes tomados de cuadros.plantify.pe (mismos dueños), con marca propia.
 
 **En línea:** https://cuadrosfinos.plantify.pe (cuadrosfinos.pages.dev redirige aquí)
@@ -36,7 +36,7 @@ Catálogo e imágenes tomados de cuadros.plantify.pe (mismos dueños), con marca
 `"resenas": [{"t": "Llegó perfecto a Arequipa", "n": "Carla M.", "l": "Arequipa", "s": "leon-fuerza"}]` (`s`, el cuadro, es opcional).
 Con al menos una, la portada muestra la sección «Lo que dicen nuestros clientes»; sin reseñas no aparece.
 
-**Precio por cantidad:** los cuadros sueltos de 30 × 37 se cobran de 3 en 3 a `precio.triptico` y 2 a `precio.diptico` (si es menor que 2 piezas). Se ajusta solo al cambiar esos precios.
+**Precio por cantidad:** en el catálogo, los cuadros sueltos se cobran de 3 en 3 a `precio.triptico` y 2 a `precio.diptico` (si es menor que 2 piezas). `config.precio` usa los precios del lienzo mediano (45 × 65); en las fichas manda `config.lienzo`.
 
 **Pasar al dominio propio:** cambia `config.sitio` a `https://cuadrosfinos.pe` en `data/catalogo.json`, actualiza la redirección del `<head>` en `tools/build.py` y `admin/index.html`, ejecuta `build.py` y súbelo.
 

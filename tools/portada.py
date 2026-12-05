@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fotos de la portada: pone un cuadro del catálogo en la escena de img/ambiente/hero.webp
-(pared oscura con lámpara), respetando la perspectiva del marco y la luz que cae desde arriba.
+(pared oscura con lámpara), como lienzo en bastidor: la obra llega al borde y se ve el canto derecho,
+respetando la perspectiva y la luz que cae desde arriba.
 
 Uso:  python3 tools/portada.py leon-de-juda sagrado-corazon-de-fuego …
 Sale: img/ambiente/portada-<slug>.webp (1774 × 887). Luego agrégalas a "portada" en data/catalogo.json.
@@ -11,8 +12,10 @@ from PIL import Image, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ESCENA = os.path.join(ROOT, "img", "ambiente", "hero.webp")
-# Esquinas del área del cuadro en la escena (sup-izq, sup-der, inf-der, inf-izq)
-QUAD = [(992, 124), (1458, 86), (1458, 756), (992, 750)]
+# Esquinas del frente del lienzo en la escena (sup-izq, sup-der, inf-der, inf-izq)
+QUAD = [(985, 118), (1463, 79), (1461, 758), (989, 749)]
+# Canto derecho del lienzo (la imagen da la vuelta por el costado)
+LADO = [(1463, 79), (1475, 88), (1473, 752), (1461, 758)]
 
 
 def coeficientes(dst, src):
@@ -23,11 +26,21 @@ def coeficientes(dst, src):
     return np.linalg.solve(np.array(m, float), np.array([c for p in src for c in p], float)).tolist()
 
 
-def componer(slug):
+def pegar(escena, img, quad, blur=0.6):
+    W, H = escena.size
+    iw, ih = img.size
+    c = coeficientes(quad, [(0, 0), (iw, 0), (iw, ih), (0, ih)])
+    plano = img.transform((W, H), Image.PERSPECTIVE, c, Image.BICUBIC)
+    mascara = Image.new("L", (iw, ih), 255).transform((W, H), Image.PERSPECTIVE, c, Image.BICUBIC).filter(ImageFilter.GaussianBlur(blur))
+    escena.paste(plano, (0, 0), mascara)
+
+
+def componer(slug, obra=None, out=None):
     escena = Image.open(ESCENA).convert("RGB")
     W, H = escena.size
-    obra = Image.open(os.path.join(ROOT, "img", "cuadros", f"{slug}.webp")).convert("RGB")
-    # Recorte tipo «cover» a la proporción del hueco del marco
+    if obra is None:
+        obra = Image.open(os.path.join(ROOT, "img", "cuadros", f"{slug}.webp")).convert("RGB")
+    # Recorte tipo «cover» a la proporción del lienzo
     qw = (QUAD[1][0] - QUAD[0][0] + QUAD[2][0] - QUAD[3][0]) / 2
     qh = (QUAD[3][1] - QUAD[0][1] + QUAD[2][1] - QUAD[1][1]) / 2
     r = qw / qh
@@ -41,12 +54,11 @@ def componer(slug):
     luz = 1.04 - 0.24 * (yy / oh) ** 1.3 - 0.10 * np.abs(xx / ow - 0.5) * 2
     a = np.clip(np.asarray(obra, float) * luz[..., None], 0, 255).astype("uint8")
     obra = Image.fromarray(a)
-    plano = obra.transform((W, H), Image.PERSPECTIVE, coeficientes(QUAD, [(0, 0), (ow, 0), (ow, oh), (0, oh)]), Image.BICUBIC)
-    mascara = Image.new("L", (ow, oh), 255).transform((W, H), Image.PERSPECTIVE,
-                                                       coeficientes(QUAD, [(0, 0), (ow, 0), (ow, oh), (0, oh)]), Image.BICUBIC)
-    mascara = mascara.filter(ImageFilter.GaussianBlur(0.6))
-    escena.paste(plano, (0, 0), mascara)
-    out = os.path.join(ROOT, "img", "ambiente", f"portada-{slug}.webp")
+    pegar(escena, obra, QUAD)
+    # canto: el borde derecho de la obra, reflejado y en sombra
+    tira = obra.crop((ow - max(2, ow // 40), 0, ow, oh)).transpose(Image.FLIP_LEFT_RIGHT)
+    pegar(escena, Image.eval(tira, lambda v: int(v * .45)), LADO)
+    out = out or os.path.join(ROOT, "img", "ambiente", f"portada-{slug}.webp")
     escena.save(out, "WEBP", quality=82, method=6)
     print(out, os.path.getsize(out) // 1024, "KB")
 

@@ -29,7 +29,7 @@ def privacidad():
     crumbs = [("Inicio", "/"), ("Política de privacidad", path)]
     m = correo(); marca = B.C["marca"]
     secs = [
-        ("Quién es responsable", f"{marca} es una tienda de cuadros con marco, hechos a pedido en Lima, Perú. Somos responsables de los datos que nos das a través de esta web y de WhatsApp. Para cualquier tema de privacidad escríbenos a <a class=\"u\" href=\"mailto:{m}\">{m}</a>."),
+        ("Quién es responsable", f"{marca} es una tienda de cuadros en lienzo, hechos a pedido en Lima, Perú. Somos responsables de los datos que nos das a través de esta web y de WhatsApp. Para cualquier tema de privacidad escríbenos a <a class=\"u\" href=\"mailto:{m}\">{m}</a>."),
         ("Qué datos guardamos", "<b>Cuando haces un pedido.</b> Al tocar «Enviar pedido por WhatsApp» guardamos los cuadros que elegiste, el precio, los datos de personalización que escribiste (por ejemplo, un apellido o una fecha), el distrito o ciudad de entrega, la forma de pago y si es para regalo, si los llenaste. Después, por WhatsApp, te pedimos tu nombre, teléfono y dirección para enviarte el pedido.</p>"
          "<p><b>Cuando navegas.</b> Medimos de forma propia qué páginas y cuadros se ven, qué se busca y qué se agrega a la selección, para saber qué funciona. <b>No usamos cookies para esto ni guardamos tu dirección IP.</b> Registramos el tipo de dispositivo (celular o computadora), la ciudad aproximada, de qué campaña o sitio llegaste y un identificador al azar que dura mientras tengas la pestaña abierta.</p>"
          "<p><b>En tu propio navegador.</b> Tu selección, los cuadros que viste y los datos de entrega se guardan solo en tu equipo para que no los pierdas. No nos llegan salvo cuando envías el pedido.</p>"
