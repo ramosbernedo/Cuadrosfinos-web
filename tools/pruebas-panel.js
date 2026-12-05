@@ -148,7 +148,7 @@ const UA = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, 
     await api.post(BASE + "/api/admin/productos", { data: { slug: cr.slug, estado: "publicado", datos: { n: "Prueba · Panel", f: "Creado en las pruebas.", c: "poder", a: ["sala"], o: "vertical", i: 1, m: "t1" } } });
     r2 = await api.get(BASE + `/cuadro/${cr.slug}/`);
     const htm = await r2.text();
-    ok("Productos: al publicar tiene su página con título, Google (JSON-LD) y su imagen", r2.status() === 200 && htm.includes("<title>Prueba · Panel · Cuadro con marco") && htm.includes('"@type":"Product"') && htm.includes(`/media/${cr.slug}/og.jpg`));
+    ok("Productos: al publicar tiene su página con título, Google (JSON-LD) y su imagen", r2.status() === 200 && htm.includes("<title>Cuadro Prueba · Panel en lienzo") && htm.includes('"@type":"Product"') && htm.includes(`/media/${cr.slug}/og.jpg`));
     const dj = await (await api.get(BASE + "/data.js?x=" + Date.now())).text();
     ok("Productos: entra al catálogo de la web y al mapa del sitio", dj.includes(`"s":"${cr.slug}"`) && (await (await api.get(BASE + "/sitemap.xml")).text()).includes(`/cuadro/${cr.slug}/`));
     const nv = await b.newContext(); const pv = await nv.newPage();
