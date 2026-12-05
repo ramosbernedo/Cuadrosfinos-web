@@ -59,25 +59,25 @@ NUEVO_TAG = {x["s"] for x in [y for y in PRODS if y.get("nw") and y.get("i") and
 
 
 def precio_txt(x):
-    t = precio_total(x)
-    return "Cotizar" if t is None else soles(t)
+    if x.get("q"): return "Cotizar"
+    return f"Desde S/ {tamanos_lienzo(x)[0]['precio']:.2f}"   # todos los cuadros se venden en lienzo (config.lienzo)
 
 
 def descripcion(x):
     """Texto natural de cada cuadro (sirve para la ficha, Google y asistentes de IA)."""
     col = COL[x["c"]]
     partes = [f"{x['f']}"]
-    if x["o"] == "triptico":
-        partes.append("Tríptico de tres cuadros de 30 × 37 cm con marco negro, unos 98 cm de ancho colgados con separación.")
-    elif x["o"] == "diptico":
-        partes.append("Díptico de dos cuadros de 30 × 37 cm con marco negro, unos 64 cm de ancho.")
+    ts = tamanos_lienzo(x)
+    medidas = ", ".join(f"{t['ancho']} × {t['alto']}" for t in ts[:-1]) + f" y {ts[-1]['ancho']} × {ts[-1]['alto']} cm"
+    if x["o"] in ("triptico", "diptico"):
+        partes.append(f"{'Tríptico de tres' if x['o'] == 'triptico' else 'Díptico de dos'} lienzos de {medidas} cada uno, con bastidor de madera, listos para colgar.")
     else:
-        partes.append(f"Cuadro de {'37 × 30' if es_h(x) else '30 × 37'} cm con marco negro, impreso y armado a pedido en Lima, listo para colgar.")
+        partes.append(f"Cuadro en lienzo canvas con bastidor de madera, de {medidas} (ancho × alto), hecho a pedido en Lima y listo para colgar.")
     partes.append(f"De la colección {col['nombre']}{(' · ' + sub_nombre(x)) if sub_nombre(x) and len(col['subs']) > 1 else ''}; va bien en {ambientes_txt(x).lower()}.")
     if x.get("p"):
         partes.append(f"Personalizable ({x['p'].lower()}): te enviamos la vista previa por WhatsApp antes de imprimir.")
     t = precio_total(x)
-    partes.append("Precio a cotizar por WhatsApp." if t is None else f"Precio: {soles(t)}. Envío gratis a todo el Perú.")
+    partes.append("Precio a cotizar por WhatsApp." if t is None else f"Desde S/ {ts[0]['precio']:.2f}. Envío gratis a todo el Perú y en Lima pagas al recibir.")
     return " ".join(partes)
 
 
@@ -833,67 +833,119 @@ def oferta(path, precio_):
     return o
 
 
+# ---------- Ficha de cada cuadro: la página del lienzo (tools/ficha.html + pdp.css + pdp.js) ----------
+LZ = C["lienzo"]
+
+
+def tamanos_lienzo(x):
+    """Medidas y precios en lienzo (config.lienzo). Igual que tamanosDe() en pdp.js."""
+    hz = es_h(x)
+    k = "triptico" if x["o"] == "triptico" else "diptico" if x["o"] == "diptico" else "precio"
+    extra = LZ["personalizar"] if x.get("p") else 0
+    out = []
+    for z in LZ["tamanos"]:
+        an, al = (z["largo"], z["corto"]) if hz else (z["corto"], z["largo"])
+        pr = round(z[k] + extra, 2)
+        antes = z["antes"] + extra * 2 if k == "precio" else int(pr * 2) + .9
+        out.append({"id": f"{an}x{al}", "nombre": z["nombre"], "ancho": an, "alto": al, "precio": pr, "antes": round(antes, 2), "popular": bool(z.get("popular"))})
+    return out
+
+
+def s2(n): return f"S/ {n:.2f}"
+def med(t): return f"{t['ancho']} x {t['alto']} cm"
+ARTICULO = {"sala": "la sala", "dormitorio": "el dormitorio", "oficina": "la oficina", "comedor": "el comedor"}
+
+
+def nombre_lienzo(x):
+    tipo = "TRÍPTICO" if x["o"] == "triptico" else "DÍPTICO" if x["o"] == "diptico" else "CUADRO"
+    return f"{tipo} {re.sub(r'^(tríptico|díptico)\s+', '', x['n'], flags=re.I).upper()} EN LIENZO"
+
+
 def build_product(x, robots="index,follow"):
     path = purl(x)
     col = COL[x["c"]]
+    lz = x.get("lz", {})
+    ts = tamanos_lienzo(x)
+    t0 = next((t for t in ts if t["popular"]), ts[0])
+    n = piezas(x)
+    obras = [f"/img/cuadros/{x['s']}-{i + 1}.webp" for i in range(n)] if n > 1 else [lz.get("obra") or f"/img/cuadros/{x['s']}.webp"]
+    fotos = lz.get("fotos", [])
+    principal = lz.get("principal", "")
     crumbs = [("Inicio", "/"), (col["nombre"], f"/{col['url']}/"), (x["n"], path)]
-    # Combinan con este: misma persona u ocasión (etiquetas) pesa más que solo la misma colección
-    por = etiquetas()[1]
-    tx = por.get(x["s"], {})
-    comun = lambda a, b: len(set(a or []) & set(b or []))
-    af = lambda y: comun(por.get(y["s"], {}).get("pa"), tx.get("pa")) * 3 + comun(por.get(y["s"], {}).get("oc"), tx.get("oc")) + (2 if y["c"] == x["c"] else 0) + comun(y["a"], x["a"]) * .5
-    misma = sorted([y for y in PRODS if y["s"] != x["s"] and y.get("i") and not y.get("q") and af(y) >= 3], key=lambda y: (-af(y), rank(y)))
-    rel = misma[:4]
-    if len(rel) < 4:
-        rel += [y for y in sorted(PRODS, key=rank) if y not in rel and y["s"] != x["s"] and y.get("i")][:4 - len(rel)]
-    otros_amb = "".join(f'<a class="pill" href="/{AMB_BY[a]["url"]}/">Cuadros para {a}</a>' for a in x["a"] if a in AMB_BY)
-    images = [h(f"/img/cuadros/{x['s']}.webp")] if piezas(x) == 1 and x.get("i") else [h(f"/img/cuadros/{x['s']}-{i + 1}.webp") for i in range(piezas(x))] if piezas(x) > 1 else []
-    prod = {"@context": "https://schema.org", "@type": "Product", "name": x["n"], "description": descripcion(x), "sku": x["s"],
+    # Primera foto de la galería ya en el HTML (es lo primero que se pinta al llegar del anuncio)
+    ar = f"{ts[0]['ancho']}/{ts[0]['alto']}"
+    lienzo1 = lambda u: f'<div class="canvas" style="--art:url(&quot;{u}&quot;);--ar:{ar}"><div class="canvas__face"></div><div class="canvas__edge"></div></div>'
+    if fotos:
+        slide1 = f'<div class="slide slide--foto foto--contain" role="group" aria-label="1 de {len(fotos) + 2}"><img src="{principal}" alt="{e(nombre_lienzo(x))}"></div>'
+        nslides = len(fotos) + 2
+    else:
+        inner = f'<div class="cset">{"".join(lienzo1(u) for u in obras)}</div>' if n > 1 else lienzo1(obras[0])
+        slide1 = f'<div class="slide slide--lienzo" role="group" aria-label="1 de 6">{inner}</div>'
+        nslides = 6
+    opts = "".join(f'<button role="radio" aria-checked="{"true" if t is t0 else "false"}" data-id="{t["id"]}"><span>{med(t)}</span><small>{s2(t["precio"])}</small></button>' for t in ts)
+    tipo = "Tríptico: 3 lienzos de" if x["o"] == "triptico" else "Díptico: 2 lienzos de" if x["o"] == "diptico" else ""
+    m0 = med(t0).replace(" x ", " × ")
+    pnote = f"{tipo} {m0} (ancho × alto). Listos para colgar." if tipo else f"{m0} (ancho × alto), lienzo {'horizontal' if es_h(x) else 'vertical'}. Listo para colgar."
+    campos = x.get("k") or []
+    pers = ""
+    if x.get("p"):
+        fs = "".join(f'<label class="pz__f"><span>{e(k)}</span><input data-label="{e(k)}" placeholder="{e(ph)}" autocomplete="off"{" data-opc=\"1\"" if "opcional" in k.lower() else ""}></label>' for k, ph in campos)
+        pers = f'<div class="pz" id="pers"><p class="pz__t">Personalízalo</p>{fs}<p class="pz__nota" id="pzNota">Te enviamos la vista previa por WhatsApp antes de imprimir.</p><datalist id="pzSug"></datalist></div>'
+    # Descripción: lo propio del cuadro + «Para tu hogar»
+    cap = lz.get("cap") or (x.get("d") or f"De la colección {col['nombre']}{(' · ' + sub_nombre(x)) if sub_nombre(x) and len(col['subs']) > 1 else ''}. Impreso en lienzo canvas de algodón y montado en bastidor de madera.")
+    verso = f'\n          <p class="verse"><b>{e(lz["verso"][0])}</b>: {e(lz["verso"][1])}</p>' if lz.get("verso") else ""
+    lugares = [ARTICULO.get(a, a) for a in x["a"]] or ["la sala"]
+    luce = lugares[0] if len(lugares) == 1 else ", ".join(lugares[:-1]) + " o " + lugares[-1]
+    descmid = f'<p class="cap">{e(cap)}</p>{verso}\n          <h2>Para tu hogar</h2>\n          <p>Luce en {luce}.</p>'
+    # Datos para pdp.js
+    pdp = {"slug": x["s"], "nombre": nombre_lienzo(x), "titulo": x["n"], "frase": x["f"], "corto": nombre_lienzo(x).replace(" EN LIENZO", ""),
+           "obra": obras[0], "thumb": f"/img/cuadros/t/{x['s']}.webp" if n == 1 else f"/img/cuadros/t/{x['s']}-1.webp",
+           "detalle": lz.get("detalle", "40% 30%"), "o": x["o"], "c": x["c"], "u": x.get("u", ""), "a": x["a"],
+           "tamanos": ts, "stock": LZ.get("stock", ""), "oferta": LZ.get("oferta", []),
+           "img": {k: lz[k] for k in ("principal", "medidas", "vistas", "pared") if lz.get(k)}, "fotos": fotos}
+    if n > 1: pdp["obras"] = obras
+    if lz.get("vendidos"): pdp["vendidos"] = lz["vendidos"]
+    if x.get("p"): pdp["campos"] = campos
+    # Google: un Product con una oferta por tamaño
+    prod = {"@context": "https://schema.org", "@type": "Product", "name": f"{x['n']} en lienzo", "description": f"{x['f']} {cap}", "sku": x["s"], "mpn": x["s"],
             "url": h(path), "category": f"Cuadros decorativos > {col['nombre']}", "brand": {"@type": "Brand", "name": C["marca"]},
-            "material": "Impresión con marco negro", "size": medida(x), "color": "Blanco y negro", "mpn": x["s"],
-            "additionalProperty": [{"@type": "PropertyValue", "name": "Piezas", "value": piezas(x)},
-                                   {"@type": "PropertyValue", "name": "Orientación", "value": x["o"]},
-                                   {"@type": "PropertyValue", "name": "Personalizable", "value": "Sí" if x.get("p") else "No"}]}
-    if images: prod["image"] = images + [h(img_og(x))]
-    t = precio_total(x)
-    if t is not None:
-        prod["offers"] = oferta(path, t)
-    faqs = [("¿Qué medida tiene?", medida(x) + ". " + ("Unos 98 cm de ancho colgados con separación." if x["o"] == "triptico" else "Listo para colgar.")),
-            ("¿Cuánto demora?", "Se hace a pedido en 4 a 6 días hábiles en Lima. A provincia se suma el tiempo de la agencia. El envío es gratis."),
-            ("¿Cómo lo pido?", "Agrégalo a tu selección o pídelo directo por WhatsApp; ahí confirmamos dirección y pago (Yape, Plin, transferencia o tarjeta).")]
-    if DEVOL: faqs.append(FAQ[-1])
-    combina = [y for y in rel if not y.get("p") and y.get("i")][:4]
-    combo = (f'<div class="pd__combo"><h2 class="label">Combínalo{" · 3 por " + soles(P["triptico"]) if not x.get("p") and piezas(x) == 1 else ""}</h2>'
-             f'<div class="cards cards--scroll cards--combo">{"".join(card(y, mini=True, add=True) for y in combina)}</div></div>') if combina else ""
-    misma_col = sorted([y for y in PRODS if y["c"] == x["c"] and y["s"] != x["s"] and y.get("i") and y not in combina], key=rank)
-    mas = (misma_col + [y for y in sorted(PRODS, key=rank) if y["s"] != x["s"] and y not in rel and y not in misma_col and y.get("i")])[:4]
-    body = f'''
-  <main id="main">
-    {crumbs_html(crumbs)}
-    <article class="wrap pd-page" id="pdRoot" data-slug="{x["s"]}">{pd_markup(x, page=True, combo=combo)}</article>
-    {buybar(x)}
-    <section class="sec sec--tight"><div class="wrap">
-      <header class="sec__head"><div><p class="kicker">Misma colección</p><h2>Más de {e(col["nombre"])}</h2></div><a class="link-arrow" href="/{col["url"]}/">Ver toda la colección {e(col["nombre"])}</a></header>
-      <div class="cards">{"".join(card(y) for y in mas)}</div>
-      <div class="pills pills--top">{otros_amb}<a class="pill" href="/cuadros-personalizados/">Personalizados</a><a class="pill" href="/cuadros/">Todos los cuadros</a></div>
-    </div></section>
-
-    <section class="sec sec--tight recent" id="recent" hidden aria-labelledby="recentTitle"><div class="wrap">
-      <header class="sec__head"><div><p class="kicker">Para retomar</p><h2 id="recentTitle">Vistos recientemente</h2></div><button class="link-btn small" id="recentClear">Borrar historial</button></header>
-      <div class="cards cards--scroll" id="recentGrid"></div>
-    </div></section>
-{faq_html(faqs)}
-  </main>'''
-    # Título para Google: el más completo que entre en 65 caracteres
-    m = C["marca"]; papa = x["c"] == "papa"
-    opciones = ([f"{x['n']} · Cuadro con marco · Visita del Papa León XIV | {m}", f"{x['n']} · Papa León XIV | {m}"] if papa else []) + \
-               [f"{x['n']} · Cuadro con marco | {m}", f"{x['n']} · Cuadro | {m}", f"{x['n']} | {m}"]
-    title = next((t for t in opciones if len(t) <= 65), opciones[-1])
-    page = head(title, meta_desc(x), path, og_img=img_og(x), og_type="product", robots=robots,
-                ld=[prod, crumbs_ld(crumbs), faq_ld(faqs)],
-                preload=f'<link rel="preload" as="image" href="{img_main(x)}" fetchpriority="high">' if x.get("i") else "")
-    write(path + "index.html", page + header({"tipo": "product", "data": {"slug": x["s"]}}) + body + footer() + overlays(with_product_dialog=False))
+            "material": "Lienzo canvas de algodón con bastidor de madera", "size": ", ".join(med(t) for t in ts),
+            "image": [h(u) for u in ([principal] if principal else []) + obras] + [h(img_og(x))],
+            "offers": [dict(oferta(path, t["precio"]), name=med(t), sku=f"{x['s']}-{t['id']}") for t in ts]}
+    desde = s2(ts[0]["precio"])
+    medidas_txt = ", ".join(med(t) for t in ts[:-1]) + " y " + med(ts[-1])
+    desc = f"{x['n']}: {x['f']} En lienzo desde {desde}, medidas {medidas_txt} (ancho x alto). Envío gratis a todo el Perú y en Lima pagas al recibir."
+    if len(desc) > 158: desc = desc[:155].rsplit(" ", 1)[0] + "…"
+    m = C["marca"]
+    pre = "" if x["o"] in ("triptico", "diptico") else "Cuadro "
+    title = next((t for t in [f"{pre}{x['n']} en lienzo – {m}", f"{x['n']} en lienzo – {m}", f"{x['n']} – {m}"] if len(t) <= 65), f"{x['n']} – {m}")
+    preload = principal or obras[0]
+    verif = C.get("medicion", {}).get("googleVerificacion")
+    rep = {
+        "verif": f'<meta name="google-site-verification" content="{verif}">' if verif else "",
+        "title": e(title), "desc": e(desc), "robots": robots, "url": h(path),
+        "ogtitle": e(nombre_lienzo(x)), "ogdesc": e(f"{x['f']} Lienzo desde {desde}, envío gratis a todo el Perú y en Lima pagas al recibir."),
+        "og": h(img_og(x)), "vfav": ver("img/favicon.svg"),
+        "preload": f'<link rel="preload" as="image" href="{preload}" fetchpriority="high">',
+        "css": open(os.path.join(ROOT, "pdp.css"), encoding="utf-8").read().split("\n", 1)[1].rstrip("\n"),
+        "ld": "\n  ".join(jsonld(o) for o in [prod, crumbs_ld(crumbs)]),
+        "slug": x["s"], "vlogo": ver("img/marca/logo-blanco.svg"), "nav": nav_menu(),
+        "slide1": slide1, "nslides": str(nslides),
+        "proof": e(f"Colección {col['nombre']} · Lienzo"), "h1": e(x["n"]), "frase": e(x["f"]),
+        "pnow": s2(t0["precio"]).replace(".00", ""), "pwas": s2(t0["antes"]).replace(".00", ""), "pbadge": f"-{round((1 - t0['precio'] / t0['antes']) * 100)}%",
+        "pnote": e(pnote), "optsel": med(t0), "opts": opts, "pers": pers, "pnow2": s2(t0["precio"]),
+        "descmid": descmid,
+        "personaliza": f'<script src="/personaliza.js?v={ver("personaliza.js")}" defer></script>\n  ' if x.get("p") else "",
+        "pdp": json.dumps(pdp, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+        "vdata": ver("data.js"), "vmed": ver("medicion.js"), "vjs": ver("pdp.js"),
+    }
+    page = FICHA.split("\n", 1)[1]
+    page = re.sub(r"\{\{(\w+)\}\}", lambda mm: rep[mm.group(1)], page)
+    write(path + "index.html", page)
     return path
+
+
+FICHA = open(os.path.join(ROOT, "tools", "ficha.html"), encoding="utf-8").read()
 
 
 def build_404():
@@ -1048,6 +1100,8 @@ Sitemap: {h('/sitemap.xml')}
   Cache-Control: public, max-age=31536000, immutable
 /personaliza.js
   Cache-Control: public, max-age=31536000, immutable
+/pdp.js
+  Cache-Control: public, max-age=31536000, immutable
 /medicion.js
   Cache-Control: public, max-age=31536000, immutable
 /data.js
@@ -1083,6 +1137,9 @@ Sitemap: {h('/sitemap.xml')}
           "/cuadro/rama-de-olivo/* /cuadros-botanicos/ 301\n/cuadro/lima-de-noche/* /cuadros-de-peru-y-ciudades/ 301\n/cuadro/balanza-contable/* /cuadros-para-profesionales/ 301\n")
 
 
+def t0(x): ts = tamanos_lienzo(x); return next((t for t in ts if t["popular"]), ts[0])
+
+
 def build_feeds():
     """Catálogos de productos para anuncios: Meta (CSV) y Google Merchant Center (XML)."""
     import csv, io
@@ -1093,9 +1150,10 @@ def build_feeds():
         col = COL[x["c"]]
         desc = descripcion(x)
         rows.append({
-            "id": x["s"], "title": f"{x['n']} · Cuadro con marco"[:150], "description": desc[:5000],
-            "availability": "in stock", "condition": "new", "price": f"{precio_total(x):.2f} PEN",
-            "link": h(purl(x)), "image_link": h(f"/img/feed/{x['s']}.jpg"),
+            # Precio y enlace del tamaño que la ficha muestra al abrir (el «más elegido»): así coinciden anuncio y página
+            "id": x["s"], "title": f"{x['n']} · Cuadro en lienzo {med(t0(x)).replace(' x ', ' × ')}"[:150], "description": desc[:5000],
+            "availability": "in stock", "condition": "new", "price": f"{t0(x)['precio']:.2f} PEN",
+            "link": h(purl(x)) + f"?t={t0(x)['id']}", "image_link": h(f"/img/feed/{x['s']}.jpg"),
             "additional_image_link": h(f"/img/og/{x['s']}.jpg"),
             "brand": C["marca"], "google_product_category": cat_google, "fb_product_category": "home decor > wall art",
             "product_type": f"Cuadros > {col['nombre']}" + (f" > {sub_nombre(x)}" if sub_nombre(x) else ""),
@@ -1109,7 +1167,7 @@ def build_feeds():
     items = []
     for r in rows:
         x = BY[r["id"]]
-        link = r["link"] + "?utm_source=google&utm_medium=shopping&utm_campaign=catalogo"
+        link = r["link"] + "&utm_source=google&utm_medium=shopping&utm_campaign=catalogo"
         items.append(f"""<item><g:id>{e(r['id'])}</g:id><title>{e(r['title'])}</title><description>{e(r['description'])}</description>
 <link>{e(link)}</link><g:image_link>{e(r['image_link'])}</g:image_link>{''.join(f'<g:additional_image_link>{e(u)}</g:additional_image_link>' for u in r['additional_image_link'].split(','))}
 <g:availability>in_stock</g:availability><g:condition>new</g:condition><g:price>{e(r['price'])}</g:price><g:brand>{e(r['brand'])}</g:brand>
@@ -1118,7 +1176,7 @@ def build_feeds():
 <g:shipping><g:country>PE</g:country><g:service>Agencia o delivery</g:service><g:price>0.00 PEN</g:price></g:shipping></item>""")
     write("feeds/google.xml", f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>{e(C['marca'])}</title><link>{h('/')}</link>
-<description>Cuadros con marco hechos a pedido en Lima</description>
+<description>Cuadros en lienzo hechos a pedido en Lima</description>
 {chr(10).join(items)}
 </channel></rss>
 """)

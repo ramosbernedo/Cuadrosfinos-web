@@ -7,10 +7,10 @@
 const { chromium, devices } = require("playwright");
 const fs = require("fs"), path = require("path");
 const BASE = process.env.BASE || "https://cuadrosfinos.plantify.pe";
-const PDP = "/lienzo/el-amor-de-cristo/";
+const PDP = process.env.PDP || "/cuadro/el-amor-de-cristo/";   // PDP=/cuadro/<otro>/ para probar otra ficha
 const ROOT = path.join(__dirname, "..");
 const UBI = (() => { const w = {}; new Function("window", fs.readFileSync(path.join(ROOT, "lienzo/ubigeo.js"), "utf8"))(w); return w.UBIGEO; })();
-const PRECIO = { "67x47": 139.9, "97x67": 229.9, "135x97": 339 };
+const PRECIO = { "45x65": 139.9, "65x95": 229.9, "95x135": 339 };
 const soles = n => `S/ ${Number(n).toFixed(2)}`;
 
 /* ---------- Origen del anuncio: navegador dentro de la app + parámetros que pone Meta/TikTok ---------- */
@@ -45,7 +45,11 @@ async function visita({ dev = "iPhone 13", app = "fb_ios", red, popup = true, st
   await ctx.route(/googletagmanager|google-analytics|facebook\.net|clarity\.ms/, r => r.abort());
   if (bloquear) await ctx.route(bloquear, r => r.abort());
   // LOCAL=1: la ficha sale del archivo del repositorio (para probar cambios antes de publicarlos); lo demás, de producción
-  if (process.env.LOCAL) await ctx.route(u => u.pathname === PDP, r => r.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: fs.readFileSync(path.join(ROOT, PDP, "index.html"), "utf8") }));
+  if (process.env.LOCAL) await ctx.route(u => u.origin === BASE && !u.pathname.startsWith("/api/") && fs.existsSync(path.join(ROOT, decodeURIComponent(u.pathname), u.pathname.endsWith("/") ? "index.html" : "")), r => {
+    const u = new URL(r.request().url()), f = path.join(ROOT, decodeURIComponent(u.pathname), u.pathname.endsWith("/") ? "index.html" : "");
+    const tipo = { html: "text/html; charset=utf-8", js: "text/javascript", css: "text/css", webp: "image/webp", svg: "image/svg+xml", json: "application/json", jpg: "image/jpeg", png: "image/png", txt: "text/plain", xml: "application/xml" }[f.split(".").pop()] || "application/octet-stream";
+    r.fulfill({ status: 200, contentType: tipo, body: fs.readFileSync(f) });
+  });
   await ctx.addInitScript(({ popup, zoomTexto, consent }) => {
     if (consent) try { localStorage.getItem("cf_consent") || localStorage.setItem("cf_consent", consent); } catch {}
     window.__wa = []; window.__lcp = 0;
@@ -169,11 +173,11 @@ async function main() {
     await esc(`Llega de ${APPS[app].src} (${fmt}) en ${dev}`, "ver precio y botón sin bajar", { dev, app }, async (p, r) => { await llegar(p, anuncioURL(app, fmt), r); await primeraPantalla(p, r);
       F(r, r.m.listo_ms > 3000, `Tardó ${(r.m.listo_ms / 1000).toFixed(1)} s en estar listo para comprar`); });
   }
-  await esc("Anuncio de video con ?t=135x97 (gigante)", "abre con el tamaño del anuncio", { dev: "iPhone 13", app: "ig_ios" }, async (p, r) => {
-    await llegar(p, anuncioURL("ig_ios", "video", "t=135x97"), r); const sel = await p.$eval('#opts [aria-checked="true"]', e => e.dataset.id); F(r, sel !== "135x97", `Abrió con ${sel}`);
+  await esc("Anuncio de video con ?t=95x135 (gigante)", "abre con el tamaño del anuncio", { dev: "iPhone 13", app: "ig_ios" }, async (p, r) => {
+    await llegar(p, anuncioURL("ig_ios", "video", "t=95x135"), r); const sel = await p.$eval('#opts [aria-checked="true"]', e => e.dataset.id); F(r, sel !== "95x135", `Abrió con ${sel}`);
     F(r, !(await p.textContent("#cpbPrice")).includes("339"), "El botón no muestra el precio del gigante"); });
   await esc("Anuncio con ?t=mal-escrito", "cae al tamaño más elegido sin romperse", { dev: "Pixel 5", app: "fb_and" }, async (p, r) => {
-    await llegar(p, anuncioURL("fb_and", "foto", "t=97X67"), r); const sel = await p.$eval('#opts [aria-checked="true"]', e => e.dataset.id); F(r, sel !== "97x67", `Abrió con ${sel}`); });
+    await llegar(p, anuncioURL("fb_and", "foto", "t=95X65"), r); const sel = await p.$eval('#opts [aria-checked="true"]', e => e.dataset.id); F(r, sel !== "65x95", `Abrió con ${sel}`); });
   await esc("Facebook en 3G lento (provincia)", "listo para comprar en < 6 s", { dev: "Moto G4", app: "fb_and", red: RED["3g_lento"] }, async (p, r) => {
     await llegar(p, anuncioURL("fb_and", "video"), r); F(r, r.m.listo_ms > 6000, `Tardó ${(r.m.listo_ms / 1000).toFixed(1)} s en mostrar precio y botón`); F(r, r.m.lcp_ms > 4000, `La foto principal tardó ${(r.m.lcp_ms / 1000).toFixed(1)} s (LCP)`); });
   await esc("Instagram en 3G", "foto principal en < 2,5 s", { dev: "Galaxy A55", app: "ig_and", red: RED["3g"] }, async (p, r) => {
@@ -229,16 +233,16 @@ async function main() {
     /* ================= C. Compra en Lima y Callao (22) ================= */
   grupo("C. Compra en Lima y Callao");
   const LIMEÑOS = [
-    ["Rosa (55, SJL) desde video de Facebook", "fb_and", "Galaxy A55", "67x47", PERSONA("Rosa Quispe Huamán", "San Juan de Lurigancho", "Jr. Los Amautas 456, Canto Grande", "A una cuadra del mercado")],
-    ["Carlos (40, Surco) desde reel de Instagram", "ig_ios", "iPhone 15 Pro Max", "97x67", PERSONA("Carlos Mendoza", "Santiago de Surco", "Calle Monte Rosa 255")],
-    ["María (62, Comas) desde foto de Facebook", "fb_and", "Moto G4", "67x47", PERSONA("María Elena Torres", "Comas", "Av. Túpac Amaru km 11, Mz B lote 4")],
-    ["Jorge (35, Callao) desde TikTok", "tiktok", "Pixel 7", "135x97", { nombre: "Jorge Ramírez", region: "Callao", prov: "Callao", dist: "Bellavista", dir: "Av. Colonial 2345", ref: "" }],
-    ["Lucía (28, Miraflores) desde historia de Instagram", "ig_ios", "iPhone SE", "97x67", PERSONA("Lucía Paredes", "Miraflores", "Av. Larco 1150 dpto 801")],
-    ["Pedro (70, Breña) desde video de Facebook", "fb_ios", "iPhone 13", "67x47", PERSONA("Pedro Castillo Flores", "Breña", "Jr. Huaraz 1020")],
-    ["Ana (45, Los Olivos) desde foto de Facebook", "fb_and", "Galaxy S8", "97x67", PERSONA("Ana Gutiérrez", "Los Olivos", "Av. Carlos Izaguirre 300")],
-    ["Rubén (33, VES) desde TikTok", "tiktok", "Galaxy A55", "67x47", PERSONA("Rubén Ccama", "Villa El Salvador", "Sector 2 grupo 15 Mz H lote 9")],
-    ["Silvia (50, Ate) desde reel", "ig_and", "Pixel 5", "135x97", PERSONA("Silvia Rojas", "Ate", "Av. Nicolás Ayllón 4500")],
-    ["Hugo (58, Ventanilla) desde Facebook", "fb_and", "Moto G4", "67x47", { nombre: "Hugo Salazar", region: "Callao", prov: "Callao", dist: "Ventanilla", dir: "Mi Perú Mz F lote 12", ref: "Cerca al colegio" }],
+    ["Rosa (55, SJL) desde video de Facebook", "fb_and", "Galaxy A55", "45x65", PERSONA("Rosa Quispe Huamán", "San Juan de Lurigancho", "Jr. Los Amautas 456, Canto Grande", "A una cuadra del mercado")],
+    ["Carlos (40, Surco) desde reel de Instagram", "ig_ios", "iPhone 15 Pro Max", "65x95", PERSONA("Carlos Mendoza", "Santiago de Surco", "Calle Monte Rosa 255")],
+    ["María (62, Comas) desde foto de Facebook", "fb_and", "Moto G4", "45x65", PERSONA("María Elena Torres", "Comas", "Av. Túpac Amaru km 11, Mz B lote 4")],
+    ["Jorge (35, Callao) desde TikTok", "tiktok", "Pixel 7", "95x135", { nombre: "Jorge Ramírez", region: "Callao", prov: "Callao", dist: "Bellavista", dir: "Av. Colonial 2345", ref: "" }],
+    ["Lucía (28, Miraflores) desde historia de Instagram", "ig_ios", "iPhone SE", "65x95", PERSONA("Lucía Paredes", "Miraflores", "Av. Larco 1150 dpto 801")],
+    ["Pedro (70, Breña) desde video de Facebook", "fb_ios", "iPhone 13", "45x65", PERSONA("Pedro Castillo Flores", "Breña", "Jr. Huaraz 1020")],
+    ["Ana (45, Los Olivos) desde foto de Facebook", "fb_and", "Galaxy S8", "65x95", PERSONA("Ana Gutiérrez", "Los Olivos", "Av. Carlos Izaguirre 300")],
+    ["Rubén (33, VES) desde TikTok", "tiktok", "Galaxy A55", "45x65", PERSONA("Rubén Ccama", "Villa El Salvador", "Sector 2 grupo 15 Mz H lote 9")],
+    ["Silvia (50, Ate) desde reel", "ig_and", "Pixel 5", "95x135", PERSONA("Silvia Rojas", "Ate", "Av. Nicolás Ayllón 4500")],
+    ["Hugo (58, Ventanilla) desde Facebook", "fb_and", "Moto G4", "45x65", { nombre: "Hugo Salazar", region: "Callao", prov: "Callao", dist: "Ventanilla", dir: "Mi Perú Mz F lote 12", ref: "Cerca al colegio" }],
   ];
   for (const [quien, app, dev, tam, datos] of LIMEÑOS)
     await esc(quien, `compra ${tam} y confirma por WhatsApp`, { dev, app }, async (p, r) => {
@@ -246,10 +250,10 @@ async function main() {
       if (x && x.wa) { F(r, !/Ref\.|Av\.|Jr\.|Calle|Mz|Sector/.test(x.wa), "El mensaje no trae la dirección"); F(r, /agencia/i.test(x.wa), "A Lima le dice «agencia»"); }
       const ped = pedidoApi(p); F(r, !ped, "No se registró el pedido en el panel (/api/pedido)"); if (ped) F(r, !ped.origen || !ped.origen.utm_source, "El pedido no guarda de qué anuncio vino");
       const ship = await p.textContent("#esShipTxt").catch(() => ""); r.m.envio = ship; });
-  await esc("Llena todo desde el botón fijo (bajó a leer primero)", "compra 67x47", { dev: "Pixel 7", app: "fb_and" }, async (p, r) => {
-    await compra(p, r, { via: "sticky", datos: PERSONA("Gloria Vega", "La Victoria", "Jr. Gamarra 700"), tam: "67x47", esperado: 139.9 }); });
+  await esc("Llena todo desde el botón fijo (bajó a leer primero)", "compra 45x65", { dev: "Pixel 7", app: "fb_and" }, async (p, r) => {
+    await compra(p, r, { via: "sticky", datos: PERSONA("Gloria Vega", "La Victoria", "Jr. Gamarra 700"), tam: "45x65", esperado: 139.9 }); });
   await esc("Cambia de tamaño dentro del formulario", "el total se actualiza", { app: "ig_ios" }, async (p, r) => {
-    await llegar(p, anuncioURL("ig_ios", "reel"), r); await abrirForm(p, r); await p.selectOption('#cart .cart__sel[data-i="-1"]', "135x97"); await p.waitForTimeout(200);
+    await llegar(p, anuncioURL("ig_ios", "reel"), r); await abrirForm(p, r); await p.selectOption('#cart .cart__sel[data-i="-1"]', "95x135"); await p.waitForTimeout(200);
     F(r, (await totalForm(p)) !== soles(339), `Total ${await totalForm(p)}`); F(r, !(await p.textContent("#cpbPrice")).includes("339"), "El botón de la ficha no se actualizó"); });
   await esc("Nombre de una sola palabra «Rosa»", "lo acepta", { app: "fb_and", dev: "Galaxy A55" }, async (p, r) => {
     await compra(p, r, { datos: PERSONA("Rosa", "Comas", "Av. Universitaria 9000") }); });
@@ -287,10 +291,10 @@ async function main() {
   /* ================= D. Provincias (16) ================= */
   grupo("D. Provincias");
   const PROV = [
-    ["Arequipa", "Arequipa", "Cayma", "fb_and", "Galaxy A55", "97x67"], ["Cusco", "Cusco", "Wanchaq", "ig_ios", "iPhone 13", "67x47"], ["Piura", "Piura", "Castilla", "tiktok", "Pixel 5", "67x47"],
-    ["La Libertad", "Trujillo", "Victor Larco Herrera", "fb_and", "Moto G4", "135x97"], ["Junín", "Huancayo", "El Tambo", "fb_and", "Galaxy S8", "67x47"], ["Lambayeque", "Chiclayo", "La Victoria", "ig_and", "Galaxy A55", "97x67"],
-    ["Loreto", "Maynas", "Iquitos", "fb_and", "Moto G4", "67x47"], ["Puno", "San Román", "Juliaca", "tiktok", "Galaxy A55", "67x47"], ["Ica", "Ica", "Ica", "fb_ios", "iPhone SE", "97x67"],
-    ["Lima (Provincias)", "Huaral", "Huaral", "fb_and", "Pixel 7", "67x47"], ["Áncash", "Santa", "Chimbote", "ig_and", "Galaxy S9+", "67x47"], ["Tacna", "Tacna", "Tacna", "ig_ios", "iPhone 13", "135x97"],
+    ["Arequipa", "Arequipa", "Cayma", "fb_and", "Galaxy A55", "65x95"], ["Cusco", "Cusco", "Wanchaq", "ig_ios", "iPhone 13", "45x65"], ["Piura", "Piura", "Castilla", "tiktok", "Pixel 5", "45x65"],
+    ["La Libertad", "Trujillo", "Victor Larco Herrera", "fb_and", "Moto G4", "95x135"], ["Junín", "Huancayo", "El Tambo", "fb_and", "Galaxy S8", "45x65"], ["Lambayeque", "Chiclayo", "La Victoria", "ig_and", "Galaxy A55", "65x95"],
+    ["Loreto", "Maynas", "Iquitos", "fb_and", "Moto G4", "45x65"], ["Puno", "San Román", "Juliaca", "tiktok", "Galaxy A55", "45x65"], ["Ica", "Ica", "Ica", "fb_ios", "iPhone SE", "65x95"],
+    ["Lima (Provincias)", "Huaral", "Huaral", "fb_and", "Pixel 7", "45x65"], ["Áncash", "Santa", "Chimbote", "ig_and", "Galaxy S9+", "45x65"], ["Tacna", "Tacna", "Tacna", "ig_ios", "iPhone 13", "95x135"],
   ];
   for (const [reg, prov, dist, app, dev, tam] of PROV)
     await esc(`Cliente de ${dist} (${reg}) desde ${APPS[app].src}`, `pide ${tam} a agencia`, { dev, app, red: /Loreto|Puno/.test(reg) ? RED["3g"] : undefined }, async (p, r) => {
@@ -321,7 +325,7 @@ async function main() {
   /* ================= E. Más de un cuadro (12) ================= */
   grupo("E. Más de un cuadro");
   await esc("Agrega un segundo lienzo (otro tamaño)", "aplica -15 %", { app: "fb_and", dev: "Galaxy A55" }, async (p, r) => {
-    await llegar(p, anuncioURL("fb_and", "video"), r); await elegirTamano(p, "67x47", r); await abrirForm(p, r); await p.click("#addMore"); await p.waitForTimeout(250);
+    await llegar(p, anuncioURL("fb_and", "video"), r); await elegirTamano(p, "45x65", r); await abrirForm(p, r); await p.click("#addMore"); await p.waitForTimeout(250);
     F(r, !(await p.isVisible("#juego")), "No se abre «Combina con»"); await p.click('#esThumbs [data-o="0"]'); await p.waitForTimeout(300);
     const esp = Math.round(139.9 * 2 * 0.85 * 100) / 100; F(r, (await totalForm(p)) !== soles(esp), `Total ${await totalForm(p)} (se esperaba ${soles(esp)})`);
     F(r, !(await p.isVisible("#esDescR")), "No muestra la línea de descuento"); });
@@ -344,8 +348,8 @@ async function main() {
   await esc("Ve el precio con descuento antes de abrir el formulario", "la ficha anuncia -15 % / -25 %", { app: "ig_ios" }, async (p, r) => {
     await llegar(p, anuncioURL("ig_ios", "foto"), r); const t = await p.textContent(".info"); F(r, !/15\s*%|25\s*%|hasta \d+\s*%/.test(t), "La ficha no anuncia el descuento por cantidad (solo se descubre dentro del formulario)"); });
   await esc("Compra 2 tamaños distintos del mismo lienzo", "total correcto con -15 %", { app: "tiktok", dev: "Pixel 7" }, async (p, r) => {
-    await llegar(p, anuncioURL("tiktok", "video"), r); await elegirTamano(p, "97x67", r); await abrirForm(p, r); await p.click("#addMore"); await p.click('#esThumbs [data-o="0"]'); await p.waitForTimeout(200);
-    await p.selectOption('#cart .cart__sel[data-i="0"]', "67x47"); await p.waitForTimeout(200); const esp = Math.round((229.9 + 139.9) * 0.85 * 100) / 100;
+    await llegar(p, anuncioURL("tiktok", "video"), r); await elegirTamano(p, "65x95", r); await abrirForm(p, r); await p.click("#addMore"); await p.click('#esThumbs [data-o="0"]'); await p.waitForTimeout(200);
+    await p.selectOption('#cart .cart__sel[data-i="0"]', "45x65"); await p.waitForTimeout(200); const esp = Math.round((229.9 + 139.9) * 0.85 * 100) / 100;
     F(r, (await totalForm(p)) !== soles(esp), `Total ${await totalForm(p)} (esperado ${soles(esp)})`); });
   await esc("Combo a provincia (3 cuadros, Arequipa)", "adelanto sigue en S/ 20", { app: "fb_and", dev: "Galaxy A55" }, async (p, r) => {
     await llegar(p, anuncioURL("fb_and", "video"), r); await abrirForm(p, r); for (const i of [0, 1]) { await p.click("#addMore"); await p.click(`#esThumbs [data-o="${i}"]`); await p.waitForTimeout(200); }
@@ -365,17 +369,17 @@ async function main() {
   grupo("F. Interrupciones");
   await esc("Abre el formulario y toca «atrás» del teléfono", "vuelve a la ficha, no sale al anuncio", { app: "fb_and", dev: "Galaxy A55" }, async (p, r) => {
     await llegar(p, anuncioURL("fb_and", "video"), r); await abrirForm(p, r); await p.goBack(); await p.waitForTimeout(400);
-    F(r, !p.url().includes("/lienzo/"), "Salió de la ficha"); F(r, await p.isVisible("#esOv"), "El formulario sigue abierto"); });
+    F(r, !p.url().includes(PDP), "Salió de la ficha"); F(r, await p.isVisible("#esOv"), "El formulario sigue abierto"); });
   await esc("Cierra el formulario a medias y lo vuelve a abrir", "sus datos siguen ahí", { app: "ig_ios" }, async (p, r) => {
     await llegar(p, anuncioURL("ig_ios", "reel"), r); await abrirForm(p, r); await llenar(p, PERSONA("Elena Cárdenas", "Lince", "Av. Petit Thouars 2500"), r);
     await p.click("#esX"); await p.waitForTimeout(300); await abrirForm(p, r); F(r, (await p.inputValue('#esForm [name="nombre"]')) !== "Elena Cárdenas", "Se borró el nombre"); F(r, (await p.$eval("#esDist", s => s.value)) !== "Lince", "Se borró el distrito"); });
   await esc("Sale a WhatsApp, vuelve al día siguiente desde el anuncio", "sus datos están guardados", { app: "fb_and", dev: "Galaxy A55", storage: { cf_lienzo_form: { nombre: "Raúl Pinto", region: "Lima (Metropolitana)", provincia: "Lima", distrito: "Surquillo", direccion: "Av. Tomás Marsano 900", referencia: "" } } }, async (p, r) => {
     await llegar(p, anuncioURL("fb_and", "video"), r); await abrirForm(p, r); F(r, (await p.$eval("#esDist", s => s.value)) !== "Surquillo", "No recordó el distrito"); F(r, (await p.inputValue('#esForm [name="direccion"]')) !== "Av. Tomás Marsano 900", "No recordó la dirección"); });
-  await esc("Pidió hace 10 min y quiere otro de regalo", "puede hacer un segundo pedido", { app: "ig_ios", storage: { cf_lienzo_ultimo: { code: "CF-AB23", ts: Date.now() - 600000, prod: "47 x 67 cm", total: "S/ 139.90", lugar: "Lince, Lima, Lima Metropolitana", pago: "Al recibir", wa: "https://wa.me/51944136347?text=hola" } } }, async (p, r) => {
+  await esc("Pidió hace 10 min y quiere otro de regalo", "puede hacer un segundo pedido", { app: "ig_ios", storage: { cf_lienzo_ultimo: { code: "CF-AB23", ts: Date.now() - 600000, prod: "45 x 65 cm", total: "S/ 139.90", lugar: "Lince, Lima, Lima Metropolitana", pago: "Al recibir", wa: "https://wa.me/51944136347?text=hola" } } }, async (p, r) => {
     await llegar(p, anuncioURL("ig_ios", "reel"), r); await p.click("#cpb", { force: true }); await p.waitForTimeout(300); r.etapa = 3;
     const done = await p.isVisible("#esDone"); r.ok.push(done ? "Ve «¡Pedido recibido!» del anterior" : "Ve el formulario"); if (done) { const vis = await enPantalla(p, "#doneNew"); F(r, !vis, "«Hacer otro pedido» no se ve sin bajar"); await p.click("#doneNew"); }
     F(r, !(await p.isVisible("#esForm")), "No puede volver al formulario"); });
-  await esc("Volvió y no envió el WhatsApp del pedido anterior", "puede reenviarlo desde la confirmación", { app: "fb_ios", storage: { cf_lienzo_ultimo: { code: "CF-ZX45", ts: Date.now() - 120000, prod: "67 x 97 cm", total: "S/ 229.90", lugar: "Comas, Lima, Lima Metropolitana", pago: "Al recibir", wa: "https://wa.me/51944136347?text=hola" } } }, async (p, r) => {
+  await esc("Volvió y no envió el WhatsApp del pedido anterior", "puede reenviarlo desde la confirmación", { app: "fb_ios", storage: { cf_lienzo_ultimo: { code: "CF-ZX45", ts: Date.now() - 120000, prod: "65 x 95 cm", total: "S/ 229.90", lugar: "Comas, Lima, Lima Metropolitana", pago: "Al recibir", wa: "https://wa.me/51944136347?text=hola" } } }, async (p, r) => {
     await llegar(p, anuncioURL("fb_ios", "video"), r); await p.click("#cpb", { force: true }); await p.waitForTimeout(300); F(r, !(await p.isVisible("#doneWa")), "No ve el botón de WhatsApp"); F(r, !(await enPantalla(p, "#doneWa")), "El botón de WhatsApp queda fuera de la vista"); });
   await esc("Sin internet justo al enviar", "no pierde el pedido", { app: "fb_and", dev: "Moto G4" }, async (p, r) => {
     await llegar(p, anuncioURL("fb_and", "video"), r); await abrirForm(p, r); await llenar(p, PERSONA("Isabel Huanca", "Carabayllo", "Av. Universitaria Norte 11000"), r);
@@ -387,9 +391,9 @@ async function main() {
     await llegar(p, anuncioURL("ig_ios", "reel"), r); r.etapa = 2; await abrirForm(p, r); await llenar(p, PERSONA("Tomás Rivas", "Barranco", "Av. Grau 300"), r); const { done } = await enviar(p, r); F(r, !done, "No completó el pedido"); });
     await esc("Abre la foto grande y toca «atrás»", "cierra la foto, no sale de la ficha", { app: "ig_and", dev: "Pixel 7" }, async (p, r) => {
     await llegar(p, anuncioURL("ig_and", "reel"), r); await p.click("#zoomBtn"); await p.waitForTimeout(200); await p.goBack().catch(() => {}); await p.waitForTimeout(500);
-    F(r, !p.url().includes("/lienzo/"), "«Atrás» con la foto abierta lo sacó de la ficha (vuelve al anuncio)"); });
+    F(r, !p.url().includes(PDP), "«Atrás» con la foto abierta lo sacó de la ficha (vuelve al anuncio)"); });
   await esc("Tablet (iPad Mini) desde Facebook", "compra sin problemas", { dev: "iPad Mini", app: "fb_ios" }, async (p, r) => {
-    await compra(p, r, { datos: PERSONA("Fernando Aliaga", "La Molina", "Av. La Fontana 500"), tam: "135x97", esperado: 339 }); });
+    await compra(p, r, { datos: PERSONA("Fernando Aliaga", "La Molina", "Av. La Fontana 500"), tam: "95x135", esperado: 339 }); });
   await esc("Computadora con teclado (Tab y Enter)", "llena y envía sin mouse", { dev: { viewport: { width: 1366, height: 768 }, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0" }, app: "chrome" }, async (p, r) => {
     await llegar(p, anuncioURL("fb_ios", "foto"), r); await p.focus("#cpb"); await p.keyboard.press("Enter"); await p.waitForTimeout(400); r.etapa = 3;
     const foco = await p.evaluate(() => document.activeElement?.name); F(r, foco !== "nombre", `El foco quedó en ${foco}`);

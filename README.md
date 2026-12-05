@@ -46,14 +46,17 @@ Con al menos una, la portada muestra la sección «Lo que dicen nuestros cliente
 - **15 por profesión o rubro** (`/cuadros-para-abogados/`, `-dentistas/`, `-restaurantes/`…), **9 de regalos** (`/regalos/<ocasión>/`), **cruces ambiente × tema** (`/cuadros-para-sala/abstractos/`…), **6 guías** (`/guias/`, una con calculadora de tamaño) y **`/empresas/`** con cotizador (llega por WhatsApp y al panel como pedido `via: empresa`).
 - `/cuadro/tu-ciudad/?f0=Arequipa` abre el personalizado con el lugar ya escrito.
 
-## Página experimental para anuncios: lienzo «El Amor de Cristo»
-`/lienzo/el-amor-de-cristo/` copia el diseño y el orden de una ficha de la competencia (tema Dawn de Shopify) para probarla con anuncios. No reemplaza ninguna ficha, no sale en el menú ni en el sitemap y no se indexa (`noindex`).
-- Está hecha a mano (no la genera `build.py`). Precios, precio tachado, tamaños y textos están en el bloque `LIENZO` al inicio del script de la página.
-- Todas las vistas (lienzo 3D, en la sala a escala, canto, detalle, medidas) salen de **una sola imagen**: `img/lienzo/el-amor-de-cristo/amor-de-cristo.webp`, vertical 47:67 (por ejemplo 1400 × 2000 px), obra de Arte Divino usada con su permiso. Si la cambias, usa un nombre nuevo de archivo (las imágenes quedan en caché 30 días). Fotos reales del producto van en `fotos`.
-- Igual que la original, no hay «Agregar al carrito»: el botón «PAGAR AL RECIBIR» (también fijo abajo) abre un formulario de pago contra entrega con nombre, teléfono, dirección, región y ciudad. Al enviarlo, el pedido se guarda en el panel (`via: lienzo`, con cliente, teléfono, dirección y tipo de envío) y se abre WhatsApp con el mismo mensaje que usa la app de contra entrega. Mide igual que el resto (`view_item`, `begin_checkout`, `add_payment_info`, `generate_lead`).
-- Los datos de tu negocio que muestra la original (años en el mercado, número de compradores, unidades disponibles, RUC y razón social, foto del taller) están en el bloque `LIENZO` y aparecen cuando los llenas.
-- **Unidades disponibles:** texto fijo «Solo 19 und disponibles» (campo `stock` del bloque `LIENZO`).
-- Enlace para el anuncio: `https://cuadrosfinos.plantify.pe/lienzo/el-amor-de-cristo/?utm_source=facebook&utm_medium=paid&utm_campaign=lienzo-amor-cristo` (agrega `&t=97x67` para abrir en otro tamaño).
+## Fichas de los cuadros: todas en lienzo
+Todas las fichas `/cuadro/<slug>/` usan el diseño y el flujo de compra que se probó con el lienzo «El Amor de Cristo»: galería, tamaños, «PAGAR AL RECIBIR», formulario contra entrega con región, provincia y distrito, «Combina con» y descuento por cantidad.
+- **Plantilla:** `tools/ficha.html`. Los estilos están en `pdp.css` y se incrustan en cada ficha; la lógica está en `pdp.js`. `tools/build.py` llena la plantilla con los datos de cada cuadro (`window.PDP`).
+- **Medidas y precios:** `config.lienzo` en `data/catalogo.json`.
+  - Las medidas son 45 × 65, 65 × 95 y 95 × 135 cm; en los cuadros horizontales se giran.
+  - Hay un precio para cada medida, otro para el tríptico y otro para el díptico (el juego completo), y un recargo para los personalizados.
+  - Si cambias un precio ahí, se actualizan las fichas, las tarjetas del catálogo («Desde S/ …») y los cuadros del panel.
+- **Fotos reales:** un cuadro puede traer fotos reales en su campo `lz` (`principal`, `fotos`, `medidas`, `vistas`, `pared`, y textos `cap`, `verso`, `vendidos`), como `el-amor-de-cristo`. Sin fotos, la galería se arma con la obra: lienzo 3D, en la sala a escala, canto, detalle, obra y medidas.
+- **Personalizados:** los campos van en la ficha, sobre el botón, y la vista previa del lienzo cambia en vivo (`personaliza.js`). Los datos viajan en el pedido y en el mensaje de WhatsApp.
+- **Dirección antigua del anuncio:** `/lienzo/el-amor-de-cristo/` redirige a `/cuadro/el-amor-de-cristo/` y conserva los parámetros (utm, fbclid, `?t=`). En los anuncios nuevos usa directamente `https://cuadrosfinos.plantify.pe/cuadro/el-amor-de-cristo/?utm_source=facebook&utm_medium=paid&utm_campaign=lienzo-amor-cristo`.
+- **Pruebas:** `LOCAL=1 node tools/anuncios-lienzo.js` y `anuncios-lienzo2.js` simulan 200 visitas desde anuncios. Con `PDP=/cuadro/<otro>/` prueban otra ficha.
 
 ## Probar
 ```bash

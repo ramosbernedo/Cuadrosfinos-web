@@ -171,8 +171,8 @@ const fechasDe = (txt, anio) => [...txt.matchAll(/(\d{1,2}) (ene|feb|mar|abr|may
     await llegar(p, anuncioURL("ig_ios", "reel"), r); for (const id of Object.keys(PRECIO)) { await elegirTamano(p, id, r); const [now, was, b] = await Promise.all(["#pNow", "#pWas", "#pBadge"].map(s => p.textContent(s)));
       const n = parseFloat(now.replace(/[^\d.]/g, "")), w = parseFloat(was.replace(/[^\d.]/g, "")); F(r, `-${Math.round((1 - n / w) * 100)}%` !== b, `${id}: ${now} vs ${was} dice ${b}`); } });
   await esc("Medidas iguales en toda la ficha", "ancho × alto igual en botones, nota, lista y formulario", { app: "fb_and", dev: "Pixel 7" }, async (p, r) => {
-    await llegar(p, anuncioURL("fb_and", "video"), r); await elegirTamano(p, "97x67", r); const nota = await p.textContent("#pNote"), lista = await p.textContent("#dSizes"); await abrirForm(p, r);
-    const sel = await p.$eval('#cart .cart__sel[data-i="-1"]', s => s.selectedOptions[0].textContent); F(r, !nota.includes("67 × 97"), `Nota: ${nota}`); F(r, !lista.includes("67 × 97"), "Lista sin 67 × 97"); F(r, sel !== "67 × 97 cm", `Formulario: ${sel}`); });
+    await llegar(p, anuncioURL("fb_and", "video"), r); await elegirTamano(p, "65x95", r); const nota = await p.textContent("#pNote"), lista = await p.textContent("#dSizes"); await abrirForm(p, r);
+    const sel = await p.$eval('#cart .cart__sel[data-i="-1"]', s => s.selectedOptions[0].textContent); F(r, !nota.includes("65 × 95"), `Nota: ${nota}`); F(r, !lista.includes("65 × 95"), "Lista sin 65 × 95"); F(r, sel !== "65 × 95 cm", `Formulario: ${sel}`); });
   await esc("Preguntas frecuentes vs. confirmación", "no se contradicen sobre quién escribe primero", { app: "ig_ios" }, async (p, r) => {
     await llegar(p, anuncioURL("ig_ios", "reel"), r); const faq = await p.textContent("#faq"); 
     const conf = await (async () => { await compra(p, r, { datos: PERSONA("Prueba Textos", "Lince", "Av. Arequipa 2000") }); return p.textContent("#doneTxt"); })();
@@ -184,7 +184,7 @@ const fechasDe = (txt, anio) => [...txt.matchAll(/(\d{1,2}) (ene|feb|mar|abr|may
     await llegar(p, anuncioURL("ig_and", "reel"), r); await abrirForm(p, r); await llenar(p, { nombre: "Ruth Condori", region: "Arequipa", prov: "Arequipa", dist: "Cayma" }, r); await enviar(p, r);
     const t = await p.textContent("#doneSum"); F(r, !/Adelanto/.test(t), "No recuerda el adelanto"); F(r, !/Arequipa/.test(t), "No dice el lugar"); });
   await esc("El total del WhatsApp coincide con el botón de la ficha", "mismo número en ficha, formulario y mensaje", { app: "tiktok", dev: "Pixel 7" }, async (p, r) => {
-    await llegar(p, anuncioURL("tiktok", "video"), r); await elegirTamano(p, "135x97", r); const ficha = await p.textContent("#cpbPrice"); await abrirForm(p, r); await llenar(p, PERSONA("Kelly Yupanqui", "Ate", "Av. Huarochirí 100"), r);
+    await llegar(p, anuncioURL("tiktok", "video"), r); await elegirTamano(p, "95x135", r); const ficha = await p.textContent("#cpbPrice"); await abrirForm(p, r); await llenar(p, PERSONA("Kelly Yupanqui", "Ate", "Av. Huarochirí 100"), r);
     const form = await totalForm(p); const { wa } = await enviar(p, r); F(r, !ficha.includes(form), `Ficha ${ficha}, formulario ${form}`); F(r, !wa.includes(form), "El WhatsApp no trae el mismo total"); });
   await esc("Título de la pestaña y del enlace", "dice qué es y no está en mayúsculas gritadas", { app: "fb_ios" }, async (p, r) => {
     await llegar(p, anuncioURL("fb_ios", "foto"), r); const t = await p.title(); F(r, t === t.toUpperCase().replace("– CUADROS FINOS", "– Cuadros Finos") && /[A-Z]{6}/.test(t), `Título todo en mayúsculas: «${t}»`); });
@@ -233,13 +233,13 @@ const fechasDe = (txt, anio) => [...txt.matchAll(/(\d{1,2}) (ene|feb|mar|abr|may
   await esc("Entra desde el anuncio de otra campaña", "la última campaña reemplaza a la anterior", { app: "ig_ios", storage: { cf_origen: JSON.stringify({ utm_source: "facebook", utm_campaign: "vieja", fecha: "2026-11-01" }) } }, async (p, r) => {
     await compra(p, r, { url: anuncioURL("ig_ios", "reel"), datos: PERSONA("Paola Díaz", "Surquillo", "Av. Angamos 700") }); const o = (pedidoApi(p) || {}).origen || {}; F(r, o.utm_campaign !== "lienzo-amor-de-cristo", `Quedó ${o.utm_campaign}`); });
   await esc("El pedido recuerda el tamaño si vuelve", "abre con el último tamaño elegido", { app: "ig_ios" }, async (p, r) => {
-    await llegar(p, anuncioURL("ig_ios", "reel"), r); await elegirTamano(p, "135x97", r); await p.goto(BASE + anuncioURL("ig_ios", "reel")); await p.waitForTimeout(800);
-    const sel = await p.$eval('#opts [aria-checked="true"]', e => e.dataset.id); F(r, sel !== "135x97", `Al volver muestra ${sel} (no recuerda el tamaño que eligió)`); });
+    await llegar(p, anuncioURL("ig_ios", "reel"), r); await elegirTamano(p, "95x135", r); await p.goto(BASE + anuncioURL("ig_ios", "reel")); await p.waitForTimeout(800);
+    const sel = await p.$eval('#opts [aria-checked="true"]', e => e.dataset.id); F(r, sel !== "95x135", `Al volver muestra ${sel} (no recuerda el tamaño que eligió)`); });
   await esc("Con «Hacer otro pedido» no repite el anterior", "formulario limpio de productos", { app: "fb_and", dev: "Galaxy A55" }, async (p, r) => {
     await compra(p, r, { datos: PERSONA("Ana Lucía Pérez", "Lince", "Av. Arequipa 2200") }); await p.click("#doneNew"); await p.waitForTimeout(300);
     F(r, !(await p.isVisible("#esForm")), "No volvió al formulario"); F(r, (await p.inputValue('#esForm [name="nombre"]')) !== "Ana Lucía Pérez", "Se borraron sus datos (tendría que volver a escribirlos)"); });
   await esc("Abre la ficha en dos pestañas", "no se mezclan los pedidos", { app: "chrome", dev: DESK }, async (p, r) => {
-    await llegar(p, PDP, r); const p2 = await p.ctx.newPage(); await p2.goto(BASE + PDP); await p2.waitForTimeout(600); await p2.click('#opts [data-id="135x97"]'); await p.waitForTimeout(200);
+    await llegar(p, PDP, r); const p2 = await p.ctx.newPage(); await p2.goto(BASE + PDP); await p2.waitForTimeout(600); await p2.click('#opts [data-id="95x135"]'); await p.waitForTimeout(200);
     F(r, (await p.textContent("#cpbPrice")).includes("339"), "Cambiar el tamaño en otra pestaña cambió esta"); });
 
   /* ================= N. Matriz de 25 compras completas ================= */
@@ -249,12 +249,12 @@ const fechasDe = (txt, anio) => [...txt.matchAll(/(\d{1,2}) (ene|feb|mar|abr|may
     ["Arequipa", "Arequipa", "Paucarpata"], ["La Libertad", "Trujillo", "El Porvenir"], ["Piura", "Sullana", "Sullana"], ["Cajamarca", "Cajamarca", "Cajamarca"], ["San Martín", "San Martín", "Tarapoto"]];
   for (let i = 0; i < 25; i++) {
     const app = APPS_L[i % 5], dev = DEVS[(i * 2) % 5], tam = TAMS[i % 3], [reg, prov, dist] = LUG[i % LUG.length], combo = i % 4 === 3, lima = /Lima \(Metro|Callao/.test(reg);
-    await esc(`#${i + 1} ${APPS[app].src} · ${dev} · ${tam}${combo ? " + 1 con marco" : ""} → ${dist}`, "compra completa y coherente", { app, dev }, async (p, r) => {
+    await esc(`#${i + 1} ${APPS[app].src} · ${dev} · ${tam}${combo ? " + 1 otro lienzo" : ""} → ${dist}`, "compra completa y coherente", { app, dev }, async (p, r) => {
       if (!((UBI[reg] || {})[prov] || []).includes(dist)) { r.friccion.push(`${dist} no está en ${prov}`); return; }
       await llegar(p, anuncioURL(app, ["video", "foto", "reel"][i % 3]), r); await elegirTamano(p, tam, r); await abrirForm(p, r);
       if (combo) { await p.click("#addMore"); await p.waitForTimeout(150); await p.click('#esThumbs [data-o="1"]'); await p.waitForTimeout(200); }
       await llenar(p, { nombre: `Cliente ${i + 1} Prueba`, region: reg, prov, dist, dir: lima ? "Av. Principal 123" : null, ref: "" }, r);
-      const sub = combo ? Math.round((PRECIO[tam] + 84) * 100) / 100 : PRECIO[tam], esp = combo ? Math.round((sub - Math.round(sub * 15) / 100) * 100) / 100 : sub, tot = await totalForm(p);   // como la página: el descuento se redondea primero
+      const sub = combo ? Math.round((PRECIO[tam] * 2) * 100) / 100 : PRECIO[tam], esp = combo ? Math.round((sub - Math.round(sub * 15) / 100) * 100) / 100 : sub, tot = await totalForm(p);   // como la página: el descuento se redondea primero
       F(r, tot !== soles(esp), `Total ${tot}, esperado ${soles(esp)}`);
       const { done, wa } = await enviar(p, r); F(r, !done, "No llegó a la confirmación"); F(r, !wa, "No abrió WhatsApp");
       if (wa) { F(r, !wa.includes(tot), "El mensaje no trae el total"); F(r, !wa.includes(dist), "El mensaje no trae el distrito"); F(r, !lima && !/Adelanto/i.test(wa), "Provincia sin adelanto en el mensaje"); F(r, lima && /agencia/i.test(wa), "Lima con «agencia»");
