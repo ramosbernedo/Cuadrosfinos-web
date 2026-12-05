@@ -342,7 +342,7 @@ async function main() {
     await llegar(p, anuncioURL("fb_ios", "video"), r); const b = await p.$("#relGrid [data-rel]"); F(r, !b, "No hay sugerencias"); if (!b) return;
     await b.scrollIntoViewIfNeeded(); await b.click(); await p.waitForTimeout(400); r.etapa = 3; const n = await p.$$eval("#cart .cart__row", f => f.length); F(r, n !== 2, `El pedido tiene ${n} cuadros`); });
   await esc("Ve el precio con descuento antes de abrir el formulario", "la ficha anuncia -15 % / -25 %", { app: "ig_ios" }, async (p, r) => {
-    await llegar(p, anuncioURL("ig_ios", "foto"), r); const t = await p.textContent(".info"); F(r, !/15\s*%|25\s*%/.test(t), "La ficha no anuncia el descuento por cantidad (solo se descubre dentro del formulario)"); });
+    await llegar(p, anuncioURL("ig_ios", "foto"), r); const t = await p.textContent(".info"); F(r, !/15\s*%|25\s*%|hasta \d+\s*%/.test(t), "La ficha no anuncia el descuento por cantidad (solo se descubre dentro del formulario)"); });
   await esc("Compra 2 tamaños distintos del mismo lienzo", "total correcto con -15 %", { app: "tiktok", dev: "Pixel 7" }, async (p, r) => {
     await llegar(p, anuncioURL("tiktok", "video"), r); await elegirTamano(p, "97x67", r); await abrirForm(p, r); await p.click("#addMore"); await p.click('#esThumbs [data-o="0"]'); await p.waitForTimeout(200);
     await p.selectOption('#cart .cart__sel[data-i="0"]', "67x47"); await p.waitForTimeout(200); const esp = Math.round((229.9 + 139.9) * 0.85 * 100) / 100;
