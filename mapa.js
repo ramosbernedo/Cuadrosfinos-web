@@ -47,17 +47,19 @@ export async function buscarLugar(q, headers = {}) {
 }
 
 // Detalle según el tamaño: un barrio lleva todas sus calles; una ciudad entera, solo avenidas
-function detalle(radio) {
-  if (radio <= 3500) return { dentro: hasta("pedestrian"), fuera: hasta("tertiary") };
-  if (radio <= 7000) return { dentro: hasta("tertiary"), fuera: hasta("secondary") };
-  return { dentro: hasta("secondary"), fuera: hasta("primary") };
+// «mas»: niveles extra de detalle adentro (distritos grandes pero casi vacíos, como los de cerros); afuera se mantiene
+function detalle(radio, mas = 0) {
+  const NIV = [{ dentro: hasta("pedestrian"), fuera: hasta("tertiary") }, { dentro: hasta("tertiary"), fuera: hasta("secondary") }, { dentro: hasta("secondary"), fuera: hasta("primary") }];
+  const base = radio <= 3500 ? 0 : radio <= 7000 ? 1 : 2;
+  return { dentro: NIV[Math.max(0, base - mas)].dentro, fuera: NIV[base].fuera };
 }
+const nivelBase = radio => radio <= 3500 ? 0 : radio <= 7000 ? 1 : 2;
 const cajaCuadro = ({ lat, lon, radio }) => { const dy = radio / M_LAT, dx = radio / mLon(lat); return [lat - 1.3 * dy, lon - 1.05 * dx, lat + 1.05 * dy, lon + 1.05 * dx]; };
 const txtCaja = k => k.map(v => v.toFixed(5)).join(",");
 
 // Pide las calles a todos los servidores a la vez y se queda con el primero que responde bien
 export async function bajarCalles(loc, headers = {}) {
-  const { dentro, fuera } = detalle(loc.radio), cuadro = txtCaja(cajaCuadro(loc));
+  const { dentro, fuera } = detalle(loc.radio, loc.mas || 0), cuadro = txtCaja(cajaCuadro(loc));
   const q = loc.anillos
     ? `[out:json][timeout:40];(way(${txtCaja(loc.caja)})[highway~"^(${dentro})$"];way(${cuadro})[highway~"^(${fuera})$"];);out geom qt;`
     : `[out:json][timeout:40];way(${cuadro})[highway~"^(${dentro})$"];out geom qt;`;
@@ -127,6 +129,12 @@ export function dibujar(ways, loc) {
 
 export async function armarMapa(q, headers = {}) {
   const loc = await buscarLugar(q, headers);
-  const ways = await bajarCalles(loc, headers);
+  let ways = await bajarCalles(loc, headers);
+  // Si adentro quedan pocas calles (distrito grande con cerros vacíos), se pide más detalle: primero secundarias, luego de barrio
+  const adentro = ws => ws.filter(w => { const g = w.geometry; if (!g || g.length < 2) return false; const m = g[g.length >> 1]; return dentroDe(m.lon, m.lat, loc.anillos); }).length;
+  while (loc.anillos && (loc.mas || 0) < nivelBase(loc.radio) && adentro(ways) < 500) {
+    loc.mas = (loc.mas || 0) + 1;
+    try { ways = await bajarCalles(loc, headers); } catch { loc.mas--; break; }
+  }
   return { ok: true, lat: loc.lat, lon: loc.lon, nombre: loc.nombre, pais: loc.pais, tipo: loc.tipo, delimitado: !!loc.anillos, svg: dibujar(ways, loc) };
 }
