@@ -245,7 +245,7 @@ def footer():
   <footer class="footer">
     <div class="wrap footer__grid">
       <div class="footer__brand">
-        <a href="/" class="brand"><img class="brand__logo" src="/img/marca/logo-blanco.svg?v={ver('img/marca/logo-blanco.svg')}" alt="{C['marca']}" width="157" height="40" loading="lazy"></a>
+        <a href="/" class="brand"><img class="brand__logo" src="/img/marca/logo-negro.svg?v={ver('img/marca/logo-negro.svg')}" alt="{C['marca']}" width="157" height="40" loading="lazy"></a>
         <p>Cuadros decorativos en lienzo, hechos a pedido en Lima y enviados a todo el Perú.</p>
       </div>
       <nav aria-label="Colecciones"><h2 class="footer__h">Colecciones</h2>{cols}<a href="/cuadros-personalizados/">Personalizados</a><a href="/mas-pedidos/">Más pedidos</a><a href="/nuevos/">Nuevos</a></nav>
@@ -611,7 +611,7 @@ def resenas_html():
 
 def build_home():
     top = [x for x in sorted(PRODS, key=lambda x: x["idx"]) if x.get("t")] + [x for x in PRODS if x.get("nw") and x.get("i")][:4]
-    slides = "".join(f'<img class="hero__slide{" is-on" if i == 0 else ""}" src="/img/ambiente/{sl["img"]}.webp" alt="{e(sl["alt"])}" style="--pos:{sl["pos"]}" data-pie="{e(sl["pie"])}" data-url="{sl["url"]}"{" fetchpriority=\"high\"" if i == 0 else " loading=\"lazy\""}>' for i, sl in enumerate(PORTADA))
+    slides = "".join(f'<img class="hero__slide{" is-on" if i == 0 else ""}" src="/img/ambiente/{sl["img"]}.webp?v={ver("img/ambiente/" + sl["img"] + ".webp")}" alt="{e(sl["alt"])}" style="--pos:{sl["pos"]}" data-pie="{e(sl["pie"])}" data-url="{sl["url"]}"{" fetchpriority=\"high\"" if i == 0 else " loading=\"lazy\""}>' for i, sl in enumerate(PORTADA))
     # Escritorio: los más pedidos a la vista sin bajar (miniatura, nombre y precio)
     estante = "".join(f'<article class="card card--hero" data-s="{x["s"]}"><span class="card__thumb">{pf(x, thumb=True)}</span>'
                       f'<span class="card__txt"><b>{e(x["n"].split(" · ")[0])}</b><span class="card__price">{precio_txt(x)}</span></span>'
@@ -727,7 +727,7 @@ def build_home():
     page = head(f"{C['marca']} · Cuadros en lienzo en Lima",
                 f"{len(PRODS)} cuadros en lienzo, listos para colgar: desde {soles(P['pieza'])}, tríptico {soles(P['triptico'])}. Hechos a pedido en Lima, envío gratis a todo el Perú.",
                 "/", ld=[{"@context": "https://schema.org", **ORG}, website, faq_ld(FAQ), itemlist_ld(top, "Los cuadros más pedidos")],
-                preload=f'<link rel="preload" as="image" href="/img/ambiente/{PORTADA[0]["img"]}.webp" fetchpriority="high">')
+                preload=f'<link rel="preload" as="image" href="/img/ambiente/{PORTADA[0]["img"]}.webp?v={ver("img/ambiente/" + PORTADA[0]["img"] + ".webp")}" fetchpriority="high">')
     write("index.html", page + header({"tipo": "home"}) + body + footer() + overlays())
 
 
