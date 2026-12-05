@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Fotos de la portada: pone un cuadro del catálogo en la escena de img/ambiente/hero.webp
-(pared oscura con lámpara), como lienzo en bastidor: la obra llega al borde y se ve el canto derecho,
+"""Fotos de la portada: pone un cuadro del catálogo en la escena clara de img/ambiente/escena-clara.webp
+(pared blanca con lámpara, sale de tools/escena_clara.py; antes era la pared oscura de hero.webp), como lienzo en bastidor: la obra llega al borde y se ve el canto derecho,
 respetando la perspectiva y la luz que cae desde arriba.
 
 Uso:  python3 tools/portada.py leon-de-juda sagrado-corazon-de-fuego …
@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ESCENA = os.path.join(ROOT, "img", "ambiente", "hero.webp")
+ESCENA = os.path.join(ROOT, "img", "ambiente", "escena-clara.webp")
 # Esquinas del frente del lienzo en la escena (sup-izq, sup-der, inf-der, inf-izq)
 QUAD = [(985, 118), (1463, 79), (1461, 758), (989, 749)]
 # Canto derecho del lienzo (la imagen da la vuelta por el costado)
@@ -31,7 +31,9 @@ def pegar(escena, img, quad, blur=0.6):
     iw, ih = img.size
     c = coeficientes(quad, [(0, 0), (iw, 0), (iw, ih), (0, ih)])
     plano = img.transform((W, H), Image.PERSPECTIVE, c, Image.BICUBIC)
-    mascara = Image.new("L", (iw, ih), 255).transform((W, H), Image.PERSPECTIVE, c, Image.BICUBIC).filter(ImageFilter.GaussianBlur(blur))
+    # máscara dibujada a 4× y reducida: bordes del lienzo sin escalones
+    c4 = coeficientes([(x * 4, y * 4) for x, y in quad], [(0, 0), (iw, 0), (iw, ih), (0, ih)])
+    mascara = Image.new("L", (iw, ih), 255).transform((W * 4, H * 4), Image.PERSPECTIVE, c4, Image.BILINEAR).resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(blur * .5))
     escena.paste(plano, (0, 0), mascara)
 
 
