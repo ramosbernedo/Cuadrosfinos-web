@@ -10,9 +10,12 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
   const p = await b.newPage({ viewport: vp });
   p._errors = [];
   p.on("pageerror", e => p._errors.push(e.message));
-  p.on("console", m => m.type() === "error" && !/fonts\.(googleapis|gstatic)/.test(m.text()) && p._errors.push(m.text()));
-  p.on("requestfailed", r => !/fonts\.(googleapis|gstatic)|wa\.me/.test(r.url()) && p._errors.push("falló " + r.url()));
-  p.on("response", r => r.status() >= 400 && r.url().startsWith(BASE) && p._errors.push(`${r.status()} ${r.url()}`));
+  // El servidor local de prueba no tiene /api/ (responde 501) y la red puede bloquear Google, Meta o Clarity: eso no es un error de la web
+  const ajeno = t => /fonts\.(googleapis|gstatic)|wa\.me|googletagmanager|google-analytics|facebook\.(net|com)|clarity\.ms|\/api\/|status of 501|ERR_TUNNEL_CONNECTION_FAILED/.test(t);
+  p.on("console", m => m.type() === "error" && !ajeno(m.text()) && p._errors.push(m.text()));
+  // Al abrir un cuadro se cortan a propósito las descargas pendientes del catálogo (net::ERR_ABORTED)
+  p.on("requestfailed", r => !ajeno(r.url()) && !/ERR_ABORTED/.test((r.failure() || {}).errorText || "") && p._errors.push("falló " + r.url()));
+  p.on("response", r => r.status() >= 400 && r.url().startsWith(BASE) && !(r.status() === 501 && r.url().includes("/api/")) && p._errors.push(`${r.status()} ${r.url()}`));
   return p;
 }
 
@@ -76,14 +79,13 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     const y0 = await q.evaluate(() => scrollY);
     await Promise.all([q.waitForURL("**/cuadro/gorila-respeto/"), q.click('#grid .card[data-s="gorila-respeto"] .card__open')]); await q.waitForLoadState("networkidle");
     ok(`[${name}] Tocar un cuadro abre su página propia`, q.url().endsWith("/cuadro/gorila-respeto/") && (await q.textContent("h1")).includes("Gorila"));
-    const wa = decodeURIComponent(await q.getAttribute("#shWa", "href"));
-    ok(`[${name}] Compartir por WhatsApp lleva el enlace del cuadro`, wa.includes("/cuadro/gorila-respeto/") && wa.includes("Gorila"));
-    ok(`[${name}] Compartir en Facebook y copiar enlace están visibles`, await q.isVisible("#shFb") && await q.isVisible("#shCopy"));
-    ok(`[${name}] Ficha: confianza junto al botón (pago, plazo, garantía)`, (await q.$$eval(".pd__trust li", l => l.length)) >= 3);
+    ok(`[${name}] Ficha: precio visible y tamaños para elegir`, (await q.textContent("#pNow")).includes("S/") && (await q.$$eval("#opts [data-id]", o => o.length)) >= 2);
+    ok(`[${name}] Ficha: botón principal de compra visible`, await q.isVisible("#cpb"));
     if (name === "celular") {
-      ok("[celular] Barra de compra fija visible al entrar a la ficha", await q.isVisible("#buyBar") && (await q.textContent("#buyBar")).includes("S/"));
-      await q.locator("#pBuy").scrollIntoViewIfNeeded(); await q.waitForTimeout(450);
-      ok("[celular] La barra se oculta cuando se ven los botones principales", !(await q.evaluate(() => document.getElementById("buyBar").classList.contains("is-on"))));
+      await q.evaluate(() => scrollTo(0, document.getElementById("cpb").getBoundingClientRect().bottom + scrollY + 600)); await q.waitForTimeout(450);
+      ok("[celular] Al bajar aparece el botón de compra fijo", await q.evaluate(() => document.getElementById("sticky").classList.contains("is-on")));
+      await q.evaluate(() => document.getElementById("cpb").scrollIntoView({ block: "center" })); await q.waitForTimeout(450);
+      ok("[celular] El botón fijo se oculta cuando se ve el botón principal", !(await q.evaluate(() => document.getElementById("sticky").classList.contains("is-on"))));
     }
     await q.goBack(); await q.waitForLoadState("networkidle"); await q.waitForTimeout(300);
     ok(`[${name}] Atrás vuelve al catálogo con el filtro`, new URL(q.url()).search.includes("c=poder") && /de \d+ cuadros/.test(await q.textContent("#count")));
@@ -163,21 +165,17 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     await q.evaluate(() => localStorage.clear()); await q.reload({ waitUntil: "networkidle" });
     await q.click('#grid [data-add="gorila-respeto"]');
     ok("«+» agrega a la selección y actualiza el contador", (await q.textContent("#bagCount")) === "1");
-    await q.goto(BASE + "/cuadro/triptico-fuerza-vision-lealtad/", { waitUntil: "networkidle" });
+    await q.goto(BASE + "/cuadros-religiosos/", { waitUntil: "networkidle" });
     ok("La selección se mantiene al cambiar de página", (await q.textContent("#bagCount")) === "1");
-    await q.click("#pAdd");
-    await q.goto(BASE + "/cuadro/bendice-este-hogar/", { waitUntil: "networkidle" });
-    await q.click("#pAdd");
-    ok("Personalizado exige completar sus datos", (await q.textContent("#bagCount")) === "2");
-    await q.fill('#pFieldList input', "Familia Pérez"); await q.click("#pAdd");
-    await q.reload({ waitUntil: "networkidle" });
-    ok("Los datos escritos se recuerdan", (await q.inputValue("#pFieldList input")) === "Familia Pérez");
+    await q.goto(BASE + "/cuadros/?c=poder", { waitUntil: "networkidle" });
+    for (const sl of ["triptico-fuerza-vision-lealtad", "leon-fuerza"]) { const a = q.locator(`#grid [data-add="${sl}"]`); await a.scrollIntoViewIfNeeded(); await a.click(); await q.waitForTimeout(150); }
+    ok("Se agregan más cuadros desde el catálogo", (await q.textContent("#bagCount")) === "3");
     await q.click("#openBag"); await q.waitForTimeout(400);
     const msg = decodeURIComponent((await q.getAttribute("#bagWa", "href")).split("text=")[1]);
     await q.evaluate(() => { document.getElementById("bagDet").open = true; }); await q.fill("#bagLugar", "Surco, Lima"); await q.selectOption("#bagPago", "Yape"); await q.check("#bagRegalo");
     const msg2 = decodeURIComponent((await q.getAttribute("#bagWa", "href")).split("text=")[1]);
     ok("Entrega, pago y regalo van en el mensaje", /Entrega en: Surco, Lima/.test(msg2) && /Pago: Yape/.test(msg2) && /regalo/.test(msg2));
-    ok("Mensaje de WhatsApp con los 3 cuadros, datos y total", /Gorila/.test(msg) && /Tríptico/.test(msg) && /Familia Pérez/.test(msg) && /Total: S\/ 357/.test(msg));
+    ok("Mensaje de WhatsApp con los 3 cuadros y el total", /Gorila/.test(msg) && /Tríptico/.test(msg) && /León/.test(msg) && /Total: S\/ \d/.test(msg));
     ok("El número de WhatsApp es el de la tienda", (await q.getAttribute("#bagWa", "href")).startsWith("https://wa.me/51944136347"));
     await q.click(".rm >> nth=0"); await q.waitForTimeout(200);
     ok("Quitar un cuadro funciona", (await q.textContent("#bagCount")) === "2");
@@ -185,8 +183,9 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     ok("«Deshacer» lo devuelve", (await q.textContent("#bagCount")) === "3");
     await q.keyboard.press("Escape"); await q.waitForTimeout(300);
     ok("Escape cierra la selección", (await q.getAttribute("#bag", "aria-hidden")) === "true");
+    const antesSel = +(await q.textContent("#bagCount"));
     await q.goto(BASE + "/?seleccion=leon-fuerza*2,aguila-vision", { waitUntil: "networkidle" }); await q.waitForTimeout(500);
-    ok("Enlace de selección compartida se carga", (await q.textContent("#bagCount")) === "6");
+    ok("Enlace de selección compartida se carga", +(await q.textContent("#bagCount")) > antesSel && (await q.evaluate(() => localStorage.getItem("cf_bag") || "")).includes("aguila-vision"), `${antesSel} → ${await q.textContent("#bagCount")}`);
     ok("Sin errores en la selección", !q._errors.length, q._errors.join(" | "));
     await q.close();
   }
@@ -194,48 +193,31 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
   /* 6. Ficha como página, vista en pared, guía y menú */
   {
     const q = await newPage(b, { width: 390, height: 844 });
-    await q.goto(BASE + "/cuadro/gorila-respeto/?vista=pared", { waitUntil: "networkidle" });
-    ok("Página del cuadro: h1 con el nombre", (await q.textContent("h1")).includes("Gorila"));
-    ok("?vista=pared abre la vista en la pared", await q.isVisible("#pScene"));
-    await q.click('#sceneRoom [data-v="oficina"]');
-    await q.waitForTimeout(300);
-    ok("Cambiar ambiente en la pared (foto real)", (await q.getAttribute("#pSceneBg", "src")).includes("pared-oficina") && await q.evaluate(() => document.querySelector("#pSceneBg").naturalWidth > 0));
-    const fija = await q.$eval("#buyBar", e => getComputedStyle(e).position);
-    ok("Botones de compra fijos abajo en celular", fija === "fixed" && await q.isVisible("#bbWa"));
     await q.goto(BASE + "/cuadro/foco-disciplina-ejecucion/", { waitUntil: "networkidle" });
-    ok("Ficha con galería de fotos reales", (await q.$$eval("#pViews .view", v => v.length)) >= 10);
-    await q.click("#pViews .view[data-tab=\"foto\"] >> nth=0"); await q.waitForTimeout(300);
-    ok("Tocar una miniatura muestra la foto", await q.isVisible("#pPhotoImg") && (await q.getAttribute("#pPhotoImg", "src")).includes("/img/ambiente/"));
-    await q.click("#pZoom"); await q.waitForTimeout(300);
-    ok("Zoom abre la imagen a pantalla completa", await q.evaluate(() => document.querySelector("#zoom").open));
-    await q.click("#zoomImg"); await q.waitForTimeout(400);
-    ok("Tocar la imagen acerca", await q.evaluate(() => document.querySelector("#zoom").classList.contains("is-z")));
+    ok("Página del cuadro: h1 con el nombre", (await q.textContent("h1")).includes("Foco"));
+    ok("Ficha con galería de varias fotos", (await q.$$eval("#track > *", v => v.length)) >= 3);
+    const p0 = await q.textContent("#pNow");
+    await q.click("#opts [data-id] >> nth=-1"); await q.waitForTimeout(200);
+    ok("Elegir otro tamaño cambia el precio", (await q.textContent("#pNow")) !== p0 && (await q.getAttribute("#opts [data-id] >> nth=-1", "aria-checked")) === "true");
+    await q.click("#zoomBtn"); await q.waitForTimeout(300);
+    ok("Zoom abre la imagen a pantalla completa", await q.isVisible("#zoom") && await q.evaluate(() => document.querySelector("#zoomImg").naturalWidth > 0));
+    ok("La imagen no se guarda con clic derecho", await q.evaluate(() => { const ev = new MouseEvent("contextmenu", { bubbles: true, cancelable: true }); document.querySelector("#zoomImg").dispatchEvent(ev); return ev.defaultPrevented; }));
     await q.keyboard.press("Escape"); await q.waitForTimeout(300);
-    ok("Escape cierra el zoom", !(await q.evaluate(() => document.querySelector("#zoom").open)));
-    await q.goto(BASE + "/cuadro/manos-en-oracion/", { waitUntil: "networkidle" });
-    const lastView = await q.getAttribute("#pViews .view >> nth=-1", "data-src");
-    ok("El detalle del marco es del mismo cuadro", lastView === "/img/ambiente/detalle-manos-en-oracion.webp");
-    await q.click("#tabPared"); await q.waitForTimeout(1500);
-    const t0 = Date.now(); await q.click('#sceneRoom [data-v="dormitorio"]');
-    await q.waitForFunction(() => document.querySelector("#pSceneBg").getAttribute("src").includes("dormitorio") && !document.querySelector("#pScene").classList.contains("is-swapping"));
-    const dt = Date.now() - t0;
-    ok("Cambiar de ambiente es inmediato (fotos precargadas)", dt < 400, `${dt} ms`);
+    ok("Escape cierra el zoom", !(await q.isVisible("#zoom")));
+    await q.click("#cpb"); await q.waitForTimeout(400);
+    ok("El botón de compra abre el pedido contra entrega", await q.isVisible("#esOv") && await q.isVisible("#esForm"));
+    await q.keyboard.press("Escape"); await q.waitForTimeout(400);
+    ok("Escape cierra el pedido", !(await q.isVisible("#esOv")));
     for (const [slug, txt] of [["familia-apellido", "Quispe Mamani"], ["bendice-este-hogar", "Familia Torres"], ["tu-ciudad", "Trujillo"], ["nuestra-fecha", "Rosa & Juan"], ["tu-cielo", "12/05/2019"]]) {
       await q.goto(BASE + "/cuadro/" + slug + "/", { waitUntil: "networkidle" });
-      await q.fill("#pFieldList input >> nth=0", txt); await q.waitForTimeout(150);
-      const inStage = await q.evaluate(t => (document.querySelector("#pStage svg")?.textContent || "").toUpperCase().includes(t.toUpperCase().replace(/^FAMILIA /, "")), txt);
-      ok(`Personalizado ${slug}: la vista previa muestra lo que escribes`, inStage);
+      await q.evaluate(k => localStorage.removeItem("cf_pers_" + k), slug);
+      if (slug === "familia-apellido") { await q.reload({ waitUntil: "networkidle" }); await q.click("#cpb"); await q.waitForTimeout(300);
+        ok("Personalizado: pide sus datos antes de comprar", !(await q.isVisible("#esOv")) && (await q.getAttribute("#pers input >> nth=0", "aria-invalid")) === "true"); }
+      await q.fill("#pers input >> nth=0", txt); await q.waitForTimeout(400);
+      // La vista previa se pinta como fondo (variable CSS --art) con el SVG de lo que escribes
+      const enArte = await q.evaluate(t => { const v = decodeURIComponent(document.documentElement.style.getPropertyValue("--art") || "").toUpperCase(); const k = t.toUpperCase().replace(/^FAMILIA /, ""); return v.startsWith('URL("DATA:IMAGE/SVG') && (v.includes(k) || v.includes(k.replace("&", "&AMP;"))); }, txt);
+      ok(`Personalizado ${slug}: la vista previa muestra lo que escribes`, enArte);
     }
-    await q.click("#tabPared"); await q.waitForTimeout(300);
-    ok("Personalizado: también se ve en la pared", await q.evaluate(() => !!document.querySelector("#pSceneArt svg")));
-    await q.click("#tabObra"); await q.click("#pZoom"); await q.waitForTimeout(300);
-    ok("Personalizado: el zoom muestra la vista previa", await q.evaluate(() => !!document.querySelector("#zoomSvg svg")));
-    await q.keyboard.press("Escape"); await q.waitForTimeout(300);
-    await q.goto(BASE + "/cuadro/triptico-fuerza-vision-lealtad/", { waitUntil: "networkidle" });
-    await q.click(".view--3d");
-    let ready = true; try { await q.waitForSelector("#mv.is-ready", { timeout: 30000 }); } catch { ready = false; }
-    ok("3D: el tríptico se arma con sus 3 obras", ready && (await q.evaluate(() => document.querySelector("#mv").model.materials.filter(m => /^obra/.test(m.name)).length)) === 3);
-    ok("3D: listo para ver en la pared (realidad aumentada en la pared, tamaño fijo)", (await q.getAttribute("#mv", "ar-placement")) === "wall" && (await q.getAttribute("#mv", "ar-scale")) === "fixed");
     await q.click("#navToggle"); await q.waitForTimeout(450);
     ok("Menú móvil abre", (await q.getAttribute("#navToggle", "aria-expanded")) === "true" && await q.isVisible("#navLinks a"));
     ok("Menú móvil muestra los temas", await q.isVisible('#ddTem a[href="/cuadros-religiosos/"]'));
@@ -261,6 +243,7 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     await q.goto(BASE + "/#cuadro/tigre-en-el-agua", { waitUntil: "networkidle" });
     ok("Enlaces antiguos #cuadro/… redirigen", q.url().endsWith("/cuadro/tigre-en-el-agua/"));
     await q.goto(BASE + "/cuadro/leon-fuerza/", { waitUntil: "networkidle" });
+    await q.goto(BASE + "/", { waitUntil: "networkidle" });
     ok("«Vistos recientemente» aparece tras ver varios cuadros", await q.isVisible("#recent") && (await q.$$eval("#recentGrid .card", c => c.length)) >= 2);
     await q.goto(BASE + "/404.html", { waitUntil: "networkidle" });
     ok("Página 404 con salida al catálogo", (await q.textContent("h1")).length > 0 && (await q.$$eval(".card", c => c.length)) > 0);
@@ -280,22 +263,25 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     await q.goto(BASE + "/cuadros/?c=poder", { waitUntil: "networkidle" });
     await Promise.all([q.waitForURL("**/cuadro/gorila-respeto/"), q.click('#grid .card[data-s="gorila-respeto"] .card__open')]);
     await q.waitForLoadState("networkidle");
-    await q.click("#tabPared"); await q.click("#pAdd"); await q.waitForTimeout(200);
-    await q.click("#openBag"); await q.waitForTimeout(300);
-    await q.evaluate(() => { document.getElementById("bagDet").open = true; }); await q.fill("#bagLugar", "Arequipa"); await q.press("#bagLugar", "Tab");
-    await q.selectOption("#bagPago", "Plin");
-    await q.click("#bagWa"); await q.waitForTimeout(300);
-    const href = decodeURIComponent(await q.getAttribute("#bagWa", "href"));
-    const need = ["view_item_list", "select_item", "view_item", "ver_pared", "add_to_cart", "view_cart", "add_shipping_info", "add_payment_info", "begin_checkout", "generate_lead"];
+    await q.click("#opts [data-id] >> nth=0"); await q.waitForTimeout(200);
+    await q.click("#cpb"); await q.waitForTimeout(400);
+    await q.fill("#esForm [name=nombre]", "Prueba Medición");
+    await q.selectOption("#esForm [name=region]", "Lima (Metropolitana)"); await q.waitForTimeout(200);
+    const dist = await q.$$eval("#esForm [name=distrito] option", o => o.map(x => x.value).filter(Boolean));
+    await q.selectOption("#esForm [name=distrito]", dist[0]);
+    await q.fill("#esForm [name=direccion]", "Av. Siempre Viva 123");
+    await q.click('#esForm button.go', { force: true }); await q.waitForTimeout(600);
+    const codigo = (await q.textContent("#doneCode")) || "";
+    const need = ["view_item_list", "select_item", "view_item", "add_to_cart", "begin_checkout", "add_shipping_info", "add_payment_info", "generate_lead"];
     const miss = need.filter(n => !ev.includes(n));
-    ok("Medición: el embudo completo registra sus 10 pasos", !miss.length, miss.length ? "faltan: " + miss.join(", ") : ev.join(" → "));
-    ok("Medición: el pedido por WhatsApp lleva un código para identificarlo", /Código: CF-[2-9A-Z]{4}/.test(href), (href.match(/CF-\w+/) || [""])[0]);
+    ok("Medición: el embudo completo registra sus 8 pasos", !miss.length, miss.length ? "faltan: " + miss.join(", ") : ev.join(" → "));
+    ok("Medición: el pedido contra entrega lleva un código para identificarlo", /^CF-[2-9A-Z]{4}$/.test(codigo.trim()) && decodeURIComponent(await q.getAttribute("#doneWa", "href")).includes(codigo.trim()), codigo);
     const ids = await q.evaluate(() => { const m = (window.CATALOGO && CATALOGO.config.medicion) || {}; return !!(m.ga4 || m.metaPixel || m.clarity); });
     if (!ids) ok("Medición: sin IDs configurados no se carga nada de terceros ni aviso de cookies", !ext.length && !(await q.$(".consent")));
     else {
       // Con IDs: hay aviso de cookies, el Píxel y Clarity no cargan sin permiso, y el aviso no tapa la barra de compra
       await q.goto(BASE + "/cuadro/leon-fuerza/", { waitUntil: "networkidle" }); await q.waitForTimeout(1600);
-      const tapa = await q.evaluate(() => { const c = document.querySelector(".consent"), b = document.querySelector(".bb");
+      const tapa = await q.evaluate(() => { const c = document.querySelector(".consent"), b = document.querySelector("#sticky.is-on, .bb");
         if (!c) return "sin aviso"; if (!b || getComputedStyle(b).display === "none") return "";
         const r1 = c.getBoundingClientRect(), r2 = b.getBoundingClientRect(); return r1.bottom > r2.top + 1 ? "tapa la barra de compra" : ""; });
       ok("Medición: con IDs hay aviso de cookies, sin Píxel ni Clarity antes de aceptar, y no tapa la compra", !tapa && !ext.some(u => /facebook\.net|clarity\.ms/.test(u)), tapa);

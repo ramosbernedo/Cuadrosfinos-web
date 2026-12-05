@@ -1,6 +1,9 @@
 /* Cuadros Finos — ficha de cuadro en lienzo (todas las fichas /cuadro/<slug>/).
    La configuración de cada cuadro (nombre, obra, tamaños y precios) viene en window.PDP, que escribe tools/build.py
    a partir de data/catalogo.json (config.lienzo). */
+// Las obras no se guardan con clic derecho, pulsación larga ni arrastrándolas (la captura de pantalla no se puede impedir)
+document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("img, picture, svg, #track, #zoom")) e.preventDefault(); });
+document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
 // Corre después de data.js y medicion.js (diferidos) para tener la configuración y la medición
 document.addEventListener("DOMContentLoaded", () => {
 "use strict";
@@ -76,7 +79,7 @@ $("#dSizes").innerHTML = LIENZO.tamanos.map(t => `<li><span>${t.nombre}</span><b
 $$(".stock").forEach(e => { e.textContent = LIENZO.stock; e.hidden = !LIENZO.stock; });
 if (E.ruc) { $("#esVer").hidden = false; $("#esVer").textContent = `✔️ EMPRESA VERIFICADA EN SUNAT-  RUC : ${E.ruc}${E.razonSocial ? " - " + E.razonSocial.toUpperCase() : ""}`; }
 $("#ftData").innerHTML = [E.razonSocial && `Razon Social : ${esc(E.razonSocial)}`, E.ruc && `Ruc : ${esc(E.ruc)}`, E.direccion && `Dirección : ${esc(E.direccion)}`,
-  CFG.correo && `Correo: ${esc(CFG.correo)}`, `WhatsApp: <a href="${wa("Hola")}" target="_blank" rel="noopener">${esc(CFG.whatsappVisible)}</a>`, `<a href="/libro-de-reclamaciones/">Libro de Reclamaciones</a> · <a href="/privacidad/">Privacidad</a>`].filter(Boolean).join("<br>");
+  CFG.correo && `Correo: ${esc(CFG.correo)}`, `WhatsApp: <a href="${wa("Hola")}" target="_blank" rel="noopener">${esc(CFG.whatsappVisible)}</a>`, CFG.redes && CFG.redes.instagram && `Instagram: <a href="${esc(CFG.redes.instagram)}" target="_blank" rel="noopener">@${esc(CFG.redes.instagram.replace(/\/+$/, "").split("/").pop())}</a>`, `<a href="/libro-de-reclamaciones/">Libro de Reclamaciones</a> · <a href="/privacidad/">Privacidad</a>`].filter(Boolean).join("<br>");
 $("#yr").textContent = new Date().getFullYear();
 const cb = LIENZO.compradores;
 if (LIENZO.vendidos) { $("#ventasLi").hidden = false; $("#ventasTxt").innerHTML = `<b>${esc(LIENZO.vendidos)}</b>`; }
