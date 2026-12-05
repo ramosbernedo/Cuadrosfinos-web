@@ -245,7 +245,7 @@ def footer():
   <footer class="footer">
     <div class="wrap footer__grid">
       <div class="footer__brand">
-        <a href="/" class="brand"><img class="brand__logo" src="/img/marca/logo-blanco.svg?v={ver('img/marca/logo-blanco.svg')}" alt="{C['marca']}" width="157" height="40" loading="lazy"></a>
+        <a href="/" class="brand"><img class="brand__logo" src="/img/marca/logo-negro.svg?v={ver('img/marca/logo-negro.svg')}" alt="{C['marca']}" width="157" height="40" loading="lazy"></a>
         <p>Cuadros decorativos en lienzo, hechos a pedido en Lima y enviados a todo el Perú.</p>
       </div>
       <nav aria-label="Colecciones"><h2 class="footer__h">Colecciones</h2>{cols}<a href="/cuadros-personalizados/">Personalizados</a><a href="/mas-pedidos/">Más pedidos</a><a href="/nuevos/">Nuevos</a></nav>
