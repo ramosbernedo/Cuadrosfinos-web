@@ -238,6 +238,19 @@ def header(page):
   </header>'''
 
 
+ICONO_RED = {
+    "instagram": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+}
+
+
+def redes_html():
+    """Íconos con enlace a los perfiles de config.redes (los que tienen ícono)."""
+    r = C.get("redes") or {}
+    if not isinstance(r, dict): return ""
+    a = "".join(f'<a href="{e(u)}" target="_blank" rel="noopener" aria-label="{C["marca"]} en {k.capitalize()}">{ICONO_RED[k]}</a>' for k, u in r.items() if u and k in ICONO_RED)
+    return f'<div class="social">{a}</div>' if a else ""
+
+
 def footer():
     cols = "".join(f'<a href="/{c["url"]}/">{e(c["nombre"])}</a>' for c in COLS)
     amb = "".join(f'<a href="/{a["url"]}/">Cuadros para {a["nombre"].lower()}</a>' for a in AMB)
@@ -246,7 +259,7 @@ def footer():
     <div class="wrap footer__grid">
       <div class="footer__brand">
         <a href="/" class="brand"><img class="brand__logo" src="/img/marca/logo-negro.svg?v={ver('img/marca/logo-negro.svg')}" alt="{C['marca']}" width="157" height="40" loading="lazy"></a>
-        <p>Cuadros decorativos en lienzo, hechos a pedido en Lima y enviados a todo el Perú.</p>
+        <p>Cuadros decorativos en lienzo, hechos a pedido en Lima y enviados a todo el Perú.</p>{redes_html()}
       </div>
       <nav aria-label="Colecciones"><h2 class="footer__h">Colecciones</h2>{cols}<a href="/cuadros-personalizados/">Personalizados</a><a href="/mas-pedidos/">Más pedidos</a><a href="/nuevos/">Nuevos</a></nav>
       <nav aria-label="Ideas"><h2 class="footer__h">Ideas</h2>{amb}<a href="/mapa/">Mapas de tu ciudad</a><a href="/regalos/">Cuadros para regalar</a><a href="/cuadros-para-profesionales/">Por profesión</a><a href="/cuadros-de-3-piezas/">Cuadros de 3 piezas</a><a href="/guias/">Guías</a><a href="/guias/que-tamano-de-cuadro-elegir/">Calculadora de tamaño</a></nav>

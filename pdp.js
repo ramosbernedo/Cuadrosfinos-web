@@ -76,7 +76,7 @@ $("#dSizes").innerHTML = LIENZO.tamanos.map(t => `<li><span>${t.nombre}</span><b
 $$(".stock").forEach(e => { e.textContent = LIENZO.stock; e.hidden = !LIENZO.stock; });
 if (E.ruc) { $("#esVer").hidden = false; $("#esVer").textContent = `✔️ EMPRESA VERIFICADA EN SUNAT-  RUC : ${E.ruc}${E.razonSocial ? " - " + E.razonSocial.toUpperCase() : ""}`; }
 $("#ftData").innerHTML = [E.razonSocial && `Razon Social : ${esc(E.razonSocial)}`, E.ruc && `Ruc : ${esc(E.ruc)}`, E.direccion && `Dirección : ${esc(E.direccion)}`,
-  CFG.correo && `Correo: ${esc(CFG.correo)}`, `WhatsApp: <a href="${wa("Hola")}" target="_blank" rel="noopener">${esc(CFG.whatsappVisible)}</a>`, `<a href="/libro-de-reclamaciones/">Libro de Reclamaciones</a> · <a href="/privacidad/">Privacidad</a>`].filter(Boolean).join("<br>");
+  CFG.correo && `Correo: ${esc(CFG.correo)}`, `WhatsApp: <a href="${wa("Hola")}" target="_blank" rel="noopener">${esc(CFG.whatsappVisible)}</a>`, CFG.redes && CFG.redes.instagram && `Instagram: <a href="${esc(CFG.redes.instagram)}" target="_blank" rel="noopener">@${esc(CFG.redes.instagram.replace(/\/+$/, "").split("/").pop())}</a>`, `<a href="/libro-de-reclamaciones/">Libro de Reclamaciones</a> · <a href="/privacidad/">Privacidad</a>`].filter(Boolean).join("<br>");
 $("#yr").textContent = new Date().getFullYear();
 const cb = LIENZO.compradores;
 if (LIENZO.vendidos) { $("#ventasLi").hidden = false; $("#ventasTxt").innerHTML = `<b>${esc(LIENZO.vendidos)}</b>`; }
