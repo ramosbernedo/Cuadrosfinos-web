@@ -149,8 +149,9 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     ok("Buscar «abogados» encuentra cuadros (palabras clave y plurales)", (await q.$$eval("#grid .card", c => c.length)) >= 2);
     await q.goto(BASE + "/cuadros/?q=submarino", { waitUntil: "networkidle" });
     ok("Sin resultados sugiere temas", await q.isVisible("#empty .pills a"));
-    await q.hover('.nav__dd[aria-controls="ddTem"]'); await q.waitForTimeout(300);
-    ok("Menú «Por tema» se despliega", await q.isVisible('#ddTem a[href="/cuadros-religiosos/"]'));
+    ok("Menú con los temas a la vista (Sala, Religiosos…)", await q.isVisible('#nav a[href="/cuadros-religiosos/"]') && await q.isVisible('#nav a[href="/cuadros-para-sala/"]'));
+    await q.goto(BASE + "/cuadros/", { waitUntil: "networkidle" }); await q.click('#fmtFilters [data-fmt="3"]'); await q.waitForTimeout(200);
+    ok("Formato «3 piezas» deja solo trípticos", (await q.$$eval("#grid .card", c => c.length)) === Number(await q.textContent('#fmtFilters [data-fmt="3"] small')) && Number(await q.textContent('#fmtFilters [data-fmt="3"] small')) >= 2);
     ok("Sin errores en filtros", !q._errors.length, q._errors.join(" | "));
     await q.close();
   }

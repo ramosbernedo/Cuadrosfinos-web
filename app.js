@@ -122,12 +122,12 @@ const desdeLienzo = x => { const L = CONFIG.lienzo, z = L && L.tamanos && L.tama
 const precioTxt = x => x.q ? "Cotizar" : desdeLienzo(x) != null ? `Desde S/ ${desdeLienzo(x).toFixed(2)}` : soles(precioBase(x) + (x.p ? P.personalizar : 0));
 // «Nuevo» solo en los más recientes (igual que tools/build.py → NUEVO_TAG)
 const NUEVO_TAG = new Set(CAT.productos.filter(x => x.nw && x.i && !x.t && !x.baja).slice(0, 8).map(x => x.s));
+// Tarjeta: obra, nombre y precio (igual que card() en tools/build.py)
 function card(x, { mini = false, add: conAdd = !mini } = {}) {
-  const tag = x.t ? '<span class="tag">Más pedido</span>' : NUEVO_TAG.has(x.s) ? '<span class="tag tag--ghost">Nuevo</span>' : x.p ? '<span class="tag tag--ghost">Personalizable</span>' : "";
   const inBag = bag.some(b => b.s === x.s);
   const add = x.q || !conAdd ? "" : `<button class="card__add${inBag ? " is-in" : ""}" data-add="${x.s}" aria-label="${inBag ? "Ya está en tu selección" : "Agregar a mi selección"}: ${esc(x.n)}">${inBag ? "✓" : "+"}</button>`;
-  return `<article class="card${mini ? "" : " rv"}" data-s="${x.s}"><div class="card__stage">${tag}${pf(x, { thumb: true })}${add}</div>` +
-    `<h3>${nombreHtml(x.n)}</h3>${mini ? "" : `<p>${esc(x.f)}</p>`}<span class="card__price">${precioTxt(x)}</span>` +
+  return `<article class="card${mini ? "" : " rv"}" data-s="${x.s}"><div class="card__stage">${pf(x, { thumb: true })}${add}</div>` +
+    `<h3>${nombreHtml(x.n)}</h3><span class="card__price">${precioTxt(x)}</span>` +
     `<a class="card__open" href="${purl(x)}" aria-label="Ver ${esc(x.n)}"></a></article>`;
 }
 
@@ -153,12 +153,14 @@ function reveal(root = document) {
 
 /* ---------- catálogo ---------- */
 const hasCatalog = !!$("#grid");
-const F = { col: document.body.dataset.col || "", sub: "", q: "", room: document.body.dataset.room || "", sort: "" };
+const F = { col: document.body.dataset.col || "", sub: "", q: "", room: document.body.dataset.room || "", sort: "", fmt: "" };
+// Formato (Verticales, Horizontales, 2 y 3 piezas), igual que FMT en tools/build.py
+const FMT = { v: x => x.o === "vertical", h: x => x.o === "horizontal" || x.o === "panoramico", 3: x => x.o === "triptico", 2: x => x.o === "diptico" };
 const LIM0 = Number($("#catalogo")?.dataset.limite) || 24; let lim = LIM0;
 const F0 = { ...F };
 
 const pasa = (x, f) => { const vf = VFILTRO[f.col];
-  return (!f.col || (vf ? vf(x) : x.c === f.col)) && (!f.sub || x.u === f.sub) && (!f.room || x.a.includes(f.room)) && (!f.q || matches(x, f.q)); };
+  return (!f.col || (vf ? vf(x) : x.c === f.col)) && (!f.sub || x.u === f.sub) && (!f.room || x.a.includes(f.room)) && (!f.q || matches(x, f.q)) && (!f.fmt || FMT[f.fmt](x)); };
 function filtered() {
   let list = DATA.filter(x => pasa(x, F));
   if (F.q && !F.sort) list.sort((a, b) => porNombre(b, F.q) - porNombre(a, F.q) || rank(a) - rank(b));
@@ -181,11 +183,14 @@ function renderFilters() {
     $("small", b).textContent = n; b.classList.toggle("is-zero", !n && b.dataset.col !== F.col); });
   $$("#roomFilters [data-room]").forEach(b => { const n = DATA.filter(x => pasa(x, { ...F, room: b.dataset.room })).length;
     $("small", b).textContent = n; b.classList.toggle("is-zero", !n && b.dataset.room !== F.room); });
+  $$("#fmtFilters [data-fmt]").forEach(b => { const n = DATA.filter(x => pasa(x, { ...F, fmt: b.dataset.fmt })).length;
+    b.setAttribute("aria-pressed", String(b.dataset.fmt === F.fmt)); $("small", b).textContent = n; b.classList.toggle("is-zero", !n && b.dataset.fmt !== F.fmt); });
   $("#sort").value = F.sort;
   if ($("#q").value !== F.q) $("#q").value = F.q;
   const nCol = F.col && ((colDe(F.col) || VIRTUALES.find(v => v.id === F.col) || {}).nombre || F.col), nRoom = F.room && (AMBS.find(a => a.id === F.room) || {}).nombre;
-  $("#filtersSum").textContent = [nCol, nRoom].filter(Boolean).join(" · ") || "Todos";
-  $("#resetFilters").hidden = !(F.q || F.sub || F.col !== F0.col || F.room !== F0.room || (CAT_LIBRE && (F.col || F.room)));
+  const nFmt = F.fmt && ($(`#fmtFilters [data-fmt="${F.fmt}"]`)?.firstChild?.textContent || "");
+  $("#filtersSum").textContent = [nCol, nRoom, nFmt].filter(Boolean).join(" · ") || "Todos";
+  $("#resetFilters").hidden = !(F.q || F.sub || F.fmt || F.col !== F0.col || F.room !== F0.room || (CAT_LIBRE && (F.col || F.room)));
 }
 function renderGrid() {
   const list = filtered();
@@ -210,7 +215,7 @@ function setFilter(patch, scroll) {
   if (patch.col !== undefined || patch.room !== undefined || patch.sub !== undefined || patch.sort !== undefined)
     T("filtrar", { coleccion: patch.col ?? F.col, subcoleccion: patch.sub ?? F.sub, ambiente: patch.room ?? F.room, orden: patch.sort ?? F.sort });
   if (patch.q && patch.q.length >= 3) { clearTimeout(window.__tq); window.__tq = setTimeout(() => T("search", { search_term: patch.q, resultados: filtered().length }), 1200); }
-  if (patch.col !== undefined || patch.sub !== undefined || patch.room !== undefined || patch.q !== undefined) lim = LIM0;
+  if (patch.col !== undefined || patch.sub !== undefined || patch.room !== undefined || patch.q !== undefined || patch.fmt !== undefined) lim = LIM0;
   Object.assign(F, patch);
   renderFilters(); renderGrid(); syncUrl();
   if (scroll) $("#catalogo").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
@@ -227,16 +232,17 @@ function bindCatalog() {
     if (i < 0) return; e.preventDefault();
     tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length].focus();
   });
+  $("#fmtFilters")?.addEventListener("click", e => { const b = e.target.closest("[data-fmt]"); if (b) setFilter({ fmt: b.dataset.fmt }); });
   $("#subFilters").addEventListener("click", e => { const b = e.target.closest("[data-sub]"); if (b) setFilter({ sub: b.dataset.sub }); });
   let t; $("#q").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => setFilter({ q: e.target.value.trim() }), 140); });
   $("#roomFilters")?.addEventListener("click", e => { const b = e.target.closest("[data-room]"); if (b) setFilter({ room: b.dataset.room }); });
-  $("#resetFilters").addEventListener("click", () => setFilter({ col: CAT_LIBRE ? "" : F0.col, sub: "", q: "", room: CAT_LIBRE ? "" : F0.room }));
+  $("#resetFilters").addEventListener("click", () => setFilter({ col: CAT_LIBRE ? "" : F0.col, sub: "", q: "", fmt: "", room: CAT_LIBRE ? "" : F0.room }));
   $("#more").addEventListener("click", () => { const desde = lim; lim += LIM0 * 2; renderGrid(); $$("#grid .card")[desde]?.querySelector(".card__open")?.focus({ preventScroll: true }); T("ver_mas", { lista: listaNombre(), mostrados: lim }); });
   $("#sort").addEventListener("change", e => setFilter({ sort: e.target.value }));
   const abrir = on => { $(".filters").classList.toggle("is-open", on); $("#filtersToggle").setAttribute("aria-expanded", String(on)); };
   $("#filtersToggle").addEventListener("click", () => abrir(!$(".filters").classList.contains("is-open")));
   $("#filtersDone").addEventListener("click", () => { abrir(false); $("#grid").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); });
-  $("#clearFilters").addEventListener("click", () => setFilter({ col: "", sub: "", q: "", room: "" }));
+  $("#clearFilters").addEventListener("click", () => setFilter({ col: "", sub: "", q: "", room: "", fmt: "" }));
   const changed = F.q || F.sub || F.col !== F0.col || F.room !== F0.room;
   renderFilters();
   // Con cuadros del panel, los contadores fijos del HTML se actualizan

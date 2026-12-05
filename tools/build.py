@@ -114,13 +114,52 @@ def nombre_html(n):
 
 
 def card(x, mini=False, add=None):
-    tag = ('<span class="tag">Más pedido</span>' if x.get("t") else '<span class="tag tag--ghost">Nuevo</span>' if x["s"] in NUEVO_TAG
-           else '<span class="tag tag--ghost">Personalizable</span>' if x.get("p") else "")
+    """Tarjeta del catálogo: obra, nombre y precio (sin etiquetas ni frase, como la galería de referencia). Igual que card() en app.js."""
     add = "" if (x.get("q") or (mini if add is None else not add)) else f'<button class="card__add" data-add="{x["s"]}" aria-label="Agregar a mi selección: {e(x["n"])}">+</button>'
-    frase = "" if mini else f'<p>{e(x["f"])}</p>'
-    return (f'<article class="card{"" if mini else " rv"}" data-s="{x["s"]}"><div class="card__stage">{tag}{pf(x, thumb=True)}{add}</div>'
-            f'<h3>{nombre_html(x["n"])}</h3>{frase}<span class="card__price">{precio_txt(x)}</span>'
+    return (f'<article class="card{"" if mini else " rv"}" data-s="{x["s"]}"><div class="card__stage">{pf(x, thumb=True)}{add}</div>'
+            f'<h3>{nombre_html(x["n"])}</h3><span class="card__price">{precio_txt(x)}</span>'
             f'<a class="card__open" href="{purl(x)}" aria-label="Ver {e(x["n"])}"></a></article>')
+
+
+def thumb(slug):
+    x = BY[slug]
+    return f"/img/cuadros/t/{slug}.webp" if piezas(x) == 1 else f"/img/cuadros/t/{slug}-1.webp"
+
+
+def circulos(items, actual="", label="Categorías"):
+    """Fila de círculos con foto (categorías), deslizable en el celular. items: [(url, slug de la imagen, nombre)]."""
+    def uno(u, sl, n):
+        on = u == actual
+        return (f'<a class="circ{" is-on" if on else ""}" href="{u}"{" aria-current=" + chr(34) + "page" + chr(34) if on else ""}>'
+                f'<span class="circ__img"><img src="{thumb(sl)}" alt="" loading="lazy" width="96" height="96"></span><span class="circ__t">{e(n)}</span></a>')
+    return f'<nav class="circs" aria-label="{e(label)}"><div class="circs__row">{"".join(uno(*i) for i in items)}</div></nav>'
+
+
+def circulos_todos():
+    return ([(f'/{c["url"]}/', c["img"], c["nombre"]) for c in COLS]
+            + [(f'/{PERS["url"]}/', PERS["img"], "Personalizados")]
+            + [(f'/{a["url"]}/', a["img"], a["nombre"]) for a in AMB if a["id"] != "comedor"])
+
+
+def cinta():
+    """Franja en movimiento bajo la portada (quieta si se prefiere menos movimiento)."""
+    msgs = ["Hecho a pedido en Lima", "Envío gratis a todo el Perú", f"Lienzos desde {soles(P['pieza'])}", "Listo para colgar", "En Lima pagas al recibir", "Si llega dañado, se repone"]
+    g = '<div class="cinta__g" aria-hidden="true">' + "".join(f"<span>{e(m)}</span>" for m in msgs) + "</div>"
+    return f'<div class="cinta"><p class="sr">{e(" · ".join(msgs))}</p><div class="cinta__in">{g}{g}</div></div>'
+
+
+def vitrina(titulo, bajada, items, href="", n=8, sid="", mas="Ver más"):
+    """Rejilla con título centrado y «Ver más», como las vitrinas por tema de la referencia."""
+    items = items[:n]
+    if not items: return ""
+    tid = (sid or re.sub(r"[^a-z]", "", titulo.lower())[:16]) + "T"
+    head = (f'<header class="vit__head"><h2 id="{tid}">{e(titulo)}</h2>' + (f"<p>{e(bajada)}</p>" if bajada else "") + "</header>") if titulo else ""
+    lab = f'aria-labelledby="{tid}"' if titulo else 'aria-label="Cuadros destacados"'
+    sec_id = f' id="{sid}"' if sid else ""
+    grid_id = f' id="{sid}Grid"' if sid else ""
+    pie = f'<div class="vit__more"><a class="vit__link" href="{href}">{e(mas)}</a></div>' if href else ""
+    return (f'\n    <section class="sec vit"{sec_id} {lab}>\n      <div class="wrap">{head}\n'
+            f'        <div class="cards cards--vit"{grid_id}>{"".join(card(x) for x in items)}</div>{pie}\n      </div>\n    </section>')
 
 
 def jsonld(obj): return f'<script type="application/ld+json">{json.dumps(obj, ensure_ascii=False, separators=(",", ":"))}</script>'
@@ -221,14 +260,29 @@ def nav_menu():
             + '<div class="nav__help"><a href="/#como">Cómo se pide</a><a href="/#faq">Preguntas</a></div>')
 
 
+def site_nav():
+    """Menú del sitio (la ficha del cuadro sigue con nav_menu()): enlaces de texto en línea, como la referencia.
+    En el celular se abre con el botón y suma el resto de temas."""
+    lnk = lambda u, n, cls="": (f'<a class="{cls}" href="{u}">' if cls else f'<a href="{u}">') + f"{e(n)}</a>"
+    prin = [("/cuadros-para-sala/", "Sala"), ("/cuadros-para-dormitorio/", "Dormitorio"), ("/cuadros-para-oficina/", "Oficina"),
+            ("/cuadros-religiosos/", "Religiosos"), ("/cuadros-motivacionales/", "Motivacionales"), (f"/{PERS['url']}/", "Personalizados"),
+            ("/cuadros/", "Todos los cuadros")]
+    resto = ([(f'/{c["url"]}/', c["nombre"]) for c in COLS if c["url"] not in ("cuadros-religiosos", "cuadros-motivacionales")]
+             + [("/cuadros-para-comedor/", "Comedor"), ("/cuadros-de-3-piezas/", "3 piezas"), ("/mas-pedidos/", "Más pedidos"), ("/nuevos/", "Nuevos"), ("/regalos/", "Regalos")])
+    return ('<button class="nav__search" data-open-search aria-label="Buscar cuadros"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Busca: león, Jesús, abogado…</button>'
+            + "".join(lnk(u, n, "nav__top") for u, n in prin)
+            + '<div class="nav__more"><p class="nav__ph">Más temas</p><div class="nav__list">' + "".join(lnk(u, n) for u, n in resto) + "</div></div>"
+            + '<div class="nav__help"><a href="/#como">Cómo se pide</a><a href="/#faq">Preguntas</a></div>')
+
+
 def header(page):
     return f'''<body data-page="{page["tipo"]}"{"".join(f' data-{k}="{e(v)}"' for k, v in page.get("data", {}).items())}>
   <a class="skip" href="#main">Saltar al contenido</a>
-  <div class="topbar"><div class="wrap topbar__in"><span>Envío gratis a todo el Perú<span class="topbar__extra"> · Hechos a pedido en Lima</span></span><span class="topbar__r">Si llega dañado, se repone</span></div></div>
-  <header class="nav" id="nav">
+  <div class="topbar"><div class="wrap topbar__in"><span>Envío gratis a todo el Perú<span class="topbar__extra"> · Lienzos desde {soles(P['pieza'])} · En Lima pagas al recibir</span></span></div></div>
+  <header class="nav nav--site" id="nav">
     <div class="wrap nav__in">
       <a href="/" class="brand" aria-label="{C['marca']}, inicio"><img class="brand__logo" src="/img/marca/logo-blanco.svg?v={ver('img/marca/logo-blanco.svg')}" alt="" width="157" height="40"></a>
-      <nav class="nav__links" id="navLinks" aria-label="Principal">{nav_menu()}</nav>
+      <nav class="nav__links nav__links--flat" id="navLinks" aria-label="Principal">{site_nav()}</nav>
       <div class="nav__actions">
         <button class="icon-btn" id="openSearch" aria-label="Buscar cuadro" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
         <button class="icon-btn icon-btn--bag" id="openBag" aria-label="Mi selección" aria-controls="bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="icon-btn__lbl">Mi selección</span><span class="badge" id="bagCount" hidden>0</span></button>
@@ -248,20 +302,28 @@ def footer():
         <a href="/" class="brand"><img class="brand__logo" src="/img/marca/logo-negro.svg?v={ver('img/marca/logo-negro.svg')}" alt="{C['marca']}" width="157" height="40" loading="lazy"></a>
         <p>Cuadros decorativos en lienzo, hechos a pedido en Lima y enviados a todo el Perú.</p>
       </div>
-      <nav aria-label="Colecciones"><h2 class="footer__h">Colecciones</h2>{cols}<a href="/cuadros-personalizados/">Personalizados</a><a href="/mas-pedidos/">Más pedidos</a><a href="/nuevos/">Nuevos</a></nav>
-      <nav aria-label="Ideas"><h2 class="footer__h">Ideas</h2>{amb}<a href="/mapa/">Mapas de tu ciudad</a><a href="/regalos/">Cuadros para regalar</a><a href="/cuadros-para-profesionales/">Por profesión</a><a href="/cuadros-de-3-piezas/">Cuadros de 3 piezas</a><a href="/guias/">Guías</a><a href="/guias/que-tamano-de-cuadro-elegir/">Calculadora de tamaño</a></nav>
-      <div><h2 class="footer__h">Ayuda</h2>
+      <nav aria-label="Dudas"><h2 class="footer__h">Dudas</h2>
         <a href="/#como">Cómo se pide y envíos</a>
         <a href="/#faq">Preguntas frecuentes</a>
-        <a href="/tienda-de-cuadros-en-lima/">Tienda de cuadros en Lima</a>
+        <a href="/guias/que-tamano-de-cuadro-elegir/">Cómo elegir el tamaño</a>
+        <a href="/guias/">Guías para decorar</a>
+        <a href="#" data-wa="Hola, tengo una consulta sobre los cuadros.">Escríbenos</a>
+        <h2 class="footer__h footer__h--2">Programas</h2>
         <a href="/empresas/">Empresas y oficinas</a>
-        <a href="#" data-wa="Hola, quiero hacer un pedido de cuadros.">WhatsApp {C['whatsappVisible']}</a>
-        <a href="mailto:{C['correo']}">{C['correo']}</a>
-        <span>Lima, Perú · envío gratis a todo el país</span>
+        <a href="/cuadros-para-profesionales/">Por profesión</a>
+        <a href="/regalos/">Cuadros para regalar</a>
+      </nav>
+      <nav aria-label="Colecciones"><h2 class="footer__h">Colecciones</h2>{cols}<a href="/cuadros-personalizados/">Personalizados</a><a href="/mas-pedidos/">Más pedidos</a><a href="/nuevos/">Nuevos</a></nav>
+      <nav aria-label="Ideas"><h2 class="footer__h">Ideas</h2>{amb}<a href="/cuadros-de-3-piezas/">Cuadros de 3 piezas</a><a href="/mapa/">Mapas de tu ciudad</a><a href="/tienda-de-cuadros-en-lima/">Tienda de cuadros en Lima</a></nav>
+      <div class="footer__sup"><h2 class="footer__h">Atención</h2>
+        <a class="footer__c" href="#" data-wa="Hola, quiero hacer un pedido de cuadros."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg><span><small>WhatsApp</small>{C['whatsappVisible']}</span></a>
+        <a class="footer__c" href="mailto:{C['correo']}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span><small>Correo</small>{C['correo']}</span></a>
+        <p class="footer__c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><small>Taller</small>Lima, Perú · envío gratis a todo el país</span></p>
       </div>
     </div>
+    <div class="wrap footer__pay"><h2 class="footer__h">Formas de pago</h2><span class="pay"><b>Yape</b><b>Plin</b><b>Visa</b><b>Mastercard</b><b>Transferencia</b><b>Contra entrega en Lima</b></span></div>
     <div class="wrap footer__legal"><a class="footer__libro" href="/libro-de-reclamaciones/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6M8 11h6"/></svg>Libro de Reclamaciones</a><a href="/privacidad/">Política de privacidad</a></div>
-    <div class="wrap footer__bottom"><span>© {datetime.date.today().year} {C['marca']}</span><span class="pay"><b>Visa</b><b>Mastercard</b><b>Yape</b><b>Plin</b></span></div>
+    <div class="wrap footer__bottom"><span>© {datetime.date.today().year} {C['marca']} · Cuadros decorativos en lienzo hechos a pedido en Lima</span></div>
   </footer>'''
 
 
@@ -467,7 +529,20 @@ def chips_tema(items_all, preset_col):
     return "".join(f'<button class="chip" role="tab" data-col="{i}" aria-selected="{"true" if i == preset_col else "false"}">{e(n)}<small>{k}</small></button>' for i, n, k in ch)
 
 
-def catalog_section(title, kicker, items, preset_col="", preset_room="", h_tag="h2", limite=12):
+FORMATOS = [("", "Todos"), ("v", "Verticales"), ("h", "Horizontales"), ("3", "3 piezas"), ("2", "2 piezas")]
+FMT = {"v": lambda x: x["o"] == "vertical", "h": lambda x: x["o"] in ("horizontal", "panoramico"), "3": lambda x: x["o"] == "triptico", "2": lambda x: x["o"] == "diptico"}
+
+
+def chips_formato(items):
+    """Fila «Formato» (como Verticales · Horizontales · 2 y 3 piezas de la referencia). app.js actualiza los conteos."""
+    out = ""
+    for i, n in FORMATOS:
+        k = len(items) if not i else len([x for x in items if FMT[i](x)])
+        out += f'<button class="chip{" is-zero" if not k else ""}" data-fmt="{i}" aria-pressed="{"true" if not i else "false"}">{e(n)}<small>{k}</small></button>'
+    return out
+
+
+def catalog_section(title, kicker, items, preset_col="", preset_room="", h_tag="h2", limite=12, lead=""):
     items = sorted(items, key=rank)
     sugerencias = "".join(f'<a class="pill" href="/{c["url"]}/">{e(c["nombre"])}</a>' for c in COLS[:6])
     cards = "".join(card(x).replace('<article class="card rv"', '<article class="card rv" hidden', 1) if i >= limite else card(x) for i, x in enumerate(items))
@@ -476,19 +551,22 @@ def catalog_section(title, kicker, items, preset_col="", preset_room="", h_tag="
     return f'''
     <section class="sec" id="catalogo" aria-labelledby="catTitle" data-limite="{limite}">
       <div class="wrap">
-        <header class="sec__head"><div><p class="kicker">{kicker}</p><{h_tag} id="catTitle">{title}</{h_tag}></div><button class="btn btn--line btn--sm" data-open-quiz>Ayúdame a elegir</button></header>
+        <header class="cat__head"><p class="kicker">{kicker}</p><{h_tag} id="catTitle">{title}</{h_tag}>
+          {f'<p class="cat__lead">{e(lead)}</p>' if lead else ""}<p class="cat__n">{len(items)} cuadros disponibles</p>
+          <p class="cat__help">¿Dudas con el tamaño? <a class="u" href="/cuadro/tigre-en-el-agua/" data-tab="pared">Míralo a escala en una pared</a> o <button class="link-btn" data-open-quiz>déjate ayudar a elegir</button>.</p></header>
         <div class="filters">
           <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Buscar en el catálogo</span><input type="search" id="q" placeholder="Busca: león, Jesús, abogado, Machu Picchu…" autocomplete="off" enterkeyhint="search"></label>
           <div class="filters__more" id="filtersMore">
           <div class="filters__grp"><span class="filters__lbl" id="lblTema">Tema</span><div class="filters__row" id="colFilters" role="tablist" aria-labelledby="lblTema">{chips_tema(PRODS, preset_col)}</div></div>
           <div class="filters__row filters__row--sub" id="subFilters" aria-label="Subtema"></div>
+          <div class="filters__grp"><span class="filters__lbl" id="lblFmt">Formato</span><div class="filters__row" id="fmtFilters" role="group" aria-labelledby="lblFmt">{chips_formato(items)}</div></div>
           <button class="btn btn--light btn--sm filters__done" id="filtersDone" type="button">Ver <span id="filtersDoneN">{len(items)}</span> cuadros</button>
           </div>
           <div class="filters__foot">
             <button class="filters__toggle" id="filtersToggle" type="button" aria-expanded="false" aria-controls="filtersMore"><span>Filtrar</span><b id="filtersSum">Todos</b><i aria-hidden="true"></i></button>
             <p class="filters__count" id="count" aria-live="polite">{cuenta}</p>
             <button class="link-btn small" id="resetFilters" hidden>Quitar filtros</button>
-            <label class="select select--sm"><span>Orden</span><select id="sort"><option value="">Recomendados</option><option value="nuevo">Nuevos primero</option><option value="az">A–Z</option><option value="precio">Precio</option></select></label>
+            <label class="select select--sm"><span>Ordenar</span><select id="sort"><option value="">Más pedidos</option><option value="nuevo">Nuevos primero</option><option value="precio">Precio: menor a mayor</option><option value="az">A–Z</option></select></label>
           </div>
         </div>
         <div class="cards" id="grid">{cards}</div>
@@ -612,10 +690,6 @@ def resenas_html():
 def build_home():
     top = [x for x in sorted(PRODS, key=lambda x: x["idx"]) if x.get("t")] + [x for x in PRODS if x.get("nw") and x.get("i")][:4]
     slides = "".join(f'<img class="hero__slide{" is-on" if i == 0 else ""}" src="/img/ambiente/{sl["img"]}.webp?v={ver("img/ambiente/" + sl["img"] + ".webp")}" alt="{e(sl["alt"])}" style="--pos:{sl["pos"]}" data-pie="{e(sl["pie"])}" data-url="{sl["url"]}"{" fetchpriority=\"high\"" if i == 0 else " loading=\"lazy\""}>' for i, sl in enumerate(PORTADA))
-    # Escritorio: los más pedidos a la vista sin bajar (miniatura, nombre y precio)
-    estante = "".join(f'<article class="card card--hero" data-s="{x["s"]}"><span class="card__thumb">{pf(x, thumb=True)}</span>'
-                      f'<span class="card__txt"><b>{e(x["n"].split(" · ")[0])}</b><span class="card__price">{precio_txt(x)}</span></span>'
-                      f'<a class="card__open" href="{purl(x)}" aria-label="Ver {e(x["n"])}"></a></article>' for x in [y for y in top if y.get("i")][:4])
     dots = "".join(f'<button role="tab" aria-selected="{"true" if i == 0 else "false"}" aria-label="Foto {i + 1}: {e(sl["pie"])}" data-i="{i}"></button>' for i, sl in enumerate(PORTADA))
     ALT_CASA = {"lienzo-sala": "Lienzo El Amor de Cristo sobre el sofá de una sala", "lienzo-oficina": "Lienzo El Amor de Cristo en una oficina",
                 "lienzo-consola": "Lienzo El Amor de Cristo sobre una consola con flores", "lienzo-mesa": "Lienzo El Amor de Cristo junto a una mesa auxiliar",
@@ -624,6 +698,29 @@ def build_home():
     website = {"@context": "https://schema.org", "@type": "WebSite", "@id": h("/#web"), "name": C["marca"], "url": h("/"), "inLanguage": "es-PE",
                "publisher": {"@id": h("/#tienda")},
                "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": h("/cuadros/?q={search_term_string}")}, "query-input": "required name=search_term_string"}}
+    # Vitrinas por tema (como la referencia: título centrado, rejilla y «Ver más»)
+    con_img = [x for x in sorted(PRODS, key=rank) if x.get("i") and not x.get("q")]
+    vitrina_top = [x for x in con_img if not x.get("baja")][:20]
+    nuevos = [x for x in PRODS if x.get("nw") and x.get("i") and not x.get("baja")]
+    de = lambda cid: [x for x in con_img if x["c"] == cid]
+    temas = "".join(vitrina(t, b, it, href, sid=sid) for t, b, it, href, sid in [
+        ("Cuadros religiosos", "La fe que acompaña la casa: Cristo, la Virgen y los santos en lienzo, para la sala, el comedor o el dormitorio.", de("fe"), "/cuadros-religiosos/", "fe"),
+        ("Cuadros motivacionales", "León, águila y lobo: fuerza, disciplina y foco en la pared de la oficina o el despacho.", de("poder"), "/cuadros-motivacionales/", "poder"),
+        ("Cuadros de 3 piezas", "Trípticos y dípticos que llenan la pared larga sobre el sofá o detrás del escritorio.", [x for x in con_img if x["o"] in ("triptico", "diptico")], "/cuadros-de-3-piezas/", "piezas"),
+        ("Para profesionales", "Para el consultorio, el estudio o el regalo de graduación: la profesión dicha con una obra.", de("oficio"), "/cuadros-para-profesionales/", "oficio"),
+        ("Cuadros personalizados", f"Tu ciudad, tu apellido, tu fecha o tu cielo (+ {soles(P['personalizar'])}). Te mandamos la vista previa por WhatsApp antes de imprimir.", [x for x in con_img if x.get("p")], f"/{PERS['url']}/", "personalizados"),
+        ("Cuadros abstractos", "Formas, texturas y colores tierra para darle calma y carácter a cualquier pared.", de("abstracto"), "/cuadros-abstractos/", "abstracto"),
+        ("Perú y geometría", "Machu Picchu, nuestras ciudades y el cielo: paisajes y trazos para quien quiere algo distinto.", de("lugares") + de("cosmos"), "/cuadros-de-peru-y-ciudades/", "lugares"),
+    ])
+    # Filas por profesión (en la referencia, una fila deslizable por artista)
+    profs = [p for p in json.load(open(os.path.join(ROOT, "data", "crecimiento.json"), encoding="utf-8"))["profesiones"]]
+    filas = ""
+    for pr in profs[:6]:
+        its = [BY[s] for s in pr["s"] if s in BY and BY[s].get("i")][:8]
+        if len(its) < 4: continue
+        filas += (f'<div class="fila"><header class="fila__head"><h3>{e(pr["nombre"])}</h3><a class="vit__link" href="/cuadros-para-{pr["id"]}/">Ver todos</a></header>'
+                  f'<div class="cards cards--scroll cards--fila">{"".join(card(x) for x in its)}</div></div>')
+    seo = ''.join(f'<a href="/{a["url"]}/">cuadros para {a["nombre"].lower()}</a>, ' for a in AMB[:-1]) + f'y <a href="/{AMB[-1]["url"]}/">cuadros para {AMB[-1]["nombre"].lower()}</a>'
     body = f'''
   <main id="main">
     <section class="hero" aria-label="Portada">
@@ -632,79 +729,55 @@ def build_home():
       <div class="wrap hero__in">
         <div class="hero__copy">
           <p class="kicker">Lienzos desde {soles(P['pieza'])} · Envío gratis</p>
-          <h1><b class="l">Cuadros que dicen</b> <span class="l">quién vive aquí</span></h1>
-          <p class="hero__lead">Cuadros en lienzo para la sala, el despacho y el dormitorio. Hechos a pedido en Lima, listos para colgar y enviados a todo el Perú.</p>
-          <div class="hero__cta"><a href="/cuadros/" class="btn btn--light">Ver todos los cuadros</a><button class="btn btn--line" data-open-quiz>Ayúdame a elegir</button></div>
+          <p class="hero__title"><b class="l">Cuadros que dicen</b> <span class="l">quién vive aquí</span></p>
+          <div class="hero__cta"><a href="/cuadros/" class="btn btn--light">Ver colección</a><button class="btn btn--line" data-open-quiz>Ayúdame a elegir</button></div>
         </div>
         <div class="hero__foot">
-          <div class="cards cards--hero" aria-label="Los más pedidos">{estante}</div>
           <a class="hero__cap" id="heroCap" href="{PORTADA[0]["url"]}"><span>En la foto</span><b id="heroCapTxt">{e(PORTADA[0]["pie"])}</b> →</a>
           <div class="hero__dots" role="tablist" aria-label="Fotos de portada">{dots}</div>
         </div>
       </div>
     </section>
+    {cinta()}
 
-    <section class="sec" id="top" aria-labelledby="topTitle">
+    <section class="intro" aria-labelledby="introT">
       <div class="wrap">
-        <header class="sec__head"><div><p class="kicker">Los más pedidos</p><h2 id="topTitle">Lo que más se cuelga</h2></div><a href="/mas-pedidos/" class="link-arrow">Ver los más pedidos</a></header>
-        <div class="cards cards--scroll" id="topGrid">{"".join(card(x) for x in top)}</div>
+        <h1 id="introT">Cuadros decorativos en lienzo</h1>
+        <p>Hechos a pedido en Lima, listos para colgar y con envío gratis a todo el Perú.</p>
       </div>
+      <div class="wrap">{circulos(circulos_todos())}</div>
     </section>
-    <ul class="trust" aria-label="Por qué comprar aquí">
-      <li><b>4–6 días</b><span>hecho a pedido en Lima</span></li>
-      <li><b>Envío gratis</b><span>a todo el Perú, con esquineros</span></li>
-      <li><b>Yape · Plin · tarjeta</b><span>pagas al confirmar</span></li>
-      <li><b>Garantía</b><span>si llega dañado, se repone</span></li>
-    </ul>
-{explorar()}
-
-
+{vitrina("", "", vitrina_top, "/cuadros/", n=20, sid="top", mas="Ver todos los cuadros")}
 {resenas_html()}
-    <section class="sec--wall" aria-labelledby="wallTitle">
-      <div class="wrap wall-teaser">
-        <div class="wall-teaser__copy">
-          <p class="kicker">Antes de pedir</p><h2 id="wallTitle">Míralo en tu pared</h2>
-          <p>Cada cuadro se coloca a escala real en fotos de una sala, un dormitorio, una oficina y un escritorio. Sin sorpresas al colgarlo: así se ve cada medida.</p>
-          <a class="btn btn--light" href="/cuadro/tigre-en-el-agua/" data-tab="pared">Probar con un cuadro</a>
-        </div>
-        <div class="wall-teaser__scene" aria-hidden="true">
-          {scene_html(BY["triptico-fuerza-vision-lealtad"], "sala", thumb=True)}
-        </div>
-      </div>
-    </section>
-    <section class="sec sec--tight" aria-labelledby="casaTitle">
+    <section class="sec sec--tight" aria-labelledby="wallTitle">
       <div class="wrap">
-        <header class="sec__head"><div><p class="kicker">Así se ven en casa</p><h2 id="casaTitle">En salas, oficinas y dormitorios</h2></div><a class="link-arrow" href="/cuadro/el-amor-de-cristo/">Ver el lienzo de las fotos</a></header>
-        <div class="home-shots">{en_casa}</div>
-      </div>
-    </section>
-    <section class="sec" id="personalizados" aria-labelledby="persTitle">
-      <div class="wrap pers">
-        <div class="pers__media"><span class="pf pf--tilt"><img src="/img/cuadros/t/tu-ciudad.webp" alt="Mapa de ciudad personalizado en cuadro" loading="lazy"></span><span class="pf pf--tilt2"><img src="/img/cuadros/t/bendice-este-hogar.webp" alt="Cuadro Bendice este hogar con el apellido de la familia" loading="lazy"></span></div>
-        <div class="pers__copy">
-          <p class="kicker">Personalizados · + {soles(P['personalizar'])}</p><h2 id="persTitle">El cuadro que solo puede ser tuyo</h2>
-          <p>Tu ciudad, tu apellido, tu fecha o tu cielo. Escribes los datos y te mandamos la vista previa por WhatsApp <strong>antes de imprimir</strong>.</p>
-          <ul class="ticks"><li>Mapa de tu ciudad o de cualquier lugar</li><li>“Bendice este hogar” con el apellido de tu familia</li><li>El cielo y la fecha de un día que importa</li></ul>
-          <a class="btn btn--light" href="/cuadros-personalizados/">Ver personalizados</a>
+        <div class="wall-card">
+          <div class="wall-card__copy">
+            <p class="kicker">Míralo en tu pared · gratis</p><h2 id="wallTitle">Antes de pedir, míralo colgado</h2>
+            <p>Cada cuadro se coloca a escala real en fotos de una sala, un dormitorio, una oficina y un escritorio. Sin sorpresas al colgarlo: así se ve cada medida.</p>
+            <a class="btn btn--light" href="/cuadro/tigre-en-el-agua/" data-tab="pared">Probar con un cuadro</a>
+          </div>
+          <div class="wall-card__scene" aria-hidden="true"><span class="wall-card__mira"></span>
+            {scene_html(BY["triptico-fuerza-vision-lealtad"], "sala", thumb=True)}
+          </div>
         </div>
       </div>
     </section>
-
-    <section class="sec craft" id="como" aria-labelledby="craftTitle">
+{vitrina("Nuevos", "Cuadros nuevos en el catálogo: recién salidos del taller, en las tres medidas de lienzo.", nuevos, "/nuevos/", sid="nuevos")}
+    <section class="craft craft--dark" id="como" aria-labelledby="craftTitle">
       <div class="wrap craft__grid">
+        <div class="craft__copy">
+          <p class="kicker">Quién hace tus cuadros</p><h2 id="craftTitle">El taller detrás de tu pared</h2>
+          <p>No revendemos: imprimimos la obra en lienzo canvas, la tensamos a mano en su bastidor de madera y la protegemos con esquineros para el viaje. Se pide en tres pasos, sin registrarte:</p>
+          <ol class="steps steps--compact">
+            <li><span>01</span><div><h3>Elige</h3><p>Guarda los que te gusten en tu selección y míralos en tu pared.</p></div></li>
+            <li><span>02</span><div><h3>Pide</h3><p>Con pago al recibir en Lima, o por WhatsApp con Yape, Plin, transferencia o tarjeta.</p></div></li>
+            <li><span>03</span><div><h3>Recíbelo listo</h3><p>En 4 a 6 días hábiles en Lima, con envío gratis a todo el Perú.</p></div></li>
+          </ol>
+        </div>
         <div class="craft__media">
           <img class="craft__big rv" src="/img/ambiente/taller.webp" alt="Tensado a mano de un lienzo en su bastidor en el taller" loading="lazy">
           <img class="craft__sm rv" src="/img/lienzo/el-amor-de-cristo/vistas-lateral-trasera.webp" alt="El canto del lienzo y el bastidor de madera, de cerca" loading="lazy">
-          <img class="craft__sm2 rv" src="/img/lienzo/el-amor-de-cristo/lienzo-principal.webp" alt="Un lienzo terminado, listo para colgar" loading="lazy">
-        </div>
-        <div class="craft__copy">
-          <p class="kicker">Hecho a mano en Lima · Cómo se pide</p><h2 id="craftTitle">Cada cuadro se arma a pedido</h2>
-          <p>Imprimimos la obra en lienzo canvas, la tensamos en su bastidor de madera y la protegemos con esquineros para el viaje. No sale de un almacén, sale del taller. Se pide en tres pasos, sin registrarte:</p>
-          <ol class="steps steps--compact">
-            <li><span>01</span><div><h3>Elige</h3><p>Guarda los que te gusten en tu selección y míralos en tu pared.</p></div></li>
-            <li><span>02</span><div><h3>Pide por WhatsApp</h3><p>Te llega el pedido armado; confirmamos dirección y pago (Yape, Plin, transferencia o tarjeta).</p></div></li>
-            <li><span>03</span><div><h3>Recíbelo listo</h3><p>En 4 a 6 días hábiles en Lima, con envío gratis a todo el Perú.</p></div></li>
-          </ol>
         </div>
       </div>
       <div class="wrap">
@@ -716,13 +789,35 @@ def build_home():
         </div>
       </div>
     </section>
+{temas}
+    <section class="sec filas" aria-labelledby="filasT">
+      <div class="wrap">
+        <header class="vit__head vit__head--left"><p class="kicker">Por profesión</p><h2 id="filasT">Un cuadro para cada oficio</h2><p>Desliza para ver cada colección.</p></header>
+        {filas}
+      </div>
+    </section>
+    <section class="sec sec--tight" aria-labelledby="casaTitle">
+      <div class="wrap">
+        <header class="vit__head"><h2 id="casaTitle">Así se ven en casa</h2><p>En salas, oficinas y dormitorios.</p></header>
+        <div class="home-shots">{en_casa}</div>
+      </div>
+    </section>
 
     <section class="sec sec--tight recent" id="recent" hidden aria-labelledby="recentTitle"><div class="wrap">
       <header class="sec__head"><div><p class="kicker">Para retomar</p><h2 id="recentTitle">Vistos recientemente</h2></div><button class="link-btn small" id="recentClear">Borrar historial</button></header>
       <div class="cards cards--scroll" id="recentGrid"></div>
     </div></section>
 {faq_html(FAQ)}
-{cta()}
+    <section class="seo-txt" aria-label="Sobre {C['marca']}">
+      <div class="wrap seo-txt__in">
+        <h2>Cuadros decorativos en lienzo, hechos en Lima</h2>
+        <p>En {C['marca']} cada cuadro se imprime en lienzo canvas y se tensa a mano en un bastidor de madera en nuestro taller de Lima. Llega listo para colgar, en tres medidas (45 × 65, 65 × 95 y 95 × 135 cm), con envío gratis a todo el Perú y, en Lima, pagas al recibir.</p>
+        <h2>Cuadros para sala, dormitorio, oficina y comedor</h2>
+        <p>Tenemos {seo}. Sobre el sofá funciona un <a href="/cuadros-de-3-piezas/">cuadro de 3 piezas</a>; en el despacho, los <a href="/cuadros-motivacionales/">cuadros motivacionales</a> y los <a href="/cuadros-para-profesionales/">cuadros por profesión</a>; y en el comedor, los <a href="/cuadros-religiosos/">cuadros religiosos</a> como La Última Cena.</p>
+        <h2>¿Por qué elegir {C['marca']}?</h2>
+        <p>Porque cada cuadro se hace a pedido y lo puedes ver a escala en tu pared antes de pedirlo. Si no sabes qué tamaño elegir, usa la <a href="/guias/que-tamano-de-cuadro-elegir/">calculadora de tamaño</a> o <a href="#" data-wa="Hola, quiero ayuda para elegir un cuadro.">escríbenos por WhatsApp</a> y te armamos la combinación.</p>
+      </div>
+    </section>
   </main>'''
     page = head(f"{C['marca']} · Cuadros en lienzo en Lima",
                 f"{len(PRODS)} cuadros en lienzo, listos para colgar: desde {soles(P['pieza'])}, tríptico {soles(P['triptico'])}. Hechos a pedido en Lima, envío gratis a todo el Perú.",
@@ -740,9 +835,9 @@ def build_todos():
     body = f'''
   <main id="main">
     {crumbs_html(crumbs)}
-{catalog_section("Todos los cuadros", "Catálogo completo", PRODS, h_tag="h1", limite=LIMITE["landing"])}
+    <div class="wrap">{circulos(circulos_todos())}</div>
+{catalog_section("Todos los cuadros", "Catálogo completo", PRODS, h_tag="h1", limite=LIMITE["landing"], lead="Cuadros en lienzo para la sala, el despacho y el dormitorio. Hechos a pedido en Lima y listos para colgar.")}
 {faq_html(faqs)}
-{cta()}
   </main>'''
     desc = (f"Cuadros en lienzo: animales, religiosos, abstractos, Perú y personalizados. "
             f"Desde {soles(P['pieza'])}, tríptico {soles(P['triptico'])}. Envío gratis a todo el Perú.")
@@ -796,24 +891,14 @@ def landing(kind, obj, items):
     especificos = ('<h2 class="sub-h">Más específico</h2><div class="pills">' + "".join(f'<a class="pill" href="{u}">{e(n)}</a>' for n, u in cr) + "</div>") if cr else ""
     faqs = [FAQ[0], FAQ[1], FAQ[2], FAQ[3]]
     if kind == "virt" and obj["id"] == "personalizados": faqs = [FAQ[4]] + faqs
-    hero_items = sorted(items, key=rank)[:3]
+    h1 = f'{e(obj["h1Corto"])}<span class="t-sub">{e(obj["h1Sub"])}</span>' if obj.get("h1Corto") else e(obj["h1"])
     body = f'''
   <main id="main">
     {crumbs_html(crumbs)}
-    <section class="lhero">
-      <div class="wrap lhero__grid">
-        <div>
-          <p class="kicker">{e(obj.get("titulo") or obj["nombre"])}</p>
-          <h1>{f'{e(obj["h1Corto"])}<span class="t-sub">{e(obj["h1Sub"])}</span>' if obj.get("h1Corto") else e(obj["h1"])}</h1>
-          <p class="hero__lead">{e(obj["bajada"])}</p>
-        </div>
-        <div class="lhero__art" aria-hidden="true">{"".join(f'<span class="lhero__p">{pf(x, thumb=True, lazy=False)}</span>' for x in hero_items)}</div>
-      </div>
-    </section>
-{catalog_section(f"{n} cuadros", obj["nombre"], items, preset_col=preset.get("col", ""), preset_room=preset.get("room", ""), limite=LIMITE["landing"])}
+    <div class="wrap">{circulos(circulos_todos(), actual=path)}</div>
+{catalog_section(h1, obj.get("titulo") or obj["nombre"], items, preset_col=preset.get("col", ""), preset_room=preset.get("room", ""), h_tag="h1", limite=LIMITE["landing"], lead=obj["bajada"])}
     <section class="sec sec--alt"><div class="wrap"><p class="lhero__intro">{e(intro)}</p>{especificos}<h2 class="sub-h">Sigue explorando</h2><div class="pills">{links}</div></div></section>
 {faq_html(faqs)}
-{cta()}
   </main>'''
     ld = [crumbs_ld(crumbs), {"@context": "https://schema.org", "@type": "CollectionPage", "name": obj["h1"], "url": h(path), "description": obj["seoDesc"],
                               "isPartOf": {"@id": h("/#web")}, "about": {"@id": h("/#tienda")}}, itemlist_ld(sorted(items, key=rank), obj["h1"]), faq_ld(faqs)]
