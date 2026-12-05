@@ -1863,39 +1863,11 @@
  ],
  "portada": [
   {
-   "img": "portada-leon-rey-corona-dorada",
-   "alt": "Cuadro en lienzo de león con corona dorada en una pared blanca iluminada",
-   "pie": "León Rey · Corona dorada",
-   "url": "/cuadro/leon-rey-corona-dorada/",
-   "pos": "64% 50%"
-  },
-  {
-   "img": "portada-sagrado-corazon-de-fuego",
-   "alt": "Cuadro en lienzo del Sagrado Corazón de Jesús con el corazón en rojo, en una pared blanca",
-   "pie": "Sagrado Corazón de fuego",
-   "url": "/cuadro/sagrado-corazon-de-fuego/",
-   "pos": "64% 50%"
-  },
-  {
-   "img": "portada-leon-fuerza",
-   "alt": "Cuadro en lienzo de león en una pared blanca iluminada",
-   "pie": "León · Fuerza",
-   "url": "/cuadro/leon-fuerza/",
-   "pos": "64% 50%"
-  },
-  {
-   "img": "portada-virgen-del-rosario",
-   "alt": "Cuadro en lienzo de la Virgen del Rosario con aureola y rosario dorados, en una pared blanca",
-   "pie": "Virgen del Rosario",
-   "url": "/cuadro/virgen-del-rosario/",
-   "pos": "64% 50%"
-  },
-  {
-   "img": "portada-trinidad-padre",
-   "alt": "Cuadro en lienzo de león con la melena en dorado en una pared blanca iluminada",
-   "pie": "León · Padre",
-   "url": "/cuadro/trinidad-padre/",
-   "pos": "64% 50%"
+   "img": "portada-el-amor-de-cristo",
+   "alt": "Cuadro en lienzo El Amor de Cristo colgado en una sala clara sobre un aparador de madera",
+   "pie": "El Amor de Cristo",
+   "url": "/cuadro/el-amor-de-cristo/",
+   "pos": "72% 50%"
   }
  ],
  "enCasa": [
