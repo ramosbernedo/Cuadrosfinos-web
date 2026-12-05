@@ -203,9 +203,9 @@ async function llegadaFicha(r, slug, dev = PHONE) {
     F(r, !/selecci|carrito|bolsa/i.test(txt) || !bolsa, "El ícono de «selección» es un cuadradito sin texto: no se entiende que es el carrito");
     await p.ctx.close();
   });
-  await esc(n++, "Escritorio: menú «Por tema»", "abrir y elegir Religiosos", async r => {
+  await esc(n++, "Escritorio: menú con enlaces a la vista", "elegir Religiosos en 1 clic", async r => {
     const p = await page(DESK); await go(p, "/");
-    await p.locator('.nav__dd[aria-controls="ddTem"]').click(); await p.locator('#nav a[href="/cuadros-religiosos/"]').first().click(); await p.waitForLoadState();
+    await p.locator('#nav a[href="/cuadros-religiosos/"]:visible').first().click(); await p.waitForLoadState();
     F(r, !p.url().includes("religiosos"), "No llegó"); await p.ctx.close();
   });
   await esc(n++, "Usuario con scroll largo", "volver arriba / al menú fácilmente", async r => {

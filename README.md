@@ -74,7 +74,12 @@ node tools/escenarios.js   # 134 escenarios de compra: fricción, velocidad 4G, 
 - **3D y realidad aumentada**: el cuadro en 3D girable y «Ver en mi pared» con la cámara del celular, a tamaño real (model-viewer 4.3.1, alojado en `vendor/`).
 - Personalizados con vista previa en vivo.
 - Selección de varios cuadros → un solo pedido por WhatsApp; se puede compartir por enlace (`?seleccion=`).
-- Navegación: menú «Por ambiente» y «Por tema», bloque «Encuentra tu cuadro» en la portada, filtros Tema + Dónde con conteos en vivo y «Ver más».
+- **Diseño del sitio (portada, categorías, cabecera y pie)** tomado de la estructura de quadrosdecorativos.com (análisis en `docs/analisis-referencia-quadrosdecorativos.md`); la ficha del cuadro no se toca:
+  - **Cabecera y portada:** cabecera con enlaces a la vista (Sala, Dormitorio, Oficina, Religiosos, Motivacionales, Personalizados, Todos), cinta en movimiento y `h1` centrado con categorías en círculos.
+  - **Vitrinas y bloques:** vitrina de 20 cuadros, vitrinas por tema con «Ver más», bloques negros «Míralo en tu pared» y «El taller», filas por profesión, preguntas en tarjeta gris y texto para Google.
+  - **Categorías:** título centrado con conteo, filtros Tema + **Formato** (verticales, horizontales, 2 y 3 piezas) y «Ordenar».
+  - **Pie:** Dudas · Colecciones · Ideas · Atención, con formas de pago.
+  - **Código:** `site_nav()`, `circulos()`, `cinta()` y `vitrina()` en `tools/build.py`. `nav_menu()` sigue siendo el menú de la ficha.
 - “Ayúdame a elegir”, búsqueda sin tildes con palabras clave por tema (médico, abogado, regalo…) (tecla `/`), filtros compartibles (`?q=`, `?c=`, `?sub=`, `?amb=`).
 - **SEO:** títulos y descripciones únicos, canonical, Open Graph con imagen propia por cuadro (WhatsApp/Facebook), datos estructurados (Store/LocalBusiness, Product con precio en PEN y envío, BreadcrumbList, FAQPage, ItemList, WebSite con buscador), sitemap con imágenes.
 - **SEO técnico:** sitemap con `lastmod` real (solo cambia si cambia la página; huellas en `data/lastmod.json`), `hreflang` es-PE/es/x-default, fuentes que no bloquean el render, y enlaces internos a todas las páginas de cruce y profesión.
