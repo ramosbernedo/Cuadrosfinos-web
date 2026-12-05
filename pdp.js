@@ -1,6 +1,9 @@
 /* Cuadros Finos — ficha de cuadro en lienzo (todas las fichas /cuadro/<slug>/).
    La configuración de cada cuadro (nombre, obra, tamaños y precios) viene en window.PDP, que escribe tools/build.py
    a partir de data/catalogo.json (config.lienzo). */
+// Las obras no se guardan con clic derecho, pulsación larga ni arrastrándolas (la captura de pantalla no se puede impedir)
+document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("img, picture, svg, #track, #zoom")) e.preventDefault(); });
+document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
 // Corre después de data.js y medicion.js (diferidos) para tener la configuración y la medición
 document.addEventListener("DOMContentLoaded", () => {
 "use strict";
