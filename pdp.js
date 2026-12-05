@@ -97,7 +97,8 @@ function wallHTML() {
   const cabe = t => t.alto * PARED.cm <= PARED.mueble - PARED.techo && anchoTotal(t) * PARED.cm <= 92;
   const t = cabe(S.t) ? S.t : [...LIENZO.tamanos].filter(cabe).pop() || LIENZO.tamanos[0];
   const h = t.alto * PARED.cm, cy = Math.min(PARED.cy, PARED.mueble - 3 - h / 2);
-  return `<div class="wall" style="--cx:${PARED.cx};--cy:${cy};--cm:${PARED.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%"><img src="${PARED.img}" alt="${esc(LIENZO.corto)} de ${medida(t)} en una sala" loading="lazy">${canvasHTML()}</div>`;
+  const cx = Math.max(PARED.cx, Math.min(92, anchoTotal(t) * PARED.cm) / 2 + 3);   // que el juego de piezas no se salga por la izquierda
+  return `<div class="wall" style="--cx:${cx};--cy:${cy};--cm:${PARED.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%"><img src="${PARED.img}" alt="${esc(LIENZO.corto)} de ${medida(t)} en una sala" loading="lazy">${canvasHTML()}</div>`;
 }
 function sizesSVG(uid) {
   // Como la foto de medidas del original: lienzos negros a escala real (1 cm = 1,6 px) colgados en una pared, con flechas de ancho y alto
