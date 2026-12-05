@@ -23,7 +23,7 @@ const CFG = Object.assign({ whatsapp: "51944136347", whatsappVisible: "944 136 3
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const T = (n, p) => { try { window.CFTrack && CFTrack.track(n, p); } catch {} };
-const soles = n => `S/ ${Number(n).toFixed(2)}`;
+const soles = n => { n = Number(n); return `S/ ${Number.isInteger(n) ? n : n.toFixed(2)}`; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const wa = msg => `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(msg)}`;
 const byId = (id, lista = LIENZO.tamanos) => lista.find(t => t.id === id) || lista[{ "67x47": 0, "97x67": 1, "135x97": 2 }[id]];
@@ -45,7 +45,7 @@ const LZ = CFG.lienzo || {};
 function tamanosDe(x) {
   const h = x.o === "horizontal" || x.o === "panoramico", k = x.o === "triptico" ? "triptico" : x.o === "diptico" ? "diptico" : "precio", extra = x.p ? (LZ.personalizar || 0) : 0;
   return (LZ.tamanos || []).map(z => { const ancho = h ? z.largo : z.corto, alto = h ? z.corto : z.largo, precio = Math.round((z[k] + extra) * 100) / 100;
-    return { id: `${ancho}x${alto}`, nombre: z.nombre, ancho, alto, precio, antes: k === "precio" ? z.antes + extra * 2 : Math.floor(precio * 2) + .9, popular: !!z.popular }; });
+    return { id: `${ancho}x${alto}`, nombre: z.nombre, ancho, alto, precio, antes: k === "precio" ? z.antes + extra * 2 : Math.round(precio * 2), popular: !!z.popular }; });
 }
 // Totales con la oferta por cantidad (ej.: desde 2 cuadros, 15 % menos)
 const TRAMOS = (LIENZO.oferta || []).slice().sort((a, b) => a.desde - b.desde);
@@ -56,7 +56,7 @@ const MAX = (LIENZO.combo && LIENZO.combo.max) || 3;
 S.extra = [];   // otros cuadros del combo: { s, n, img, t }
 const lineas = () => [{ s: LIENZO.slug, n: LIENZO.titulo || LIENZO.nombre, img: LIENZO.obra, t: S.t, qty: S.qty, o: LIENZO.o, f: camposPers() }, ...S.extra.map(x => ({ ...x, qty: 1 }))];
 const piezas = (lin = lineas()) => lin.reduce((a, l) => a + l.qty, 0);
-const totales = (lin = lineas()) => { const sub = Math.round(lin.reduce((a, l) => a + l.t.precio * l.qty, 0) * 100) / 100, desc = Math.round(sub * pctDe(piezas(lin))) / 100; return { sub, desc, tot: Math.round((sub - desc) * 100) / 100 }; };
+const totales = (lin = lineas()) => { const sub = Math.round(lin.reduce((a, l) => a + l.t.precio * l.qty, 0) * 100) / 100, desc = Math.round(sub * pctDe(piezas(lin)) / 100); return { sub, desc, tot: Math.round((sub - desc) * 100) / 100 }; };
 const tipoDe = o => o === "triptico" ? "TRÍPTICO" : o === "diptico" ? "DÍPTICO" : "CUADRO";
 const nombreLinea = l => `${tipoDe(l.o)} ${String(l.n).replace(/^(tríptico|díptico)\s+/i, "").toUpperCase()} EN LIENZO`;
 const itemDe = l => ({ item_id: `${l.s}-${l.t.id}`, item_name: `${nombreLinea(l)} ${medida(l.t)}`, item_category: "Lienzos", item_variant: l.t.id, price: l.t.precio, quantity: l.qty });

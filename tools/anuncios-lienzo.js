@@ -10,7 +10,7 @@ const BASE = process.env.BASE || "https://cuadrosfinos.plantify.pe";
 const PDP = process.env.PDP || "/cuadro/el-amor-de-cristo/";   // PDP=/cuadro/<otro>/ para probar otra ficha
 const ROOT = path.join(__dirname, "..");
 const UBI = (() => { const w = {}; new Function("window", fs.readFileSync(path.join(ROOT, "lienzo/ubigeo.js"), "utf8"))(w); return w.UBIGEO; })();
-const PRECIO = { "45x65": 139.9, "65x95": 229.9, "95x135": 339 };
+const PRECIO = { "45x65": 120, "65x95": 190, "95x135": 320 };
 const soles = n => `S/ ${Number(n).toFixed(2)}`;
 
 /* ---------- Origen del anuncio: navegador dentro de la app + parámetros que pone Meta/TikTok ---------- */
@@ -251,7 +251,7 @@ async function main() {
       const ped = pedidoApi(p); F(r, !ped, "No se registró el pedido en el panel (/api/pedido)"); if (ped) F(r, !ped.origen || !ped.origen.utm_source, "El pedido no guarda de qué anuncio vino");
       const ship = await p.textContent("#esShipTxt").catch(() => ""); r.m.envio = ship; });
   await esc("Llena todo desde el botón fijo (bajó a leer primero)", "compra 45x65", { dev: "Pixel 7", app: "fb_and" }, async (p, r) => {
-    await compra(p, r, { via: "sticky", datos: PERSONA("Gloria Vega", "La Victoria", "Jr. Gamarra 700"), tam: "45x65", esperado: 139.9 }); });
+    await compra(p, r, { via: "sticky", datos: PERSONA("Gloria Vega", "La Victoria", "Jr. Gamarra 700"), tam: "45x65", esperado: 120 }); });
   await esc("Cambia de tamaño dentro del formulario", "el total se actualiza", { app: "ig_ios" }, async (p, r) => {
     await llegar(p, anuncioURL("ig_ios", "reel"), r); await abrirForm(p, r); await p.selectOption('#cart .cart__sel[data-i="-1"]', "95x135"); await p.waitForTimeout(200);
     F(r, (await totalForm(p)) !== soles(339), `Total ${await totalForm(p)}`); F(r, !(await p.textContent("#cpbPrice")).includes("339"), "El botón de la ficha no se actualizó"); });
@@ -281,7 +281,7 @@ async function main() {
   await esc("Prefiere pagar por adelantado (Yape)", "el mensaje dice la forma de pago", { app: "ig_ios", dev: "iPhone 15 Pro Max" }, async (p, r) => {
     const x = await compra(p, r, { datos: PERSONA("Daniela Soto", "San Borja", "Av. Aviación 3000"), alt: true }); if (x && x.wa) F(r, !/adelantado/i.test(x.wa), "El mensaje no dice que paga adelantado"); });
   await esc("Pide al compás de un video (tamaño Grande, el popular)", "sin tocar tamaños: el que viene marcado", { app: "tiktok", dev: "Pixel 7" }, async (p, r) => {
-    await compra(p, r, { url: anuncioURL("tiktok", "video"), datos: PERSONA("Kevin Huerta", "Independencia", "Av. Túpac Amaru 3000"), esperado: 229.9 }); });
+    await compra(p, r, { url: anuncioURL("tiktok", "video"), datos: PERSONA("Kevin Huerta", "Independencia", "Av. Túpac Amaru 3000"), esperado: 190 }); });
   await esc("Pedido con referencia muy larga", "no se rompe el mensaje", { app: "fb_and", dev: "Galaxy A55" }, async (p, r) => {
     const x = await compra(p, r, { datos: PERSONA("Norma Llanos", "Chorrillos", "Av. Huaylas 1500", "Edificio azul de 5 pisos, al costado de la botica Inkafarma, tocar el timbre 3 veces porque no funciona bien & preguntar por la Sra. \"Norma\"") });
     if (x && x.wa) F(r, !x.wa.includes('"Norma"'), "Se perdieron caracteres de la referencia"); });
@@ -327,7 +327,7 @@ async function main() {
   await esc("Agrega un segundo lienzo (otro tamaño)", "aplica -15 %", { app: "fb_and", dev: "Galaxy A55" }, async (p, r) => {
     await llegar(p, anuncioURL("fb_and", "video"), r); await elegirTamano(p, "45x65", r); await abrirForm(p, r); await p.click("#addMore"); await p.waitForTimeout(250);
     F(r, !(await p.isVisible("#juego")), "No se abre «Combina con»"); await p.click('#esThumbs [data-o="0"]'); await p.waitForTimeout(300);
-    const esp = Math.round(139.9 * 2 * 0.85 * 100) / 100; F(r, (await totalForm(p)) !== soles(esp), `Total ${await totalForm(p)} (se esperaba ${soles(esp)})`);
+    const esp = 120 * 2 - Math.round(120 * 2 * 0.15); F(r, (await totalForm(p)) !== soles(esp), `Total ${await totalForm(p)} (se esperaba ${soles(esp)})`);
     F(r, !(await p.isVisible("#esDescR")), "No muestra la línea de descuento"); });
   await esc("Arma 3 cuadros (lienzo + 2 más)", "aplica -25 % y el mensaje lista los 3", { app: "ig_ios", dev: "iPhone 15 Pro Max" }, async (p, r) => {
     await llegar(p, anuncioURL("ig_ios", "reel"), r); await abrirForm(p, r);
@@ -349,7 +349,7 @@ async function main() {
     await llegar(p, anuncioURL("ig_ios", "foto"), r); const t = await p.textContent(".info"); F(r, !/15\s*%|25\s*%|hasta \d+\s*%/.test(t), "La ficha no anuncia el descuento por cantidad (solo se descubre dentro del formulario)"); });
   await esc("Compra 2 tamaños distintos del mismo lienzo", "total correcto con -15 %", { app: "tiktok", dev: "Pixel 7" }, async (p, r) => {
     await llegar(p, anuncioURL("tiktok", "video"), r); await elegirTamano(p, "65x95", r); await abrirForm(p, r); await p.click("#addMore"); await p.click('#esThumbs [data-o="0"]'); await p.waitForTimeout(200);
-    await p.selectOption('#cart .cart__sel[data-i="0"]', "45x65"); await p.waitForTimeout(200); const esp = Math.round((229.9 + 139.9) * 0.85 * 100) / 100;
+    await p.selectOption('#cart .cart__sel[data-i="0"]', "45x65"); await p.waitForTimeout(200); const esp = (190 + 120) - Math.round((190 + 120) * 0.15);
     F(r, (await totalForm(p)) !== soles(esp), `Total ${await totalForm(p)} (esperado ${soles(esp)})`); });
   await esc("Combo a provincia (3 cuadros, Arequipa)", "adelanto sigue en S/ 20", { app: "fb_and", dev: "Galaxy A55" }, async (p, r) => {
     await llegar(p, anuncioURL("fb_and", "video"), r); await abrirForm(p, r); for (const i of [0, 1]) { await p.click("#addMore"); await p.click(`#esThumbs [data-o="${i}"]`); await p.waitForTimeout(200); }

@@ -30,9 +30,9 @@ export async function onRequestGet(ctx) {
   const LZ = cat.config.lienzo || { tamanos: [], personalizar: 0 };
   const hz = x.o === "horizontal" || x.o === "panoramico", k = piezas === 3 ? "triptico" : piezas === 2 ? "diptico" : "precio", extra = x.p ? (LZ.personalizar || 0) : 0;
   const tamanos = LZ.tamanos.map(z => { const ancho = hz ? z.largo : z.corto, alto = hz ? z.corto : z.largo, precio = Math.round((z[k] + extra) * 100) / 100;
-    return { id: `${ancho}x${alto}`, nombre: z.nombre, ancho, alto, precio, antes: k === "precio" ? z.antes + extra * 2 : Math.floor(precio * 2) + .9, popular: !!z.popular }; });
+    return { id: `${ancho}x${alto}`, nombre: z.nombre, ancho, alto, precio, antes: k === "precio" ? z.antes + extra * 2 : Math.round(precio * 2), popular: !!z.popular }; });
   const t0 = tamanos.find(t => t.popular) || tamanos[0];
-  const soles = n => `S/ ${n.toFixed(2)}`, med = t => `${t.ancho} x ${t.alto} cm`;
+  const soles = n => `S/ ${Number.isInteger(n) ? n : n.toFixed(2)}`, med = t => `${t.ancho} x ${t.alto} cm`;
   const nombre = `${piezas === 3 ? "TRÍPTICO" : piezas === 2 ? "DÍPTICO" : "CUADRO"} ${String(x.n).replace(/^(tríptico|díptico)\s+/i, "").toUpperCase()} EN LIENZO`;
   const desde = tamanos.length ? soles(tamanos[0].precio) : "";
   const desc = x.d || `${x.f || ""} De la colección ${col.nombre}. Impreso en lienzo canvas de algodón y montado en bastidor de madera.`.trim();
