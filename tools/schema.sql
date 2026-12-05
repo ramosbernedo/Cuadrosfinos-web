@@ -79,6 +79,31 @@ CREATE TABLE IF NOT EXISTS media (
   creado  TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Imágenes subidas por la API de D1 (tools/redes.py): en trozos, porque cada consulta tiene un tope de tamaño. /media/... las une.
+CREATE TABLE IF NOT EXISTS media_partes (
+  clave TEXT NOT NULL,                       -- p. ej. redes-3/1.jpg
+  n     INTEGER NOT NULL,                    -- orden del trozo
+  tipo  TEXT NOT NULL,
+  datos BLOB NOT NULL,
+  PRIMARY KEY (clave, n)
+);
+
+-- Publicaciones para Instagram / Facebook: Claude las propone, el dueño las aprueba en el panel y Claude publica las aprobadas (tools/redes.py)
+CREATE TABLE IF NOT EXISTS publicaciones (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  creado      TEXT NOT NULL DEFAULT (datetime('now')),
+  actualizado TEXT NOT NULL DEFAULT (datetime('now')),
+  estado      TEXT NOT NULL DEFAULT 'pendiente', -- pendiente | cambios | aprobado | publicando | publicado | error | descartado
+  tipo        TEXT NOT NULL DEFAULT 'carrusel',
+  titulo      TEXT,                            -- nombre interno (no se publica)
+  texto       TEXT,                            -- el texto del post
+  imagenes    TEXT NOT NULL DEFAULT '[]',      -- JSON ["/media/redes-3/1.jpg", …]
+  redes       TEXT NOT NULL DEFAULT 'instagram,facebook',
+  nota        TEXT,                            -- cambios que pidió el dueño
+  revisado_por TEXT, revisado_en TEXT, publicado_en TEXT,
+  ig_id TEXT, ig_link TEXT, fb_id TEXT, fb_link TEXT, error TEXT
+);
+
 -- Correos de «Suscríbete a nuestra red de clientes» (también la crea /api/suscripcion al recibir el primero)
 CREATE TABLE IF NOT EXISTS suscriptores (
   correo  TEXT PRIMARY KEY,

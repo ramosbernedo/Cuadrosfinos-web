@@ -79,10 +79,10 @@ const ICO = {
 };
 const ic = (k, extra = "") => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${extra}>${ICO[k] || ""}</svg>`;
 const SECCIONES = [["dashboard", "Dashboard"], ["marketing", "Marketing"], ["ventas", "Ventas"], ["logistica", "Logística"], ["productos", "Productos"], ["desarrollo", "Desarrollo"]];
-const BADGE = { ventas: ["nuevos", "Pedidos nuevos sin responder"], logistica: ["atrasados", "Entregas atrasadas"] };
+const BADGE = { ventas: ["nuevos", "Pedidos nuevos sin responder"], logistica: ["atrasados", "Entregas atrasadas"], marketing: ["porRevisar", "Publicaciones por revisar"] };
 // pestañas internas de cada área
 const PESTANAS = {
-  marketing: [["analisis", "Análisis"], ["kit", "Kit de campaña"], ["anuncios", "Anuncios"]],
+  marketing: [["analisis", "Análisis"], ["publicaciones", "Publicaciones"], ["kit", "Kit de campaña"], ["anuncios", "Anuncios"]],
   productos: [["catalogo", "Catálogo"], ["nuevo", "Nuevo cuadro"]],
   desarrollo: [["equipo", "Equipo"], ["cuenta", "Mi cuenta"], ["integraciones", "Integraciones"]],
 };
@@ -517,6 +517,67 @@ function bindKit() {
 function bajar(blob, nombre) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 
 /* ---------- marketing ---------- */
+// ---------- Publicaciones: Claude propone carruseles, el dueño aprueba y Claude los publica ----------
+const PUB_EST = { pendiente: ["Por revisar", "nuevo"], cambios: ["Cambios pedidos", "pagado"], aprobado: ["Aprobada · en cola", "confirmado"], publicando: ["Publicando…", "confirmado"],
+  publicado: ["Publicada", "entregado"], error: ["No se pudo publicar", "cancelado"], descartado: ["Descartada", "cancelado"] };
+const RED_NOM = { instagram: "Instagram", facebook: "Facebook" };
+function tarjetaPub(p) {
+  const [nom, cls] = PUB_EST[p.estado] || [p.estado, "cancelado"];
+  const edita = ["pendiente", "cambios", "error"].includes(p.estado), redes = (p.redes || "").split(",");
+  const n = p.imagenes.length;
+  return `<article class="pub" data-id="${p.id}">
+    <div class="pub__fotos" tabindex="0" aria-label="Imágenes del carrusel">${p.imagenes.map((u, i) => `<figure><img src="${esc(u)}" alt="Imagen ${i + 1} de ${n}" loading="lazy"><figcaption>${i + 1}/${n}</figcaption></figure>`).join("")}</div>
+    <div class="pub__info">
+      <div class="pub__cab"><span class="est est--${cls}">${esc(nom)}</span><b>${esc(p.titulo || "Carrusel #" + p.id)}</b><span class="muted small">${n} ${n === 1 ? "imagen" : "imágenes"} · ${hace(p.creado)}</span></div>
+      ${p.nota && p.estado === "cambios" ? `<p class="pub__nota">${ic("reloj")} <span><b>Pediste:</b> ${esc(p.nota)}<br><span class="muted small">Claude lo corrige y te lo vuelve a mandar.</span></span></p>` : ""}
+      ${p.error && p.estado === "error" ? `<p class="pub__nota pub__nota--mal">${ic("alerta")} <span>${esc(p.error)}</span></p>` : ""}
+      <label class="f"><span class="muted small">Texto del post</span>
+        <textarea class="pub__txt" rows="9" maxlength="2200" ${edita ? "" : "readonly"}>${esc(p.texto || "")}</textarea></label>
+      <div class="pub__meta"><span class="muted small pub__cuenta"></span>
+        <span class="pub__redes">${Object.entries(RED_NOM).map(([k, v]) => `<label class="chip ${redes.includes(k) ? "on" : ""}"><input type="checkbox" value="${k}" ${redes.includes(k) ? "checked" : ""} ${edita ? "" : "disabled"} hidden>${v}</label>`).join("")}</span></div>
+      <div class="pub__acc">${
+        edita ? `<button class="btn btn--p" data-acc="aprobar">${ic("ok")} ${p.estado === "error" ? "Reintentar" : "Aprobar y publicar"}</button>
+          <button class="btn" data-acc="cambios">Pedir cambios</button><button class="btn btn--ghost" data-acc="descartar">Descartar</button>`
+        : p.estado === "aprobado" ? `<span class="muted small">Claude la publica en la próxima revisión (cada hora) o al toque si se lo dices en el chat.</span><button class="btn btn--sm" data-acc="volver">Cancelar aprobación</button>`
+        : p.estado === "publicado" ? `${p.ig_link ? `<a class="btn btn--sm" href="${esc(p.ig_link)}" target="_blank" rel="noopener">${ic("web")} Ver en Instagram</a>` : ""}${p.fb_link ? `<a class="btn btn--sm" href="${esc(p.fb_link)}" target="_blank" rel="noopener">${ic("web")} Ver en Facebook</a>` : ""}<span class="muted small">${p.publicado_en ? "Publicada " + hace(p.publicado_en) : ""}</span>`
+        : p.estado === "descartado" ? `<button class="btn btn--sm" data-acc="volver">Recuperar</button>` : ""}</div>
+      <div class="pub__pide" hidden><textarea rows="3" placeholder="¿Qué cambio? Ej.: «cambia la 3.ª imagen por el León de Judá», «más corto el texto», «precio más grande»…"></textarea>
+        <div class="pub__acc"><button class="btn btn--p" data-acc="enviar-cambios">Enviar a Claude</button><button class="btn btn--ghost" data-acc="cancelar">Cancelar</button></div></div>
+      ${p.revisado_por && p.estado !== "pendiente" ? `<p class="muted small">Revisó: ${esc(p.revisado_por)} · ${hace(p.revisado_en)}</p>` : ""}
+    </div></article>`;
+}
+async function vistaPublicaciones() {
+  shell("marketing", `<div class="top"><div><h1>Marketing</h1><p>Claude te propone carruseles para Instagram y Facebook. Revísalos: si te gustan, <b>Aprobar</b> y Claude los publica.</p></div></div>${pestanas("marketing", "publicaciones")}<div id="pubs"><p class="cargando">Cargando…</p></div>`);
+  const r = await api("publicaciones");
+  const grupos = [["Por revisar", ["pendiente", "cambios", "error"]], ["En cola para publicar", ["aprobado", "publicando"]], ["Publicadas", ["publicado"]], ["Descartadas", ["descartado"]]];
+  const html = grupos.map(([t, ests]) => { const l = r.lista.filter(p => ests.includes(p.estado)); if (!l.length) return "";
+    const c = `<h2 class="pub__h">${t} <span class="muted">${l.length}</span></h2>${l.map(tarjetaPub).join("")}`;
+    return ests[0] === "descartado" ? `<details class="pub__mas"><summary>${t} (${l.length})</summary>${l.map(tarjetaPub).join("")}</details>` : c; }).join("");
+  $("#pubs").innerHTML = html || vacio("Todavía no hay publicaciones. Pídele a Claude un carrusel en el chat y aparecerá aquí para que lo apruebes.", "generador");
+  $$("#pubs .pub").forEach(el => {
+    const id = el.dataset.id, txt = $(".pub__txt", el), cuenta = $(".pub__cuenta", el);
+    const contar = () => { const h = (txt.value.match(/#[\p{L}\p{N}_]+/gu) || []).length; cuenta.textContent = `${txt.value.length}/2200 caracteres · ${h}/30 hashtags`; cuenta.classList.toggle("mal", txt.value.length > 2200 || h > 30); };
+    contar(); txt.addEventListener("input", contar);
+    $$(".pub__redes input", el).forEach(i => i.addEventListener("change", () => i.parentElement.classList.toggle("on", i.checked)));
+    const redes = () => $$(".pub__redes input:checked", el).map(i => i.value).join(",");
+    const enviar = async (accion, extra = {}) => {
+      $$("button", el).forEach(b => b.disabled = true);
+      try { await api("publicaciones/" + id, { method: "POST", body: { accion, ...extra } });
+        toast({ aprobar: "✅ Aprobada: Claude la publica en la próxima revisión", cambios: "Listo: Claude hará los cambios", descartar: "Descartada", volver: "Vuelve a «Por revisar»" }[accion] || "Guardado");
+        PULSO.porRevisar = Math.max(0, (PULSO.porRevisar || 0) - (accion === "volver" ? -1 : 1)); pulso(); vistaPublicaciones(); }
+      catch (e) { toast(e.message); $$("button", el).forEach(b => b.disabled = false); }
+    };
+    $$("[data-acc]", el).forEach(b => b.addEventListener("click", () => {
+      const a = b.dataset.acc, edits = txt.readOnly ? {} : { texto: txt.value, redes: redes() };
+      if (a === "aprobar") { if (!redes()) return toast("Elige Instagram, Facebook o los dos"); return enviar("aprobar", edits); }
+      if (a === "cambios") { $(".pub__pide", el).hidden = false; $(".pub__pide textarea", el).focus(); return; }
+      if (a === "cancelar") { $(".pub__pide", el).hidden = true; return; }
+      if (a === "enviar-cambios") return enviar("cambios", { ...edits, nota: $(".pub__pide textarea", el).value });
+      if (a === "descartar") { if (confirm("¿Descartar esta publicación?")) enviar("descartar"); return; }
+      enviar(a);
+    }));
+  });
+}
 function vistaKit() {
   shell("marketing", `<div class="top"><div><h1>Marketing</h1><p>Arma el enlace y la imagen de cada publicación o anuncio.</p></div></div>${pestanas("marketing", "kit")}${kitHTML()}`);
   bindKit();
@@ -881,7 +942,7 @@ async function render() {
     if (sec === "pedido" && arg) return vistaPedido(arg);
     if (sec === "ventas") return vistaPedidos();
     if (sec === "logistica") return vistaEntregas();
-    if (sec === "marketing") return arg === "kit" ? vistaKit() : arg === "anuncios" ? vistaAnuncios() : vistaMarketing();
+    if (sec === "marketing") return arg === "publicaciones" ? vistaPublicaciones() : arg === "kit" ? vistaKit() : arg === "anuncios" ? vistaAnuncios() : vistaMarketing();
     if (sec === "productos") { if (arg === "nuevo") { if (!$(".prods")) await vistaProductos(); $$(".tabs a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#/productos/nuevo")); if (!$(".drawer")) editorProducto(null); return; } return vistaProductos(); }
     if (sec === "desarrollo") return arg === "cuenta" ? vistaCuenta() : arg === "integraciones" ? vistaIntegraciones() : vistaEquipo();
     return vistaResumen();
