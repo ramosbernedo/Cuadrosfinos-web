@@ -7,9 +7,9 @@
   "whatsappVisible": "944 136 347",
   "correo": "cuadrosfinos.pe@gmail.com",
   "precio": {
-   "pieza": 139.9,
-   "triptico": 349.9,
-   "diptico": 249.9,
+   "pieza": 120,
+   "triptico": 300,
+   "diptico": 215,
    "personalizar": 40
   },
   "ciudad": "Lima",
@@ -31,29 +31,29 @@
      "nombre": "Mediano",
      "corto": 45,
      "largo": 65,
-     "precio": 139.9,
-     "antes": 279.9,
-     "triptico": 349.9,
-     "diptico": 249.9
+     "precio": 120,
+     "antes": 240,
+     "triptico": 300,
+     "diptico": 215
     },
     {
      "nombre": "Grande",
      "corto": 65,
      "largo": 95,
-     "precio": 229.9,
-     "antes": 459.9,
-     "triptico": 574.9,
-     "diptico": 409.9,
+     "precio": 190,
+     "antes": 380,
+     "triptico": 475,
+     "diptico": 340,
      "popular": true
     },
     {
      "nombre": "Gigante",
      "corto": 95,
      "largo": 135,
-     "precio": 339,
-     "antes": 670.9,
-     "triptico": 849.9,
-     "diptico": 609.9
+     "precio": 320,
+     "antes": 640,
+     "triptico": 800,
+     "diptico": 570
     }
    ],
    "personalizar": 40,
@@ -100,7 +100,7 @@
    "h1Corto": "Cuadros motivacionales",
    "h1Sub": "Animales, frases y símbolos",
    "seoTitle": "Cuadros motivacionales y de animales en lienzo",
-   "seoDesc": "Cuadros de león, águila, lobo, gorila y tigre en blanco y negro, y frases de disciplina para la oficina. En lienzo desde S/ 139.90, tríptico S/ 349.90.",
+   "seoDesc": "Cuadros de león, águila, lobo, gorila y tigre en blanco y negro, y frases de disciplina para la oficina. En lienzo desde S/ 120, tríptico S/ 300.",
    "foto": "col-poder",
    "claves": "motivación motivacional éxito emprendedor emprendimiento negocio empresa empresario liderazgo líder gimnasio gym fuerza poder ambición deporte deportista fútbol disciplina dinero riqueza millonario",
    "subClaves": {
@@ -136,7 +136,7 @@
    ],
    "h1": "Cuadros religiosos",
    "seoTitle": "Cuadros religiosos en lienzo: Jesús, Virgen y santos",
-   "seoDesc": "Cuadros religiosos en lienzo: La Última Cena, Señor de los Milagros, Sagrado Corazón, Virgen María y Bendice este hogar con tu apellido. Desde S/ 139.90.",
+   "seoDesc": "Cuadros religiosos en lienzo: La Última Cena, Señor de los Milagros, Sagrado Corazón, Virgen María y Bendice este hogar con tu apellido. Desde S/ 120.",
    "foto": "col-fe",
    "claves": "religioso religiosa religión católico católica cristiano cristiana fe dios biblia iglesia sagrado santo santa oración bendición espiritual",
    "subClaves": {
@@ -175,7 +175,7 @@
    "h1Corto": "Cuadros abstractos",
    "h1Sub": "Minimalistas y con textura",
    "seoTitle": "Cuadros abstractos y minimalistas en lienzo",
-   "seoDesc": "Cuadros abstractos de textura, piedra, mármol y arte en línea, minimalistas y con toques de color. En lienzo, listos para colgar, desde S/ 139.90.",
+   "seoDesc": "Cuadros abstractos de textura, piedra, mármol y arte en línea, minimalistas y con toques de color. En lienzo, listos para colgar, desde S/ 120.",
    "foto": "col-abstracto",
    "claves": "abstracto abstractos moderno moderna minimalista contemporáneo decorativo neutro elegante zen calma spa baño",
    "subClaves": {
@@ -204,7 +204,7 @@
    ],
    "h1": "Cuadros botánicos",
    "seoTitle": "Cuadros botánicos en lienzo: monstera, olivo y hojas",
-   "seoDesc": "Cuadros botánicos en lienzo: monstera, ave del paraíso y olivo. Para sala, comedor y dormitorio. Desde S/ 139.90, envío a todo el Perú.",
+   "seoDesc": "Cuadros botánicos en lienzo: monstera, ave del paraíso y olivo. Para sala, comedor y dormitorio. Desde S/ 120, envío a todo el Perú.",
    "claves": "planta plantas naturaleza verde hojas flores flor tropical jardín baño spa"
   },
   {
@@ -230,7 +230,7 @@
    ],
    "h1": "Cuadros de Perú y ciudades",
    "seoTitle": "Cuadros de Perú: Machu Picchu, cóndor y tu ciudad",
-   "seoDesc": "Cuadros de Machu Picchu, el cóndor de los Andes, las dunas de Ica, el mar y el mapa personalizado de tu ciudad. En lienzo, hechos en Lima, desde S/ 139.90.",
+   "seoDesc": "Cuadros de Machu Picchu, el cóndor de los Andes, las dunas de Ica, el mar y el mapa personalizado de tu ciudad. En lienzo, hechos en Lima, desde S/ 120.",
    "claves": "lugar lugares paisaje paisajes viaje turismo",
    "subClaves": {
     "peru": "perú andes cusco machu picchu sierra montaña montañas",
@@ -259,7 +259,7 @@
    "h1Corto": "Geometría sagrada",
    "h1Sub": "Luna, cielo y mandalas",
    "seoTitle": "Cuadros de geometría sagrada, luna y cielo",
-   "seoDesc": "Flor de la vida, cubo de Metatrón, árbol de la vida, fases de la luna y el mapa del cielo de tu fecha. Cuadros en lienzo desde S/ 139.90.",
+   "seoDesc": "Flor de la vida, cubo de Metatrón, árbol de la vida, fases de la luna y el mapa del cielo de tu fecha. Cuadros en lienzo desde S/ 120.",
    "claves": "espiritual universo energía místico zen meditación yoga buda paz",
    "subClaves": {
     "geometria": "geometría sagrada mandala",
@@ -295,7 +295,7 @@
    "h1Corto": "Para profesionales",
    "h1Sub": "Abogados, médicos, arquitectos y contadores",
    "seoTitle": "Cuadros para abogados, médicos y arquitectos",
-   "seoDesc": "Cuadros para el estudio de abogados, el consultorio, arquitectos y contadores: Themis, vara de Esculapio y más. Regalo de graduación en lienzo, desde S/ 139.90.",
+   "seoDesc": "Cuadros para el estudio de abogados, el consultorio, arquitectos y contadores: Themis, vara de Esculapio y más. Regalo de graduación en lienzo, desde S/ 120.",
    "claves": "profesional profesionales profesión graduación título consultorio estudio despacho",
    "subClaves": {
     "derecho": "abogado abogada abogados derecho justicia jurídico legal juez notario",
@@ -309,7 +309,7 @@
    "nombre": "Papa León XIV",
    "url": "cuadros-del-papa-leon-xiv",
    "titulo": "La visita del Papa León XIV",
-   "bajada": "Un recuerdo de la visita del Papa al Perú: Machu Picchu, el Cusco, el mar y la selva. En lienzo, desde S/ 139.90.",
+   "bajada": "Un recuerdo de la visita del Papa al Perú: Machu Picchu, el Cusco, el mar y la selva. En lienzo, desde S/ 120.",
    "img": "papa-frente-a-machu-picchu",
    "subs": [],
    "h1": "Cuadros de la visita del Papa León XIV al Perú",
@@ -328,7 +328,7 @@
    "img": "leon-fuerza",
    "h1": "Los cuadros más pedidos",
    "seoTitle": "Los cuadros más pedidos en Lima",
-   "seoDesc": "Los cuadros que más se cuelgan en casas y oficinas de Lima: León Fuerza, trípticos, La Última Cena y más. En lienzo desde S/ 139.90.",
+   "seoDesc": "Los cuadros que más se cuelgan en casas y oficinas de Lima: León Fuerza, trípticos, La Última Cena y más. En lienzo desde S/ 120.",
    "bajada": "Lo que más se cuelga en las casas y oficinas de Lima."
   },
   {
@@ -338,7 +338,7 @@
    "img": "tigre-en-el-agua",
    "h1": "Cuadros nuevos",
    "seoTitle": "Cuadros nuevos en blanco y negro",
-   "seoDesc": "Los últimos cuadros de la casa: tigre, gorila, jaguar, cóndor, Jesús sobre las aguas y más. En lienzo, desde S/ 139.90, envío a todo el Perú.",
+   "seoDesc": "Los últimos cuadros de la casa: tigre, gorila, jaguar, cóndor, Jesús sobre las aguas y más. En lienzo, desde S/ 120, envío a todo el Perú.",
    "bajada": "Los últimos diseños de la casa."
   },
   {
@@ -348,7 +348,7 @@
    "img": "tu-ciudad",
    "h1": "Cuadros personalizados",
    "seoTitle": "Cuadros personalizados en Lima: nombre, fecha, mapa o apellido",
-   "seoDesc": "Cuadros personalizados con el mapa de tu ciudad, el cielo de tu fecha, nombres o tu apellido. Vista previa por WhatsApp antes de imprimir. Desde S/ 179.90.",
+   "seoDesc": "Cuadros personalizados con el mapa de tu ciudad, el cielo de tu fecha, nombres o tu apellido. Vista previa por WhatsApp antes de imprimir. Desde S/ 160.",
    "bajada": "Tu cielo, tu ciudad, tu apellido o tu fecha. Te mandamos la vista previa antes de imprimir.",
    "claves": "personalizado personalizados personalizable regalo nombre fecha aniversario pareja boda novios mamá familia amor enamorados bebé nacimiento hijo hija cumpleaños navidad recuerdo"
   }
@@ -360,7 +360,7 @@
    "url": "cuadros-para-sala",
    "h1": "Cuadros para sala",
    "seoTitle": "Cuadros para sala y living: trípticos y modernos en lienzo",
-   "seoDesc": "Cuadros para sala en lienzo: trípticos para encima del sofá, animales, abstractos y botánicos. Desde S/ 139.90 en Lima.",
+   "seoDesc": "Cuadros para sala en lienzo: trípticos para encima del sofá, animales, abstractos y botánicos. Desde S/ 120 en Lima.",
    "bajada": "Sobre el sofá, el aparador o la pared larga. Un tríptico de 3 lienzos de 45 × 65 cm mide unos 145 cm: ideal sobre un sofá de 2 m.",
    "img": "horizonte",
    "claves": "sala living sofá"
@@ -371,7 +371,7 @@
    "url": "cuadros-para-dormitorio",
    "h1": "Cuadros para dormitorio",
    "seoTitle": "Cuadros para dormitorio en lienzo",
-   "seoDesc": "Cuadros para dormitorio en lienzo: piezas tranquilas, botánicas, de fe y de luna para encima de la cama. Desde S/ 139.90, envío a todo el Perú.",
+   "seoDesc": "Cuadros para dormitorio en lienzo: piezas tranquilas, botánicas, de fe y de luna para encima de la cama. Desde S/ 120, envío a todo el Perú.",
    "bajada": "Piezas tranquilas para encima de la cama o la cómoda.",
    "img": "fases-de-la-luna",
    "claves": "dormitorio cuarto habitación cama"
@@ -382,7 +382,7 @@
    "url": "cuadros-para-oficina",
    "h1": "Cuadros para oficina",
    "seoTitle": "Cuadros para oficina y escritorio en lienzo",
-   "seoDesc": "Cuadros para oficina en lienzo: león, águila, lobo, frases de disciplina y cuadros para abogados, médicos y arquitectos. Desde S/ 139.90, también para empresas.",
+   "seoDesc": "Cuadros para oficina en lienzo: león, águila, lobo, frases de disciplina y cuadros para abogados, médicos y arquitectos. Desde S/ 120, también para empresas.",
    "bajada": "Para el despacho, el consultorio o la pared detrás del escritorio.",
    "img": "leon-fuerza",
    "claves": "oficina escritorio despacho trabajo negocio consultorio local tienda gamer setup"
@@ -393,7 +393,7 @@
    "url": "cuadros-para-comedor",
    "h1": "Cuadros para comedor",
    "seoTitle": "Cuadros para comedor: La Última Cena y botánicos",
-   "seoDesc": "Cuadros para comedor en lienzo: La Última Cena, láminas botánicas, Bendice este hogar con tu apellido y abstractos cálidos. Desde S/ 139.90 en Lima.",
+   "seoDesc": "Cuadros para comedor en lienzo: La Última Cena, láminas botánicas, Bendice este hogar con tu apellido y abstractos cálidos. Desde S/ 120 en Lima.",
    "bajada": "Junto a la mesa: La Última Cena, láminas botánicas y piezas cálidas.",
    "img": "ultima-cena",
    "claves": "comedor cocina mesa restaurante café cafetería bar local"

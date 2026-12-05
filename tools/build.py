@@ -60,7 +60,7 @@ NUEVO_TAG = {x["s"] for x in [y for y in PRODS if y.get("nw") and y.get("i") and
 
 def precio_txt(x):
     if x.get("q"): return "Cotizar"
-    return f"Desde S/ {tamanos_lienzo(x)[0]['precio']:.2f}"   # todos los cuadros se venden en lienzo (config.lienzo)
+    return f"Desde {soles(tamanos_lienzo(x)[0]['precio'])}"   # todos los cuadros se venden en lienzo (config.lienzo)
 
 
 def descripcion(x):
@@ -77,7 +77,7 @@ def descripcion(x):
     if x.get("p"):
         partes.append(f"Personalizable ({x['p'].lower()}): te enviamos la vista previa por WhatsApp antes de imprimir.")
     t = precio_total(x)
-    partes.append("Precio a cotizar por WhatsApp." if t is None else f"Desde S/ {ts[0]['precio']:.2f}. Envío gratis a todo el Perú y en Lima pagas al recibir.")
+    partes.append("Precio a cotizar por WhatsApp." if t is None else f"Desde {soles(ts[0]['precio'])}. Envío gratis a todo el Perú y en Lima pagas al recibir.")
     return " ".join(partes)
 
 
@@ -934,12 +934,12 @@ def tamanos_lienzo(x):
     for z in LZ["tamanos"]:
         an, al = (z["largo"], z["corto"]) if hz else (z["corto"], z["largo"])
         pr = round(z[k] + extra, 2)
-        antes = z["antes"] + extra * 2 if k == "precio" else int(pr * 2) + .9
+        antes = z["antes"] + extra * 2 if k == "precio" else round(pr * 2)
         out.append({"id": f"{an}x{al}", "nombre": z["nombre"], "ancho": an, "alto": al, "precio": pr, "antes": round(antes, 2), "popular": bool(z.get("popular"))})
     return out
 
 
-def s2(n): return f"S/ {n:.2f}"
+def s2(n): return soles(n)
 def med(t): return f"{t['ancho']} x {t['alto']} cm"
 ARTICULO = {"sala": "la sala", "dormitorio": "el dormitorio", "oficina": "la oficina", "comedor": "el comedor"}
 

@@ -119,7 +119,7 @@ function pf(x, { lazy = true, thumb = false, scene = false } = {}) {
 const nombreHtml = n => n.length <= 22 || !n.includes(" · ") ? esc(n) : (([a, ...b]) => `${esc(a)}<span class="t-sub"><span class="sr"> · </span>${esc(b.join(" · "))}</span>`)(n.split(" · "));
 // Todos los cuadros se venden en lienzo: en las tarjetas va el precio del tamaño más chico (config.lienzo, igual que la ficha)
 const desdeLienzo = x => { const L = CONFIG.lienzo, z = L && L.tamanos && L.tamanos[0]; if (!z) return null; const k = x.o === "triptico" ? "triptico" : x.o === "diptico" ? "diptico" : "precio"; return z[k] + (x.p ? L.personalizar || 0 : 0); };
-const precioTxt = x => x.q ? "Cotizar" : desdeLienzo(x) != null ? `Desde S/ ${desdeLienzo(x).toFixed(2)}` : soles(precioBase(x) + (x.p ? P.personalizar : 0));
+const precioTxt = x => x.q ? "Cotizar" : desdeLienzo(x) != null ? `Desde ${soles(desdeLienzo(x))}` : soles(precioBase(x) + (x.p ? P.personalizar : 0));
 // «Nuevo» solo en los más recientes (igual que tools/build.py → NUEVO_TAG)
 const NUEVO_TAG = new Set(CAT.productos.filter(x => x.nw && x.i && !x.t && !x.baja).slice(0, 8).map(x => x.s));
 // Tarjeta: obra, nombre y precio (igual que card() en tools/build.py)
