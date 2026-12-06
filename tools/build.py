@@ -278,7 +278,7 @@ def site_nav():
 def header(page):
     return f'''<body data-page="{page["tipo"]}"{"".join(f' data-{k}="{e(v)}"' for k, v in page.get("data", {}).items())}>
   <a class="skip" href="#main">Saltar al contenido</a>
-  <div class="topbar"><div class="wrap topbar__in"><span>Envío gratis a todo el Perú<span class="topbar__extra"> · Lienzos desde {soles(P['pieza'])} · En Lima pagas al recibir</span></span></div></div>
+  <div class="topbar"><div class="wrap topbar__in"><span>Envío gratis a todo el Perú<span class="topbar__extra"> · En Lima pagas al recibir</span></span><a class="topbar__chip" href="/mas-pedidos/">Más pedidos</a></div></div>
   <header class="nav nav--site" id="nav">
     <div class="wrap nav__in">
       <a href="/" class="brand" aria-label="{C['marca']}, inicio"><img class="brand__logo" src="/img/marca/logo-blanco.svg?v={ver('img/marca/logo-blanco.svg')}" alt="" width="157" height="40"></a>
@@ -736,19 +736,17 @@ def build_home():
     seo = ''.join(f'<a href="/{a["url"]}/">cuadros para {a["nombre"].lower()}</a>, ' for a in AMB[:-1]) + f'y <a href="/{AMB[-1]["url"]}/">cuadros para {AMB[-1]["nombre"].lower()}</a>'
     body = f'''
   <main id="main">
-    <section class="hero" aria-label="Portada">
+    <section class="hero hero--ref" aria-label="Portada">
       <div class="hero__slides" id="heroSlides">{slides}</div>
       <div class="hero__shade" aria-hidden="true"></div>
+      <a class="hero__cap" id="heroCap" href="{PORTADA[0]["url"]}"><span class="sr">En la foto: </span><b id="heroCapTxt">{e(PORTADA[0]["pie"])}</b></a>
       <div class="wrap hero__in">
         <div class="hero__copy">
-          <p class="kicker">Lienzos desde {soles(P['pieza'])} · Envío gratis</p>
-          <p class="hero__title"><b class="l">Cuadros que dicen</b> <span class="l">quién vive aquí</span></p>
-          <div class="hero__cta"><a href="/cuadros/" class="btn btn--light">Ver colección</a><button class="btn btn--line" data-open-quiz>Ayúdame a elegir</button></div>
+          <p class="hero__title">Cuadros que dicen quién vive aquí</p>
+          <p class="hero__sub"><b>Envío gratis</b> a todo el Perú</p>
+          <div class="hero__cta"><a href="/cuadros/" class="btn btn--light">Ver colección</a></div>
         </div>
-        <div class="hero__foot">
-          <a class="hero__cap" id="heroCap" href="{PORTADA[0]["url"]}"><span>En la foto</span><b id="heroCapTxt">{e(PORTADA[0]["pie"])}</b> →</a>
-          <div class="hero__dots" role="tablist" aria-label="Fotos de portada">{dots}</div>
-        </div>
+        <div class="hero__dots" role="tablist" aria-label="Fotos de portada"{" hidden" if len(PORTADA) < 2 else ""}>{dots}</div>
       </div>
     </section>
     {cinta()}
@@ -756,7 +754,7 @@ def build_home():
     <section class="intro" aria-labelledby="introT">
       <div class="wrap">
         <h1 id="introT">Cuadros decorativos en lienzo</h1>
-        <p>Hechos a pedido en Lima, listos para colgar y con envío gratis a todo el Perú.</p>
+        <p>Hechos a pedido en Lima, listos para colgar y con envío gratis a todo el Perú. ¿No sabes cuál? <button class="link-btn" data-open-quiz>Te ayudamos a elegir</button>.</p>
       </div>
       <div class="wrap">{circulos(circulos_todos())}</div>
     </section>
