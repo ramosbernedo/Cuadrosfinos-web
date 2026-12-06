@@ -9,14 +9,14 @@
    "intro": "Un estudio de abogados transmite orden y criterio antes de que hables. Themis y el mazo dicen a qué te dedicas; el rey de ajedrez y el búho, cómo trabajas. Para la sala de reuniones, un tríptico en lienzo llena la pared detrás de la mesa.",
    "regalo": "Para la colegiatura o el grado de bachiller en Derecho, Themis · Justicia es el clásico. Si quieres algo más personal, el apellido de la familia o la ciudad donde estudió también funcionan.",
    "s": [
+    "balanza-dorada",
     "themis-justicia",
     "mazo-y-codigos",
     "rey-de-ajedrez",
     "buho-del-saber",
     "leon-fuerza",
     "disciplina-ejecucion-foco",
-    "triptico-fuerza-vision-lealtad",
-    "marmol-negro"
+    "triptico-fuerza-vision-lealtad"
    ]
   },
   {
@@ -28,14 +28,14 @@
    "intro": "En un consultorio el cuadro tiene dos trabajos: decir que estás en manos de un profesional y bajar la tensión del paciente. La vara de Esculapio cumple el primero; las texturas, el olivo y la monstera, el segundo.",
    "regalo": "Para la graduación de Medicina o el inicio del residentado, la vara de Esculapio en lienzo es un regalo que se queda en el consultorio por años.",
    "s": [
+    "estetoscopio",
+    "corazon-anatomico",
     "vara-de-esculapio",
     "mente",
     "olivo-en-la-niebla",
     "piedra-01",
     "monstera",
-    "horizonte",
-    "duna-textura",
-    "niebla-diptico"
+    "horizonte"
    ]
   },
   {
@@ -47,14 +47,14 @@
    "intro": "En terapia el espacio también habla. Conviene evitar imágenes agresivas o con mucho detalle y elegir formas suaves, horizontes y texturas. Mente es la pieza pensada para la profesión; el resto acompaña sin robar atención.",
    "regalo": "Para la colegiatura en Psicología, Mente es la elección más directa; un díptico abstracto queda bien en un consultorio recién armado.",
    "s": [
+    "piedras-en-equilibrio",
+    "mente-en-flor",
     "mente",
     "niebla-diptico",
     "horizonte",
     "fluir-turquesa",
     "horizonte-musgo",
-    "olivo-en-la-niebla",
-    "piedras-de-rio",
-    "mujer-en-linea"
+    "olivo-en-la-niebla"
    ]
   },
   {
@@ -66,15 +66,15 @@
    "intro": "El paciente de un consultorio dental llega tenso. Funcionan las paredes limpias con cuadros de mucho blanco, texturas suaves y botánicos, que asocian el lugar con orden y frescura. Mejor varias piezas iguales en fila que una sola recargada.",
    "regalo": "Para quien abre su primer consultorio, un juego de tres botánicos o abstractos claros para la sala de espera es útil desde el primer día.",
    "s": [
+    "diente-de-oro",
+    "sonrisa-en-linea",
     "diente-en-linea",
     "monstera",
     "ave-del-paraiso",
     "olivo-en-la-niebla",
     "piedra-01",
     "duna-textura",
-    "horizonte",
-    "niebla-diptico",
-    "piedras-de-rio"
+    "horizonte"
    ]
   },
   {
@@ -86,14 +86,14 @@
    "intro": "La enfermería es vocación y aguante. Por eso además del símbolo de la salud funcionan las frases de disciplina y las piezas de fe que acompañan en los turnos largos.",
    "regalo": "Para la graduación o la colegiatura en Enfermería, la vara de Esculapio o Nunca fue suerte son dos regalos que se entienden solos.",
    "s": [
+    "estetoscopio",
+    "corazon-anatomico",
     "vara-de-esculapio",
     "nunca-fue-suerte",
     "mente",
     "manos-en-oracion",
     "la-escalera",
-    "corazon-de-maria",
-    "olivo-en-la-niebla",
-    "leon-fuerza"
+    "corazon-de-maria"
    ]
   },
   {
@@ -105,14 +105,14 @@
    "intro": "El consultorio de nutrición pide naturaleza: hojas, plantas y tonos tierra que conecten con la alimentación sana. La monstera y el ave del paraíso encajan bien en este tipo de espacio.",
    "regalo": "Para la colegiatura en Nutrición, una pareja de botánicos (monstera y ave del paraíso) es un regalo que se usa al día siguiente.",
    "s": [
+    "hierbas-de-cocina",
     "monstera",
     "ave-del-paraiso",
     "olivo-en-la-niebla",
     "horizonte-musgo",
     "arcos-terracota",
     "piedras-de-rio",
-    "fluir-turquesa",
-    "mente"
+    "fluir-turquesa"
    ]
   },
   {
@@ -124,14 +124,14 @@
    "intro": "Un estudio de arquitectura se juzga por cómo se ve. El plano del arquitecto y En construcción hablan del oficio; el arte en línea y el mapa de la ciudad donde trabajas dicen el resto con pocos trazos.",
    "regalo": "Para el título de Arquitectura, el plano del arquitecto o el mapa de la ciudad donde estudió (con sus calles reales) son regalos con significado.",
    "s": [
+    "escuadra-y-compas",
+    "boceto-arquitectonico",
     "plano-del-arquitecto",
     "en-construccion",
     "tu-ciudad",
     "trazo-negro",
     "mujer-en-linea",
-    "la-escalera",
-    "marmol-negro",
-    "horizonte"
+    "la-escalera"
    ]
   },
   {
@@ -143,14 +143,14 @@
    "intro": "Para ingenieros funcionan las piezas que hablan de proceso: planos, construcción, la escalera que se sube un escalón a la vez y el rey de ajedrez que piensa antes de mover.",
    "regalo": "Para la colegiatura en Ingeniería, En construcción con su frase «Todo lo grande empezó en planos» encaja bien.",
    "s": [
+    "escuadra-y-compas",
+    "boceto-arquitectonico",
     "en-construccion",
     "plano-del-arquitecto",
     "la-escalera",
     "rey-de-ajedrez",
     "disciplina-ejecucion-foco",
-    "aguila-vision",
-    "la-cima",
-    "foco-disciplina-ejecucion"
+    "aguila-vision"
    ]
   },
   {
@@ -162,14 +162,14 @@
    "intro": "El estudio contable transmite confianza con orden. El toro de mercado y La cima hablan de números que crecen; las frases de disciplina recuerdan que se llega paso a paso.",
    "regalo": "Para el título de Contabilidad, el toro de mercado o La cima son regalos que van directo a la oficina.",
    "s": [
+    "toro-dorado",
+    "libro-mayor",
+    "abaco-antiguo",
+    "balanza-dorada",
     "toro-de-mercado",
     "la-cima",
     "la-escalera",
-    "disciplina-ejecucion-foco",
-    "rey-de-ajedrez",
-    "buho-del-saber",
-    "nunca-fue-suerte",
-    "marmol-negro"
+    "disciplina-ejecucion-foco"
    ]
   },
   {
@@ -181,14 +181,14 @@
    "intro": "Para la oficina de un negocio propio: el tríptico Fuerza · Visión · Lealtad para la pared principal, frases de disciplina frente al escritorio y el chimpancé que celebra lo construido.",
    "regalo": "Para la inauguración de un negocio, el tríptico Fuerza · Visión · Lealtad llena la pared de la recepción y se recuerda.",
    "s": [
+    "reloj-de-lujo",
+    "aguila-de-traje",
     "triptico-fuerza-vision-lealtad",
     "foco-disciplina-ejecucion",
     "nunca-fue-suerte",
     "chimpance-con-vino",
     "gorila-respeto",
-    "toro-de-mercado",
-    "la-escalera",
-    "leon-fuerza"
+    "toro-de-mercado"
    ]
   },
   {
@@ -200,14 +200,14 @@
    "intro": "Para un aula o una oficina académica funcionan los símbolos de aprendizaje: el búho del saber, la escalera de los pequeños pasos y Nunca fue suerte, para recordar que todo logro cuesta.",
    "regalo": "Para el Día del Maestro (6 de julio) o una jubilación, el búho del saber es un regalo con sentido; si es de todo el salón, el tríptico rinde más.",
    "s": [
+    "abaco-antiguo",
     "buho-del-saber",
     "la-escalera",
     "nunca-fue-suerte",
     "arbol-de-la-vida",
     "olivo-en-la-niebla",
     "disciplina-ejecucion-foco",
-    "manos-en-oracion",
-    "la-cima"
+    "manos-en-oracion"
    ]
   },
   {
@@ -257,13 +257,14 @@
    "intro": "Un espacio de bienestar pide pocas piezas y muy tranquilas: la flor de la vida, las fases de la luna, texturas de piedra y arena. Funcionan bien en pares o en fila a la altura de los ojos de quien está sentado.",
    "regalo": "Para quien abre su estudio de yoga, la flor de la vida o el árbol de la vida son los más significativos.",
    "s": [
+    "lavanda",
+    "piedras-en-equilibrio",
     "flor-de-la-vida",
     "arbol-de-la-vida",
     "fases-de-la-luna",
     "cubo-de-metatron",
     "duna-textura",
     "piedra-01",
-    "fluir-turquesa",
     "circulo-de-transmutacion"
    ]
   },
@@ -276,14 +277,14 @@
    "intro": "En un restaurante los cuadros se ven desde la mesa: conviene repetir un mismo tema en varias piezas para que el salón se vea pensado. Lo nuestro (Machu Picchu, el cóndor, el mar) y los botánicos funcionan bien.",
    "regalo": "Para la apertura de un restaurante o café, una serie de tres a seis piezas del mismo tema arma la pared principal.",
    "s": [
+    "paracas-panoramico",
+    "cafe-peruano",
+    "ajies-del-peru",
+    "hierbas-de-cocina",
     "machu-picchu-niebla",
     "condor-de-los-andes",
     "acantilados",
-    "luna-sobre-el-mar",
-    "monstera",
-    "ave-del-paraiso",
-    "chimpance-con-vino",
-    "ultima-cena"
+    "luna-sobre-el-mar"
    ]
   },
   {
@@ -295,14 +296,14 @@
    "intro": "Una barbería vende actitud tanto como el corte. Los animales en blanco y negro van con espejos, cuero y madera oscura, y no compiten con la iluminación del local. Detrás de los sillones, un tríptico en lienzo llena la pared; en la zona de espera, dos o tres piezas sueltas con frases.",
    "regalo": "Para la inauguración de una barbería, el tríptico Fuerza · Visión · Lealtad o el León · Fuerza son seguros. Con 5 piezas o más te armamos una propuesta con fotos de tu local.",
    "s": [
+    "whisky-y-habano",
+    "bulldog-de-traje",
+    "oso-de-traje",
     "leon-fuerza",
     "tigre-en-el-agua",
     "gorila-respeto",
     "triptico-fuerza-vision-lealtad",
-    "nunca-fue-suerte",
-    "chimpance-con-vino",
-    "caballo-negro",
-    "jaguar-en-la-selva"
+    "nunca-fue-suerte"
    ]
   }
  ],
@@ -1026,6 +1027,10 @@
     "Cuelga los cuadros a un metro o más de la cocina y del lavadero. El lienzo aguanta bien, pero el vapor directo no le hace bien a ningún cuadro."
    ],
    "s": [
+    "limones",
+    "hierbas-de-cocina",
+    "ajies-del-peru",
+    "cafe-peruano",
     "bendice-este-hogar",
     "ultima-cena",
     "olivo-en-la-niebla",
@@ -1327,6 +1332,24 @@
    ],
    "s": [],
    "kw": "mujer mujeres femenino femenina chica dama ella tocador"
+  },
+  {
+   "id": "cuadros-de-lujo",
+   "nombre": "Lujo y éxito",
+   "h1": "Cuadros de lujo y éxito",
+   "kicker": "Serie prestigio",
+   "en": [
+    "oficina",
+    "poder"
+   ],
+   "kw": "lujo lujoso éxito exito millonario dinero riqueza oro auto carro deportivo reloj yate whisky prestigio",
+   "bajada": "Autos, relojes, oro, yates y el brindis del trato cerrado: la meta a la vista, en la pared de la oficina.",
+   "intro": "Los cuadros de lujo ponen la meta a la vista: el auto, el reloj, el yate, el oro. En blanco y negro y dorado, quedan sobrios en la oficina del emprendedor, en el despacho o en la sala de reuniones, y recuerdan cada día para qué se trabaja.",
+   "tip": [
+    "Dónde van",
+    "Detrás del escritorio, donde los ves al levantar la vista, o en la sala de reuniones. Dos o tres de la serie juntos hacen una pared de galería."
+   ],
+   "s": []
   }
  ],
  "secciones": [
@@ -1421,6 +1444,11 @@
      "Animales con traje",
      "/cuadros-de-animales-con-traje/",
      "gorila-el-jefe"
+    ],
+    [
+     "Lujo y éxito",
+     "/cuadros-de-lujo/",
+     "reloj-de-lujo"
     ],
     [
      "Médicos",
@@ -1790,6 +1818,13 @@
    "src": "cuadros/papa-frente-a-machu-picchu",
    "x": 0.5,
    "y": 0.4,
+   "z": 0.8,
+   "luz": 1
+  },
+  "/cuadros-de-lujo/": {
+   "src": "cuadros/reloj-de-lujo",
+   "x": 0.5,
+   "y": 0.5,
    "z": 0.8,
    "luz": 1
   }

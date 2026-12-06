@@ -203,6 +203,10 @@
     [
      "laminas",
      "Láminas botánicas"
+    ],
+    [
+     "frutas",
+     "Frutas y cocina"
     ]
    ],
    "h1": "Cuadros botánicos",
@@ -2310,6 +2314,595 @@
    "i": 1,
    "nw": 1,
    "pts": 7
+  },
+  {
+   "s": "limones",
+   "c": "botanico",
+   "u": "frutas",
+   "n": "Limones",
+   "f": "Una rama de limonero en acuarela, fresca y luminosa.",
+   "a": [
+    "comedor",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-para-cocina"
+   ]
+  },
+  {
+   "s": "hierbas-de-cocina",
+   "c": "botanico",
+   "u": "frutas",
+   "n": "Hierbas de cocina",
+   "f": "Albahaca, romero y tomillo atados con cordel.",
+   "a": [
+    "comedor"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-para-cocina"
+   ]
+  },
+  {
+   "s": "ajies-del-peru",
+   "c": "botanico",
+   "u": "frutas",
+   "n": "Ajíes del Perú",
+   "f": "Ají amarillo, rocoto y ají limo: la cocina peruana en lámina.",
+   "a": [
+    "comedor",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-para-cocina"
+   ]
+  },
+  {
+   "s": "cafe-peruano",
+   "c": "botanico",
+   "u": "frutas",
+   "n": "Café peruano",
+   "f": "Un espresso recién servido, con granos y la rama del cafeto.",
+   "a": [
+    "comedor",
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-para-cocina"
+   ]
+  },
+  {
+   "s": "balanza-dorada",
+   "c": "oficio",
+   "u": "finanzas",
+   "n": "Balanza del equilibrio",
+   "f": "Debe y haber en perfecto equilibrio, en latón dorado.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "abaco-antiguo",
+   "c": "oficio",
+   "u": "finanzas",
+   "n": "Ábaco antiguo",
+   "f": "La herramienta más antigua de las cuentas claras.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "libro-mayor",
+   "c": "oficio",
+   "u": "finanzas",
+   "n": "Libro mayor",
+   "f": "Columnas a mano, pluma y anteojos: el oficio de las cuentas.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "sonrisa-en-linea",
+   "c": "oficio",
+   "u": "salud",
+   "n": "Sonrisa en línea",
+   "f": "Una sonrisa en un solo trazo con un toque de oro.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "diente-de-oro",
+   "c": "oficio",
+   "u": "salud",
+   "n": "Diente de oro",
+   "f": "Un molar de oro pulido sobre negro, para el consultorio dental.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "corazon-anatomico",
+   "c": "oficio",
+   "u": "salud",
+   "n": "Corazón anatómico",
+   "f": "Lámina antigua de un corazón humano en tinta y acuarela.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "estetoscopio",
+   "c": "oficio",
+   "u": "salud",
+   "n": "Estetoscopio",
+   "f": "El instrumento del médico, en blanco y negro.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "mente-en-flor",
+   "c": "oficio",
+   "u": "salud",
+   "n": "Mente en flor",
+   "f": "Una mente que florece: calma y crecimiento para la consulta.",
+   "a": [
+    "oficina",
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-para-mujer"
+   ]
+  },
+  {
+   "s": "piedras-en-equilibrio",
+   "c": "abstracto",
+   "u": "minimal",
+   "n": "Piedras en equilibrio",
+   "f": "Piedras apiladas junto a un lago en calma.",
+   "a": [
+    "oficina",
+    "sala",
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "boceto-arquitectonico",
+   "c": "oficio",
+   "u": "arquitectura",
+   "n": "Boceto arquitectónico",
+   "f": "Una fachada clásica a lápiz, con sus líneas de construcción.",
+   "a": [
+    "oficina",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "escuadra-y-compas",
+   "c": "oficio",
+   "u": "arquitectura",
+   "n": "Escuadra y compás",
+   "f": "Las herramientas del dibujo técnico sobre un plano.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "astronauta",
+   "c": "cosmos",
+   "u": "luna-cielo",
+   "n": "Astronauta",
+   "f": "Flotando en silencio, con la Tierra al fondo.",
+   "a": [
+    "dormitorio",
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-juveniles",
+    "cuadros-para-hombre"
+   ]
+  },
+  {
+   "s": "pantera-neon",
+   "c": "poder",
+   "u": "animales",
+   "n": "Pantera neón",
+   "f": "La pantera negra con contornos de luz violeta y turquesa.",
+   "a": [
+    "dormitorio",
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-juveniles"
+   ]
+  },
+  {
+   "s": "lobo-geometrico",
+   "c": "poder",
+   "u": "animales",
+   "n": "Lobo geométrico",
+   "f": "El lobo en facetas grises con líneas de oro.",
+   "a": [
+    "dormitorio",
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-juveniles",
+    "cuadros-para-hombre"
+   ]
+  },
+  {
+   "s": "lavanda",
+   "c": "botanico",
+   "u": "laminas",
+   "n": "Lavanda",
+   "f": "Ramitas de lavanda en violeta suave.",
+   "a": [
+    "dormitorio",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-para-mujer",
+    "cuadros-para-arriba-de-la-cama"
+   ]
+  },
+  {
+   "s": "flores-silvestres",
+   "c": "botanico",
+   "u": "laminas",
+   "n": "Flores silvestres",
+   "f": "Un ramo suelto en rosa empolvado y terracota.",
+   "a": [
+    "dormitorio",
+    "sala",
+    "comedor"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-para-mujer"
+   ]
+  },
+  {
+   "s": "ballenita",
+   "c": "infantil",
+   "u": "animalitos",
+   "n": "Ballenita",
+   "f": "Una ballenita celeste que nada entre burbujas.",
+   "a": [
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "zorrito",
+   "c": "infantil",
+   "u": "animalitos",
+   "n": "Zorrito dormido",
+   "f": "Un zorrito acurrucado en su cola esponjosa.",
+   "a": [
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "koala",
+   "c": "infantil",
+   "u": "animalitos",
+   "n": "Koala bebé",
+   "f": "Un koala abrazado a su rama de eucalipto.",
+   "a": [
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "oso-de-traje",
+   "c": "poder",
+   "u": "animales",
+   "n": "Oso de traje",
+   "f": "Corbata de moño y la calma del que no necesita gritar.",
+   "a": [
+    "oficina",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-animales-con-traje",
+    "cuadros-para-hombre"
+   ]
+  },
+  {
+   "s": "aguila-de-traje",
+   "c": "poder",
+   "u": "animales",
+   "n": "Águila de traje",
+   "f": "Visión de águila, traje de ejecutivo.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-animales-con-traje"
+   ]
+  },
+  {
+   "s": "bulldog-de-traje",
+   "c": "poder",
+   "u": "animales",
+   "n": "Bulldog de traje",
+   "f": "Chaleco, reloj de bolsillo y cara de jefe.",
+   "a": [
+    "oficina",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-animales-con-traje"
+   ]
+  },
+  {
+   "s": "toro-dorado",
+   "c": "oficio",
+   "u": "finanzas",
+   "n": "Toro dorado",
+   "f": "El toro del mercado alcista, en oro sobre negro.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-criptomonedas",
+    "cuadros-de-lujo"
+   ]
+  },
+  {
+   "s": "compra-el-miedo",
+   "c": "poder",
+   "u": "frases",
+   "n": "Compra el miedo, vende la euforia",
+   "f": "La regla de oro del inversor, en blanco y oro.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-criptomonedas",
+    "cuadros-de-cultura-empresarial"
+   ]
+  },
+  {
+   "s": "cordillera-blanca",
+   "c": "lugares",
+   "u": "peru",
+   "n": "Cordillera Blanca",
+   "f": "Los nevados de Áncash sobre la laguna, en panorámico.",
+   "a": [
+    "sala",
+    "dormitorio"
+   ],
+   "o": "panoramico",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-paisajes",
+    "cuadros-para-aparador",
+    "cuadros-para-arriba-de-la-cama"
+   ]
+  },
+  {
+   "s": "paracas-panoramico",
+   "c": "lugares",
+   "u": "mar",
+   "n": "Paracas",
+   "f": "El desierto que se encuentra con el mar, en panorámico.",
+   "a": [
+    "sala",
+    "dormitorio",
+    "comedor"
+   ],
+   "o": "panoramico",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-paisajes",
+    "cuadros-para-aparador"
+   ]
+  },
+  {
+   "s": "auto-deportivo",
+   "c": "poder",
+   "u": "simbolos",
+   "n": "Auto deportivo",
+   "f": "Líneas de velocidad en blanco y negro.",
+   "a": [
+    "oficina",
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-lujo",
+    "cuadros-juveniles",
+    "cuadros-para-hombre"
+   ]
+  },
+  {
+   "s": "reloj-de-lujo",
+   "c": "poder",
+   "u": "simbolos",
+   "n": "Reloj de lujo",
+   "f": "Engranajes de oro: el tiempo es el lujo verdadero.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-lujo"
+   ]
+  },
+  {
+   "s": "lingotes-de-oro",
+   "c": "poder",
+   "u": "simbolos",
+   "n": "Lingotes de oro",
+   "f": "La riqueza que se construye, en oro sobre negro.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-lujo"
+   ]
+  },
+  {
+   "s": "yate-al-atardecer",
+   "c": "poder",
+   "u": "simbolos",
+   "n": "Yate al atardecer",
+   "f": "Mar abierto y libertad: la meta de todo emprendedor.",
+   "a": [
+    "oficina",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-lujo"
+   ]
+  },
+  {
+   "s": "whisky-y-habano",
+   "c": "poder",
+   "u": "simbolos",
+   "n": "Whisky y habano",
+   "f": "El brindis del trato cerrado.",
+   "a": [
+    "oficina",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-lujo",
+    "cuadros-de-animales-con-traje"
+   ]
   }
  ],
  "portada": [
