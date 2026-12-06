@@ -201,7 +201,7 @@ if isinstance(C.get("devoluciones"), dict):
     ORG["hasMerchantReturnPolicy"] = DEVOL
 
 
-FUENTES = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,300;112,400;112,500&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap"
+FUENTES = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,300;112,400;112,500&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap"
 
 
 def head(title, desc, path, og_img="/img/og/inicio.jpg", ld=(), preload="", og_type="website", robots="index,follow"):
@@ -278,10 +278,10 @@ def site_nav():
 def header(page):
     return f'''<body data-page="{page["tipo"]}"{"".join(f' data-{k}="{e(v)}"' for k, v in page.get("data", {}).items())}>
   <a class="skip" href="#main">Saltar al contenido</a>
-  <div class="topbar"><div class="wrap topbar__in"><span>Envío gratis a todo el Perú<span class="topbar__extra"> · Lienzos desde {soles(P['pieza'])} · En Lima pagas al recibir</span></span></div></div>
+  <div class="topbar"><div class="wrap topbar__in"><span>Envío gratis a todo el Perú<span class="topbar__extra"> · En Lima pagas al recibir</span></span><a class="topbar__chip" href="/mas-pedidos/">Más pedidos</a></div></div>
   <header class="nav nav--site" id="nav">
     <div class="wrap nav__in">
-      <a href="/" class="brand" aria-label="{C['marca']}, inicio"><img class="brand__logo" src="/img/marca/logo-blanco.svg?v={ver('img/marca/logo-blanco.svg')}" alt="" width="157" height="40"></a>
+      <a href="/" class="brand" aria-label="{C['marca']}, inicio"><img class="brand__logo" src="/img/marca/logo-negro.svg?v={ver('img/marca/logo-negro.svg')}" alt="" width="157" height="40"></a>
       <nav class="nav__links nav__links--flat" id="navLinks" aria-label="Principal">{site_nav()}</nav>
       <div class="nav__actions">
         <button class="icon-btn" id="openSearch" aria-label="Buscar cuadro" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
@@ -736,19 +736,17 @@ def build_home():
     seo = ''.join(f'<a href="/{a["url"]}/">cuadros para {a["nombre"].lower()}</a>, ' for a in AMB[:-1]) + f'y <a href="/{AMB[-1]["url"]}/">cuadros para {AMB[-1]["nombre"].lower()}</a>'
     body = f'''
   <main id="main">
-    <section class="hero" aria-label="Portada">
+    <section class="hero hero--ref" aria-label="Portada">
       <div class="hero__slides" id="heroSlides">{slides}</div>
       <div class="hero__shade" aria-hidden="true"></div>
+      <a class="hero__cap" id="heroCap" href="{PORTADA[0]["url"]}"><span class="sr">En la foto: </span><b id="heroCapTxt">{e(PORTADA[0]["pie"])}</b></a>
       <div class="wrap hero__in">
         <div class="hero__copy">
-          <p class="kicker">Lienzos desde {soles(P['pieza'])} · Envío gratis</p>
-          <p class="hero__title"><b class="l">Cuadros que dicen</b> <span class="l">quién vive aquí</span></p>
-          <div class="hero__cta"><a href="/cuadros/" class="btn btn--light">Ver colección</a><button class="btn btn--line" data-open-quiz>Ayúdame a elegir</button></div>
+          <p class="hero__title">Cuadros que dicen quién vive aquí.</p>
+          <p class="hero__sub"><b>Envío gratis</b> a todo el Perú</p>
+          <div class="hero__cta"><a href="/cuadros/" class="btn btn--light">Ver colección</a></div>
         </div>
-        <div class="hero__foot">
-          <a class="hero__cap" id="heroCap" href="{PORTADA[0]["url"]}"><span>En la foto</span><b id="heroCapTxt">{e(PORTADA[0]["pie"])}</b> →</a>
-          <div class="hero__dots" role="tablist" aria-label="Fotos de portada">{dots}</div>
-        </div>
+        <div class="hero__dots" role="tablist" aria-label="Fotos de portada"{" hidden" if len(PORTADA) < 2 else ""}>{dots}</div>
       </div>
     </section>
     {cinta()}
