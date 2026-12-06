@@ -264,8 +264,10 @@ def nav_menu():
     dd = lambda i, t, h, links, extra="": (f'<div class="nav__grp"><button class="nav__dd" aria-expanded="false" aria-controls="dd{i}">{t}</button>'
                                          f'<div class="nav__panel nav__panel--{i.lower()}" id="dd{i}"><p class="nav__ph">{h}</p><div class="nav__list">{links}</div>{extra}</div></div>')
     return (f'<button class="nav__search" data-open-search aria-label="Buscar cuadros"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Busca: león, Jesús, abogado…</button>'
+            + "".join(dd(sc["id"].capitalize(), sc["nombre"], f"Cuadros para {sc['nombre'].lower()}",
+                         "".join(li(u, n) for n, u, _ in sc["subs"]) + li(sc["url"], f"Todo para {sc['nombre'].lower()}")) for sc in secciones())
             + dd("Tem", "Por tema", "¿Qué te gusta?", tem)
-            + '<a class="nav__top" href="/mas-pedidos/">Más pedidos</a><a class="nav__top" href="/nuevos/">Nuevos</a><a class="nav__top" href="/cuadros/">Todos los cuadros</a>'
+            + '<a class="nav__top" href="/cuadros/">Todos los cuadros</a>'
             + '<div class="nav__help"><a href="/#como">Cómo se pide</a><a href="/#faq">Preguntas</a></div>')
 
 
@@ -1296,10 +1298,16 @@ Sitemap: {h('/sitemap.xml')}
     # Clave de IndexNow (tools/indexnow.py avisa a Bing/Yandex de cada cambio)
     clave = re.search(r'CLAVE = "([0-9a-f]+)"', open(os.path.join(ROOT, "tools", "indexnow.py"), encoding="utf-8").read()).group(1)
     write(f"{clave}.txt", clave)
-    write("_redirects", "/todos/ /cuadros/ 301\n/cuadros-con-marco-negro/ /cuadros-en-lienzo/ 301\n/cuadros-de-leon/ /cuadros-motivacionales/ 301\n/cuadros-de-ciudades/ /cuadros-de-peru-y-ciudades/ 301\n/cuadros-para-oficina-y-profesionales/ /cuadros-para-profesionales/ 301\n"
+    redir = ("/todos/ /cuadros/ 301\n/cuadros-con-marco-negro/ /cuadros-en-lienzo/ 301\n/cuadros-de-ciudades/ /cuadros-de-peru-y-ciudades/ 301\n/cuadros-para-oficina-y-profesionales/ /cuadros-para-profesionales/ 301\n"
           # cuadros retirados del catálogo (no tenían foto) → su colección
           "/cuadro/paso-a-paso/* /cuadros-motivacionales/ 301\n/cuadro/jesus-en-linea/* /cuadros-religiosos/ 301\n/cuadro/helechos/* /cuadros-botanicos/ 301\n"
           "/cuadro/rama-de-olivo/* /cuadros-botanicos/ 301\n/cuadro/lima-de-noche/* /cuadros-de-peru-y-ciudades/ 301\n/cuadro/balanza-contable/* /cuadros-para-profesionales/ 301\n")
+    # Una redirección nunca debe tapar una página que el sitio genera (pasó con /cuadros-de-leon/)
+    for ln in redir.splitlines():
+        src = ln.split()[0]
+        if not src.endswith("*") and os.path.exists(os.path.join(ROOT, src.strip("/"), "index.html")):
+            sys.exit(f"_redirects: {src} redirige, pero es una página del sitio. Quita esa regla.")
+    write("_redirects", redir)
 
 
 def t0(x): ts = tamanos_lienzo(x); return next((t for t in ts if t["popular"]), ts[0])
