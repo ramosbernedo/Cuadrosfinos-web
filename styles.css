@@ -1425,3 +1425,9 @@ h1.h1--xl{font-size:clamp(1.35rem,2.3vw,1.85rem)}
 }
 @media (min-width:701px){.hero--ref .hero__copy{max-width:min(720px,100%)}}
 @media (min-width:701px){.hero--ref .hero__copy{max-width:min(760px,100%)}.hero--ref .hero__title{font-size:clamp(1.9rem,3.2vw,2.8rem)}}
+/* Portada en el celular: título en 2 líneas en cualquier ancho y los dos botones en una fila */
+@media (max-width:700px){
+  .hero--ref .hero__title{font-size:min(1.4rem,5.3vw)}
+  .hero--ref .hero__cta{flex-direction:row;align-items:stretch;gap:8px;max-width:calc(100% - 0px)}
+  .hero--ref .hero__cta .btn--light,.hero--ref .hero__cta .btn--line{flex:1 1 0;min-width:0;max-width:none;width:auto;padding:0 8px;font-size:min(.74rem,3.1vw);letter-spacing:.03em}
+}

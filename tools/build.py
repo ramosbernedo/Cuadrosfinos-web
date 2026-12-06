@@ -716,7 +716,7 @@ def resenas_html():
 def build_home():
     top = [x for x in sorted(PRODS, key=lambda x: x["idx"]) if x.get("t")] + [x for x in PRODS if x.get("nw") and x.get("i")][:4]
     # Cada foto lleva su propio mensaje (etiqueta, título, bajada y botón) y, si tiene, su versión vertical para celular
-    TIT0, SUB0, CTA0 = "Cuadros que dicen quién vive aquí", "<b>Envío gratis</b> a todo el Perú", "Ver colección"
+    TIT0, SUB0, CTA0 = "Cuadros que dicen quién vive aquí", "Lienzos hechos a mano en Lima", "Ver colección"
     def slide(i, sl):
         src = f'/img/ambiente/{sl["img"]}.webp?v={ver("img/ambiente/" + sl["img"] + ".webp")}'
         mob = f'<source media="(max-width: 700px)" srcset="/img/ambiente/{sl["img_m"]}.webp?v={ver("img/ambiente/" + sl["img_m"] + ".webp")}">' if sl.get("img_m") else ""
