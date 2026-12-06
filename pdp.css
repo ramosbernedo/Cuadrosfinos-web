@@ -1392,3 +1392,7 @@ body:has(.es-ov:not([hidden])) .consent,body:has(.zoom:not([hidden])) .consent{d
 img{-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;user-select:none}
 /* Lámpara, planta y libros delante del cuadro en «En tu pared» */
 .wall>.wall__fg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* Vista lateral y trasera: foto real con etiquetas */
+.vistas{position:relative;width:100%;height:100%}.vistas img{width:100%;height:100%;object-fit:cover;display:block}
+.vistas__t{position:absolute;right:3%;background:rgba(255,255,255,.94);color:#1a1a1a;font:600 10.5px/1.25 var(--body,Inter,sans-serif);padding:4px 8px;border-radius:5px;box-shadow:0 1px 6px rgba(0,0,0,.1);white-space:nowrap}
+.vistas__t--1{top:46.5%;transform:translateY(-100%)}.vistas__t--2{bottom:1.5%}
