@@ -5,8 +5,9 @@ Cuenta las historias pendientes (o con cambios pedidos); si hay menos de 10, pre
 (el panel les da la próxima hora libre al aprobarlas). Reglas:
   · variedad: nunca dos seguidas de la misma colección ni del mismo cuadro, y no repite cuadros de las últimas 30 historias;
   · color: sobre todo cuadros a color; como mucho 1 de cada 4 en blanco y negro;
-  · escenarios: la mayoría con el cuadro a escala en un ambiente real (sala, dormitorio, escritorio),
-    algunas en las fotos de ambiente, «¿A o B?» y, pocas, el cuadro solo con su precio.
+  · estilos que rotan (nunca dos seguidos iguales): el cuadro a escala en un ambiente real (sala, dormitorio, escritorio),
+    videos cortos (antes y después, acercamiento, paneo de la obra), diseño claro tipo revista, detalle de la obra,
+    fotos de ambiente, «¿A o B?» y, pocas, el cuadro solo con su precio.
 Cada historia guarda en su texto (nota interna) los cuadros que usa: «Cuadro: … [slug]».
 
 Uso:  python3 tools/historias_auto.py              # completa hasta 10
@@ -19,6 +20,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import carrusel as C
 import historia as Hh
+import historia_video as HV
 import redes
 
 ROOT = C.ROOT
@@ -93,19 +95,22 @@ def planear(n, pool, hist):
     for _ in range(n):
         # como mucho 1 en blanco y negro cada 4 historias
         color = True if False in colores[-3:] else random.random() >= .25
-        tipo = random.choices(["pared", "ambiente", "versus", "producto"], weights=[70, 12, 10, 8])[0]
-        if tipo == tipo_antes and tipo != "pared":
-            tipo = "pared"
+        estilos = {"pared": 24, "video-antes": 14, "video-acerca": 10, "video-paneo": 7, "editorial": 14, "detalle": 10,
+                   "ambiente": 8, "versus": 8, "producto": 5}
+        estilos.pop(tipo_antes, None)               # nunca dos seguidas del mismo estilo
+        tipo = random.choices(list(estilos), weights=list(estilos.values()))[0]
         p = elegir(pool, usados, col_antes, color)
         if not p:
             break
         if tipo == "ambiente" and not tiene_escena(p["s"]):
             esc = [q for q in pool if q["s"] not in usados and q["c"] != col_antes and tiene_escena(q["s"])]
             p, tipo = (random.choice(esc), "ambiente") if esc else (p, "pared")
-        if tipo == "producto" and not p["color"]:
-            tipo = "pared"
+        if tipo in ("producto", "editorial", "detalle", "video-paneo") and not p["color"]:
+            tipo = "pared" if tipo_antes != "pared" else "video-antes"
+        if tipo in ("detalle", "video-paneo") and p.get("set"):
+            tipo = "editorial"
         item = {"tipo": tipo, "ps": [p]}
-        if tipo == "pared":
+        if tipo in ("pared", "video-antes", "video-acerca"):
             item["cuarto"] = cuarto_antes = cuarto_para(p, cuarto_antes)
         if tipo == "versus":
             par = [q for q in pool if q["c"] == p["c"] and q["s"] not in usados and q["s"] != p["s"] and q["color"] == p["color"] and not q.get("set")]
@@ -128,11 +133,26 @@ PREGUNTA = {"abstracto": "¿Cuál va en tu sala?", "botanico": "¿Cuál le da vi
 
 
 def generar(item, ruta):
+    """Crea la historia; devuelve (título, nota, [archivos])."""
     ps, t = item["ps"], item["tipo"]
     p = ps[0]
-    if t == "pared":
+    lugar = {"sala": "en la sala", "dormitorio": "en el dormitorio", "estudio": "en el escritorio"}
+    if t.startswith("video-"):
+        mp4 = ruta[:-4] + ".mp4"
+        fn, dur, tp = {"video-antes": lambda: HV.antes(p, item["cuarto"]), "video-acerca": lambda: HV.acerca(p, item["cuarto"]),
+                       "video-paneo": lambda: HV.paneo(p)}[t]()
+        jpg = HV.grabar(fn, dur, mp4, tp)
+        nombre = {"video-antes": f"antes y después {lugar.get(item.get('cuarto'), '')}", "video-acerca": f"acercamiento {lugar.get(item.get('cuarto'), '')}",
+                  "video-paneo": "recorrido de la obra"}[t]
+        nota = f"Cuadro: {p['n']} · video {nombre} [{p['s']}]"
+        return f"🎬 {p['n']} · {nombre}", nota, [mp4, jpg]
+    if t == "editorial":
+        im = Hh.editorial(p); titulo = f"{p['n']} · diseño claro"
+    elif t == "detalle":
+        im = Hh.detalle(p); titulo = f"{p['n']} · de cerca"
+    elif t == "pared":
         im = Hh.pared(p, item["cuarto"])
-        titulo = f"{p['n']} · {Hh.CUARTO[item['cuarto']].lower()}"
+        titulo = f"{p['n']} · {lugar[item['cuarto']]}"
     elif t == "ambiente":
         im = Hh.ambiente(p); titulo = f"{p['n']} · ambiente"
     elif t == "versus":
@@ -142,7 +162,7 @@ def generar(item, ruta):
         im = Hh.producto(p, sello); titulo = f"{p['n']} · precio"
     im.save(ruta, "JPEG", quality=90, optimize=True, progressive=True)
     nota = f"Cuadro: {' / '.join(q['n'] for q in ps)} · {t}{' ' + item.get('cuarto', '') if t == 'pared' else ''} [{','.join(q['s'] for q in ps)}]"
-    return titulo, nota
+    return titulo, nota, [ruta]
 
 
 def main():
@@ -161,11 +181,11 @@ def main():
     tmp = tempfile.mkdtemp(prefix="historias-")
     for i, item in enumerate(plan, 1):
         ruta = os.path.join(tmp, f"{i:02d}.jpg")
-        titulo, nota = generar(item, ruta)
+        titulo, nota, archivos = generar(item, ruta)
         if a.probar:
-            print("  ", ruta, "·", titulo); continue
-        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "redes.py"), "nuevo", "--formato", "historia", "--titulo", titulo, "--texto", nota, ruta],
-                           capture_output=True, text=True)
+            print("  ", archivos[0], "·", titulo); continue
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "redes.py"), "nuevo", "--formato", "historia", "--titulo", titulo, "--texto", nota]
+                           + (["--redes", "instagram"] if archivos[0].endswith(".mp4") else []) + archivos, capture_output=True, text=True)
         print("  ", (r.stdout.strip().splitlines() or [r.stderr.strip()])[-1])
     if len(plan) < faltan:
         print(f"⚠️ Solo alcanzaron {len(plan)} cuadros sin repetir; faltan {faltan - len(plan)}")

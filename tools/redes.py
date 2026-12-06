@@ -110,8 +110,8 @@ def subir_archivos(pid, rutas, formato):
     fotos = [r for r in rutas if not es_video(r)]
     if formato == "reel" and len(videos) != 1:
         raise SystemExit("Un reel lleva 1 video MP4 (y opcionalmente 1 JPG de portada)")
-    if formato == "historia" and len(videos) + len(fotos) != 1:
-        raise SystemExit("Una historia es 1 imagen JPG o 1 video MP4")
+    if formato == "historia" and (len(videos) > 1 or len(fotos) > 1 or not (videos or fotos)):
+        raise SystemExit("Una historia es 1 imagen JPG, o 1 video MP4 con (opcional) su portada JPG")
     if formato == "carrusel" and (videos or not 1 <= len(fotos) <= 10):
         raise SystemExit("Un carrusel lleva de 1 a 10 imágenes JPG")
     for r in rutas:
@@ -312,6 +312,9 @@ def cmd_publicar(a):
                 print("  Instagram:", hecho["ig_link"])
             except Exception as e:
                 fallas.append(f"Instagram: {e}")
+        if tipo == "historia" and video and "facebook" in redes:
+            redes = [r for r in redes if r != "facebook"]   # Facebook no publica historias en video por la API: solo Instagram
+            print("  Facebook: se salta (historia en video)")
         if "facebook" in redes and not p["fb_id"]:
             try:
                 hecho["fb_id"], hecho["fb_link"] = publicar_fb(urls, p["texto"] or "", tipo, video)
