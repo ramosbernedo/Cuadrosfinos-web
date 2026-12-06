@@ -338,12 +338,11 @@ function showDone(u) {
 let antesDelForm = null;
 function openForm(origen) {
   antesDelForm = document.activeElement;
-  const u = store.get(ULT, null), reciente = u && Date.now() - u.ts < 30 * 60 * 1000;
-  showDone(reciente ? u : null);
+  // Contra entrega: el botón siempre abre el formulario (con los datos ya llenos), aunque haya pedido hace poco
+  showDone(null);
   renderForm(); $("#esOv").hidden = false; document.body.style.overflow = "hidden"; $(".es").scrollTop = 0; $(".es__scroll").scrollTop = 0;
   if (!history.state || !history.state.pedido) history.pushState({ pedido: 1 }, "");
   sticky.classList.remove("is-on"); document.body.classList.remove("sb-on");
-  if (reciente) return;
   T("add_to_cart", { currency: "PEN", value: totales().tot, items: items(), via: "lienzo-" + origen });
   T("begin_checkout", { currency: "PEN", value: totales().tot, items: items(), via: "lienzo" });
   // En computadora el cursor va al primer campo vacío; en el celular no, para no tapar el resumen con el teclado
