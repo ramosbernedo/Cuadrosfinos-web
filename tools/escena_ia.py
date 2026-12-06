@@ -96,13 +96,31 @@ def componer(png, p, salida_png):
     for cnt, s in zip(cnts, slugs):
         q = _esquinas(cnt)
         c = q.mean(0); q = c + (q - c) * (1 + 2.5 / max(1, np.abs(q - c).min()))   # 2–3 px más: tapa el borde verde suavizado
-        obra = np.array(C.obra(s).convert("RGB")).astype("float32")
+        obra = C.obra(s).convert("RGB")
+        lado = max(np.linalg.norm(q[1] - q[0]), np.linalg.norm(q[2] - q[3]))   # ancho en la foto
+        if obra.width > lado * 1.5:                                           # se reduce antes: deformar mucho hace escalones
+            obra = obra.resize((int(lado * 1.5), int(obra.height * lado * 1.5 / obra.width)), Image.LANCZOS)
+        obra = np.array(obra).astype("float32")
         h, w = obra.shape[:2]
         M = cv2.getPerspectiveTransform(np.float32([[0, 0], [w, 0], [w, h], [0, h]]), q)
         H_, W_ = im.shape[:2]
-        pintada = cv2.warpPerspective(obra, M, (W_, H_), flags=cv2.INTER_AREA if w > 1500 else cv2.INTER_CUBIC)
-        mask = cv2.warpPerspective(np.ones((h, w), "float32"), M, (W_, H_))
-        mask = cv2.GaussianBlur(mask, (3, 3), 0)[..., None]
+        # borde con antialias: la máscara se calcula a 4× y se reduce (sin escalones)
+        k = 4
+        Mk = cv2.getPerspectiveTransform(np.float32([[0, 0], [w, 0], [w, h], [0, h]]), q * k)
+        mask = cv2.warpPerspective(np.ones((h, w), "float32"), Mk, (W_ * k, H_ * k), flags=cv2.INTER_LINEAR)
+        mask = cv2.resize(mask, (W_, H_), interpolation=cv2.INTER_AREA)
+        mask = cv2.GaussianBlur(mask, (0, 0), .6)[..., None]          # la misma suavidad de la foto
+        pintada = cv2.warpPerspective(obra, M, (W_, H_), flags=cv2.INTER_CUBIC,
+                                      borderMode=cv2.BORDER_REPLICATE)
+        pintada = cv2.GaussianBlur(pintada, (0, 0), .55)               # la obra no puede ser más nítida que la cámara
+        # grano de la foto: se mide en la pared alrededor del lienzo y se le pone igual a la obra
+        anillo = (cv2.dilate((mask[..., 0] > .5).astype("uint8"), np.ones((41, 41), "uint8")) > 0) & (mask[..., 0] < .01)
+        gris = im.mean(2)
+        ruido = (gris - cv2.GaussianBlur(gris, (0, 0), 1.5))[anillo].std() if anillo.any() else 1.5
+        pintada = pintada + np.random.default_rng(0).normal(0, min(4, max(.6, ruido)), pintada.shape[:2])[..., None]
+        # canto del bastidor: una línea de luz muy fina en el borde de la tela, como la tela que dobla
+        borde = mask[..., 0] - cv2.erode(mask[..., 0], np.ones((3, 3), "uint8"))
+        pintada = pintada + borde[..., None] * 10
         # luz: el brillo del verde (normalizado) da sombras y degradados reales del cuarto
         luz = cv2.GaussianBlur(g, (0, 0), 9)
         zona = mask[..., 0] > .9
