@@ -107,21 +107,34 @@ function wallHTML() {
   return `<div class="wall" style="--cx:${cx};--cy:${cy};--cm:${PARED.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%"><img src="${PARED.img}" alt="${esc(LIENZO.corto)} de ${medida(t)} en una sala" loading="lazy">${canvasHTML()}<img class="wall__fg" src="${PARED.frente}" alt="" loading="lazy"></div>`;
 }
 function sizesSVG(uid) {
-  // Como la foto de medidas del original: lienzos negros a escala real (1 cm = 1,6 px) colgados en una pared, con flechas de ancho y alto
-  const k = 1.6, ts = LIENZO.tamanos, gap = 14, floor = 380, top = 36, x0 = 70;
-  const span = ts.reduce((a, t) => a + t.ancho * k, 0) + gap * (ts.length - 1), W = x0 + span + 20;
-  let x = x0, out = `<rect width="${W}" height="${floor}" fill="#f2f1ee"/><rect y="${floor}" width="${W}" height="40" fill="#cdbfae"/>
-    <g fill="#c9c9c9"><circle cx="36" cy="${floor - 160 * k + 15}" r="14"/><rect x="20" y="${floor - 160 * k + 33}" width="32" height="${160 * k - 33}" rx="14"/></g>
-    <text x="36" y="${floor + 24}" text-anchor="middle" fill="#555" font-size="13">1,60 m</text>`;
-  ts.forEach(t => {
-    const w = t.ancho * k, h = t.alto * k, fs = Math.min(14, w / 6.8);
-    out += `<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="#151515"/>
-      <text x="${x + w / 2}" y="${top + 20}" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">→ ${t.ancho}CM ←</text>
-      <text transform="translate(${x + 14} ${top + h / 2}) rotate(-90)" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">↓ ${t.alto}CM ↑</text>
-      <text x="${x + w - 8}" y="${top + h - 10}" text-anchor="end" fill="#fff" font-weight="800" font-size="${fs}">${t.nombre.toUpperCase()}${NP > 1 ? " C/U" : ""}</text>`;
+  // Los tamaños a escala real (1 cm = 1,6 px) colgados a la altura de la vista, con la obra impresa, junto a una persona de 1,60 m
+  const k = 1.6, ts = LIENZO.tamanos, gap = 34, piso = 400, ojo = 150, x0 = 132;
+  const y = cm => piso - cm * k;
+  const span = ts.reduce((a, t) => a + t.ancho * k, 0) + gap * (ts.length - 1), W = x0 + span + 46;
+  const P = 54;   // eje de la persona
+  const persona = `<g fill="#c4c0b9"><circle cx="${P}" cy="${y(149)}" r="${11 * k}"/>
+    <path d="M${P - 21 * k} ${y(137)} Q${P} ${y(141)} ${P + 21 * k} ${y(137)} L${P + 17 * k} ${y(92)} L${P - 17 * k} ${y(92)} Z"/>
+    <rect x="${P - 25 * k}" y="${y(136)}" width="${7 * k}" height="${58 * k}" rx="${3.5 * k}"/><rect x="${P + 18 * k}" y="${y(136)}" width="${7 * k}" height="${58 * k}" rx="${3.5 * k}"/>
+    <rect x="${P - 15 * k}" y="${y(94)}" width="${13 * k}" height="${94 * k}" rx="${4 * k}"/><rect x="${P + 2 * k}" y="${y(94)}" width="${13 * k}" height="${94 * k}" rx="${4 * k}"/></g>
+    <line x1="${P + 30 * k}" y1="${y(160)}" x2="${P + 30 * k}" y2="${piso}" stroke="#9a958d" stroke-width="1"/>
+    <path d="M${P + 27 * k} ${y(160)}h${6 * k}M${P + 27 * k} ${piso}h${6 * k}" stroke="#9a958d" stroke-width="1"/>
+    <text transform="translate(${P + 34 * k} ${y(80)}) rotate(-90)" text-anchor="middle" fill="#6f6a63" font-size="11">1,60 m</text>`;
+  let x = x0, out = `<defs><linearGradient id="szW${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f4f0"/><stop offset="1" stop-color="#ebe7e0"/></linearGradient>
+    <filter id="szS${uid}" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-opacity=".25"/></filter></defs>
+    <rect width="${W}" height="${piso}" fill="url(#szW${uid})"/><rect y="${piso}" width="${W}" height="44" fill="#d9cfc2"/><rect y="${piso}" width="${W}" height="3" fill="#c8bcac"/>${persona}`;
+  ts.forEach((t, n) => {
+    const w = t.ancho * k, h = t.alto * k, top = y(ojo) - h / 2, cy = top + h + 0;
+    out += `<clipPath id="szC${uid}${n}"><rect x="${x}" y="${top}" width="${w}" height="${h}"/></clipPath>
+      <g filter="url(#szS${uid})"><rect x="${x}" y="${top}" width="${w}" height="${h}" fill="#111"/>
+      <image href="${LIENZO.obra}" x="${x}" y="${top}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#szC${uid}${n})"/></g>
+      <g stroke="#8d877e" stroke-width="1"><line x1="${x}" y1="${top - 12}" x2="${x + w}" y2="${top - 12}"/><path d="M${x} ${top - 16}v8M${x + w} ${top - 16}v8"/>
+      <line x1="${x + w + 9}" y1="${top}" x2="${x + w + 9}" y2="${top + h}"/><path d="M${x + w + 5} ${top}h8M${x + w + 5} ${top + h}h8"/></g>
+      <text x="${x + w / 2}" y="${top - 18}" text-anchor="middle" fill="#3d3a35" font-size="11">${t.ancho} cm</text>
+      <text transform="translate(${x + w + 20} ${top + h / 2}) rotate(90)" text-anchor="middle" fill="#3d3a35" font-size="11">${t.alto} cm</text>
+      <text x="${x + w / 2}" y="${cy + 20}" text-anchor="middle" fill="#1a1a1a" font-size="12.5" font-weight="700" letter-spacing=".6">${t.nombre.toUpperCase()}${NP > 1 ? " C/U" : ""}</text>`;
     x += w + gap;
   });
-  return `<svg class="sizes-svg" viewBox="0 0 ${W} ${floor + 40}" font-family="Archivo, sans-serif" role="img" aria-label="Las medidas a escala junto a una persona de 1,60 m">${out}</svg>`;
+  return `<svg class="sizes-svg" viewBox="0 0 ${W} ${piso + 44}" font-family="Archivo, sans-serif" role="img" aria-label="Las medidas a escala junto a una persona de 1,60 m">${out}</svg>`;
 }
 // Como la foto «vista lateral / vista trasera» del original: canto del lienzo y bastidor de madera por detrás
 function vistasSVG() {
