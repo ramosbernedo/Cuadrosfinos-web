@@ -40,6 +40,7 @@ async function tablaPublicaciones(env) {
   await env.DB.prepare(TABLA_PUBLICACIONES).run();
   const cols = (await env.DB.prepare("PRAGMA table_info(publicaciones)").all()).results.map(c => c.name);
   for (const c of ["programado", "video"]) if (!cols.includes(c)) await env.DB.prepare(`ALTER TABLE publicaciones ADD COLUMN ${c} TEXT`).run();
+  if (!cols.includes("fijada")) await env.DB.prepare("ALTER TABLE publicaciones ADD COLUMN fijada INTEGER NOT NULL DEFAULT 0").run();
 }
 // «2026-12-07 19:00» o ISO → «2026-12-07 19:00:00» (UTC, como datetime('now') de SQLite); vacío = sin fecha
 const fechaUTC = v => { if (!v) return null; const d = new Date(/Z|[+-]\d\d:?\d\d$/.test(v) ? v : String(v).replace(" ", "T") + "Z");
@@ -65,14 +66,16 @@ function huecos(horas, n) {
   }
   return out;
 }
-// Reacomoda las historias aprobadas en los próximos huecos, en orden. Las que ya están por salir (su hora llegó) no se tocan.
+// Reacomoda las historias aprobadas en los próximos huecos, en orden. No se tocan las fijadas (📌) ni las que ya están por salir.
 async function acomodarHistorias(env, orden) {
   const horas = await horasHistorias(env);
-  const cola = (await env.DB.prepare(`SELECT id, programado FROM publicaciones WHERE tipo = 'historia' AND estado = 'aprobado'
+  const ocupadas = new Set((await env.DB.prepare(`SELECT programado FROM publicaciones WHERE tipo = 'historia' AND estado IN ('aprobado','publicando')
+    AND fijada = 1 AND programado > datetime('now')`).all()).results.map(x => x.programado));
+  const cola = (await env.DB.prepare(`SELECT id, programado FROM publicaciones WHERE tipo = 'historia' AND estado = 'aprobado' AND fijada = 0
     AND (programado IS NULL OR programado > datetime('now', '+1 minute')) ORDER BY programado IS NULL, programado, revisado_en, id`).all()).results;
   let ids = cola.map(x => x.id);
   if (Array.isArray(orden)) { const pri = orden.map(Number).filter(i => ids.includes(i)); ids = [...pri, ...ids.filter(i => !pri.includes(i))]; }
-  const hs = huecos(horas, ids.length);
+  const hs = huecos(horas, ids.length + ocupadas.size).filter(h => !ocupadas.has(h));
   if (ids.length) await env.DB.batch(ids.map((id, i) => env.DB.prepare("UPDATE publicaciones SET programado = ?1, actualizado = datetime('now') WHERE id = ?2").bind(hs[i], id)));
 }
 const AVANZADOS = ["pagado", "produccion", "listo", "enviado", "entregado"];
@@ -186,6 +189,16 @@ export async function onRequest(ctx) {
     const p = await env.DB.prepare("SELECT * FROM publicaciones WHERE id = ?1").bind(+mpub[1]).first();
     if (!p) return error("Publicación no encontrada", 404);
     await tablaPublicaciones(env);
+    if (d.accion === "fijar" || d.accion === "soltar") {
+      if (p.tipo !== "historia" || p.estado !== "aprobado") return error("Solo se fijan historias en cola", 409);
+      let fecha = p.programado;
+      if (d.accion === "fijar") { fecha = fechaUTC(d.programado);
+        if (!fecha || new Date(fecha.replace(" ", "T") + "Z") < Date.now()) return error("Elige una fecha y hora futura"); }
+      await env.DB.prepare("UPDATE publicaciones SET fijada = ?1, programado = ?2, actualizado = datetime('now') WHERE id = ?3").bind(d.accion === "fijar" ? 1 : 0, fecha, p.id).run();
+      await acomodarHistorias(env);
+      const r = await env.DB.prepare("SELECT programado FROM publicaciones WHERE id = ?1").bind(p.id).first();
+      return json({ ok: true, estado: p.estado, programado: r.programado });
+    }
     const editable = ["pendiente", "cambios", "error"].includes(p.estado);
     const programado = d.programado !== undefined ? fechaUTC(d.programado) : p.programado ?? null;
     if (programado === undefined) return error("Fecha no válida");
@@ -206,7 +219,8 @@ export async function onRequest(ctx) {
       revisado_por = ?5, revisado_en = datetime('now'), actualizado = datetime('now'), programado = ?7 WHERE id = ?6`).bind(estado, texto, redes, nota, quien, p.id, programado).run();
     if (p.tipo === "historia" && (estado === "aprobado" || p.estado === "aprobado")) {
       // historias: la hora la pone el horario; al aprobar entra al final de la cola, al salir de la cola las demás se adelantan
-      if (d.accion === "aprobar") await env.DB.prepare("UPDATE publicaciones SET programado = NULL WHERE id = ?1").bind(p.id).run();
+      if (d.accion === "aprobar") await env.DB.prepare("UPDATE publicaciones SET programado = NULL, fijada = 0 WHERE id = ?1").bind(p.id).run();
+      else if (estado !== "aprobado") await env.DB.prepare("UPDATE publicaciones SET fijada = 0 WHERE id = ?1").bind(p.id).run();
       await acomodarHistorias(env);
       const r = await env.DB.prepare("SELECT programado FROM publicaciones WHERE id = ?1").bind(p.id).first();
       return json({ ok: true, estado, programado: r.programado });

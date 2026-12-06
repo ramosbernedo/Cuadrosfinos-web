@@ -568,3 +568,20 @@ details.como[open]>summary{margin-bottom:12px}
   .tabs{position:static}
   .hcard__img{width:min(100%,calc((100dvh - 215px) * 9 / 16))}
 }
+/* aviso de cobertura de la cola de historias */
+.cober{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;margin-bottom:14px;text-decoration:none;font-size:.88rem;line-height:1.35}
+.cober .i{flex:none}
+.cober.bien{background:var(--okbg);color:var(--ok)}.cober.bien b{color:var(--fg)}
+.cober.reg{background:var(--warnbg);color:var(--warn)}.cober.reg b{color:var(--fg)}
+.cober.mal{background:var(--badbg);color:var(--bad)}.cober.mal b{color:var(--fg)}
+.cober span{color:var(--fg2)}
+.cola__f.fija{border-color:color-mix(in srgb,var(--warn) 55%,var(--line));background:color-mix(in srgb,var(--warnbg) 50%,var(--bg2))}
+.cola__acc .ancho{width:auto;padding:0 12px;font-size:.84rem;font-weight:500}
+.hoja__rap{display:flex;flex-wrap:wrap;gap:6px}
+.hoja__rap .chip{cursor:pointer}
+/* toast con «Deshacer» */
+.toast{display:flex;align-items:center;gap:14px}
+.toast button{color:inherit;font-weight:700;text-decoration:underline;padding:4px 2px;white-space:nowrap}
+@media (max-width:900px){.cola__acc button{width:38px;height:38px}.cola__f{gap:8px}.cola__img img{width:46px}}
+.toast{width:max-content;max-width:calc(100vw - 32px)}
+@media (max-width:900px){.cola__t b{font-size:.86rem}}
