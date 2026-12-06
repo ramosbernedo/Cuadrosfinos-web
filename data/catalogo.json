@@ -2296,6 +2296,20 @@
     "cuadro-de-donde-nos-conocimos",
     "cuadros-para-arriba-de-la-cama"
    ]
+  },
+  {
+   "s": "diente-en-linea",
+   "c": "oficio",
+   "u": "salud",
+   "n": "Diente en línea",
+   "f": "Un molar en un solo trazo con un toque de oro, para el consultorio dental.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
   }
  ],
  "portada": [

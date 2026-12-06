@@ -130,8 +130,11 @@ def circulos(items, actual="", label="Categorías"):
     """Fila de círculos con foto (categorías), deslizable en el celular. items: [(url, slug de la imagen, nombre)]."""
     def uno(u, sl, n):
         on = u == actual
+        # Foto propia del círculo (tools/circulos.py, recortada en lo que representa la categoría); si no hay, la miniatura del cuadro
+        f = f"img/circulos/{u.strip('/').replace('/', '-') or 'inicio'}.webp"
+        src = f"/{f}?v={ver(f)}" if os.path.exists(os.path.join(ROOT, f)) else thumb(sl)
         return (f'<a class="circ{" is-on" if on else ""}" href="{u}"{" aria-current=" + chr(34) + "page" + chr(34) if on else ""}>'
-                f'<span class="circ__img"><img src="{thumb(sl)}" alt="" loading="lazy" width="96" height="96"></span><span class="circ__t">{e(n)}</span></a>')
+                f'<span class="circ__img"><img src="{src}" alt="" loading="lazy" width="96" height="96"></span><span class="circ__t">{e(n)}</span></a>')
     return f'<nav class="circs" aria-label="{e(label)}"><div class="circs__row">{"".join(uno(*i) for i in items)}</div></nav>'
 
 
