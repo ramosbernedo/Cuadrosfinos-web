@@ -48,7 +48,7 @@ const fechaUTC = v => { if (!v) return null; const d = new Date(/Z|[+-]\d\d:?\d\
 // ---------- Cola de historias: horario fijo (hora de Lima) y lo aprobado se acomoda en la próxima hora libre ----------
 const HORAS_DEF = ["10:00", "13:00", "19:00"];
 const LIMA = -5; // Perú no cambia de hora
-const HORA_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const HORA_RE = /^(0[7-9]|1\d|2[0-3]):00$/; // solo horas en punto, de 7 a. m. a 11 p. m.
 async function horasHistorias(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS ajustes (clave TEXT PRIMARY KEY, valor TEXT)").run();
   try { const v = JSON.parse(await env.DB.prepare("SELECT valor FROM ajustes WHERE clave = 'horas_historias'").first("valor") || "null");
@@ -78,6 +78,12 @@ async function acomodarHistorias(env, orden) {
   const hs = huecos(horas, ids.length + ocupadas.size).filter(h => !ocupadas.has(h));
   if (ids.length) await env.DB.batch(ids.map((id, i) => env.DB.prepare("UPDATE publicaciones SET programado = ?1, actualizado = datetime('now') WHERE id = ?2").bind(hs[i], id)));
 }
+// Claude publica en punto, de 7 a. m. a 11 p. m. (Lima): toda hora se lleva a la siguiente hora en punto de ese rango,
+// así la hora que ve el dueño es la hora en que sale.
+const enPunto = f => { if (!f) return f; const t = new Date(f.replace(" ", "T") + "Z"); if (isNaN(t)) return undefined;
+  const l = new Date(t.getTime() + LIMA * 3600e3); if (l.getUTCMinutes() || l.getUTCSeconds()) l.setUTCHours(l.getUTCHours() + 1, 0, 0, 0);
+  if (l.getUTCHours() < 7) l.setUTCHours(7, 0, 0, 0); else if (l.getUTCHours() > 23) { l.setUTCDate(l.getUTCDate() + 1); l.setUTCHours(7, 0, 0, 0); }
+  return new Date(l.getTime() - LIMA * 3600e3).toISOString().slice(0, 19).replace("T", " "); };
 const AVANZADOS = ["pagado", "produccion", "listo", "enviado", "entregado"];
 const EN_CURSO = ["pagado", "produccion", "listo", "enviado"];
 const CAMPOS = { cliente: 120, telefono: 30, direccion: 240, notas: 2000, envio_tipo: 20, agencia: 80, guia: 80, lugar: 120, pago: 30,
@@ -192,7 +198,7 @@ export async function onRequest(ctx) {
     if (d.accion === "fijar" || d.accion === "soltar") {
       if (p.tipo !== "historia" || p.estado !== "aprobado") return error("Solo se fijan historias en cola", 409);
       let fecha = p.programado;
-      if (d.accion === "fijar") { fecha = fechaUTC(d.programado);
+      if (d.accion === "fijar") { fecha = enPunto(fechaUTC(d.programado));
         if (!fecha || new Date(fecha.replace(" ", "T") + "Z") < Date.now()) return error("Elige una fecha y hora futura"); }
       await env.DB.prepare("UPDATE publicaciones SET fijada = ?1, programado = ?2, actualizado = datetime('now') WHERE id = ?3").bind(d.accion === "fijar" ? 1 : 0, fecha, p.id).run();
       await acomodarHistorias(env);
@@ -200,7 +206,7 @@ export async function onRequest(ctx) {
       return json({ ok: true, estado: p.estado, programado: r.programado });
     }
     const editable = ["pendiente", "cambios", "error"].includes(p.estado);
-    const programado = d.programado !== undefined ? fechaUTC(d.programado) : p.programado ?? null;
+    const programado = d.programado !== undefined ? enPunto(fechaUTC(d.programado)) : p.programado ?? null;
     if (programado === undefined) return error("Fecha no válida");
     if (d.programado !== undefined && !["pendiente", "cambios", "error", "aprobado"].includes(p.estado)) return error("Ya no se puede reprogramar: está " + p.estado);
     const texto = d.texto !== undefined ? txt(d.texto, 2200) : p.texto;

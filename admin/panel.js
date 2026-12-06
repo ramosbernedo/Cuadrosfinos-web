@@ -548,7 +548,21 @@ const cuando = d => `${diaLargo(d)} · ${horaCorta(d)}`;
 const mismoDia = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 const inicioSemana = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
 // fecha en el calendario: la programada, la de publicación o (sin fecha y aprobada) «lo antes posible»
-const fechaPub = p => p.estado === "publicado" ? deUTC(p.publicado_en || p.actualizado) : deUTC(p.programado);
+const fechaPub = p => p.estado === "publicado" ? deUTC(p.publicado_en || p.actualizado) : enPuntoLocal(deUTC(p.programado));
+// Fecha + hora en punto (7 a. m. a 11 p. m.): Claude publica en punto, así la hora que eliges es la hora en que sale.
+// El valor queda en un input oculto (formato de datetime-local) con la clase que se pida.
+const HORAS_PUB = Array.from({ length: 17 }, (_, i) => i + 7);
+const enPuntoLocal = d => { if (!d) return null; const x = new Date(d); if (x.getMinutes() || x.getSeconds()) { x.setHours(x.getHours() + 1, 0, 0, 0); }
+  if (x.getHours() < 7) x.setHours(7, 0, 0, 0); if (x.getHours() > 23) { x.setDate(x.getDate() + 1); x.setHours(7, 0, 0, 0); } return x; };
+const fhHTML = (cls, d) => { const x = enPuntoLocal(d), v = x ? aInputLocal(x) : "";
+  return `<span class="fh"><input type="date" class="fh__d" value="${v.slice(0, 10)}" min="${aInputLocal(new Date()).slice(0, 10)}" aria-label="Día">
+    <select class="fh__h" aria-label="Hora">${x ? "" : '<option value="">Hora</option>'}${HORAS_PUB.map(h => { const t = new Date(); t.setHours(h, 0, 0, 0);
+      return `<option value="${String(h).padStart(2, "0")}" ${x && x.getHours() === h ? "selected" : ""}>${horaCorta(t)}</option>`; }).join("")}</select>
+    <input type="hidden" class="${cls}" value="${v}"></span>`; };
+const fhBind = root => $$(".fh", root).forEach(w => { const [d, h, o] = [$(".fh__d", w), $(".fh__h", w), $("input[type=hidden]", w)];
+  const sync = () => { o.value = d.value && h.value ? `${d.value}T${h.value}:00` : ""; o.dispatchEvent(new Event("change")); };
+  d.addEventListener("change", sync); h.addEventListener("change", sync); });
+const fhSet = (o, v) => { const w = o.closest(".fh"); o.value = v; $(".fh__d", w).value = v.slice(0, 10); if (v) $(".fh__h", w).value = v.slice(11, 13); };
 let PUBS = null;
 async function cargarPubs() { const r = await api("publicaciones"); PUBS = r.lista; return PUBS; }
 
@@ -561,7 +575,7 @@ function tarjetaPub(p) {
   const [nom, cls] = PUB_EST[p.estado] || [p.estado, "cancelado"];
   const f = formatoDe(p), F = FORMATOS[f];
   const edita = ["pendiente", "cambios", "error"].includes(p.estado), redes = (p.redes || "").split(",");
-  const prog = deUTC(p.programado), futuro = prog && prog > new Date();
+  const prog = enPuntoLocal(deUTC(p.programado)), futuro = prog && prog > new Date();
   const n = p.imagenes.length;
   const reprogramable = edita || p.estado === "aprobado";
   return `<article class="pub pub--${f} pub--${esc(p.estado)}" data-id="${p.id}" id="pub-${p.id}">
@@ -576,8 +590,8 @@ function tarjetaPub(p) {
         <textarea class="pub__txt" rows="8" maxlength="2200" ${edita ? "" : "readonly"}>${esc(p.texto || "")}</textarea></label>`}
       <div class="pub__meta">${f === "historia" ? "<span></span>" : `<span class="muted small pub__cuenta"></span>`}
         <span class="pub__redes">${Object.entries(RED_NOM).map(([k, v]) => `<label class="chip ${redes.includes(k) ? "on" : ""}"><input type="checkbox" value="${k}" ${redes.includes(k) ? "checked" : ""} ${edita ? "" : "disabled"} hidden>${v}</label>`).join("")}</span></div>
-      ${reprogramable ? `<div class="pub__prog"><label class="f"><span class="muted small">${ic("reloj")} Sale el</span><input type="datetime-local" class="pub__fecha" value="${aInputLocal(prog)}" min="${aInputLocal(new Date())}"></label>
-        <div class="pub__rapido">${[["hoy 13:30", 0, 13, 30], ["hoy 20:30", 0, 20, 30], ["mañana 10:30", 1, 10, 30], ["mañana 13:30", 1, 13, 30], ["mañana 20:30", 1, 20, 30]].map(([t, dd, h, mi]) => `<button type="button" class="chip" data-rap="${dd},${h},${mi}">${t}</button>`).join("")}<button type="button" class="chip" data-rap="ya">ahora</button></div>
+      ${reprogramable ? `<div class="pub__prog"><label class="f"><span class="muted small">${ic("reloj")} Sale el</span>${fhHTML("pub__fecha", prog)}</label>
+        <div class="pub__rapido">${[["hoy 12:00", 0, 12, 0], ["hoy 6:00 p. m.", 0, 18, 0], ["mañana 12:00", 1, 12, 0], ["mañana 6:00 p. m.", 1, 18, 0]].map(([t, dd, h, mi]) => `<button type="button" class="chip" data-rap="${dd},${h},${mi}">${t}</button>`).join("")}<button type="button" class="chip" data-rap="ya">ahora</button></div>
         ${p.estado === "aprobado" ? `<button class="btn btn--sm" data-acc="programar">Guardar hora</button>` : ""}</div>`
         : prog && p.estado !== "publicado" ? `<p class="muted small">${ic("reloj")} Programada para ${cuando(prog)}</p>` : ""}
       <div class="pub__acc">${
@@ -597,11 +611,11 @@ function bindPubs(cont, recargar) {
     const contar = () => { if (!cuenta) return; const h = (txt.value.match(/#[\p{L}\p{N}_]+/gu) || []).length; cuenta.textContent = `${txt.value.length}/2200 caracteres · ${h}/30 hashtags`; cuenta.classList.toggle("mal", txt.value.length > 2200 || h > 30); };
     contar(); txt.addEventListener("input", contar);
     const fechaCambio = () => { if (lbl && !/Reintentar/.test(lbl.textContent)) lbl.textContent = "Aprobar"; };
-    if (fecha) fecha.addEventListener("change", fechaCambio);
+    fhBind(el); if (fecha) fecha.addEventListener("change", fechaCambio);
     $$("[data-rap]", el).forEach(b => b.addEventListener("click", () => {
-      if (b.dataset.rap === "ya") fecha.value = "";
+      if (b.dataset.rap === "ya") fhSet(fecha, "");
       else { const [dd, h, mi] = b.dataset.rap.split(",").map(Number), d = new Date(); d.setDate(d.getDate() + dd); d.setHours(h, mi, 0, 0);
-        if (d < new Date()) d.setDate(d.getDate() + 1); fecha.value = aInputLocal(d); }
+        if (d < new Date()) d.setDate(d.getDate() + 1); fhSet(fecha, aInputLocal(d)); }
       fechaCambio(); }));
     $$(".pub__redes input", el).forEach(i => i.addEventListener("change", () => i.parentElement.classList.toggle("on", i.checked)));
     const redes = () => $$(".pub__redes input:checked", el).map(i => i.value).join(",");
@@ -658,7 +672,7 @@ async function vistaContenido() {
         ${!pasado && nHist < 3 ? `<span class="cal__falta" title="La meta es 3 historias al día">${nHist ? `faltan ${3 - nHist}` : "sin historias"}</span>` : ""}</div>${evs.map(evento).join("")}</div>`; }).join("")}</div>`;
   const mini = p => { const fm = formatoDe(p), F = FORMATOS[fm];
     return `<a class="mini" href="#/marketing/${F.tab}" data-ir="${p.id}">${p.imagenes[0] ? `<img src="${esc(p.imagenes[0])}" alt="" loading="lazy">` : ""}<span><span class="fmt" style="--c:${F.color}">${fmtIc(fm)} ${F.uno}</span>
-      <b>${esc(p.titulo || F.uno)}</b><span class="muted small">${p.programado ? cuando(deUTC(p.programado)) : "Sin hora"} · ${(PUB_EST[p.estado] || [p.estado])[0]}</span></span></a>`; };
+      <b>${esc(p.titulo || F.uno)}</b><span class="muted small">${p.programado ? cuando(enPuntoLocal(deUTC(p.programado))) : "Sin hora"} · ${(PUB_EST[p.estado] || [p.estado])[0]}</span></span></a>`; };
   $("#plan").innerHTML = `
     <div class="kpis">
       <div class="kpi"><b>${porRev.length}</b><span>Por revisar</span></div>
@@ -713,7 +727,7 @@ function verImagen(src) {
 }
 // ¿Hasta cuándo hay historias aprobadas? Avisa si la cola está vacía, corta o demasiado larga
 function coberturaHist(L) {
-  const cola = L.filter(p => formatoDe(p) === "historia" && ["aprobado", "publicando"].includes(p.estado) && p.programado).map(p => deUTC(p.programado)).sort((a, b) => a - b);
+  const cola = L.filter(p => formatoDe(p) === "historia" && ["aprobado", "publicando"].includes(p.estado) && p.programado).map(p => enPuntoLocal(deUTC(p.programado))).sort((a, b) => a - b);
   if (!cola.length) return `<a class="cober mal" href="#/marketing/historias">${ic("alerta")}<span><b>Cola vacía.</b> Aprueba historias para no quedarte sin publicar.</span></a>`;
   const hasta = cola[cola.length - 1], dias = (hasta - Date.now()) / 864e5, n = cola.length;
   if (dias < 1) return `<a class="cober reg" href="#/marketing/historias">${ic("alerta")}<span><b>Solo hasta ${cuandoRel(hasta).toLowerCase()}.</b> Aprueba más para mañana.</span></a>`;
@@ -752,7 +766,7 @@ async function vistaHistorias() {
   const libres = cola.filter(p => p.estado === "aprobado" && !p.fijada);
   const fila = p => { const i = libres.indexOf(p); return `<div class="cola__f ${p.fijada ? "fija" : ""}" id="pub-${p.id}" data-id="${p.id}">
       <button class="cola__img" data-ver="${esc(p.imagenes[0] || "")}"><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy"></button>
-      <div class="cola__t"><b>${p.estado === "publicando" ? "Publicando…" : (p.fijada ? "📌 " : "") + cuandoRel(deUTC(p.programado))}</b><span>${p.fijada ? "Fijada: no se mueve" : esc(p.titulo || "Historia")}</span></div>
+      <div class="cola__t"><b>${p.estado === "publicando" ? "Publicando…" : (p.fijada ? "📌 " : "") + cuandoRel(enPuntoLocal(deUTC(p.programado)))}</b><span>${p.fijada ? "Fijada: no se mueve" : esc(p.titulo || "Historia")}</span></div>
       ${p.estado === "aprobado" ? `<div class="cola__acc">
         ${p.fijada ? `<button class="ancho" data-fijar="soltar" title="Soltar: vuelve a la cola">Soltar</button>` : `
         ${i > 0 ? `<button data-mov="primero" title="Ponerla primero" aria-label="Ponerla primero">⇈</button>` : ""}
@@ -820,32 +834,34 @@ function fijarHora(p, horas, guardar) {
   d.innerHTML = `<form role="dialog" aria-label="Fijar historia"><h2>📌 Fijar a una hora</h2>
     <p class="muted small">Esta historia se queda en su hora aunque muevas las demás. Ideal para ofertas o fechas especiales.</p>
     <div class="hoja__rap">${proximasHoras(horas, 9).map(x => `<button type="button" class="chip" data-t="${aInputLocal(x)}">${cuandoRel(x)}</button>`).join("")}</div>
-    <label class="f"><span>U otra fecha y hora</span><input type="datetime-local" id="fh" value="${aInputLocal(ahora)}" min="${aInputLocal(new Date())}"></label>
+    <label class="f"><span>U otro día y hora</span>${fhHTML("fh-v", ahora)}</label>
     <div class="hoja__acc"><button type="button" class="btn" id="cerrarF">Cancelar</button><button class="btn btn--p">📌 Fijar</button></div></form>`;
   document.body.append(d);
-  $$("[data-t]", d).forEach(b => b.addEventListener("click", () => { $("#fh", d).value = b.dataset.t; $$("[data-t]", d).forEach(x => x.classList.toggle("on", x === b)); }));
+  fhBind(d);
+  $$("[data-t]", d).forEach(b => b.addEventListener("click", () => { fhSet($(".fh-v", d), b.dataset.t); $$("[data-t]", d).forEach(x => x.classList.toggle("on", x === b)); }));
   $("#cerrarF", d).addEventListener("click", () => d.remove());
   d.addEventListener("click", e => { if (e.target === d) d.remove(); });
-  $("form", d).addEventListener("submit", async e => { e.preventDefault(); const v = $("#fh", d).value; if (!v) return toast("Elige la hora");
+  $("form", d).addEventListener("submit", async e => { e.preventDefault(); const v = $(".fh-v", d).value; if (!v) return toast("Elige el día y la hora");
     try { await guardar(deInputLocal(v)); d.remove(); } catch (er) { toast(er.message); } });
 }
 function ajustesHoras(horas) {
   const d = document.createElement("div"); d.className = "hoja";
-  const filaH = h => `<div class="hoja__h"><input type="time" value="${h}" step="3600"><button type="button" class="icon-btn" data-quitar aria-label="Quitar">✕</button></div>`;
+  const filaH = h => `<div class="hoja__h"><select>${HORAS_PUB.map(x => { const t = new Date(); t.setHours(x, 0, 0, 0); const v = String(x).padStart(2, "0") + ":00";
+    return `<option value="${v}" ${v === h.slice(0, 2) + ":00" ? "selected" : ""}>${horaCorta(t)}</option>`; }).join("")}</select><button type="button" class="icon-btn" data-quitar aria-label="Quitar">✕</button></div>`;
   d.innerHTML = `<form role="dialog" aria-label="Horario de historias"><h2>${ic("reloj")} Horario de historias</h2>
-    <p class="muted small">Lo que apruebas sale en la próxima hora libre, en orden. Usa horas en punto.</p>
+    <p class="muted small">Lo que apruebas sale en la próxima hora libre, en orden, a la hora exacta.</p>
     <div id="hh">${horas.map(filaH).join("")}</div>
     <button type="button" class="btn btn--block" id="masH">+ Agregar hora</button>
     <div class="hoja__acc"><button type="button" class="btn" id="cerrarH">Cancelar</button><button class="btn btn--p">Guardar</button></div></form>`;
   document.body.append(d);
-  const bind = () => $$("[data-quitar]", d).forEach(b => b.onclick = () => { if ($$("#hh input", d).length > 1) b.parentElement.remove(); });
+  const bind = () => $$("[data-quitar]", d).forEach(b => b.onclick = () => { if ($$("#hh select", d).length > 1) b.parentElement.remove(); });
   bind();
-  $("#masH", d).addEventListener("click", () => { $("#hh", d).insertAdjacentHTML("beforeend", filaH("20:00")); bind(); });
+  $("#masH", d).addEventListener("click", () => { $("#hh", d).insertAdjacentHTML("beforeend", filaH("21:00")); bind(); });
   $("#cerrarH", d).addEventListener("click", () => d.remove());
   d.addEventListener("click", e => { if (e.target === d) d.remove(); });
   $("form", d).addEventListener("submit", async e => {
     e.preventDefault();
-    try { await api("historias/horas", { method: "POST", body: { horas: $$("#hh input", d).map(i => i.value).filter(Boolean) } });
+    try { await api("historias/horas", { method: "POST", body: { horas: $$("#hh select", d).map(i => i.value).filter(Boolean) } });
       d.remove(); toast("Horario guardado · cola reacomodada"); vistaHistorias(); } catch (er) { toast(er.message); }
   });
 }
