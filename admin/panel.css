@@ -616,3 +616,4 @@ html,body{overflow-x:clip}
   .side a{font-size:.58rem}
 }
 @media (max-width:900px){.cola__acc{flex-wrap:nowrap}.cola__acc button{min-width:0}}
+.cola__acc button:disabled{opacity:.3;cursor:default}
