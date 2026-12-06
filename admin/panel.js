@@ -82,7 +82,7 @@ const SECCIONES = [["dashboard", "Dashboard"], ["marketing", "Marketing"], ["ven
 const BADGE = { ventas: ["nuevos", "Pedidos nuevos sin responder"], logistica: ["atrasados", "Entregas atrasadas"], marketing: ["porRevisar", "Publicaciones por revisar"] };
 // pestañas internas de cada área
 const PESTANAS = {
-  marketing: [["contenido", "Planificador"], ["historias", "Historias"], ["reels", "Reels"], ["carruseles", "Posts y carruseles"], ["analisis", "Análisis"], ["kit", "Kit de campaña"], ["anuncios", "Anuncios"]],
+  marketing: [["contenido", "Plan"], ["historias", "Historias"], ["reels", "Reels"], ["carruseles", "Posts"], ["analisis", "Análisis"], ["kit", "Kit"], ["anuncios", "Anuncios"]],
   productos: [["catalogo", "Catálogo"], ["nuevo", "Nuevo cuadro"]],
   desarrollo: [["equipo", "Equipo"], ["cuenta", "Mi cuenta"], ["integraciones", "Integraciones"]],
 };
@@ -482,7 +482,7 @@ async function imagenSocial(dest, formato) {
 function kitHTML() {
   const ds = destinos();
   return `<div class="panel" id="kit"><h2>Kit de campaña</h2>
-    <p class="muted small" style="margin:-6px 0 14px">Elige qué promocionar y dónde. Te armo el enlace con seguimiento, el QR, los textos y las imágenes.</p>
+    
     <div class="grid2" style="grid-template-columns:2fr 1fr 1fr 1fr">
       <label class="f"><span>¿Qué promocionas?</span><select id="kDest">${ds.map((d, i) => `<option value="${i}">${esc(d[1])}</option>`).join("")}</select></label>
       <label class="f"><span>¿Dónde?</span><select id="kSrc">${["instagram", "facebook", "tiktok", "whatsapp", "google", "pinterest", "email", "otro"].map(o => `<option>${o}</option>`).join("")}</select></label>
@@ -519,17 +519,17 @@ function bajar(blob, nombre) { const a = document.createElement("a"); a.href = U
 
 /* ---------- marketing ---------- */
 // ---------- Contenido para redes: Claude prepara historias, reels y carruseles; el dueño los aprueba y programa; Claude los publica ----------
-const PUB_EST = { pendiente: ["Por revisar", "nuevo"], cambios: ["Cambios pedidos", "pagado"], aprobado: ["Aprobada · en cola", "confirmado"], publicando: ["Publicando…", "confirmado"],
-  publicado: ["Publicada", "entregado"], error: ["No se pudo publicar", "cancelado"], descartado: ["Descartada", "cancelado"] };
+const PUB_EST = { pendiente: ["Por revisar", "nuevo"], cambios: ["En cambios", "pagado"], aprobado: ["Aprobada", "confirmado"], publicando: ["Publicando…", "confirmado"],
+  publicado: ["Publicada", "entregado"], error: ["Falló", "cancelado"], descartado: ["Descartada", "cancelado"] };
 const RED_NOM = { instagram: "Instagram", facebook: "Facebook" };
 // Formatos: pestaña, nombre, proporción de la vista previa, meta semanal y buenas prácticas
 const FORMATOS = {
   historia: { tab: "historias", n: "Historias", uno: "Historia", ratio: "9/16", meta: 21, color: "#e1306c",
-    guia: "3 historias todos los días: 10:30 a. m., 1:30 p. m. y 8:30 p. m. (9:16, duran 24 h). Todo el mensaje va en la imagen: las historias no llevan texto aparte." },
+    guia: "3 al día. Revisa y aprueba." },
   reel: { tab: "reels", n: "Reels", uno: "Reel", ratio: "9/16", meta: 3, color: "#8b5cf6",
-    guia: "Video 9:16 de 7 a 15 s · 3 por semana · el primer segundo decide si lo ven. Se publican también en el feed." },
-  carrusel: { tab: "carruseles", n: "Posts y carruseles", uno: "Carrusel", ratio: "4/5", meta: 3, color: "#0e9fb3",
-    guia: "4:5 · hasta 10 imágenes · 2 a 3 por semana. La portada vende el deslizar; la última pide el WhatsApp." },
+    guia: "3 por semana. Revisa y aprueba." },
+  carrusel: { tab: "carruseles", n: "Posts", uno: "Post", ratio: "4/5", meta: 3, color: "#0e9fb3",
+    guia: "2 a 3 por semana. Revisa y aprueba." },
 };
 const formatoDe = p => p.tipo === "historia" || p.tipo === "reel" ? p.tipo : "carrusel";
 const FMT_ICO = { historia: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>', reel: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m10 8.5 5 3.5-5 3.5z"/>',
@@ -565,26 +565,26 @@ function tarjetaPub(p) {
     ${previaPub(p)}
     <div class="pub__info">
       <div class="pub__cab"><span class="fmt" style="--c:${F.color}">${fmtIc(f)} ${F.uno}</span><span class="est est--${cls}">${esc(nom)}</span><b>${esc(p.titulo || F.uno + " #" + p.id)}</b>
-        <span class="muted small">${f === "reel" ? "video" : `${n} ${n === 1 ? "imagen" : "imágenes"}`} · creada ${hace(p.creado)}</span></div>
-      ${p.nota && p.estado === "cambios" ? `<p class="pub__nota">${ic("reloj")} <span><b>Pediste:</b> ${esc(p.nota)}<br><span class="muted small">Claude lo corrige y te lo vuelve a mandar.</span></span></p>` : ""}
+        ${f === "carrusel" && n > 1 ? `<span class="muted small">${n} imágenes</span>` : ""}</div>
+      ${p.nota && p.estado === "cambios" ? `<p class="pub__nota">${ic("reloj")} <span><b>Pediste:</b> ${esc(p.nota)}</span></p>` : ""}
       ${p.error && p.estado === "error" ? `<p class="pub__nota pub__nota--mal">${ic("alerta")} <span>${esc(p.error)}</span></p>` : ""}
       ${f === "historia" ? `${p.texto ? `<p class="muted small pub__sin"><b>Nota interna:</b> ${esc(p.texto)}</p>` : ""}<textarea class="pub__txt" hidden>${esc(p.texto || "")}</textarea>`
         : `<label class="f"><span class="muted small">${f === "reel" ? "Texto del reel" : "Texto del post"}</span>
         <textarea class="pub__txt" rows="8" maxlength="2200" ${edita ? "" : "readonly"}>${esc(p.texto || "")}</textarea></label>`}
       <div class="pub__meta">${f === "historia" ? "<span></span>" : `<span class="muted small pub__cuenta"></span>`}
         <span class="pub__redes">${Object.entries(RED_NOM).map(([k, v]) => `<label class="chip ${redes.includes(k) ? "on" : ""}"><input type="checkbox" value="${k}" ${redes.includes(k) ? "checked" : ""} ${edita ? "" : "disabled"} hidden>${v}</label>`).join("")}</span></div>
-      ${reprogramable ? `<div class="pub__prog"><label class="f"><span class="muted small">${ic("reloj")} Publicar el</span><input type="datetime-local" class="pub__fecha" value="${aInputLocal(prog)}" min="${aInputLocal(new Date())}"></label>
-        <div class="pub__rapido">${[["hoy 13:30", 0, 13, 30], ["hoy 20:30", 0, 20, 30], ["mañana 10:30", 1, 10, 30], ["mañana 13:30", 1, 13, 30], ["mañana 20:30", 1, 20, 30]].map(([t, dd, h, mi]) => `<button type="button" class="chip" data-rap="${dd},${h},${mi}">${t}</button>`).join("")}<button type="button" class="chip" data-rap="ya">lo antes posible</button></div>
+      ${reprogramable ? `<div class="pub__prog"><label class="f"><span class="muted small">${ic("reloj")} Sale el</span><input type="datetime-local" class="pub__fecha" value="${aInputLocal(prog)}" min="${aInputLocal(new Date())}"></label>
+        <div class="pub__rapido">${[["hoy 13:30", 0, 13, 30], ["hoy 20:30", 0, 20, 30], ["mañana 10:30", 1, 10, 30], ["mañana 13:30", 1, 13, 30], ["mañana 20:30", 1, 20, 30]].map(([t, dd, h, mi]) => `<button type="button" class="chip" data-rap="${dd},${h},${mi}">${t}</button>`).join("")}<button type="button" class="chip" data-rap="ya">ahora</button></div>
         ${p.estado === "aprobado" ? `<button class="btn btn--sm" data-acc="programar">Guardar hora</button>` : ""}</div>`
         : prog && p.estado !== "publicado" ? `<p class="muted small">${ic("reloj")} Programada para ${cuando(prog)}</p>` : ""}
       <div class="pub__acc">${
-        edita ? `<button class="btn btn--p" data-acc="aprobar">${ic("ok")} <span class="pub__lbl">${p.estado === "error" ? "Reintentar" : futuro ? "Aprobar y programar" : "Aprobar y publicar"}</span></button>
-          <button class="btn" data-acc="cambios">Pedir cambios</button><button class="btn btn--ghost" data-acc="descartar">Descartar</button>`
-        : p.estado === "aprobado" ? `<span class="muted small">${futuro ? `Sale el <b>${cuando(prog)}</b> (Claude revisa cada hora).` : "Sale en la próxima revisión de Claude (cada hora)."}</span><button class="btn btn--sm btn--ghost" data-acc="volver">Cancelar aprobación</button>`
+        edita ? `<button class="btn btn--p" data-acc="aprobar">${ic("ok")} <span class="pub__lbl">${p.estado === "error" ? "Reintentar" : "Aprobar"}</span></button>
+          <button class="btn" data-acc="cambios">Cambiar</button><button class="btn btn--ghost" data-acc="descartar">Descartar</button>`
+        : p.estado === "aprobado" ? `<span class="muted small">${futuro ? `Sale el <b>${cuando(prog)}</b>` : "Sale en menos de 1 hora"}</span><button class="btn btn--sm btn--ghost" data-acc="volver">Deshacer</button>`
         : p.estado === "publicado" ? `${p.ig_link ? `<a class="btn btn--sm" href="${esc(p.ig_link)}" target="_blank" rel="noopener">${ic("web")} Ver en Instagram</a>` : ""}${p.fb_link ? `<a class="btn btn--sm" href="${esc(p.fb_link)}" target="_blank" rel="noopener">${ic("web")} Ver en Facebook</a>` : ""}<span class="muted small">${p.publicado_en ? "Publicada " + hace(p.publicado_en) : ""}</span>`
         : p.estado === "descartado" ? `<button class="btn btn--sm" data-acc="volver">Recuperar</button>` : ""}</div>
-      <div class="pub__pide" hidden><textarea rows="3" placeholder="¿Qué cambio? Ej.: «usa el León de Judá», «precio más grande», «más corto el texto»…"></textarea>
-        <div class="pub__acc"><button class="btn btn--p" data-acc="enviar-cambios">Enviar a Claude</button><button class="btn btn--ghost" data-acc="cancelar">Cancelar</button></div></div>
+      <div class="pub__pide" hidden><textarea rows="3" placeholder="¿Qué cambio? Ej.: «precio más grande»"></textarea>
+        <div class="pub__acc"><button class="btn btn--p" data-acc="enviar-cambios">Enviar</button><button class="btn btn--ghost" data-acc="cancelar">Cancelar</button></div></div>
       ${p.revisado_por && p.estado !== "pendiente" ? `<p class="muted small">Revisó: ${esc(p.revisado_por)} · ${hace(p.revisado_en)}</p>` : ""}
     </div></article>`;
 }
@@ -593,7 +593,7 @@ function bindPubs(cont, recargar) {
     const id = el.dataset.id, txt = $(".pub__txt", el), cuenta = $(".pub__cuenta", el), fecha = $(".pub__fecha", el), lbl = $(".pub__lbl", el);
     const contar = () => { if (!cuenta) return; const h = (txt.value.match(/#[\p{L}\p{N}_]+/gu) || []).length; cuenta.textContent = `${txt.value.length}/2200 caracteres · ${h}/30 hashtags`; cuenta.classList.toggle("mal", txt.value.length > 2200 || h > 30); };
     contar(); txt.addEventListener("input", contar);
-    const fechaCambio = () => { if (lbl && !/Reintentar/.test(lbl.textContent)) lbl.textContent = fecha.value && new Date(fecha.value) > new Date() ? "Aprobar y programar" : "Aprobar y publicar"; };
+    const fechaCambio = () => { if (lbl && !/Reintentar/.test(lbl.textContent)) lbl.textContent = "Aprobar"; };
     if (fecha) fecha.addEventListener("change", fechaCambio);
     $$("[data-rap]", el).forEach(b => b.addEventListener("click", () => {
       if (b.dataset.rap === "ya") fecha.value = "";
@@ -606,8 +606,8 @@ function bindPubs(cont, recargar) {
       $$("button", el).forEach(b => b.disabled = true);
       try { const r = await api("publicaciones/" + id, { method: "POST", body: { accion, ...extra } });
         const prog = deUTC(r.programado), fut = prog && prog > new Date();
-        toast({ aprobar: fut ? `✅ Programada para ${cuando(prog)}` : "✅ Aprobada: sale en la próxima revisión", cambios: "Listo: Claude hará los cambios", descartar: "Descartada",
-          volver: "Vuelve a «Por revisar»", programar: fut ? `Nueva hora: ${cuando(prog)}` : "Sale lo antes posible" }[accion] || "Guardado");
+        toast({ aprobar: fut ? `✅ Programada para ${cuando(prog)}` : "✅ Aprobada", cambios: "Enviado a Claude", descartar: "Descartada",
+          volver: "Deshecho", programar: fut ? `Hora: ${cuando(prog)}` : "Sale ahora" }[accion] || "Guardado");
         if (accion !== "programar") PULSO.porRevisar = Math.max(0, (PULSO.porRevisar || 0) - (accion === "volver" ? -1 : 1));
         pulso(); recargar(); }
       catch (e) { toast(e.message); $$("button", el).forEach(b => b.disabled = false); }
@@ -616,7 +616,7 @@ function bindPubs(cont, recargar) {
     $$("[data-acc]", el).forEach(b => b.addEventListener("click", () => {
       const a = b.dataset.acc, edits = txt.readOnly ? {} : { texto: txt.value, redes: redes() };
       if (a === "aprobar") { if (!redes()) return toast("Elige Instagram, Facebook o los dos");
-        if (fecha && fecha.value && new Date(fecha.value) < new Date(Date.now() - 60000)) return toast("Esa hora ya pasó: elige otra o «lo antes posible»");
+        if (fecha && fecha.value && new Date(fecha.value) < new Date(Date.now() - 60000)) return toast("Esa hora ya pasó");
         return enviar("aprobar", { ...edits, ...prog() }); }
       if (a === "programar") return enviar("programar", prog());
       if (a === "cambios") { $(".pub__pide", el).hidden = false; $(".pub__pide textarea", el).focus(); return; }
@@ -630,7 +630,7 @@ function bindPubs(cont, recargar) {
 
 // Planificador: ritmo de la semana, calendario de 2 semanas y lo que falta revisar
 async function vistaContenido() {
-  shell("marketing", `<div class="top"><div><h1>Marketing</h1><p>Plan de contenido de Instagram y Facebook. Claude prepara y programa; tú apruebas.</p></div></div>${pestanas("marketing", "contenido")}<div id="plan">${esqueleto(4)}</div>`);
+  shell("marketing", `<div class="top"><div><h1>Marketing</h1><p>Claude prepara, tú apruebas.</p></div></div>${pestanas("marketing", "contenido")}<div id="plan">${esqueleto(4)}</div>`);
   const L = await cargarPubs(), ahora = new Date();
   const ini = inicioSemana(ahora), fin = new Date(ini); fin.setDate(fin.getDate() + 7);
   const porRev = L.filter(p => ["pendiente", "cambios", "error"].includes(p.estado));
@@ -640,7 +640,7 @@ async function vistaContenido() {
   const enSemana = (p, f) => formatoDe(p) === f && !["descartado"].includes(p.estado) && (() => { const d = fechaPub(p) || (p.estado === "aprobado" ? ahora : null); return d && d >= ini && d < fin; })();
   const ritmo = Object.entries(FORMATOS).map(([k, F]) => { const n = L.filter(p => enSemana(p, k)).length, pc = Math.min(1, n / F.meta);
     return `<a class="ritmo" href="#/marketing/${F.tab}" style="--c:${F.color}"><span>${fmtIc(k)} ${F.n}</span><b>${n}<small>/${F.meta}</small></b>
-      <i><em style="width:${pc * 100}%"></em></i><span class="muted small">${n >= F.meta ? "Meta de la semana cubierta" : `Faltan ${F.meta - n} esta semana`}</span></a>`; }).join("");
+      <i><em style="width:${pc * 100}%"></em></i><span class="muted small">${n >= F.meta ? "✓ Meta cumplida" : `Faltan ${F.meta - n}`}</span></a>`; }).join("");
   // calendario: esta semana y la próxima
   const dias = Array.from({ length: 14 }, (_, i) => { const d = new Date(ini); d.setDate(d.getDate() + i); return d; });
   const sinFecha = cola.filter(p => !p.programado);
@@ -659,18 +659,18 @@ async function vistaContenido() {
   $("#plan").innerHTML = `
     <div class="kpis">
       <div class="kpi"><b>${porRev.length}</b><span>Por revisar</span></div>
-      <div class="kpi"><b>${cola.length}</b><span>Aprobadas en cola${sinFecha.length ? ` <small class="muted">(${sinFecha.length} sin hora)</small>` : ""}</span></div>
-      <div class="kpi"><b>${pub7.length}</b><span>Publicadas en 7 días</span></div>
+      <div class="kpi"><b>${cola.length}</b><span>En cola${sinFecha.length ? ` <small class="muted">(${sinFecha.length} sin hora)</small>` : ""}</span></div>
+      <div class="kpi"><b>${pub7.length}</b><span>Publicadas (7 días)</span></div>
       <div class="kpi"><b>${L.filter(p => p.estado === "error").length}</b><span>Con error</span></div></div>
     <div class="ritmos">${ritmo}</div>
     ${porRev.length ? `<div class="panel"><h2>Por revisar <span class="muted">${porRev.length}</span></h2><div class="minis">${porRev.map(mini).join("")}</div></div>` : ""}
-    <div class="panel"><h2>Calendario <span class="muted small" style="font-weight:400">· esta semana y la próxima</span></h2>${cal}
+    <div class="panel"><h2>Próximos días</h2>${cal}
       <p class="leyenda muted small">${Object.values(FORMATOS).map(F => `<span style="--c:${F.color}"><i></i>${F.uno}</span>`).join("")}<span class="sep"></span><span class="lg-pend">Por revisar</span><span class="lg-apr">Aprobada</span><span class="lg-pub">Publicada</span></p></div>
     <details class="panel como"><summary><h2>¿Cómo funciona?</h2></summary><ol class="pasos">
-      <li><b>Claude prepara</b> 3 historias diarias (7:00, 13:00 y 19:00), 3 reels y 3 carruseles por semana, con fecha y hora. Si faltan historias aprobadas para mañana, te avisa.</li>
-      <li><b>Tú revisas</b> en cada pestaña: apruebas, cambias la hora, editas el texto o pides cambios.</li>
-      <li><b>Claude publica</b> lo aprobado a su hora en Instagram y Facebook (revisa cada hora en punto, de 7 a. m. a 11 p. m.).</li></ol>
-      <p class="muted small">¿Quieres algo especial? Pídeselo a Claude en el chat: «una historia del León de Judá para el viernes», «un reel de Navidad», «un carrusel de cuadros para oficina».</p></details>`;
+      <li><b>Claude prepara</b> historias, reels y posts.</li>
+      <li><b>Tú apruebas</b> (o tocas «Cambiar»).</li>
+      <li><b>Claude publica</b> a su hora.</li></ol>
+      <p class="muted small">¿Algo especial? Pídelo en el chat: «un reel de Navidad».</p></details>`;
   $$("#plan [data-ir]").forEach(a => a.addEventListener("click", () => { IR_PUB = a.dataset.ir; }));
 }
 let IR_PUB = null;
@@ -679,7 +679,7 @@ async function vistaFormato(fm) {
   shell("marketing", `<div class="top"><div><h1>Marketing</h1><p>${F.guia}</p></div></div>${pestanas("marketing", F.tab)}<div id="pubs"><p class="cargando">Cargando…</p></div>`);
   const L = (await cargarPubs()).filter(p => formatoDe(p) === fm);
   const porFecha = (a, b) => (deUTC(a.programado) || new Date(8.64e15)) - (deUTC(b.programado) || new Date(8.64e15));
-  const grupos = [["Por revisar", ["pendiente", "cambios", "error"], porFecha], ["Programadas y en cola", ["aprobado", "publicando"], porFecha],
+  const grupos = [["Por revisar", ["pendiente", "cambios", "error"], porFecha], ["En cola", ["aprobado", "publicando"], porFecha],
     ["Publicadas", ["publicado"], (a, b) => fechaPub(b) - fechaPub(a)], ["Descartadas", ["descartado"], null]];
   const html = grupos.map(([t, ests, ord]) => { const l = L.filter(p => ests.includes(p.estado)); if (!l.length) return "";
     if (ord) l.sort(ord);
@@ -687,12 +687,12 @@ async function vistaFormato(fm) {
     return ests[0] === "descartado" ? `<details class="pub__mas"><summary>${t} (${l.length})</summary>${l.map(tarjetaPub).join("")}</details>`
       : `<h2 class="pub__h">${t} <span class="muted">${l.length}</span></h2>${lim.map(tarjetaPub).join("")}`; }).join("");
   const porAprobar = L.filter(p => p.estado === "pendiente" && (!p.programado || deUTC(p.programado) > new Date()));
-  $("#pubs").innerHTML = (porAprobar.length > 1 ? `<div class="pub__todas"><span><b>${porAprobar.length} ${F.n.toLowerCase()} por revisar.</b> <span class="pub__todas-txt">Míralas abajo; si todas te gustan, apruébalas de una vez con su hora.</span></span>
-      <button class="btn btn--p" id="aprobarTodas">${ic("ok")} Aprobar las ${porAprobar.length}</button></div>` : "")
-    + (html || vacio(`Todavía no hay ${F.n.toLowerCase()}. Pídele a Claude en el chat y aparecerán aquí para que las apruebes.`, "generador"));
+  $("#pubs").innerHTML = (porAprobar.length > 1 ? `<div class="pub__todas"><span><b>${porAprobar.length} por revisar</b> <span class="pub__todas-txt">· cada una sale a su hora</span></span>
+      <button class="btn btn--p" id="aprobarTodas">${ic("ok")} Aprobar todas</button></div>` : "")
+    + (html || vacio(`Nada por aquí. Pídele a Claude en el chat.`, "generador"));
   bindPubs($("#pubs"), () => vistaFormato(fm));
   $("#aprobarTodas")?.addEventListener("click", async e => {
-    if (!confirm(`¿Aprobar las ${porAprobar.length} ${F.n.toLowerCase()} por revisar? Cada una sale a su hora.`)) return;
+    if (!confirm(`¿Aprobar las ${porAprobar.length}?`)) return;
     e.target.disabled = true; let ok = 0;
     for (const p of porAprobar) { try { await api("publicaciones/" + p.id, { method: "POST", body: { accion: "aprobar" } }); ok++; e.target.textContent = `Aprobando… ${ok}/${porAprobar.length}`; } catch {} }
     toast(`✅ ${ok} aprobadas: salen a su hora`); PULSO.porRevisar = Math.max(0, (PULSO.porRevisar || 0) - ok); pulso(); vistaFormato(fm);
@@ -700,12 +700,12 @@ async function vistaFormato(fm) {
   if (IR_PUB) { const el = $("#pub-" + IR_PUB); IR_PUB = null; if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("pub--foco"); } }
 }
 function vistaKit() {
-  shell("marketing", `<div class="top"><div><h1>Marketing</h1><p>Arma el enlace y la imagen de cada publicación o anuncio.</p></div></div>${pestanas("marketing", "kit")}${kitHTML()}`);
+  shell("marketing", `<div class="top"><div><h1>Marketing</h1><p>Enlace, QR, textos e imágenes listos.</p></div></div>${pestanas("marketing", "kit")}${kitHTML()}`);
   bindKit();
 }
 function vistaAnuncios() {
   const feed = (url, t, paso) => `<div class="panel"><h2>${t}</h2><div class="kit-link" style="margin-bottom:8px"><input readonly value="${url}"><button class="btn btn--sm" data-feed="${url}">${ic("copiar")} Copiar</button></div><p class="muted small">${paso}</p></div>`;
-  shell("marketing", `<div class="top"><div><h1>Marketing</h1><p>Catálogos para anuncios: conéctalos una vez y se actualizan solos con tus cuadros y precios.</p></div></div>${pestanas("marketing", "anuncios")}
+  shell("marketing", `<div class="top"><div><h1>Marketing</h1><p>Conéctalos una vez y se actualizan solos.</p></div></div>${pestanas("marketing", "anuncios")}
     <div class="cols">${feed(`${SITIO}/feeds/meta.csv`, "Meta · Instagram y Facebook", "Administrador de ventas → Catálogo → Orígenes de datos → «Feed de datos» → «Programado» → pega este enlace (cada día).")}
     ${feed(`${SITIO}/feeds/google.xml`, "Google Shopping", "Merchant Center → Productos → Fuentes de datos → «Recuperación programada» → pega este enlace.")}</div>`);
   $$("[data-feed]").forEach(b => b.addEventListener("click", async () => { try { await navigator.clipboard.writeText(b.dataset.feed); toast("Enlace copiado"); } catch {} }));
@@ -727,10 +727,10 @@ async function vistaMarketing() {
   shell("marketing", `
     <div class="top"><h1>Marketing</h1>${rangoSeg()}</div>${pestanas("marketing", "analisis")}
     <div class="kpis">
-      <div class="kpi"><b>${vis}</b><span>Visitas (personas por día)</span></div>
-      <div class="kpi"><b>${ped}</b><span>Pedidos enviados desde la web</span></div>
-      <div class="kpi"><b>${tasa(ped, vis)}</b><span>Conversión visita → pedido</span></div>
-      <div class="kpi"><b>${tasa(conP.pedidos, conP.sesiones)}</b><span>Conversión de quien probó pared / 3D / AR <small class="muted">(vs ${tasa(sinP.pedidos, sinP.sesiones)} sin probar)</small></span></div>
+      <div class="kpi"><b>${vis}</b><span>Visitas</span></div>
+      <div class="kpi"><b>${ped}</b><span>Pedidos web</span></div>
+      <div class="kpi"><b>${tasa(ped, vis)}</b><span>Conversión</span></div>
+      <div class="kpi"><b>${tasa(conP.pedidos, conP.sesiones)}</b><span>Si probó pared/3D <small class="muted">(sin probar: ${tasa(sinP.pedidos, sinP.sesiones)})</small></span></div>
     </div>
     ${bloque("Visitas por día", r.dia.length ? `<div class="serie">${r.dia.map(d => `<div title="${esc(d.dia)}: ${d.sesiones} visitas, ${d.pedidos} pedidos" style="height:${(d.sesiones / smax) * 100}%"><i style="height:${d.sesiones ? (d.pedidos / d.sesiones) * 100 : 0}%;min-height:${d.pedidos ? 3 : 0}px"></i></div>`).join("")}</div>` : vacio,
       "Gris: visitas · Verde: la parte de esas visitas que envió un pedido")}

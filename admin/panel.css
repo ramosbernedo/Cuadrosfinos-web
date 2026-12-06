@@ -505,3 +505,4 @@ details.como[open]>summary{margin-bottom:12px}
 }
 .cols>*,.cols3>*{min-width:0}
 @media (max-width:900px){#kit .grid2>label:last-child{grid-column:1/-1}}
+@media (max-width:900px){.leyenda{display:none}}
