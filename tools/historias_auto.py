@@ -53,6 +53,43 @@ def tiene_escena(s):
     return any(os.path.exists(os.path.join(ROOT, "img", "ambiente", f"{n}.webp")) for n in (f"navidad-{s}-m", f"portada-{s}"))
 
 
+def estilo_de(f):
+    """Estilo de una historia ya hecha, por su nota interna (las nuevas) o por su título (las primeras)."""
+    t, x = f["titulo"] or "", f["texto"] or ""
+    for k in ("video-antes", "video-acerca", "video-paneo"):
+        if k.split("-")[1] in x or (k == "video-antes" and "antes y después" in x) or (k == "video-acerca" and "acercamiento" in x) or (k == "video-paneo" and "recorrido" in x):
+            if "video" in x:
+                return k
+    for k in ("editorial", "detalle", "versus", "producto", "ambiente", "pared"):
+        if f"· {k}" in x:
+            return k
+    if "¿A o B?" in t: return "versus"
+    if "diseño claro" in t: return "editorial"
+    if "de cerca" in t: return "detalle"
+    if re.search(r"· (precio|nuevo|más pedido|navidad)$", t, re.I) or t in ("Señor de los Milagros", "Águila · Visión"): return "producto"
+    if f["id"] < 32 and re.search(r"en la sala|en el|Navidad|Regal|Así nace", t): return "ambiente"
+    if re.search(r"en la sala|en el dormitorio|en el escritorio", t): return "pared"
+    return None
+
+
+def aprendizaje():
+    """Lo que el dueño aprueba y descarta: tasa de aprobación (suavizada) por estilo y por colección."""
+    filas, _ = redes.sql("SELECT id, estado, titulo, texto FROM publicaciones WHERE tipo = 'historia' AND estado IN ('aprobado','publicando','publicado','descartado')")
+    by = {p["s"]: p for p in C.CAT["productos"]}
+    est, col = {}, {}
+    for f in filas:
+        ok = f["estado"] != "descartado"
+        e = estilo_de(f)
+        if e:
+            est.setdefault(e, [0, 0])[0 if ok else 1] += 1
+        m = re.search(r"\[([a-z0-9,-]+)\]", f["texto"] or "")
+        for sl in (m.group(1).split(",") if m else []):
+            if sl in by:
+                col.setdefault(by[sl]["c"], [0, 0])[0 if ok else 1] += 1
+    tasa = lambda d: {k: (a + 1) / (a + r + 2) for k, (a, r) in d.items()}   # 50 % sin datos; se mueve con cada decisión
+    return tasa(est), tasa(col)
+
+
 def recientes():
     """Historias recientes y en cola: [(estado, [slugs], colección del primero)] de la más vieja a la más nueva."""
     filas, _ = redes.sql("SELECT id, estado, texto FROM publicaciones WHERE tipo = 'historia' ORDER BY id DESC LIMIT 40")
@@ -76,16 +113,19 @@ def cuarto_para(p, antes):
     return random.choice(distintos)
 
 
+TASA_COL = {}
+
+
 def elegir(pool, usados, col_antes, color):
     cand = [p for p in pool if p["s"] not in usados and p["c"] != col_antes and p["color"] == color]
     if not cand:
         cand = [p for p in pool if p["s"] not in usados and p["c"] != col_antes]
     if not cand:
         return None
-    return random.choices(cand, weights=[(p.get("pts") or 5) ** 2 for p in cand])[0]
+    return random.choices(cand, weights=[(p.get("pts") or 5) ** 2 * 2 * TASA_COL.get(p["c"], .5) for p in cand])[0]
 
 
-def planear(n, pool, hist):
+def planear(n, pool, hist, aprende=({}, {})):
     usados = {s for _, ss in hist for s in ss}
     by = {p["s"]: p for p in pool}
     ult = [ss for _, ss in hist if ss]
@@ -95,8 +135,12 @@ def planear(n, pool, hist):
     for _ in range(n):
         # como mucho 1 en blanco y negro cada 4 historias
         color = True if False in colores[-3:] else random.random() >= .25
-        estilos = {"pared": 24, "video-antes": 14, "video-acerca": 10, "video-paneo": 7, "editorial": 14, "detalle": 10,
-                   "ambiente": 8, "versus": 8, "producto": 5}
+        # base × 2 × tasa de aprobación del dueño (0,5 = sin datos): lo que aprueba sale más, lo que descarta casi no sale.
+        # Los cuartos generados con IA (pared, video antes/acerca) quedan bajos: el dueño pidió escenarios reales.
+        base = {"pared": 6, "video-antes": 4, "video-acerca": 4, "video-paneo": 12, "editorial": 18, "detalle": 16,
+                "ambiente": 10, "versus": 20, "producto": 6}
+        te, tc = aprende
+        estilos = {k: v * 2 * te.get(k, .5) for k, v in base.items()}
         estilos.pop(tipo_antes, None)               # nunca dos seguidas del mismo estilo
         tipo = random.choices(list(estilos), weights=list(estilos.values()))[0]
         p = elegir(pool, usados, col_antes, color)
@@ -177,7 +221,10 @@ def main():
     print(f"Historias por revisar: {por_revisar}/{a.hasta}")
     if faltan <= 0:
         return
-    plan = planear(faltan, catalogo(), hist)
+    te, tc = aprendizaje()
+    TASA_COL.update(tc)
+    print("Aprobación por estilo:", ", ".join(f"{k} {v:.0%}" for k, v in sorted(te.items(), key=lambda x: -x[1])))
+    plan = planear(faltan, catalogo(), hist, (te, tc))
     tmp = tempfile.mkdtemp(prefix="historias-")
     for i, item in enumerate(plan, 1):
         ruta = os.path.join(tmp, f"{i:02d}.jpg")
