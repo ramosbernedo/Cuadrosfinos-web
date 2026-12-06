@@ -111,3 +111,48 @@ a círculos y los formatos a chips, y mover «Más específico / Sigue explorand
 7. **Clientes en fotos**, **FAQ en tarjeta gris**, **texto SEO** y **pie de 4 columnas**.
 
 La ficha del cuadro no se toca en ninguno de estos pasos; solo hereda la cabecera y el pie nuevos.
+
+---
+
+## 9. Categorías de la referencia y cómo quedaron en Cuadros Finos (6 de diciembre de 2026)
+
+La referencia ordena todo por **ambiente** (Sala · Escritório · Quarto · Personalizados · Todos) y, dentro de
+cada uno, por **subcategorías de tema o de uso**. Se replicó esa estructura con nombres y obras propias.
+
+| Referencia | Cuadros Finos | Página |
+|---|---|---|
+| **Quadros para Sala** | **Sala** | `/cuadros-para-sala/` |
+| · Religiosos | Religiosos | `/cuadros-religiosos/` |
+| · Sala de jantar | Comedor | `/cuadros-para-comedor/` |
+| · Aparador | Aparador | `/cuadros-para-aparador/` (nueva) |
+| · Abstratos | Abstractos | `/cuadros-abstractos/` |
+| · Leão | León | `/cuadros-de-leon/` (nueva) |
+| · Paisagem | Paisajes | `/cuadros-de-paisajes/` (nueva) |
+| · Cozinha | Cocina | `/cuadros-para-cocina/` |
+| · Madeira | — (solo vendemos lienzo) | — |
+| — | Botánicos, 3 piezas | `/cuadros-botanicos/`, `/cuadros-de-3-piezas/` |
+| **Quadros para Escritório** | **Oficina** | `/cuadros-para-oficina/` |
+| · Motivação | Motivación | `/cuadros-motivacionales/` |
+| · Advocacia | Abogados | `/cuadros-para-abogados/` |
+| · Contabilidade | Contadores | `/cuadros-para-contadores/` |
+| · Cultura empresarial | Cultura empresarial | `/cuadros-de-cultura-empresarial/` (nueva) |
+| · Criptomoedas | Criptomonedas | `/cuadros-de-criptomonedas/` (nueva) |
+| · Gangsters | Animales con traje (obras originales, sin personajes de películas) | `/cuadros-de-animales-con-traje/` (nueva) |
+| · Odontologia / Consultório / Psicologia | Dentistas / Médicos / Psicólogos | `/cuadros-para-…/` |
+| — | Arquitectos, Emprendedores | `/cuadros-para-…/` |
+| **Quadros para Quarto** | **Dormitorio** | `/cuadros-para-dormitorio/` |
+| · Mapas | Mapas | `/mapa/` |
+| · Quarto de bebê | Bebé (colección Infantiles) | `/cuadros-infantiles/` (nueva) |
+| · Quarto de casal | Parejas | `/cuadros-para-parejas/` (nueva) |
+| · Quarto de solteiro | Juveniles | `/cuadros-juveniles/` (nueva) |
+| · Quarto feminino / masculino | Para mujer / Para hombre | `/cuadros-para-mujer/` (nueva), `/cuadros-para-hombre/` |
+| **Personalizados** | Personalizados | `/cuadros-personalizados/` |
+
+**Dónde se configura**
+- `data/crecimiento.json → secciones`: el menú Sala / Oficina / Dormitorio con sus subcategorías (nombre, página, cuadro de la foto).
+  Sale en el menú (desplegable en escritorio, agrupado en el celular) y como círculos en la página de cada ambiente y sus subcategorías.
+- `data/crecimiento.json → circulosPortada`: los círculos de la portada (como los 13 de la referencia).
+- `data/catalogo.json → productos[].g`: **grupos** de cada cuadro (la reclasificación). Una página de `busquedas` muestra
+  su lista `s` más todos los cuadros que llevan su id en `g`. Para sumar un cuadro a «León», agrega `"cuadros-de-leon"` a su `g`.
+- Cada categoría tiene al menos 5 cuadros; para llegar se agregaron 16 obras nuevas (cripto, animales con traje,
+  infantiles, botánicos y una de pareja).

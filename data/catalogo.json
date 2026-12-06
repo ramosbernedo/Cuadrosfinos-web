@@ -308,6 +308,26 @@
    }
   },
   {
+   "id": "infantil",
+   "nombre": "Infantiles",
+   "url": "cuadros-infantiles",
+   "titulo": "Para soñar bonito",
+   "bajada": "Animalitos en acuarela suave para el cuarto del bebé y de los más chiquitos.",
+   "img": "osito-en-la-luna",
+   "subs": [
+    [
+     "animalitos",
+     "Animalitos"
+    ]
+   ],
+   "h1": "Cuadros infantiles y para cuarto de bebé",
+   "h1Corto": "Cuadros infantiles",
+   "h1Sub": "Para el cuarto del bebé",
+   "seoTitle": "Cuadros infantiles y para cuarto de bebé en lienzo",
+   "seoDesc": "Cuadros infantiles en lienzo para el cuarto del bebé: osito en la luna, jirafita, elefantito, conejito y leoncito en acuarela suave. Desde S/ 120, envío a todo el Perú.",
+   "claves": "bebé bebe infantil infantiles niño niña niños cuarto de bebé nursery recién nacido baby shower animalitos tierno"
+  },
+  {
    "id": "papa",
    "nombre": "Papa León XIV",
    "url": "cuadros-del-papa-leon-xiv",
@@ -487,7 +507,10 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 8
+   "pts": 8,
+   "g": [
+    "cuadros-de-leon"
+   ]
   },
   {
    "s": "virgen-del-rosario",
@@ -533,7 +556,10 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 9
+   "pts": 9,
+   "g": [
+    "cuadros-para-aparador"
+   ]
   },
   {
    "s": "trinidad-padre",
@@ -548,7 +574,10 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 8
+   "pts": 8,
+   "g": [
+    "cuadros-de-leon"
+   ]
   },
   {
    "s": "trinidad-hijo",
@@ -598,7 +627,10 @@
     "aguila-vision",
     "lobo-lealtad"
    ],
-   "pts": 9
+   "pts": 9,
+   "g": [
+    "cuadros-de-cultura-empresarial"
+   ]
   },
   {
    "s": "foco-disciplina-ejecucion",
@@ -671,7 +703,10 @@
      "En una sala con luz natural"
     ]
    ],
-   "pts": 8
+   "pts": 8,
+   "g": [
+    "cuadros-de-cultura-empresarial"
+   ]
   },
   {
    "s": "leon-fuerza",
@@ -687,7 +722,10 @@
    "o": "vertical",
    "i": 1,
    "t": 1,
-   "pts": 9
+   "pts": 9,
+   "g": [
+    "cuadros-de-leon"
+   ]
   },
   {
    "s": "aguila-vision",
@@ -716,7 +754,10 @@
    "o": "vertical",
    "i": 1,
    "t": 1,
-   "pts": 8
+   "pts": 8,
+   "g": [
+    "cuadros-juveniles"
+   ]
   },
   {
    "s": "caballo-negro",
@@ -730,7 +771,11 @@
    ],
    "o": "horizontal",
    "i": 1,
-   "pts": 7
+   "pts": 7,
+   "g": [
+    "cuadros-para-aparador",
+    "cuadros-juveniles"
+   ]
   },
   {
    "s": "rey-de-ajedrez",
@@ -743,7 +788,10 @@
    ],
    "o": "vertical",
    "i": 1,
-   "pts": 8
+   "pts": 8,
+   "g": [
+    "cuadros-de-cultura-empresarial"
+   ]
   },
   {
    "s": "disciplina-ejecucion-foco",
@@ -757,7 +805,10 @@
    "o": "vertical",
    "i": 1,
    "t": 1,
-   "pts": 7
+   "pts": 7,
+   "g": [
+    "cuadros-de-cultura-empresarial"
+   ]
   },
   {
    "s": "nunca-fue-suerte",
@@ -772,7 +823,10 @@
    "o": "vertical",
    "i": 1,
    "pts": 5,
-   "baja": 1
+   "baja": 1,
+   "g": [
+    "cuadros-de-cultura-empresarial"
+   ]
   },
   {
    "s": "ultima-cena",
@@ -787,7 +841,10 @@
    "o": "panoramico",
    "i": 1,
    "t": 1,
-   "pts": 9
+   "pts": 9,
+   "g": [
+    "cuadros-para-aparador"
+   ]
   },
   {
    "s": "senor-de-los-milagros",
@@ -831,7 +888,10 @@
    "o": "vertical",
    "i": 1,
    "t": 1,
-   "pts": 9
+   "pts": 9,
+   "g": [
+    "cuadros-de-leon"
+   ]
   },
   {
    "s": "bendice-este-hogar",
@@ -852,7 +912,10 @@
      "Ej.: Familia Figueroa Rojas"
     ]
    ],
-   "pts": 8
+   "pts": 8,
+   "g": [
+    "cuadros-para-aparador"
+   ]
   },
   {
    "s": "virgen-en-linea",
@@ -948,7 +1011,11 @@
    ],
    "o": "horizontal",
    "i": 1,
-   "pts": 7
+   "pts": 7,
+   "g": [
+    "cuadros-para-aparador",
+    "cuadros-de-criptomonedas"
+   ]
   },
   {
    "s": "piedra-01",
@@ -977,7 +1044,10 @@
    ],
    "o": "diptico",
    "i": 1,
-   "pts": 7
+   "pts": 7,
+   "g": [
+    "cuadros-para-aparador"
+   ]
   },
   {
    "s": "trazo-negro",
@@ -991,7 +1061,10 @@
    ],
    "o": "vertical",
    "i": 1,
-   "pts": 7
+   "pts": 7,
+   "g": [
+    "cuadros-juveniles"
+   ]
   },
   {
    "s": "horizonte",
@@ -1006,7 +1079,11 @@
    "o": "horizontal",
    "i": 1,
    "pts": 4,
-   "baja": 1
+   "baja": 1,
+   "g": [
+    "cuadros-de-paisajes",
+    "cuadros-para-aparador"
+   ]
   },
   {
    "s": "flor-de-la-vida",
@@ -1047,7 +1124,10 @@
    ],
    "o": "vertical",
    "i": 1,
-   "pts": 7
+   "pts": 7,
+   "g": [
+    "cuadros-para-parejas"
+   ]
   },
   {
    "s": "tu-cielo",
@@ -1076,7 +1156,10 @@
     ]
    ],
    "i": 1,
-   "pts": 8
+   "pts": 8,
+   "g": [
+    "cuadros-para-parejas"
+   ]
   },
   {
    "s": "tu-ciudad",
@@ -1101,7 +1184,10 @@
      "Ej.: Donde empezó todo"
     ]
    ],
-   "pts": 8
+   "pts": 8,
+   "g": [
+    "cuadros-para-parejas"
+   ]
   },
   {
    "s": "gorila-respeto",
@@ -1131,7 +1217,10 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 7
+   "pts": 7,
+   "g": [
+    "cuadros-juveniles"
+   ]
   },
   {
    "s": "manos-en-oracion",
@@ -1162,7 +1251,10 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 7
+   "pts": 7,
+   "g": [
+    "cuadros-para-mujer"
+   ]
   },
   {
    "s": "arcos-terracota",
@@ -1178,7 +1270,11 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 7
+   "pts": 7,
+   "g": [
+    "cuadros-para-aparador",
+    "cuadros-para-mujer"
+   ]
   },
   {
    "s": "marmol-negro",
@@ -1211,7 +1307,10 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 8
+   "pts": 8,
+   "g": [
+    "cuadros-de-paisajes"
+   ]
   },
   {
    "s": "mujer-en-linea",
@@ -1226,7 +1325,11 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 7
+   "pts": 7,
+   "g": [
+    "cuadros-para-parejas",
+    "cuadros-para-mujer"
+   ]
   },
   {
    "s": "luna-sobre-el-mar",
@@ -1241,7 +1344,11 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 7
+   "pts": 7,
+   "g": [
+    "cuadros-de-paisajes",
+    "cuadros-para-parejas"
+   ]
   },
   {
    "s": "jaguar-en-la-selva",
@@ -1256,7 +1363,10 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 8
+   "pts": 8,
+   "g": [
+    "cuadros-juveniles"
+   ]
   },
   {
    "s": "condor-de-los-andes",
@@ -1271,7 +1381,10 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 6
+   "pts": 6,
+   "g": [
+    "cuadros-de-paisajes"
+   ]
   },
   {
    "s": "cristo-corona-de-espinas",
@@ -1302,7 +1415,10 @@
    "i": 1,
    "nw": 1,
    "pts": 5,
-   "baja": 1
+   "baja": 1,
+   "g": [
+    "cuadros-de-paisajes"
+   ]
   },
   {
    "s": "ave-del-paraiso",
@@ -1317,7 +1433,10 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 7
+   "pts": 7,
+   "g": [
+    "cuadros-para-mujer"
+   ]
   },
   {
    "s": "duna-textura",
@@ -1348,7 +1467,10 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 6
+   "pts": 6,
+   "g": [
+    "cuadros-para-mujer"
+   ]
   },
   {
    "s": "elefanta-y-su-cria",
@@ -1378,7 +1500,10 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 7
+   "pts": 7,
+   "g": [
+    "cuadros-de-paisajes"
+   ]
   },
   {
    "s": "buen-pastor",
@@ -1438,7 +1563,10 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 8
+   "pts": 8,
+   "g": [
+    "cuadros-para-mujer"
+   ]
   },
   {
    "s": "familia-de-leones",
@@ -1453,7 +1581,10 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 8
+   "pts": 8,
+   "g": [
+    "cuadros-de-leon"
+   ]
   },
   {
    "s": "leon-pinceladas",
@@ -1468,7 +1599,11 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 7
+   "pts": 7,
+   "g": [
+    "cuadros-de-leon",
+    "cuadros-juveniles"
+   ]
   },
   {
    "s": "chimpance-con-vino",
@@ -1484,7 +1619,10 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 6
+   "pts": 6,
+   "g": [
+    "cuadros-de-animales-con-traje"
+   ]
   },
   {
    "s": "olivo-en-la-niebla",
@@ -1500,7 +1638,11 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 7
+   "pts": 7,
+   "g": [
+    "cuadros-de-paisajes",
+    "cuadros-para-aparador"
+   ]
   },
   {
    "s": "fluir-turquesa",
@@ -1515,7 +1657,11 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 6
+   "pts": 6,
+   "g": [
+    "cuadros-juveniles",
+    "cuadros-para-mujer"
+   ]
   },
   {
    "s": "horizonte-musgo",
@@ -1531,7 +1677,10 @@
    "i": 1,
    "nw": 1,
    "pts": 5,
-   "baja": 1
+   "baja": 1,
+   "g": [
+    "cuadros-de-paisajes"
+   ]
   },
   {
    "s": "en-construccion",
@@ -1559,7 +1708,11 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 7
+   "pts": 7,
+   "g": [
+    "cuadros-de-cultura-empresarial",
+    "cuadros-de-criptomonedas"
+   ]
   },
   {
    "s": "la-escalera",
@@ -1573,7 +1726,10 @@
    "o": "vertical",
    "i": 1,
    "nw": 1,
-   "pts": 8
+   "pts": 8,
+   "g": [
+    "cuadros-de-cultura-empresarial"
+   ]
   },
   {
    "s": "buho-del-saber",
@@ -1692,7 +1848,10 @@
     ]
    ],
    "i": 1,
-   "pts": 7
+   "pts": 7,
+   "g": [
+    "cuadros-para-parejas"
+   ]
   },
   {
    "s": "familia-apellido",
@@ -1859,6 +2018,287 @@
    "o": "vertical",
    "i": 1,
    "pts": 6
+  },
+  {
+   "s": "bitcoin-dorado",
+   "c": "oficio",
+   "u": "finanzas",
+   "n": "Bitcoin dorado",
+   "f": "La moneda que cambió las reglas, en oro sobre negro.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-criptomonedas"
+   ]
+  },
+  {
+   "s": "toro-y-oso",
+   "c": "oficio",
+   "u": "finanzas",
+   "n": "Toro y oso",
+   "f": "Las dos fuerzas del mercado, frente a frente.",
+   "a": [
+    "oficina",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-criptomonedas"
+   ]
+  },
+  {
+   "s": "velas-del-mercado",
+   "c": "oficio",
+   "u": "finanzas",
+   "n": "Velas del mercado",
+   "f": "El gráfico que solo mira hacia arriba.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-criptomonedas"
+   ]
+  },
+  {
+   "s": "paciencia-paga",
+   "c": "poder",
+   "u": "frases",
+   "n": "La paciencia paga",
+   "f": "El mercado premia al que sabe esperar.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-cultura-empresarial",
+    "cuadros-de-criptomonedas"
+   ]
+  },
+  {
+   "s": "gorila-el-jefe",
+   "c": "poder",
+   "u": "animales",
+   "n": "Gorila El Jefe",
+   "f": "Traje, sombrero y la calma del que manda.",
+   "a": [
+    "oficina",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-animales-con-traje",
+    "cuadros-para-hombre"
+   ]
+  },
+  {
+   "s": "leon-con-habano",
+   "c": "poder",
+   "u": "animales",
+   "n": "León con habano",
+   "f": "El rey también se viste para la reunión.",
+   "a": [
+    "oficina",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-leon",
+    "cuadros-de-animales-con-traje",
+    "cuadros-para-hombre"
+   ]
+  },
+  {
+   "s": "tigre-de-traje",
+   "c": "poder",
+   "u": "animales",
+   "n": "Tigre de traje",
+   "f": "Lentes oscuros y mirada fija: elegancia salvaje.",
+   "a": [
+    "oficina",
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-animales-con-traje",
+    "cuadros-juveniles"
+   ]
+  },
+  {
+   "s": "lobo-de-traje",
+   "c": "poder",
+   "u": "animales",
+   "n": "Lobo de traje",
+   "f": "Leal a los suyos, implacable en los negocios.",
+   "a": [
+    "oficina",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-animales-con-traje",
+    "cuadros-para-hombre"
+   ]
+  },
+  {
+   "s": "osito-en-la-luna",
+   "c": "infantil",
+   "u": "animalitos",
+   "n": "Osito en la luna",
+   "f": "Un osito que duerme sobre la luna, en acuarela suave.",
+   "a": [
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "jirafita",
+   "c": "infantil",
+   "u": "animalitos",
+   "n": "Jirafita",
+   "f": "Una jirafa bebé en tonos crema y miel.",
+   "a": [
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "elefantito-con-globo",
+   "c": "infantil",
+   "u": "animalitos",
+   "n": "Elefantito con globo",
+   "f": "Un elefantito que sube con su globo entre nubes.",
+   "a": [
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "conejito-dormido",
+   "c": "infantil",
+   "u": "animalitos",
+   "n": "Conejito dormido",
+   "f": "Un conejito acurrucado entre flores silvestres.",
+   "a": [
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "leoncito",
+   "c": "infantil",
+   "u": "animalitos",
+   "n": "Leoncito",
+   "f": "Un pequeño rey de melena suave para el cuarto del bebé.",
+   "a": [
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-leon"
+   ]
+  },
+  {
+   "s": "helecho",
+   "c": "botanico",
+   "u": "laminas",
+   "n": "Lámina de helecho",
+   "f": "Un helecho en verde profundo sobre papel crema.",
+   "a": [
+    "sala",
+    "dormitorio",
+    "comedor"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-para-aparador",
+    "cuadros-para-cocina"
+   ]
+  },
+  {
+   "s": "ramas-de-eucalipto",
+   "c": "botanico",
+   "u": "laminas",
+   "n": "Ramas de eucalipto",
+   "f": "Hojas de eucalipto en verde salvia, frescas y tranquilas.",
+   "a": [
+    "sala",
+    "dormitorio",
+    "comedor"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-para-mujer",
+    "cuadros-para-cocina",
+    "cuadros-para-arriba-de-la-cama"
+   ]
+  },
+  {
+   "s": "abrazo-en-linea",
+   "c": "abstracto",
+   "u": "linea",
+   "n": "Abrazo en línea",
+   "f": "Dos rostros que se encuentran en un solo trazo.",
+   "a": [
+    "dormitorio",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-para-parejas",
+    "cuadro-de-donde-nos-conocimos",
+    "cuadros-para-arriba-de-la-cama"
+   ]
   }
  ],
  "portada": [

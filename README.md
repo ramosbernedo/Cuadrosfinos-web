@@ -8,7 +8,7 @@ Catálogo e imágenes tomados de cuadros.plantify.pe (mismos dueños), con marca
 ## Cómo está armado
 | Archivo / carpeta | Qué es |
 |---|---|
-| `data/catalogo.json` | **Única fuente de datos**: precios, WhatsApp, dominio, colecciones, ambientes y los 84 cuadros |
+| `data/catalogo.json` | **Única fuente de datos**: precios, WhatsApp, dominio, colecciones, ambientes y los 105 cuadros (con sus grupos `g`) |
 | `tools/build.py` | Genera todas las páginas, `data.js`, `sitemap.xml`, `robots.txt`, `llms.txt`… |
 | `tools/logo.py`, `tools/logo-png.js` | Logo (marco con destello): SVG con letras en trazos y PNG en blanco, negro y dorado en `img/marca/`, y `img/favicon.svg` |
 | `tools/imagenes.py` | Genera miniaturas (`img/cuadros/t/`), imágenes para compartir (`img/og/`) e íconos |
@@ -76,6 +76,7 @@ node tools/escenarios.js   # 134 escenarios de compra: fricción, velocidad 4G, 
 - **3D y realidad aumentada**: el cuadro en 3D girable y «Ver en mi pared» con la cámara del celular, a tamaño real (model-viewer 4.3.1, alojado en `vendor/`).
 - Personalizados con vista previa en vivo.
 - Selección de varios cuadros → un solo pedido por WhatsApp; se puede compartir por enlace (`?seleccion=`).
+- **Categorías como la referencia:** menú Sala / Oficina / Dormitorio con subcategorías (`data/crecimiento.json → secciones`), círculos de portada (`circulosPortada`) y cuadros reclasificados por grupos (`productos[].g`); cada categoría tiene al menos 5 cuadros. Tabla completa en `docs/analisis-referencia-quadrosdecorativos.md` §9.
 - **Diseño del sitio (portada, categorías, cabecera y pie)** tomado de la estructura de quadrosdecorativos.com (análisis en `docs/analisis-referencia-quadrosdecorativos.md`); la ficha del cuadro no se toca:
   - **Cabecera y portada:** cabecera con enlaces a la vista (Sala, Dormitorio, Oficina, Religiosos, Motivacionales, Personalizados, Todos), cinta en movimiento y `h1` centrado con categorías en círculos.
   - **Vitrinas y bloques:** vitrina de 20 cuadros, vitrinas por tema con «Ver más», bloques negros «Míralo en tu pared» y «El taller», filas por profesión, preguntas en tarjeta gris y texto para Google.

@@ -66,7 +66,8 @@ const AMBS = CAT.ambientes, PERS = VIRTUALES.find(v => v.id === "personalizados"
 const subClaves = x => (colDe(x.c)?.subClaves || {})[x.u] || "";
 // Etiquetas internas «para quién» y «regalo para…» (no son filtros: ayudan a buscar y sugerir)
 const ET = CAT.etiquetas || { para: [], regalos: [] };
-const etiq = x => [...(x.pa || []).map(id => ET.para.find(t => t.id === id)), ...(x.oc || []).map(id => ET.regalos.find(t => t.id === id))].filter(Boolean);
+ET.temas = ET.temas || [];
+const etiq = x => [...(x.pa || []).map(id => ET.para.find(t => t.id === id)), ...(x.oc || []).map(id => ET.regalos.find(t => t.id === id)), ...(x.te || []).map(id => ET.temas.find(t => t.id === id))].filter(Boolean);
 // Texto donde se busca: nombre (pesa más), colección, subtema, palabras clave del tema y del ambiente
 DATA.forEach(x => {
   x._n = norm(x.n);
@@ -1056,7 +1057,7 @@ function renderSearch(q) {
   // Temas y subtemas que coinciden (p. ej. «médico» → Profesionales · Salud)
   const temas = [];
   if (q.trim()) {
-    [...ET.para, ...ET.regalos].forEach(t => { if (matches({ _q: norm(t.n + " " + t.h1 + " " + t.kw) }, q)) temas.push({ url: t.url, t: t.h1, k: DATA.filter(x => (x.pa || []).includes(t.id) || (x.oc || []).includes(t.id)).length }); });
+    [...ET.para, ...ET.regalos, ...ET.temas].forEach(t => { if (matches({ _q: norm(t.n + " " + t.h1 + " " + t.kw) }, q)) temas.push({ url: t.url, t: t.h1, k: DATA.filter(x => (x.pa || []).includes(t.id) || (x.oc || []).includes(t.id) || (x.te || []).includes(t.id)).length }); });
     COLECCIONES.forEach(c => (c.subs || []).forEach(([id, n]) => { if (matches({ _q: norm(n + " " + ((c.subClaves || {})[id] || "")) }, q)) temas.push({ url: `/${c.url}/?sub=${id}#catalogo`, t: `${c.nombre} · ${n}`, k: DATA.filter(x => x.c === c.id && x.u === id).length }); }));
     [...COLECCIONES, ...VIRTUALES, ...AMBS].forEach(c => { if (matches({ _q: norm([c.nombre, c.h1, c.claves].join(" ")) }, q)) temas.push({ url: `/${c.url}/`, t: c.h1Corto || c.h1 || c.nombre, k: 0 }); });
   }
