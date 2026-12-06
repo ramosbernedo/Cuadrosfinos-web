@@ -281,7 +281,7 @@ def header(page):
   <div class="topbar"><div class="wrap topbar__in"><span>Envío gratis a todo el Perú<span class="topbar__extra"> · En Lima pagas al recibir</span></span><a class="topbar__chip" href="/mas-pedidos/">Más pedidos</a></div></div>
   <header class="nav nav--site" id="nav">
     <div class="wrap nav__in">
-      <a href="/" class="brand" aria-label="{C['marca']}, inicio"><img class="brand__logo" src="/img/marca/logo-negro.svg?v={ver('img/marca/logo-negro.svg')}" alt="" width="157" height="40"></a>
+      <a href="/" class="brand" aria-label="{C['marca']}, inicio"><img class="brand__logo" src="/img/marca/logo-blanco.svg?v={ver('img/marca/logo-blanco.svg')}" alt="" width="157" height="40"></a>
       <nav class="nav__links nav__links--flat" id="navLinks" aria-label="Principal">{site_nav()}</nav>
       <div class="nav__actions">
         <button class="icon-btn" id="openSearch" aria-label="Buscar cuadro" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>

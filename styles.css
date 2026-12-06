@@ -1321,12 +1321,6 @@ main > .wrap > .circs{margin:26px 0 0}
 .topbar__chip{flex:none;display:inline-flex;align-items:center;gap:8px;padding:7px 14px;background:#f6efe3;color:#111;border-radius:6px;font:600 .66rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase}
 .topbar__chip::after{content:"→"}
 
-/* Cabecera blanca con el logo negro */
-.nav.nav--site{--bg:#fff;--bg-2:#f5f5f4;--bg-3:#f1f1f0;--line:#e6e6e6;--line-2:#d4d4d4;--fg:#111;--fg-2:#444;--muted:#777;--fg-h:#000;background:rgba(255,255,255,.97);color:var(--fg);border-bottom:1px solid var(--line)}
-.nav--site .nav__links{color:var(--fg-2)}
-.nav--site .nav__links a:hover{color:var(--fg)}
-.nav--site .badge{background:#111;color:#fff}
-
 /* Portada: foto a todo el ancho con el texto encima */
 .hero.hero--ref{display:block;position:relative;min-height:0;height:min(80vh,720px);padding:0;background:#1a1714;overflow:hidden}
 .hero--ref .hero__slides{position:absolute;inset:0;aspect-ratio:auto}
