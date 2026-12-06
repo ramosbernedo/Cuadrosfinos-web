@@ -1868,6 +1868,20 @@
    "pie": "El Amor de Cristo",
    "url": "/cuadro/el-amor-de-cristo/",
    "pos": "72% 50%"
+  },
+  {
+   "img": "portada-virgen-con-el-nino",
+   "alt": "Cuadro en lienzo Virgen con el Niño colgado en una sala clara sobre un aparador de madera",
+   "pie": "Virgen con el Niño",
+   "url": "/cuadro/virgen-con-el-nino/",
+   "pos": "72% 50%"
+  },
+  {
+   "img": "portada-jesus-sobre-las-aguas",
+   "alt": "Cuadro en lienzo Jesús sobre las aguas colgado en una sala clara sobre un aparador de madera",
+   "pie": "Jesús sobre las aguas",
+   "url": "/cuadro/jesus-sobre-las-aguas/",
+   "pos": "72% 50%"
   }
  ],
  "enCasa": [
