@@ -769,9 +769,9 @@ async function vistaHistorias() {
       <div class="cola__t"><b>${p.estado === "publicando" ? "Publicando…" : (p.fijada ? "📌 " : "") + cuandoRel(enPuntoLocal(deUTC(p.programado)))}</b><span>${p.fijada ? "Fijada: no se mueve" : esc(p.titulo || "Historia")}</span></div>
       ${p.estado === "aprobado" ? `<div class="cola__acc">
         ${p.fijada ? `<button class="ancho" data-fijar="soltar" title="Soltar: vuelve a la cola">Soltar</button>` : `
-        ${i > 0 ? `<button data-mov="primero" title="Ponerla primero" aria-label="Ponerla primero">⇈</button>` : ""}
-        ${i > 1 ? `<button data-mov="subir" aria-label="Subir">↑</button>` : ""}
-        ${i < libres.length - 1 ? `<button data-mov="bajar" aria-label="Bajar">↓</button>` : ""}
+        <button data-mov="primero" title="Ponerla primero" aria-label="Ponerla primero" ${i > 0 ? "" : "disabled"}>⇈</button>
+        <button data-mov="subir" title="Subir" aria-label="Subir" ${i > 0 ? "" : "disabled"}>↑</button>
+        <button data-mov="bajar" title="Bajar" aria-label="Bajar" ${i < libres.length - 1 ? "" : "disabled"}>↓</button>
         <button data-fijar="fijar" title="Fijar a una hora" aria-label="Fijar a una hora">📌</button>`}
         <button data-acc="volver" title="Sacar de la cola" aria-label="Sacar de la cola">✕</button></div>` : ""}</div>`; };
   $("#pubs").innerHTML = `${coberturaHist(L)}
