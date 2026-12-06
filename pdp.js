@@ -95,16 +95,15 @@ const unCanvas = (u, cls = "") => `<div class="canvas${cls}"${u ? ` style="--art
 const canvasHTML = () => NP > 1 ? `<div class="cset">${OBRAS.map(u => unCanvas(u)).join("")}</div>` : unCanvas();
 const GAP = 6;   // cm entre piezas colgadas
 const anchoTotal = t => t.ancho * NP + GAP * (NP - 1);
-// Escala tomada de la persona de la foto (≈ 1,65 m de pie, a la altura de la pared): 0,48 % del ancho por cm.
-// El cuadro cuelga con su borde inferior unos 20 cm sobre el aparador (60 %); los grandes bajan hasta 67 % sin tocarlo.
-// La lámpara, la planta y los libros van en una capa delante (pared-sala-frente.webp), como en la vida real.
-const PARED = { img: "/img/ambiente/pared-sala.webp", frente: "/img/ambiente/pared-sala-frente.webp", cx: 37, cm: 0.48, techo: 2, base: 60, tope: 67 };
+// Escala tomada de la persona de la foto (1,65 m = 51,7 % del alto): 0,313 % por cm. El aparador es bajo y solo tiene
+// objetos bajos, así que ningún cuadro tapa nada. Todos cuelgan con el borde inferior ~20 cm sobre el aparador (66,5 %).
+const PARED = { img: "/img/ambiente/pared-sala-2.webp", cx: 40, cm: 0.313, techo: 3, base: 66.5, tope: 66.5, ancho: 66 };
 function wallHTML() {
-  const cabe = t => t.alto * PARED.cm <= PARED.tope - PARED.techo && anchoTotal(t) * PARED.cm <= 92;
+  const cabe = t => t.alto * PARED.cm <= PARED.tope - PARED.techo && anchoTotal(t) * PARED.cm <= PARED.ancho;
   const t = cabe(S.t) ? S.t : [...LIENZO.tamanos].filter(cabe).pop() || LIENZO.tamanos[0];
-  const h = t.alto * PARED.cm, abajo = Math.min(PARED.tope, Math.max(PARED.base, h + PARED.techo)), cy = abajo - h / 2;
-  const cx = Math.max(PARED.cx, Math.min(92, anchoTotal(t) * PARED.cm) / 2 + 3);   // que el juego de piezas no se salga por la izquierda
-  return `<div class="wall" style="--cx:${cx};--cy:${cy};--cm:${PARED.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%"><img src="${PARED.img}" alt="${esc(LIENZO.corto)} de ${medida(t)} en una sala" loading="lazy">${canvasHTML()}<img class="wall__fg" src="${PARED.frente}" alt="" loading="lazy"></div>`;
+  const h = t.alto * PARED.cm, cy = PARED.base - h / 2;
+  const cx = Math.max(PARED.cx, Math.min(PARED.ancho, anchoTotal(t) * PARED.cm) / 2 + 4);   // que el juego de piezas no se salga por la izquierda
+  return `<div class="wall" style="--cx:${cx};--cy:${cy};--cm:${PARED.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%"><img src="${PARED.img}" alt="${esc(LIENZO.corto)} de ${medida(t)} en una sala" loading="lazy">${canvasHTML()}</div>`;
 }
 function sizesSVG(uid) {
   // Los tamaños a escala real (1 cm = 1,6 px) colgados a la altura de la vista, con la obra impresa, junto a una persona de 1,60 m
