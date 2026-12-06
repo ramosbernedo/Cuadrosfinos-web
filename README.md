@@ -64,6 +64,7 @@ Todas las fichas `/cuadro/<slug>/` usan el diseño y el flujo de compra que se p
 ```bash
 python3 -m http.server 8765 &
 node tools/pruebas.js
+python3 tools/validar-categorias.py   # menú, círculos y enlaces: cada categoría a su página, con 5+ cuadros
 node tools/escenarios3.js  # 100 más: Tu ciudad, filtros y búsqueda, ficha a fondo, teclado y lector, rendimiento, seguridad, feeds
 node tools/escenarios2.js  # 100 más: personas, textos, Google y redes, casos difíciles, celular real, navegadores, medición
 node tools/escenarios.js   # 134 escenarios de compra: fricción, velocidad 4G, precios, fotos, anuncios, accesibilidad
