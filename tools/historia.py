@@ -80,8 +80,9 @@ def producto(p, sello=None):
     d = ImageDraw.Draw(im)
     y = textos(d, fin + 70, C.envolver(d, p["n"].upper(), C.archivo(66, 620), W - 140)[:2], C.archivo(66, 620), BLANCO, 76)
     y = textos(d, y + 6, C.envolver(d, p.get("f", ""), C.inter(34), W - 220)[:2], C.inter(34), GRIS_C, 46)
-    pastilla(d, max(y + 30, 1470), f"Desde S/ {C.precio(p)}", C.inter(40, "SemiBold"), CREMA, NEGRO, alto=92)
-    cierre(d, 1600)
+    yp = max(y + 30, 1470)
+    pastilla(d, yp, f"Desde S/ {C.precio(p)}", C.inter(40, "SemiBold"), CREMA, NEGRO, alto=92)
+    cierre(d, yp + 130)
     return im
 
 

@@ -207,7 +207,7 @@ def cmd_lista(a):
 
 
 def cmd_agenda(a):
-    """Próximos días: qué sale cada día y dónde falta una historia."""
+    """Próximos días: qué sale cada día y cuántas de las 3 historias diarias hay (y cuántas están aprobadas)."""
     columnas()
     filas, _ = sql("""SELECT id, estado, tipo, titulo, programado FROM publicaciones
                       WHERE estado IN ('pendiente','cambios','aprobado','publicando','error') OR (estado = 'publicado' AND publicado_en > datetime('now','-1 day'))""")
@@ -215,7 +215,9 @@ def cmd_agenda(a):
     for i in range(a.dias):
         d = hoy + dt.timedelta(days=i)
         del_dia = sorted([f for f in filas if f["programado"] and de_utc(f["programado"]).date() == d], key=lambda f: f["programado"])
-        falta = "" if any(f["tipo"] == "historia" for f in del_dia) else "   ⚠️ sin historia"
+        nh = sum(f["tipo"] == "historia" for f in del_dia)
+        apr = sum(f["tipo"] == "historia" and f["estado"] in ("aprobado", "publicando") for f in del_dia)
+        falta = f"   historias {nh}/3, aprobadas {apr}" + ("   ⚠️ faltan historias" if nh < 3 else "")
         print(f"{d:%a %d/%m}{falta}")
         for f in del_dia:
             print(f"   {de_utc(f['programado']):%H:%M}  #{f['id']:<4} {f['tipo']:<9} {f['estado']:<10} {f['titulo'] or ''}")

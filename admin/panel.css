@@ -394,3 +394,4 @@ label.f>span{display:block;font-size:.74rem;font-weight:500;color:var(--fg2);mar
 .pasos{margin:0 0 10px;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:.88rem}
 @media (max-width:900px){.ritmos{grid-template-columns:1fr}.pub:has(.pub__fotos--vert){grid-template-columns:1fr}
   .cal{grid-template-columns:repeat(7,minmax(92px,1fr));overflow-x:auto}.panel:has(.cal){overflow-x:auto}}
+.pub__todas{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;margin-bottom:8px;border-radius:12px;background:var(--infobg)}
