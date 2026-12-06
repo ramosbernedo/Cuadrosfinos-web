@@ -780,7 +780,9 @@ async function vistaHistorias() {
   const SEC = [["rev", "Por revisar", rev.length], ["cola", "En cola", cola.length], ["pub", "Publicadas", pubs.length], ["desc", "Descartadas", desc.length]];
   if (!HSEC) HSEC = rev.length ? "rev" : "cola";
   const cuerpo = {
-    rev: rev.length ? `${rev.length > 1 ? `<div class="hcab"><span class="muted small">Revisa de arriba hacia abajo: entran a la cola en ese orden.</span><button class="btn btn--sm hb--si" id="aprobarTodas">${ic("ok")} Aprobar todas</button></div>` : ""}<div class="hgrid">${rev.map(tarjeta).join("")}</div>`
+    rev: rev.length ? `<button class="btn btn--block tinder-ir" data-tinder="0">▶ Revisar ${rev.length === 1 ? "la historia" : `las ${rev.length}`}<small>Desliza → aprobar · ← descartar</small></button>
+      <div class="hpub hpub--rev">${rev.map((p, i) => `<button data-tinder="${i}"><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy">${p.estado === "cambios" ? "<span>✎ En cambios</span>" : p.estado === "error" ? "<span>Falló</span>" : ""}</button>`).join("")}</div>
+      ${rev.length > 1 ? `<p class="hcab"><span class="muted small">¿Te gustan todas?</span><button class="btn btn--sm" id="aprobarTodas">${ic("ok")} Aprobar todas</button></p>` : ""}`
       : `<div class="vacio">${ic("ok")}Nada por revisar. Claude prepara más cada mañana.</div>`,
     cola: cola.length ? `<div class="cola">${cola.map(fila).join("")}</div>` : `<div class="vacio">${ic("reloj")}Vacía. Lo que apruebes se pone aquí, en la próxima hora libre.</div>`,
     pub: pubs.length ? `<div class="hpub">${pubs.map(p => `<a ${p.ig_link ? `href="${esc(p.ig_link)}" target="_blank" rel="noopener"` : ""}><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy"><span>${cuandoRel(fechaPub(p))}</span></a>`).join("")}</div>` : `<div class="vacio">${ic("web")}Todavía no hay publicadas.</div>`,
@@ -799,6 +801,7 @@ async function vistaHistorias() {
     return r;
   };
   $$("[data-ver]").forEach(b => b.addEventListener("click", () => b.dataset.ver && verImagen(b.dataset.ver)));
+  $$("[data-tinder]").forEach(b => b.addEventListener("click", () => revisar(rev, +b.dataset.tinder, accion, otra)));
   $$(".hcard").forEach(el => {
     const id = el.dataset.id, pide = $(".hcard__pide", el);
     $$("[data-acc]", el).forEach(b => b.addEventListener("click", async () => {
@@ -837,6 +840,67 @@ async function vistaHistorias() {
     toast(`✅ ${ok} en cola`); pulso(); otra();
   });
   if (IR_PUB) { const el = $("#pub-" + IR_PUB); IR_PUB = null; if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("pub--foco"); } }
+}
+/* Revisión tipo Tinder: una historia a pantalla completa; → aprueba, ← descarta, ✎ pide cambios. Con «Deshacer». */
+function revisar(lista, desde, accion, alCerrar) {
+  const pila = lista.slice(desde).concat(lista.slice(0, desde));
+  let hechas = 0, ocupado = false;
+  const total = pila.length;
+  const v = document.createElement("div"); v.className = "tinder";
+  v.innerHTML = `<div class="tinder__top"><div class="tinder__barras"></div><div class="tinder__fila"><span class="tinder__n"></span><button class="tinder__x" aria-label="Cerrar">×</button></div></div>
+    <div class="tinder__pila"></div>
+    <div class="tinder__pide" hidden><textarea rows="2" placeholder="¿Qué cambio? Ej.: «precio más grande»"></textarea><div><button class="btn" data-t="cancelar">Cancelar</button><button class="btn btn--p" data-t="enviar">Enviar a Claude</button></div></div>
+    <div class="tinder__bot"><button class="tb tb--no" data-t="descartar" aria-label="Descartar">✕</button><button class="tb tb--ed" data-t="cambios" aria-label="Pedir cambios">✎</button><button class="tb tb--si" data-t="aprobar" aria-label="Aprobar">✓</button></div>`;
+  document.body.append(v); document.body.style.overflow = "hidden";
+  const cerrar = () => { v.remove(); document.body.style.overflow = ""; document.removeEventListener("keydown", tecla); alCerrar(); };
+  const pintar = () => {
+    $(".tinder__barras", v).innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i < hechas ? "ok" : i === hechas ? "on" : ""}"></i>`).join("");
+    $(".tinder__n", v).textContent = pila.length ? `${hechas + 1} de ${total}` : "";
+    const [a, b] = pila;
+    $(".tinder__pila", v).innerHTML = !a ? `<div class="tinder__fin">${ic("ok")}<b>¡Listo! Revisaste todo.</b><button class="btn btn--p" data-t="cola">Ver la cola</button></div>`
+      : `${b ? `<div class="tcard tcard--atras"><img src="${esc(b.imagenes[0] || "")}" alt=""></div>` : ""}
+        <div class="tcard" id="tc"><img src="${esc(a.imagenes[0] || "")}" alt="${esc(a.titulo || "Historia")}" draggable="false">
+          ${a.estado === "cambios" ? `<span class="tcard__tag">✎ En cambios${a.nota ? ": " + esc(a.nota) : ""}</span>` : a.estado === "error" ? `<span class="tcard__tag mal">Falló${a.error ? ": " + esc(a.error) : ""}</span>` : ""}
+          <span class="tsello tsello--si">APROBAR</span><span class="tsello tsello--no">DESCARTAR</span></div>`;
+    $(".tinder__bot", v).hidden = !a;
+    $("[data-t=cola]", v)?.addEventListener("click", () => { HSEC = "cola"; cerrar(); });
+    if (a) arrastre($("#tc", v));
+  };
+  const decidir = async (acc, extra = {}) => {
+    const p = pila[0]; if (!p || ocupado) return; ocupado = true;
+    const c = $("#tc", v); if (c) { c.style.transition = "transform .3s ease-out, opacity .3s"; c.style.transform = acc === "aprobar" ? "translateX(120vw) rotate(18deg)" : acc === "descartar" ? "translateX(-120vw) rotate(-18deg)" : "translateY(-110vh)"; c.style.opacity = ".6"; }
+    try {
+      const r = await accion(p.id, acc, extra);
+      await new Promise(ok => setTimeout(ok, 180));
+      pila.shift(); hechas++; pintar(); pulso();
+      const deshacer = ["Deshacer", async () => { try { await accion(p.id, "volver"); pila.unshift(p); hechas--; pintar(); pulso(); } catch (e) { toast(e.message); } }];
+      if (acc === "aprobar") toast(`✅ Sale ${cuandoRel(enPuntoLocal(deUTC(r.programado))).toLowerCase()}`, deshacer);
+      else if (acc === "descartar") toast("Descartada", deshacer); else toast("Enviado a Claude");
+    } catch (e) { toast(e.message); pintar(); }
+    ocupado = false;
+  };
+  function arrastre(c) {
+    let x0 = null, y0 = 0, dx = 0, movio = false;
+    c.addEventListener("pointerdown", e => { x0 = e.clientX; y0 = e.clientY; dx = 0; movio = false; c.setPointerCapture(e.pointerId); c.style.transition = "none"; });
+    c.addEventListener("pointermove", e => { if (x0 === null) return; dx = e.clientX - x0; if (Math.abs(dx) > 6 || Math.abs(e.clientY - y0) > 6) movio = true;
+      c.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
+      $(".tsello--si", c).style.opacity = Math.max(0, Math.min(1, dx / 90)); $(".tsello--no", c).style.opacity = Math.max(0, Math.min(1, -dx / 90)); });
+    const fin = () => { if (x0 === null) return; x0 = null;
+      if (dx > 90) return decidir("aprobar"); if (dx < -90) return decidir("descartar");
+      c.style.transition = "transform .2s"; c.style.transform = ""; $$(".tsello", c).forEach(s => s.style.opacity = 0);
+      if (!movio) verImagen($("img", c).src); };
+    c.addEventListener("pointerup", fin); c.addEventListener("pointercancel", fin);
+  }
+  const pide = $(".tinder__pide", v);
+  v.addEventListener("click", e => { const t = e.target.closest("[data-t]")?.dataset.t; if (!t) return;
+    if (t === "aprobar" || t === "descartar") decidir(t);
+    if (t === "cambios") { pide.hidden = false; $("textarea", pide).value = ""; $("textarea", pide).focus(); }
+    if (t === "cancelar") pide.hidden = true;
+    if (t === "enviar") { const n = $("textarea", pide).value.trim(); if (!n) return toast("Escribe qué cambio quieres"); pide.hidden = true; decidir("cambios", { nota: n }); } });
+  $(".tinder__x", v).addEventListener("click", cerrar);
+  function tecla(e) { if (!pide.hidden) return; if (e.key === "ArrowRight") decidir("aprobar"); if (e.key === "ArrowLeft") decidir("descartar"); if (e.key === "Escape") cerrar(); }
+  document.addEventListener("keydown", tecla);
+  pintar();
 }
 function fijarHora(p, horas, guardar) {
   const d = document.createElement("div"); d.className = "hoja"; const ahora = p.programado ? deUTC(p.programado) : new Date();
@@ -1255,5 +1319,5 @@ async function arrancar() {
     YO = r.usuario; await pulso(true); render();
   } catch { app.innerHTML = `<p class="cargando">No se pudo conectar con el servidor.</p>`; }
 }
-addEventListener("hashchange", () => { $$(".hoja,.visor").forEach(d => d.remove()); if (!location.hash.startsWith("#/pedido/")) $$(".drawer").forEach(d => d.remove()); render(); });
+addEventListener("hashchange", () => { $$(".hoja,.visor,.tinder").forEach(d => d.remove()); document.body.style.overflow = ""; if (!location.hash.startsWith("#/pedido/")) $$(".drawer").forEach(d => d.remove()); render(); });
 arrancar();

@@ -625,3 +625,40 @@ html,body{overflow-x:clip}
 .hsec button[data-sec=rev] b{color:var(--info)}
 .hcab{margin-bottom:12px}
 @media (min-width:901px){.hsec{max-width:560px}}
+
+/* ===== Revisión tipo Tinder ===== */
+.tinder-ir{min-height:64px;flex-direction:column;gap:2px;margin-bottom:14px;background:var(--ok);border-color:var(--ok);color:#fff;font-size:1.05rem;font-weight:600}
+.tinder-ir small{font-size:.76rem;font-weight:400;opacity:.9}
+.hpub--rev button{position:relative}
+.hpub--rev button span{position:absolute;left:4px;right:4px;bottom:6px;background:rgba(0,0,0,.7);color:#fff;border-radius:6px;padding:2px 4px;font-size:.66rem;text-align:center}
+.hcab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.tinder{position:fixed;inset:0;z-index:75;background:#0b0b0b;color:#fff;display:grid;grid-template-rows:auto 1fr auto;padding:calc(8px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));animation:fade .15s;touch-action:none;user-select:none;-webkit-user-select:none}
+.tinder__barras{display:flex;gap:3px}
+.tinder__barras i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.25)}
+.tinder__barras i.ok{background:#fff}.tinder__barras i.on{background:rgba(255,255,255,.65)}
+.tinder__fila{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 8px}
+.tinder__n{font-size:.85rem;opacity:.85}
+.tinder__x{color:#fff;font-size:1.9rem;width:44px;height:44px;line-height:1}
+.tinder__pila{position:relative;display:grid;place-items:center;min-height:0}
+.tcard{position:absolute;inset:0;margin:auto;height:100%;max-width:100%;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#222;box-shadow:0 20px 50px -20px rgba(0,0,0,.9);touch-action:none;cursor:grab;will-change:transform}
+.tcard img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.tcard--atras{transform:scale(.94);opacity:.5;pointer-events:none}
+.tcard__tag{position:absolute;left:10px;right:10px;top:10px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.72);font-size:.82rem}
+.tcard__tag.mal{background:rgba(190,30,40,.85)}
+.tsello{position:absolute;top:28px;padding:6px 14px;border:4px solid;border-radius:10px;font:700 1.6rem var(--sans);letter-spacing:.06em;opacity:0;pointer-events:none}
+.tsello--si{left:18px;color:#3ccf7a;transform:rotate(-14deg)}
+.tsello--no{right:18px;color:#ff5a5f;transform:rotate(14deg)}
+.tinder__bot{display:flex;justify-content:center;align-items:center;gap:22px;padding-top:14px}
+.tb{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:1.7rem;font-weight:700;background:#1c1c1b;border:2px solid #333;color:#fff}
+.tb--no{color:#ff5a5f;border-color:#ff5a5f}
+.tb--si{width:76px;height:76px;font-size:2rem;background:#1f9d55;border-color:#1f9d55}
+.tb--ed{width:52px;height:52px;font-size:1.3rem}
+.tb:active{transform:scale(.92)}
+.tinder__pide{display:grid;gap:8px;padding-top:12px}
+.tinder__pide textarea{background:#1c1c1b;color:#fff;border-color:#444;min-height:0}
+.tinder__pide>div{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.tinder__pide .btn:not(.btn--p){background:#1c1c1b;color:#fff;border-color:#444}
+.tinder__pide .btn--p{background:#fff;color:#111;border-color:#fff}
+.tinder__fin{display:grid;justify-items:center;gap:14px;text-align:center;font-size:1.1rem}
+.tinder__fin svg{width:48px;height:48px;color:#3ccf7a}
+.tinder__fin .btn--p{background:#fff;color:#111;border-color:#fff}
