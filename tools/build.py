@@ -1254,7 +1254,7 @@ Sitemap: {h('/sitemap.xml')}
     # Clave de IndexNow (tools/indexnow.py avisa a Bing/Yandex de cada cambio)
     clave = re.search(r'CLAVE = "([0-9a-f]+)"', open(os.path.join(ROOT, "tools", "indexnow.py"), encoding="utf-8").read()).group(1)
     write(f"{clave}.txt", clave)
-    write("_redirects", "# Instrucciones internas para Claude: no se publican\n/.claude/* /404.html 404\n/todos/ /cuadros/ 301\n/cuadros-con-marco-negro/ /cuadros-en-lienzo/ 301\n/cuadros-de-leon/ /cuadros-motivacionales/ 301\n/cuadros-de-ciudades/ /cuadros-de-peru-y-ciudades/ 301\n/cuadros-para-oficina-y-profesionales/ /cuadros-para-profesionales/ 301\n"
+    write("_redirects", "/todos/ /cuadros/ 301\n/cuadros-con-marco-negro/ /cuadros-en-lienzo/ 301\n/cuadros-de-leon/ /cuadros-motivacionales/ 301\n/cuadros-de-ciudades/ /cuadros-de-peru-y-ciudades/ 301\n/cuadros-para-oficina-y-profesionales/ /cuadros-para-profesionales/ 301\n"
           # cuadros retirados del catálogo (no tenían foto) → su colección
           "/cuadro/paso-a-paso/* /cuadros-motivacionales/ 301\n/cuadro/jesus-en-linea/* /cuadros-religiosos/ 301\n/cuadro/helechos/* /cuadros-botanicos/ 301\n"
           "/cuadro/rama-de-olivo/* /cuadros-botanicos/ 301\n/cuadro/lima-de-noche/* /cuadros-de-peru-y-ciudades/ 301\n/cuadro/balanza-contable/* /cuadros-para-profesionales/ 301\n")
