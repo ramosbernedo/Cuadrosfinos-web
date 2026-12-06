@@ -141,6 +141,15 @@ def circulos_todos():
             + [(f'/{a["url"]}/', a["img"], a["nombre"]) for a in AMB if a["id"] != "comedor"])
 
 
+def circulos_pagina(path):
+    """En Sala, Oficina y Dormitorio (y sus subcategorías) los círculos son sus subcategorías; en el resto, los temas de la portada."""
+    sc = seccion_de(path)
+    if sc:
+        return circulos([(sc["url"], AMB_BY[sc["id"]]["img"] if sc["id"] in AMB_BY else sc["subs"][0][2], f"Todo {sc['nombre'].lower()}")] + circulos_de(sc["subs"]),
+                        actual=path, label=f"Cuadros para {sc['nombre'].lower()}")
+    return circulos(circulos_portada(), actual=path)
+
+
 def cinta():
     """Franja en movimiento bajo la portada (quieta si se prefiere menos movimiento)."""
     msgs = ["Hecho a pedido en Lima", "Envío gratis a todo el Perú", f"Lienzos desde {soles(P['pieza'])}", "Listo para colgar", "En Lima pagas al recibir", "Si llega dañado, se repone"]
@@ -264,14 +273,19 @@ def site_nav():
     """Menú del sitio (la ficha del cuadro sigue con nav_menu()): enlaces de texto en línea, como la referencia.
     En el celular se abre con el botón y suma el resto de temas."""
     lnk = lambda u, n, cls="": (f'<a class="{cls}" href="{u}">' if cls else f'<a href="{u}">') + f"{e(n)}</a>"
-    prin = [("/cuadros-para-sala/", "Sala"), ("/cuadros-para-dormitorio/", "Dormitorio"), ("/cuadros-para-oficina/", "Oficina"),
-            ("/cuadros-religiosos/", "Religiosos"), ("/cuadros-motivacionales/", "Motivacionales"), (f"/{PERS['url']}/", "Personalizados"),
-            ("/cuadros/", "Todos los cuadros")]
-    resto = ([(f'/{c["url"]}/', c["nombre"]) for c in COLS if c["url"] not in ("cuadros-religiosos", "cuadros-motivacionales")]
-             + [("/cuadros-para-comedor/", "Comedor"), ("/cuadros-de-3-piezas/", "3 piezas"), ("/mas-pedidos/", "Más pedidos"), ("/nuevos/", "Nuevos"), ("/regalos/", "Regalos")])
+    secs = secciones()
+    def drop(sc):
+        # En escritorio, el submenú se abre al pasar el mouse (como Sala · Escritório · Quarto de la referencia); en el celular va abajo, en «Más temas».
+        return (f'<div class="nav__drop">{lnk(sc["url"], sc["nombre"], "nav__top")}<div class="nav__sub"><div class="nav__subin">'
+                + "".join(lnk(u, n) for n, u, _ in sc["subs"]) + lnk(sc["url"], f"Todo para {sc['nombre'].lower()}", "nav__all") + "</div></div></div>")
+    prin = [("/cuadros-religiosos/", "Religiosos"), ("/cuadros-motivacionales/", "Motivacionales"), (f"/{PERS['url']}/", "Personalizados"), ("/cuadros/", "Todos los cuadros")]
+    grupos = [(sc["nombre"], [(u, n) for n, u, _ in sc["subs"]]) for sc in secs]
+    grupos.append(("Más temas", [(f'/{c["url"]}/', c["nombre"]) for c in COLS if c["url"] not in ("cuadros-religiosos", "cuadros-motivacionales")]
+                   + [("/mas-pedidos/", "Más pedidos"), ("/nuevos/", "Nuevos"), ("/regalos/", "Regalos")]))
     return ('<button class="nav__search" data-open-search aria-label="Buscar cuadros"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Busca: león, Jesús, abogado…</button>'
+            + "".join(drop(sc) for sc in secs)
             + "".join(lnk(u, n, "nav__top") for u, n in prin)
-            + '<div class="nav__more"><p class="nav__ph">Más temas</p><div class="nav__list">' + "".join(lnk(u, n) for u, n in resto) + "</div></div>"
+            + '<div class="nav__more">' + "".join(f'<p class="nav__ph">{e(t)}</p><div class="nav__list">' + "".join(lnk(u, n) for u, n in ls) + "</div>" for t, ls in grupos) + "</div>"
             + '<div class="nav__help"><a href="/#como">Cómo se pide</a><a href="/#faq">Preguntas</a></div>')
 
 
@@ -327,7 +341,7 @@ def footer():
         <a href="/regalos/">Cuadros para regalar</a>
       </nav>
       <nav aria-label="Colecciones"><h2 class="footer__h">Colecciones</h2>{cols}<a href="/cuadros-personalizados/">Personalizados</a><a href="/mas-pedidos/">Más pedidos</a><a href="/nuevos/">Nuevos</a></nav>
-      <nav aria-label="Ideas"><h2 class="footer__h">Ideas</h2>{amb}<a href="/cuadros-de-3-piezas/">Cuadros de 3 piezas</a><a href="/mapa/">Mapas de tu ciudad</a><a href="/tienda-de-cuadros-en-lima/">Tienda de cuadros en Lima</a></nav>
+      <nav aria-label="Ideas"><h2 class="footer__h">Ideas</h2>{amb}{"".join(f'<a href="{u}">{e(n)}</a>' for n, u in [("Cuadros de león", "/cuadros-de-leon/"), ("Cuadros de paisajes", "/cuadros-de-paisajes/"), ("Animales con traje", "/cuadros-de-animales-con-traje/"), ("Cuadros infantiles", "/cuadros-infantiles/"), ("Cuadros para parejas", "/cuadros-para-parejas/")])}<a href="/cuadros-de-3-piezas/">Cuadros de 3 piezas</a><a href="/mapa/">Mapas de tu ciudad</a><a href="/tienda-de-cuadros-en-lima/">Tienda de cuadros en Lima</a></nav>
       <div class="footer__sup"><h2 class="footer__h">Atención</h2>
         <a class="footer__c" href="#" data-wa="Hola, quiero hacer un pedido de cuadros."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg><span><small>WhatsApp</small>{C['whatsappVisible']}</span></a>
         <a class="footer__c" href="mailto:{C['correo']}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span><small>Correo</small>{C['correo']}</span></a>
@@ -780,7 +794,7 @@ def build_home():
         <h1 id="introT">Cuadros decorativos en lienzo</h1>
         <p>Hechos a pedido en Lima, listos para colgar y con envío gratis a todo el Perú. ¿No sabes cuál? <button class="link-btn" data-open-quiz>Te ayudamos a elegir</button>.</p>
       </div>
-      <div class="wrap">{circulos(circulos_todos())}</div>
+      <div class="wrap">{circulos(circulos_portada())}</div>
     </section>
 {vitrina("", "", vitrina_top, "/cuadros/", n=20, sid="top", mas="Ver todos los cuadros")}
 {resenas_html()}
@@ -870,7 +884,7 @@ def build_todos():
     body = f'''
   <main id="main">
     {crumbs_html(crumbs)}
-    <div class="wrap">{circulos(circulos_todos())}</div>
+    <div class="wrap">{circulos(circulos_portada())}</div>
 {catalog_section("Todos los cuadros", "Catálogo completo", PRODS, h_tag="h1", limite=LIMITE["landing"], lead="Cuadros en lienzo para la sala, el despacho y el dormitorio. Hechos a pedido en Lima y listos para colgar.")}
 {faq_html(faqs)}
   </main>'''
@@ -888,7 +902,34 @@ SLUG_COL = {"poder": "motivacionales", "fe": "religiosos", "abstracto": "abstrac
 
 
 def busquedas():
-    return json.load(open(os.path.join(ROOT, "data", "crecimiento.json"), encoding="utf-8")).get("busquedas", [])
+    """Búsquedas frecuentes y categorías por tema. Sus cuadros: la lista "s" (curada) más los que llevan su id en "g" (grupos del catálogo)."""
+    out = []
+    for b in json.load(open(os.path.join(ROOT, "data", "crecimiento.json"), encoding="utf-8")).get("busquedas", []):
+        extra = [x["s"] for x in sorted(PRODS, key=rank) if b["id"] in x.get("g", []) and x["s"] not in b["s"] and x.get("i")]
+        out.append({**b, "s": [s_ for s_ in b["s"] if s_ in BY] + extra})
+    return out
+
+
+def secciones():
+    """Menú por ambiente (Sala / Oficina / Dormitorio) con sus subcategorías, como Sala · Escritório · Quarto de la referencia."""
+    return json.load(open(os.path.join(ROOT, "data", "crecimiento.json"), encoding="utf-8")).get("secciones", [])
+
+
+def circulos_de(lista):
+    """[[nombre, url, slug]] de data/crecimiento.json → [(url, slug, nombre)] para circulos(); omite las de cuadros sin foto."""
+    return [(u, sl, n) for n, u, sl in lista if sl in BY and BY[sl].get("i")]
+
+
+def circulos_portada():
+    D = json.load(open(os.path.join(ROOT, "data", "crecimiento.json"), encoding="utf-8"))
+    return circulos_de(D["circulosPortada"]) if D.get("circulosPortada") else circulos_todos()
+
+
+def seccion_de(path):
+    """La sección (Sala, Oficina, Dormitorio) a la que pertenece una página, o None."""
+    for sc in secciones():
+        if sc["url"] == path or any(u == path for _, u, _ in sc["subs"]): return sc
+    return None
 
 
 def cruces():
@@ -930,7 +971,7 @@ def landing(kind, obj, items):
     body = f'''
   <main id="main">
     {crumbs_html(crumbs)}
-    <div class="wrap">{circulos(circulos_todos(), actual=path)}</div>
+    <div class="wrap">{circulos_pagina(path)}</div>
 {catalog_section(h1, obj.get("titulo") or obj["nombre"], items, preset_col=preset.get("col", ""), preset_room=preset.get("room", ""), h_tag="h1", limite=LIMITE["landing"], lead=obj["bajada"], sub=obj.get("h1Sub", ""))}
     <section class="sec sec--alt"><div class="wrap"><p class="lhero__intro clamp">{e(intro)}</p>{especificos}<h2 class="sub-h">Sigue explorando</h2><div class="pills">{links}</div></div></section>
 {faq_html(faqs)}
@@ -1095,11 +1136,12 @@ def etiquetas():
     D = json.load(open(os.path.join(ROOT, "data", "crecimiento.json"), encoding="utf-8"))
     para = [{"id": p["id"], "n": p["nombre"], "h1": p["h1"], "kw": p["kw"], "url": f"/cuadros-para-{p['id']}/", "s": p["s"]} for p in D["profesiones"]]
     reg = [{"id": o["id"], "n": o["nombre"], "h1": o["h1"], "kw": "regalo regalar " + o["nombre"].lower() + " " + o.get("kw", ""), "url": f"/regalos/{o['id']}/", "s": o["s"]} for o in D["ocasiones"]]
+    tem = [{"id": b["id"], "n": b["nombre"], "h1": b["h1"], "kw": b["kw"], "url": f"/{b['id']}/", "s": b["s"]} for b in busquedas() if b.get("kw")]
     por = {}
-    for k, lst in (("pa", para), ("oc", reg)):
+    for k, lst in (("pa", para), ("oc", reg), ("te", tem)):
         for t in lst:
             for s in t["s"]: por.setdefault(s, {}).setdefault(k, []).append(t["id"])
-    _ETQ.append(({"para": [{k: v for k, v in t.items() if k != "s"} for t in para], "regalos": [{k: v for k, v in t.items() if k != "s"} for t in reg]}, por))
+    _ETQ.append(({"para": [{k: v for k, v in t.items() if k != "s"} for t in para], "regalos": [{k: v for k, v in t.items() if k != "s"} for t in reg], "temas": [{k: v for k, v in t.items() if k != "s"} for t in tem]}, por))
     return _ETQ[0]
 
 

@@ -1161,6 +1161,401 @@
     ]
    ],
    "desc": "Tienda de cuadros en Lima: más de 80 cuadros en lienzo desde S/ 120, hechos a pedido. Llega gratis a tu distrito en 4–6 días."
+  },
+  {
+   "id": "cuadros-de-leon",
+   "nombre": "Cuadros de león",
+   "h1": "Cuadros de león",
+   "kicker": "Leones",
+   "en": [
+    "sala",
+    "oficina",
+    "poder"
+   ],
+   "bajada": "El león en todas sus versiones: de frente, con corona, en familia, con traje y como León de Judá.",
+   "intro": "El león es el cuadro más pedido de la casa: habla de fuerza, de liderazgo y de proteger a los tuyos. En blanco y negro va con cualquier sala u oficina; con corona dorada o como León de Judá suma un mensaje de fe, y la familia de leones es el regalo clásico para papá.",
+   "tip": [
+    "Dónde va mejor",
+    "Detrás del escritorio, donde lo ve quien entra, o sobre el sofá en 65 × 95 cm. Si la pared es larga, junta tres leones distintos y tienes un tríptico con 25 % de descuento."
+   ],
+   "s": [],
+   "kw": "león leon leones melena rey selva felino"
+  },
+  {
+   "id": "cuadros-de-paisajes",
+   "nombre": "Cuadros de paisajes",
+   "h1": "Cuadros de paisajes",
+   "kicker": "Paisajes",
+   "en": [
+    "sala",
+    "lugares",
+    "dormitorio"
+   ],
+   "bajada": "Machu Picchu entre la niebla, el mar, las dunas, los Andes y horizontes tranquilos.",
+   "intro": "Un paisaje abre la pared: le da profundidad a una sala chica y calma a un dormitorio. Tenemos paisajes del Perú (Machu Picchu, el desierto, el cóndor de los Andes), del mar y horizontes abstractos en tonos suaves.",
+   "tip": [
+    "Cómo elegir",
+    "Para una sala con mucha luz, paisajes en blanco y negro; para un dormitorio, el mar o los horizontes en tonos tierra. Sobre un sofá de 2 m, uno grande de 95 × 135 cm o tres de 45 × 65 cm."
+   ],
+   "s": [],
+   "kw": "paisaje paisajes naturaleza montaña mar playa desierto campo vista"
+  },
+  {
+   "id": "cuadros-para-aparador",
+   "nombre": "Cuadros para aparador",
+   "h1": "Cuadros para aparador",
+   "kicker": "Aparador y consola",
+   "en": [
+    "sala",
+    "comedor"
+   ],
+   "bajada": "Piezas horizontales y láminas para la pared sobre el aparador, la consola o el bufé.",
+   "intro": "La pared sobre el aparador pide un cuadro algo más angosto que el mueble: La Última Cena, un caballo o un horizonte en horizontal, o dos láminas verticales una al lado de la otra. Así el mueble y el cuadro se leen como un solo conjunto.",
+   "tip": [
+    "La medida justa",
+    "El cuadro debe ocupar unos dos tercios del ancho del aparador y colgarse con su borde inferior a 20–25 cm de la superficie. Para un aparador de 1,2 m, un lienzo horizontal de 95 × 65 cm o dos verticales de 45 × 65 cm."
+   ],
+   "s": [],
+   "kw": "aparador consola bufé bufe recibidor horizontal mueble"
+  },
+  {
+   "id": "cuadros-de-cultura-empresarial",
+   "nombre": "Cultura empresarial",
+   "h1": "Cuadros de cultura empresarial",
+   "kicker": "Para el equipo",
+   "en": [
+    "oficina",
+    "poder"
+   ],
+   "bajada": "Disciplina, foco, ejecución y paciencia: los valores de tu empresa, colgados donde el equipo los ve.",
+   "intro": "Las paredes de una oficina también comunican la cultura de la empresa. Frases cortas como Disciplina · Ejecución · Foco o Nunca fue suerte, y símbolos como la escalera, la cima o el rey de ajedrez, recuerdan cada día cómo se trabaja ahí.",
+   "tip": [
+    "Para la sala de reuniones",
+    "Un tríptico detrás de la cabecera de la mesa o una frase por pared en los pasillos. Para 5 piezas o más te armamos una propuesta para empresa."
+   ],
+   "s": [],
+   "kw": "cultura empresarial empresa valores equipo oficina frases corporativo"
+  },
+  {
+   "id": "cuadros-de-criptomonedas",
+   "nombre": "Cuadros de criptomonedas",
+   "h1": "Cuadros de criptomonedas y trading",
+   "kicker": "Cripto y trading",
+   "en": [
+    "oficina",
+    "oficio"
+   ],
+   "bajada": "Bitcoin, el toro y el oso, velas japonesas y frases de paciencia para el escritorio del trader.",
+   "intro": "Para quien vive pendiente de los gráficos: Bitcoin en oro sobre negro, el toro y el oso frente a frente, las velas japonesas que suben y el recordatorio de que el mercado premia la paciencia. Van en el escritorio de casa, la oficina o el setup de trading.",
+   "tip": [
+    "En el setup",
+    "Sobre los monitores, una pieza de 65 × 95 cm o dos de 45 × 65 cm. Con luz LED cálida detrás del escritorio, el negro y el dorado resaltan más."
+   ],
+   "s": [],
+   "kw": "cripto criptomoneda criptomonedas bitcoin btc trading trader bolsa mercado inversión inversiones forex acciones"
+  },
+  {
+   "id": "cuadros-de-animales-con-traje",
+   "nombre": "Animales con traje",
+   "h1": "Cuadros de animales con traje",
+   "kicker": "Estilo gánster",
+   "en": [
+    "oficina",
+    "poder"
+   ],
+   "bajada": "Gorila, león, tigre, lobo y chimpancé de traje: elegancia y carácter para la oficina, la barbería o el depa.",
+   "intro": "Los animales con traje mezclan lo salvaje con lo elegante: el gorila con sombrero, el león con habano, el tigre con lentes oscuros. Son de los cuadros que más comentan las visitas, y funcionan en oficinas, barberías, bares y en el depa de soltero.",
+   "tip": [
+    "Cómo combinarlos",
+    "Dos o tres de la serie juntos en la misma pared hacen una galería; con marco negro y luz cálida se ven como retratos de familia… de la familia equivocada."
+   ],
+   "s": [],
+   "kw": "traje terno gánster ganster gangster mafia mafioso jefe elegante puro habano smoking"
+  },
+  {
+   "id": "cuadros-para-parejas",
+   "nombre": "Cuadros para parejas",
+   "h1": "Cuadros para parejas y dormitorio matrimonial",
+   "kicker": "Dormitorio de pareja",
+   "en": [
+    "dormitorio",
+    "personalizados"
+   ],
+   "bajada": "El cielo de su noche, su fecha, su ciudad y trazos en línea para el dormitorio de los dos.",
+   "intro": "Para el dormitorio matrimonial funcionan los cuadros con historia: el mapa de estrellas de la noche en que se conocieron, la fecha de la boda con sus nombres o la ciudad donde empezó todo. Si prefieren algo sin texto, el abrazo en línea y la luna sobre el mar.",
+   "tip": [
+    "Sobre la cama",
+    "Para una cama de 2 plazas, un tríptico o dos piezas iguales; el borde inferior a unos 25 cm del respaldo."
+   ],
+   "s": [],
+   "kw": "pareja parejas matrimonio matrimonial esposos novios boda amor casados"
+  },
+  {
+   "id": "cuadros-juveniles",
+   "nombre": "Cuadros juveniles",
+   "h1": "Cuadros juveniles para dormitorio",
+   "kicker": "Cuarto juvenil",
+   "en": [
+    "dormitorio",
+    "poder"
+   ],
+   "bajada": "Lobo, tigre, jaguar y trazos con carácter para el cuarto de un adolescente o el primer depa.",
+   "intro": "Para el cuarto juvenil o el de soltero, piezas con carácter pero sin infantilizar: animales en blanco y negro, el tigre de traje, el caballo negro y abstractos de un solo trazo. Crecen con quien los cuelga.",
+   "tip": [
+    "Junto al escritorio",
+    "Si el cuarto tiene escritorio, una pieza a la altura de los ojos de quien está sentado; sobre la cama, una vertical grande centrada."
+   ],
+   "s": [],
+   "kw": "juvenil juveniles adolescente joven jóvenes soltero chico chica"
+  },
+  {
+   "id": "cuadros-para-mujer",
+   "nombre": "Cuadros para mujer",
+   "h1": "Cuadros para mujer y dormitorio femenino",
+   "kicker": "Para su espacio",
+   "en": [
+    "dormitorio",
+    "abstracto",
+    "botanico"
+   ],
+   "bajada": "Rostros en línea, arcos terracota, flores y hojas en tonos suaves para su dormitorio o su rincón.",
+   "intro": "Arte en línea, colores tierra, flores y hojas: piezas suaves y con estilo para el dormitorio, el tocador o el estudio. Son de los más elegidos para regalar a mamá, a la pareja o a una amiga que estrena depa.",
+   "tip": [
+    "Para combinar",
+    "Junta dos o tres piezas de la misma paleta (terracota, salvia y crema) y tienes una pared de galería con descuento por cantidad."
+   ],
+   "s": [],
+   "kw": "mujer mujeres femenino femenina chica dama ella tocador"
   }
+ ],
+ "secciones": [
+  {
+   "id": "sala",
+   "nombre": "Sala",
+   "url": "/cuadros-para-sala/",
+   "subs": [
+    [
+     "Religiosos",
+     "/cuadros-religiosos/",
+     "el-amor-de-cristo"
+    ],
+    [
+     "Comedor",
+     "/cuadros-para-comedor/",
+     "ultima-cena"
+    ],
+    [
+     "Aparador",
+     "/cuadros-para-aparador/",
+     "caballo-negro"
+    ],
+    [
+     "Abstractos",
+     "/cuadros-abstractos/",
+     "arcos-terracota"
+    ],
+    [
+     "León",
+     "/cuadros-de-leon/",
+     "leon-fuerza"
+    ],
+    [
+     "Paisajes",
+     "/cuadros-de-paisajes/",
+     "machu-picchu-niebla"
+    ],
+    [
+     "Botánicos",
+     "/cuadros-botanicos/",
+     "monstera"
+    ],
+    [
+     "Cocina",
+     "/cuadros-para-cocina/",
+     "olivo-en-la-niebla"
+    ],
+    [
+     "3 piezas",
+     "/cuadros-de-3-piezas/",
+     "triptico-fuerza-vision-lealtad"
+    ]
+   ]
+  },
+  {
+   "id": "oficina",
+   "nombre": "Oficina",
+   "url": "/cuadros-para-oficina/",
+   "subs": [
+    [
+     "Motivación",
+     "/cuadros-motivacionales/",
+     "gorila-respeto"
+    ],
+    [
+     "Abogados",
+     "/cuadros-para-abogados/",
+     "themis-justicia"
+    ],
+    [
+     "Contadores",
+     "/cuadros-para-contadores/",
+     "toro-de-mercado"
+    ],
+    [
+     "Cultura empresarial",
+     "/cuadros-de-cultura-empresarial/",
+     "disciplina-ejecucion-foco"
+    ],
+    [
+     "Criptomonedas",
+     "/cuadros-de-criptomonedas/",
+     "bitcoin-dorado"
+    ],
+    [
+     "Animales con traje",
+     "/cuadros-de-animales-con-traje/",
+     "gorila-el-jefe"
+    ],
+    [
+     "Médicos",
+     "/cuadros-para-medicos/",
+     "vara-de-esculapio"
+    ],
+    [
+     "Dentistas",
+     "/cuadros-para-dentistas/",
+     "piedras-de-rio"
+    ],
+    [
+     "Psicólogos",
+     "/cuadros-para-psicologos/",
+     "mente"
+    ],
+    [
+     "Arquitectos",
+     "/cuadros-para-arquitectos/",
+     "plano-del-arquitecto"
+    ],
+    [
+     "Emprendedores",
+     "/cuadros-para-emprendedores/",
+     "la-escalera"
+    ]
+   ]
+  },
+  {
+   "id": "dormitorio",
+   "nombre": "Dormitorio",
+   "url": "/cuadros-para-dormitorio/",
+   "subs": [
+    [
+     "Mapas",
+     "/mapa/",
+     "tu-ciudad"
+    ],
+    [
+     "Bebé",
+     "/cuadros-infantiles/",
+     "osito-en-la-luna"
+    ],
+    [
+     "Parejas",
+     "/cuadros-para-parejas/",
+     "nuestra-fecha"
+    ],
+    [
+     "Juveniles",
+     "/cuadros-juveniles/",
+     "lobo-lealtad"
+    ],
+    [
+     "Para mujer",
+     "/cuadros-para-mujer/",
+     "mujer-en-linea"
+    ],
+    [
+     "Para hombre",
+     "/cuadros-para-hombre/",
+     "leon-pinceladas"
+    ],
+    [
+     "Arriba de la cama",
+     "/cuadros-para-arriba-de-la-cama/",
+     "fases-de-la-luna"
+    ]
+   ]
+  }
+ ],
+ "circulosPortada": [
+  [
+   "Religiosos",
+   "/cuadros-religiosos/",
+   "el-amor-de-cristo"
+  ],
+  [
+   "Motivación",
+   "/cuadros-motivacionales/",
+   "gorila-respeto"
+  ],
+  [
+   "Abstractos",
+   "/cuadros-abstractos/",
+   "arcos-terracota"
+  ],
+  [
+   "Abogados",
+   "/cuadros-para-abogados/",
+   "themis-justicia"
+  ],
+  [
+   "3 piezas",
+   "/cuadros-de-3-piezas/",
+   "triptico-fuerza-vision-lealtad"
+  ],
+  [
+   "León",
+   "/cuadros-de-leon/",
+   "leon-fuerza"
+  ],
+  [
+   "Con traje",
+   "/cuadros-de-animales-con-traje/",
+   "gorila-el-jefe"
+  ],
+  [
+   "Contadores",
+   "/cuadros-para-contadores/",
+   "toro-de-mercado"
+  ],
+  [
+   "Paisajes",
+   "/cuadros-de-paisajes/",
+   "machu-picchu-niebla"
+  ],
+  [
+   "Psicólogos",
+   "/cuadros-para-psicologos/",
+   "mente"
+  ],
+  [
+   "Cripto",
+   "/cuadros-de-criptomonedas/",
+   "bitcoin-dorado"
+  ],
+  [
+   "Bebé",
+   "/cuadros-infantiles/",
+   "osito-en-la-luna"
+  ],
+  [
+   "Parejas",
+   "/cuadros-para-parejas/",
+   "nuestra-fecha"
+  ],
+  [
+   "Personalizados",
+   "/cuadros-personalizados/",
+   "tu-ciudad"
+  ]
  ]
 }

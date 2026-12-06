@@ -198,6 +198,7 @@ def tema_page(path, obj, kicker, crumbs, extra_txt, hermanos, faqs, cta_html="")
     body = f'''
   <main id="main">
     {B.crumbs_html(crumbs)}
+    {f'<div class="wrap">{B.circulos_pagina(path)}</div>' if B.seccion_de(path) else ""}
     {hero(kicker, H1_VISIBLE.get(obj["h1"], obj["h1"]), obj["bajada"], arte(items))}
     <section class="sec"><div class="wrap">
       <p class="lead-txt clamp">{e(obj["intro"])}</p>
@@ -433,6 +434,7 @@ def run(build):
     global B
     B = build
     D = datos()
+    D["busquedas"] = B.busquedas()   # con los cuadros de cada grupo ("g") ya sumados
     paths, llms = [], {}
     lugares = mapas()
     paths.append((build_mapas_hub(lugares), [B.h(B.img_main(B.BY["tu-ciudad"]))]))
