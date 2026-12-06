@@ -95,6 +95,7 @@ async function abrirForm(p, r, via = "#cpb") {
 async function llenar(p, d, r) {
   const t0 = Date.now(); let toques = 0;
   if (d.nombre != null) { await p.fill('#esForm [name="nombre"]', d.nombre); toques++; }
+  if (d.nombre != null || d.celular != null) { await p.fill('#esForm [name="celular"]', d.celular ?? "987654321"); toques++; }
   if (d.region) { await p.selectOption("#esRegion", d.region); toques++; await p.waitForTimeout(80); }
   if (d.prov) { const dis = await p.$eval("#esProv", e => e.disabled || e.options.length === 2 && e.value); if (dis !== true && !(dis && dis === d.prov)) { await p.selectOption("#esProv", d.prov); toques++; } }
   if (d.dist) { await p.selectOption("#esDist", d.dist); toques++; }
