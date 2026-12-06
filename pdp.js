@@ -112,12 +112,19 @@ function sizesSVG(uid) {
   const y = cm => piso - cm * k;
   const span = ts.reduce((a, t) => a + t.ancho * k, 0) + gap * (ts.length - 1), W = x0 + span + 46;
   const P = 54;   // eje de la persona
-  const persona = `<g fill="#c4c0b9"><circle cx="${P}" cy="${y(149)}" r="${11 * k}"/>
-    <path d="M${P - 21 * k} ${y(137)} Q${P} ${y(141)} ${P + 21 * k} ${y(137)} L${P + 17 * k} ${y(92)} L${P - 17 * k} ${y(92)} Z"/>
-    <rect x="${P - 25 * k}" y="${y(136)}" width="${7 * k}" height="${58 * k}" rx="${3.5 * k}"/><rect x="${P + 18 * k}" y="${y(136)}" width="${7 * k}" height="${58 * k}" rx="${3.5 * k}"/>
-    <rect x="${P - 15 * k}" y="${y(94)}" width="${13 * k}" height="${94 * k}" rx="${4 * k}"/><rect x="${P + 2 * k}" y="${y(94)}" width="${13 * k}" height="${94 * k}" rx="${4 * k}"/></g>
-    <line x1="${P + 30 * k}" y1="${y(160)}" x2="${P + 30 * k}" y2="${piso}" stroke="#9a958d" stroke-width="1"/>
-    <path d="M${P + 27 * k} ${y(160)}h${6 * k}M${P + 27 * k} ${piso}h${6 * k}" stroke="#9a958d" stroke-width="1"/>
+  // Silueta de una chica de 1,60 m (vestido a la rodilla, pelo largo); medidas en cm, a escala con los cuadros
+  const X = cm => P + cm * k;
+  const persona = `<g fill="#c4c0b9">
+    <path fill="#aca69d" d="M${X(-11)} ${y(150)} Q${X(-12)} ${y(162)} ${X(0)} ${y(161)} Q${X(12)} ${y(162)} ${X(11)} ${y(150)} L${X(12)} ${y(122)} Q${X(0)} ${y(118)} ${X(-12)} ${y(122)} Z"/>
+    <ellipse cx="${X(0)}" cy="${y(149)}" rx="${8.5 * k}" ry="${11 * k}"/>
+    <rect x="${X(-3)}" y="${y(140)}" width="${6 * k}" height="${8 * k}"/>
+    <path d="M${X(-17)} ${y(134)} Q${X(0)} ${y(138)} ${X(17)} ${y(134)} L${X(13)} ${y(112)} Q${X(10)} ${y(104)} ${X(13)} ${y(98)} L${X(24)} ${y(56)} Q${X(0)} ${y(52)} ${X(-24)} ${y(56)} L${X(-13)} ${y(98)} Q${X(-10)} ${y(104)} ${X(-13)} ${y(112)} Z"/>
+    <path d="M${X(-17)} ${y(134)} Q${X(-22)} ${y(118)} ${X(-21)} ${y(96)} L${X(-17)} ${y(82)} L${X(-14)} ${y(83)} L${X(-16)} ${y(98)} Q${X(-16)} ${y(116)} ${X(-12)} ${y(128)} Z"/>
+    <path d="M${X(17)} ${y(134)} Q${X(22)} ${y(118)} ${X(21)} ${y(96)} L${X(17)} ${y(82)} L${X(14)} ${y(83)} L${X(16)} ${y(98)} Q${X(16)} ${y(116)} ${X(12)} ${y(128)} Z"/>
+    <path d="M${X(-9)} ${y(55)} L${X(-8)} ${y(6)} L${X(-12)} ${y(0)} L${X(-3)} ${y(0)} L${X(-3)} ${y(55)} Z"/>
+    <path d="M${X(3)} ${y(55)} L${X(3)} ${y(0)} L${X(12)} ${y(0)} L${X(8)} ${y(6)} L${X(9)} ${y(55)} Z"/></g>
+    <line x1="${P + 30 * k}" y1="${y(161)}" x2="${P + 30 * k}" y2="${piso}" stroke="#9a958d" stroke-width="1"/>
+    <path d="M${P + 27 * k} ${y(161)}h${6 * k}M${P + 27 * k} ${piso}h${6 * k}" stroke="#9a958d" stroke-width="1"/>
     <text transform="translate(${P + 34 * k} ${y(80)}) rotate(-90)" text-anchor="middle" fill="#6f6a63" font-size="11">1,60 m</text>`;
   let x = x0, out = `<defs><linearGradient id="szW${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f4f0"/><stop offset="1" stop-color="#ebe7e0"/></linearGradient>
     <filter id="szS${uid}" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-opacity=".25"/></filter></defs>
