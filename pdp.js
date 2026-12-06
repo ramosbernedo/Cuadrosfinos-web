@@ -89,21 +89,37 @@ $("#pagosTxt").innerHTML = `Efectivo, Yape o Plin<br>Provincias: adelanto de S/ 
 $("#esFine").textContent = "🔒 No pagas nada ahora.";
 if (TRAMOS.length) { $("#dto").hidden = false; $("#dto").innerHTML = `Lleva ${TRAMOS[0].desde} o más y ahorra <b>hasta ${TRAMOS[TRAMOS.length - 1].pct} %</b>`; }
 
-// ---------- Galería (6 vistas desde una sola imagen) ----------
+// ---------- Galería (7 vistas desde una sola imagen: frontal, 2 ambientes, girada, textura, medidas y bastidor) ----------
 // Una pieza usa --art; en trípticos y dípticos cada pieza lleva su propia obra
 const unCanvas = (u, cls = "") => `<div class="canvas${cls}"${u ? ` style="--art:${esc(urlCss(u))}"` : ""}><div class="canvas__face"></div><div class="canvas__edge"></div></div>`;
 const canvasHTML = () => NP > 1 ? `<div class="cset">${OBRAS.map(u => unCanvas(u)).join("")}</div>` : unCanvas();
 const GAP = 6;   // cm entre piezas colgadas
 const anchoTotal = t => t.ancho * NP + GAP * (NP - 1);
-// Escala tomada de la persona de la foto (1,65 m = 51,7 % del alto): 0,313 % por cm. El aparador es bajo y solo tiene
-// objetos bajos, así que ningún cuadro tapa nada. Todos cuelgan con el borde inferior ~20 cm sobre el aparador (66,5 %).
-const PARED = { img: "/img/ambiente/pared-sala-2.webp", cx: 40, cm: 0.313, techo: 3, base: 66.5, tope: 66.5, ancho: 66 };
-function wallHTML() {
-  const cabe = t => t.alto * PARED.cm <= PARED.tope - PARED.techo && anchoTotal(t) * PARED.cm <= PARED.ancho;
+// Paredes reales vacías a escala (cm = % del ancho de la foto por cm). sala2: escala tomada de la persona (1,65 m = 51,7 % del alto).
+// Base medida en cada foto: el borde inferior del cuadro queda ~6 cm sobre el mueble (aparador o cabecera); ancho: lo que mide el mueble
+const MUROS = {
+  sala2: { img: "pared-sala-2", nombre: "una sala", cx: 40, cm: 0.313, base: 66.5, ancho: 66 },
+  sala: { img: "pared-sala", nombre: "una sala", cx: 37, cm: 0.7022, base: 64, ancho: 66 },
+  dormitorio: { img: "pared-dormitorio", nombre: "un dormitorio", cx: 50.35, cm: 0.7633, base: 54.5, ancho: 80 },
+};
+// Dos ambientes según dónde va el cuadro (catalogo.json → a), sin repetir foto y solo donde entra a escala real
+const AMB_MURO = { sala: "sala2", oficina: "sala2", comedor: "sala", entrada: "sala", dormitorio: "dormitorio" };
+const entra = (W, t) => t.alto * W.cm <= W.base - 3 && anchoTotal(t) * W.cm <= W.ancho;
+const AMBS = [...new Set([...(LIENZO.a || []).map(a => AMB_MURO[a]), "sala2", "sala"])].filter(k => k && entra(MUROS[k], LIENZO.tamanos[0])).slice(0, 2);
+function wallHTML(k = AMBS[0] || "sala2") {
+  const W = MUROS[k], cabe = t => entra(W, t);
   const t = cabe(S.t) ? S.t : [...LIENZO.tamanos].filter(cabe).pop() || LIENZO.tamanos[0];
-  const h = t.alto * PARED.cm, cy = PARED.base - h / 2;
-  const cx = Math.max(PARED.cx, Math.min(PARED.ancho, anchoTotal(t) * PARED.cm) / 2 + 4);   // que el juego de piezas no se salga por la izquierda
-  return `<div class="wall" style="--cx:${cx};--cy:${cy};--cm:${PARED.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%"><img src="${PARED.img}" alt="${esc(LIENZO.corto)} de ${medida(t)} en una sala" loading="lazy">${canvasHTML()}</div>`;
+  const h = t.alto * W.cm, cy = W.base - h / 2, wt = anchoTotal(t) * W.cm;
+  const cx = Math.max(wt / 2 + 4, Math.min(100 - wt / 2 - 4, W.cx));   // que el cuadro o el juego de piezas no se salga de la foto
+  return `<div class="wall" style="--cx:${cx};--cy:${cy};--cm:${W.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%"><img src="/img/ambiente/${W.img}.webp" alt="${esc(LIENZO.corto)} de ${medida(t)} en ${W.nombre}" loading="lazy">${canvasHTML()}</div>`;
+}
+// Vista girada (siempre en la sala amplia): el cuadro colgado en la pared y mirado de costado, con el canto de 3,5 cm a la vista (como una foto tomada en ángulo)
+function wallAngHTML() {
+  const W = MUROS.sala2, ok = LIENZO.tamanos.filter(t => entra(W, t) && anchoTotal(t) * W.cm <= 40), t = ok.includes(S.t) ? S.t : ok.pop() || LIENZO.tamanos[0];   // que entre entero al girarlo
+  const h = t.alto * W.cm, cy = W.base - h / 2, wt = anchoTotal(t) * W.cm, cx = Math.max(wt / 2 + 20, Math.min(84 - wt / 2, W.cx));   // dentro de lo que se ve de la foto (12 % a 88 %); el lado cercano se agranda al girar
+  const alto = (track && track.clientHeight) || 600, zoom = Math.max(1.35, Math.min(2.2, 52 / h, 40 / wt));
+  const z = W.cm / 100 * 3.5 * alto;   // 3,5 cm de bastidor, en px de esta foto
+  return `<div class="wall wall--ang" style="--cx:${cx};--cy:${cy};--cm:${W.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%;--z:${z.toFixed(1)}px;--ew:${(3.5 / t.ancho * 100).toFixed(2)}%;--k:${zoom.toFixed(2)}"><img src="/img/ambiente/${W.img}.webp" alt="${esc(LIENZO.corto)} visto de costado: el canto del lienzo y su grosor" loading="lazy">${canvasHTML()}</div>`;
 }
 function sizesSVG(uid) {
   // Los tamaños a escala real (1 cm = 1,6 px) colgados a la altura de la vista, con la obra impresa, junto a una persona de 1,60 m
@@ -172,12 +188,14 @@ const SLIDES = LIENZO.fotos.length ? [
   ...LIENZO.fotos.map((src, i) => ({ cls: "foto", src, html: () => galFoto(src, `${LIENZO.corto} en un ambiente (${i + 1})`) })),
   { cls: IMG.medidas ? "foto" : "medidas", src: IMG.medidas, html: () => IMG.medidas ? galFoto(IMG.medidas, "Medidas disponibles a escala con una persona") : sizesSVG("g") },
 ] : [
+  // 1 frontal · 2 ambiente · 3 girada · 4 otro ambiente · 5 textura de cerca · 6 medidas · 7 canto y bastidor por detrás (foto real)
   { cls: "lienzo", html: canvasHTML },
-  { cls: "pared", html: wallHTML },
-  { cls: "canto", html: () => unCanvas(OBRAS[0]) },
+  { cls: "pared", html: () => wallHTML(AMBS[0]) },
+  { cls: "canto", html: wallAngHTML },
+  ...(AMBS[1] ? [{ cls: "pared pared--2", html: () => wallHTML(AMBS[1]) }] : []),
   { cls: "detalle", html: () => "" },
-  { cls: "obra", src: LIENZO.obra, html: () => NP > 1 ? `<div class="oset">${OBRAS.map((u, i) => `<img src="${u}" alt="${esc(LIENZO.corto)} (pieza ${i + 1})">`).join("")}</div>` : `<img src="${LIENZO.obra}" alt="${esc(LIENZO.corto)}">` },
   { cls: "medidas", html: () => sizesSVG("g") },
+  ...(LIENZO.trasera ? [{ cls: "foto foto--contain", src: LIENZO.trasera, html: () => galFoto(LIENZO.trasera, "El canto del lienzo y el bastidor de madera por detrás") }] : []),
 ];
 const track = $("#track");
 const renderSlides = () => { track.innerHTML = SLIDES.map((s, i) => `<div class="slide ${s.cls.split(" ").map((c, j) => j ? c : "slide--" + c).join(" ")}" role="group" aria-label="${i + 1} de ${SLIDES.length}">${s.html()}</div>`).join(""); track.scrollLeft = S.i * track.clientWidth; };
@@ -231,7 +249,7 @@ function render() {
   $("#stPrice").textContent = "· " + soles(totales().tot);
   $("#cpbPrice").textContent = "· " + soles(totales().tot);
   $("#eta").innerHTML = `<b>Envío gratis</b><span class="bl">Lima: llega ${rango(LIMA[0])}<br>Provincias: a agencia Olva o Shalom</span>`;
-  $("#cardPared").innerHTML = IMG.pared ? fotoTarde(IMG.pared, `${LIENZO.corto} en una sala`) : wallHTML();
+  $("#cardPared").innerHTML = IMG.pared ? fotoTarde(IMG.pared, `${LIENZO.corto} en una sala`) : wallHTML("sala2");
   if (IMG.medidas) { $("#cardMedidas").classList.remove("card--auto"); $("#cardMedidas").innerHTML = fotoTarde(IMG.medidas, "Medidas disponibles a escala con una persona"); }
   else $("#cardMedidas").innerHTML = sizesSVG("d");
   tarde();

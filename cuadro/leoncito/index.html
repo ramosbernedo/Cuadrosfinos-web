@@ -91,10 +91,22 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 .foto--contain img{object-fit:contain;background:#fff}
 .desc .card .slide{height:100%;width:100%}
 .wall{position:relative;width:100%;height:100%}
+/* en la galería la pared es cuadrada como su foto: así cx, cy y la escala en cm caen donde se calibraron */
+.slide--pared .wall{width:auto;height:100%;aspect-ratio:1;flex:none}
+/* acercamiento: la obra muy ampliada con el tejido del lienzo encima (el tema pintaba el fondo y la tapaba) */
+#track .slide--detalle{background:var(--art) var(--det,40% 25%)/260% auto no-repeat}
+.slide--detalle::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);pointer-events:none}
 .wall>img{width:100%;height:100%;object-fit:cover}
 .wall .canvas{position:absolute;--rot:0deg;transform:translate(-50%,-50%);width:calc(var(--cm) * var(--wcm) * 1%);left:calc(var(--cx) * 1%);top:calc(var(--cy) * 1%)}
 .wall .canvas__face{box-shadow:6px 10px 14px -4px rgba(0,0,0,.45),2px 3px 4px -1px rgba(0,0,0,.3)}
 .wall .canvas__edge{display:none}
+/* vista girada en la pared: la foto se mira en ángulo y el lienzo sobresale 3,5 cm con su canto */
+.slide--canto .wall--ang{width:auto;height:100%;aspect-ratio:1;flex:none;transform-style:preserve-3d;transform-origin:calc(var(--cx) * 1%) calc(var(--cy) * 1%);transform:perspective(900px) rotateY(var(--ang,38deg)) scale(var(--k))}
+.wall--ang .canvas{transform:translate(-50%,-50%) translateZ(var(--z));transform-style:preserve-3d}
+.wall--ang .canvas__edge{display:block;left:auto;right:100%;width:var(--ew);transform-origin:right center;transform:rotateY(var(--er,-90deg));background:var(--art) left center/cover;filter:brightness(.55)}
+#track .slide--canto{background:#a2876f}   /* color de la pared: tapa la esquina que deja ver el giro */
+.wall.wall--ang .cset{transform:translate(-50%,-50%) translateZ(var(--z));transform-style:preserve-3d}
+.wall--ang .canvas__face{box-shadow:-14px 16px 22px -10px rgba(0,0,0,.45),-3px 4px 6px -2px rgba(0,0,0,.3)}
 .sizes-svg{width:94%;height:auto}
 
 .proof{font:700 13px/20px var(--body);letter-spacing:.6px;text-transform:uppercase;color:var(--ink-75);margin-bottom:10px}
@@ -1589,9 +1601,9 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;u
   <div class="zoom" id="zoom" hidden><img id="zoomImg" alt=""><button id="zoomX" aria-label="Cerrar">×</button></div>
 
   <script src="/lienzo/ubigeo.js" defer></script>
-  <script id="pdpData">window.PDP={"slug":"leoncito","nombre":"CUADRO LEONCITO EN LIENZO","titulo":"Leoncito","frase":"Un pequeño rey de melena suave para el cuarto del bebé.","corto":"CUADRO LEONCITO","obra":"/img/cuadros/leoncito.webp","thumb":"/img/cuadros/t/leoncito.webp","detalle":"40% 30%","o":"vertical","c":"infantil","u":"animalitos","a":["dormitorio"],"tamanos":[{"id":"45x65","nombre":"Mediano","ancho":45,"alto":65,"precio":120,"antes":240,"popular":false},{"id":"65x95","nombre":"Grande","ancho":65,"alto":95,"precio":190,"antes":380,"popular":true},{"id":"95x135","nombre":"Gigante","ancho":95,"alto":135,"precio":320,"antes":640,"popular":false}],"stock":"Solo 19 und disponibles","oferta":[{"desde":2,"pct":15},{"desde":3,"pct":25},{"desde":4,"pct":35}],"img":{},"fotos":[]};</script>
-  <script src="/data.js?v=7606c0d2" defer></script>
+  <script id="pdpData">window.PDP={"slug":"leoncito","nombre":"CUADRO LEONCITO EN LIENZO","titulo":"Leoncito","frase":"Un pequeño rey de melena suave para el cuarto del bebé.","corto":"CUADRO LEONCITO","obra":"/img/cuadros/leoncito.webp","thumb":"/img/cuadros/t/leoncito.webp","detalle":"40% 30%","o":"vertical","c":"infantil","u":"animalitos","a":["dormitorio"],"tamanos":[{"id":"45x65","nombre":"Mediano","ancho":45,"alto":65,"precio":120,"antes":240,"popular":false},{"id":"65x95","nombre":"Grande","ancho":65,"alto":95,"precio":190,"antes":380,"popular":true},{"id":"95x135","nombre":"Gigante","ancho":95,"alto":135,"precio":320,"antes":640,"popular":false}],"stock":"Solo 19 und disponibles","oferta":[{"desde":2,"pct":15},{"desde":3,"pct":25},{"desde":4,"pct":35}],"img":{},"fotos":[],"paredes":{"sala":{"nombre":"Sala","img":"pared-sala","ar":1,"cx":41.3,"cy":34.98,"cm":0.7022,"gap":2.7},"dormitorio":{"nombre":"Dormitorio","img":"pared-dormitorio","ar":1,"cx":50.35,"cy":30.25,"cm":0.7633,"gap":5.2},"oficina":{"nombre":"Oficina","img":"pared-oficina","ar":1,"cx":50.5,"cy":17.32,"cm":0.6367,"gap":5.3},"estudio":{"nombre":"Escritorio","img":"pared-estudio","ar":1,"cx":48.75,"cy":28.82,"cm":0.7789,"gap":4.5}},"trasera":"/img/lienzo/el-amor-de-cristo/vistas-lateral-trasera.webp"};</script>
+  <script src="/data.js?v=d3fd3a00" defer></script>
   <script src="/medicion.js?v=1bf1a711" defer></script>
-  <script src="/pdp.js?v=f479c3f1" defer></script>
+  <script src="/pdp.js?v=38bb63a3" defer></script>
 </body>
 </html>
