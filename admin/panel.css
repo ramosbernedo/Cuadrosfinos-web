@@ -588,3 +588,31 @@ details.como[open]>summary{margin-bottom:12px}
 /* día + hora en punto */
 .fh{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;width:100%}
 .hoja__h select{font-size:1.15rem;padding:10px 12px}
+
+/* ===== Anchos chicos: nada se sale de la pantalla ===== */
+html,body{overflow-x:clip}
+@media (max-width:900px){
+  /* fila de la cola: foto + hora arriba, botones abajo a todo el ancho */
+  .cola__f{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"img txt" "img acc";align-items:center;gap:6px 12px}
+  .cola__img{grid-area:img;align-self:start}
+  .cola__t{grid-area:txt}
+  .cola__acc{grid-area:acc;display:flex;gap:6px;flex-wrap:wrap}
+  .cola__acc button{flex:1 1 0;min-width:40px;max-width:64px;width:auto;height:38px}
+  .cola__acc .ancho{max-width:none;flex:2 1 auto}
+  .cola__img img{width:56px}
+  /* menú de abajo: 6 partes iguales, sin salirse */
+  .side{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:hidden}
+  .side a{min-width:0;padding:7px 1px}
+  .side a .lbl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hcard__bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr)}
+  .hb{min-width:0;padding:0 6px}
+  .hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .top--h>div{min-width:0}
+}
+@media (max-width:380px){
+  .hb{flex-direction:column;gap:0;font-size:.95rem;min-height:54px}
+  .hb span{font-size:.74rem}
+  .top--h .tuerca span{display:none}
+  .side a{font-size:.58rem}
+}
+@media (max-width:900px){.cola__acc{flex-wrap:nowrap}.cola__acc button{min-width:0}}
