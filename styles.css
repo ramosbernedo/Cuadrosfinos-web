@@ -1376,3 +1376,4 @@ h1 span,h2 span{font-weight:400}
   .intro h1{font-size:2rem}
 }
 .hero--ref .hero__slides{left:0;right:0;width:auto;-webkit-mask-image:none;mask-image:none}
+.intro .link-btn{font-size:inherit;color:var(--fg)}
