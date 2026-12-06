@@ -1863,25 +1863,40 @@
  ],
  "portada": [
   {
-   "img": "portada-el-amor-de-cristo",
-   "alt": "Cuadro en lienzo El Amor de Cristo colgado en una sala clara sobre un aparador de madera",
-   "pie": "El Amor de Cristo",
-   "url": "/cuadro/el-amor-de-cristo/",
-   "pos": "72% 50%"
+   "img": "navidad-el-amor-de-cristo",
+   "img_m": "navidad-el-amor-de-cristo-m",
+   "alt": "Cuadro en lienzo El Amor de Cristo en un comedor decorado para la cena de Navidad",
+   "pie": "Navidad · Cuadros religiosos",
+   "url": "/cuadros-religiosos/",
+   "pos": "72% 12%",
+   "titulo": "Esta Navidad, que Cristo presida tu mesa",
+   "sub": "El Amor de Cristo en lienzo · <b>Envío gratis</b> a todo el Perú",
+   "cta": "Ver el cuadro",
+   "href": "/cuadro/el-amor-de-cristo/"
   },
   {
-   "img": "portada-virgen-con-el-nino",
-   "alt": "Cuadro en lienzo Virgen con el Niño colgado en una sala clara sobre un aparador de madera",
-   "pie": "Virgen con el Niño",
-   "url": "/cuadro/virgen-con-el-nino/",
-   "pos": "72% 50%"
+   "img": "navidad-virgen-con-el-nino",
+   "img_m": "navidad-virgen-con-el-nino-m",
+   "alt": "Cuadro en lienzo Virgen con el Niño en una sala con árbol de Navidad y regalos",
+   "pie": "Regalos de Navidad",
+   "url": "/regalos/navidad/",
+   "pos": "72% 12%",
+   "titulo": "El regalo que se queda en casa para siempre",
+   "sub": "Virgen con el Niño en lienzo · <b>Envío gratis</b> a todo el Perú",
+   "cta": "Ver regalos de Navidad",
+   "href": "/regalos/navidad/"
   },
   {
-   "img": "portada-jesus-sobre-las-aguas",
-   "alt": "Cuadro en lienzo Jesús sobre las aguas colgado en una sala clara sobre un aparador de madera",
-   "pie": "Jesús sobre las aguas",
-   "url": "/cuadro/jesus-sobre-las-aguas/",
-   "pos": "72% 50%"
+   "img": "navidad-themis-justicia",
+   "img_m": "navidad-themis-justicia-m",
+   "alt": "Cuadro en lienzo Themis, la justicia, en el despacho de un abogado decorado para Navidad",
+   "pie": "Cuadros para abogados",
+   "url": "/cuadros-para-abogados/",
+   "pos": "75% 12%",
+   "titulo": "Para quien defendió todo este año",
+   "sub": "Themis · Justicia en lienzo · <b>Envío gratis</b> a todo el Perú",
+   "cta": "Ver cuadros para abogados",
+   "href": "/cuadros-para-abogados/"
   }
  ],
  "enCasa": [

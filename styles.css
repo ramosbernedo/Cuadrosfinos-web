@@ -1360,3 +1360,5 @@ main > .wrap > .circs{margin:26px 0 0}
 }
 .hero--ref .hero__slides{left:0;right:0;width:auto;-webkit-mask-image:none;mask-image:none}
 .intro .link-btn{font-size:inherit;color:var(--fg)}
+/* Portada: en el celular la foto vertical va centrada */
+@media (max-width:700px){.hero--ref picture>.hero__slide{object-position:50% 35%}}

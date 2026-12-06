@@ -702,7 +702,18 @@ def resenas_html():
 
 def build_home():
     top = [x for x in sorted(PRODS, key=lambda x: x["idx"]) if x.get("t")] + [x for x in PRODS if x.get("nw") and x.get("i")][:4]
-    slides = "".join(f'<img class="hero__slide{" is-on" if i == 0 else ""}" src="/img/ambiente/{sl["img"]}.webp?v={ver("img/ambiente/" + sl["img"] + ".webp")}" alt="{e(sl["alt"])}" style="--pos:{sl["pos"]}" data-pie="{e(sl["pie"])}" data-url="{sl["url"]}"{" fetchpriority=\"high\"" if i == 0 else " loading=\"lazy\""}>' for i, sl in enumerate(PORTADA))
+    # Cada foto lleva su propio mensaje (etiqueta, título, bajada y botón) y, si tiene, su versión vertical para celular
+    TIT0, SUB0, CTA0 = "Cuadros que dicen quién vive aquí", "<b>Envío gratis</b> a todo el Perú", "Ver colección"
+    def slide(i, sl):
+        src = f'/img/ambiente/{sl["img"]}.webp?v={ver("img/ambiente/" + sl["img"] + ".webp")}'
+        mob = f'<source media="(max-width: 700px)" srcset="/img/ambiente/{sl["img_m"]}.webp?v={ver("img/ambiente/" + sl["img_m"] + ".webp")}">' if sl.get("img_m") else ""
+        datos = (f' data-pie="{e(sl["pie"])}" data-url="{sl["url"]}" data-tit="{e(sl.get("titulo", TIT0))}" data-sub="{e(sl.get("sub", SUB0))}"'
+                 f' data-cta="{e(sl.get("cta", CTA0))}" data-href="{sl.get("href", "/cuadros/")}"')
+        img = (f'<img class="hero__slide{" is-on" if i == 0 else ""}" src="{src}" alt="{e(sl["alt"])}" style="--pos:{sl["pos"]}"{datos}'
+               f'{" fetchpriority=\"high\"" if i == 0 else " loading=\"lazy\""}>')
+        return f'<picture>{mob}{img}</picture>' if mob else img
+    slides = "".join(slide(i, sl) for i, sl in enumerate(PORTADA))
+    S0 = PORTADA[0]
     dots = "".join(f'<button role="tab" aria-selected="{"true" if i == 0 else "false"}" aria-label="Foto {i + 1}: {e(sl["pie"])}" data-i="{i}"></button>' for i, sl in enumerate(PORTADA))
     ALT_CASA = {"lienzo-sala": "Lienzo El Amor de Cristo sobre el sofá de una sala", "lienzo-oficina": "Lienzo El Amor de Cristo en una oficina",
                 "lienzo-consola": "Lienzo El Amor de Cristo sobre una consola con flores", "lienzo-mesa": "Lienzo El Amor de Cristo junto a una mesa auxiliar",
@@ -742,9 +753,9 @@ def build_home():
       <a class="hero__cap" id="heroCap" href="{PORTADA[0]["url"]}"><span class="sr">En la foto: </span><b id="heroCapTxt">{e(PORTADA[0]["pie"])}</b></a>
       <div class="wrap hero__in">
         <div class="hero__copy">
-          <p class="hero__title">Cuadros que dicen quién vive aquí</p>
-          <p class="hero__sub"><b>Envío gratis</b> a todo el Perú</p>
-          <div class="hero__cta"><a href="/cuadros/" class="btn btn--light">Ver colección</a></div>
+          <p class="hero__title" id="heroTit">{e(S0.get("titulo", TIT0))}</p>
+          <p class="hero__sub" id="heroSub">{S0.get("sub", SUB0)}</p>
+          <div class="hero__cta"><a href="{S0.get("href", "/cuadros/")}" class="btn btn--light" id="heroCta">{e(S0.get("cta", CTA0))}</a></div>
         </div>
         <div class="hero__dots" role="tablist" aria-label="Fotos de portada"{" hidden" if len(PORTADA) < 2 else ""}>{dots}</div>
       </div>
