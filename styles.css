@@ -1327,16 +1327,6 @@ main > .wrap > .circs{margin:26px 0 0}
 .nav--site .nav__links a:hover{color:var(--fg)}
 .nav--site .badge{background:#111;color:#fff}
 
-/* Títulos: sin serifa, en negrita y en minúsculas, como la referencia */
-h1,h2{font-family:var(--sans);font-weight:700;font-stretch:normal;text-transform:none;letter-spacing:-.025em;line-height:1.1}
-h1 span,h2 span{font-weight:400}
-.intro h1{font-size:clamp(2rem,4.4vw,3.2rem)}
-.vit__head h2,.cat__head h1,.cat__head h2,#faq h2{font-size:clamp(1.8rem,3.6vw,2.6rem)}
-.cat__head h1 .t-sub{font-weight:400;color:var(--fg-2)}
-.wall-card h2{font-size:clamp(1.7rem,3vw,2.4rem)}
-.craft--dark h2{font-size:clamp(2.2rem,4.4vw,3.4rem);letter-spacing:-.03em}
-.seo-txt h2{font-weight:600;letter-spacing:-.01em}
-
 /* Portada: foto a todo el ancho con el texto encima */
 .hero.hero--ref{display:block;position:relative;min-height:0;height:min(80vh,720px);padding:0;background:#1a1714;overflow:hidden}
 .hero--ref .hero__slides{position:absolute;inset:0;aspect-ratio:auto}
@@ -1347,7 +1337,7 @@ h1 span,h2 span{font-weight:400}
 .hero--ref .hero__cap::after{content:"";position:absolute;left:0;bottom:0;width:72px;height:2px;background:#f6efe3}
 .hero--ref .hero__in{position:absolute;z-index:1;left:0;right:0;bottom:0;margin:0 auto;width:min(1240px,100% - 48px);padding:0 0 52px;display:block}
 .hero--ref .hero__copy{max-width:640px;color:#f6efe3}
-.hero--ref .hero__title{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-stretch:normal;text-transform:none;letter-spacing:-.01em;line-height:.98;font-size:clamp(2.6rem,5.6vw,4.6rem);color:#f6efe3;margin:0 0 18px;text-wrap:balance;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+.hero--ref .hero__title{font-family:var(--display);font-weight:400;font-stretch:112%;text-transform:uppercase;letter-spacing:.06em;line-height:1.05;font-size:clamp(2.1rem,4.6vw,3.8rem);color:#f6efe3;margin:0 0 18px;text-wrap:balance;text-shadow:0 2px 24px rgba(0,0,0,.35)}
 .hero__sub{font-size:clamp(1rem,1.6vw,1.25rem);color:#f6efe3;margin-bottom:28px}
 .hero__sub b{font-weight:700}
 .hero--ref .hero__cta{display:flex}
@@ -1370,10 +1360,9 @@ h1 span,h2 span{font-weight:400}
   .hero.hero--ref{height:74svh;min-height:520px}
   .hero--ref .hero__in{width:calc(100% - 40px);padding-bottom:46px}
   .hero--ref .hero__cap{left:20px;top:24px;font-size:.66rem;letter-spacing:.26em}
-  .hero--ref .hero__title{font-size:2.65rem}
+  .hero--ref .hero__title{font-size:2.1rem}
   .hero__sub{font-size:1.02rem;margin-bottom:22px}
   .hero--ref .hero__cta .btn--light{min-height:50px;padding:0 30px;font-size:.84rem}
-  .intro h1{font-size:2rem}
 }
 .hero--ref .hero__slides{left:0;right:0;width:auto;-webkit-mask-image:none;mask-image:none}
 .intro .link-btn{font-size:inherit;color:var(--fg)}

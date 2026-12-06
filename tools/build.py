@@ -201,7 +201,7 @@ if isinstance(C.get("devoluciones"), dict):
     ORG["hasMerchantReturnPolicy"] = DEVOL
 
 
-FUENTES = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,300;112,400;112,500&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap"
+FUENTES = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,300;112,400;112,500&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap"
 
 
 def head(title, desc, path, og_img="/img/og/inicio.jpg", ld=(), preload="", og_type="website", robots="index,follow"):
@@ -742,7 +742,7 @@ def build_home():
       <a class="hero__cap" id="heroCap" href="{PORTADA[0]["url"]}"><span class="sr">En la foto: </span><b id="heroCapTxt">{e(PORTADA[0]["pie"])}</b></a>
       <div class="wrap hero__in">
         <div class="hero__copy">
-          <p class="hero__title">Cuadros que dicen quién vive aquí.</p>
+          <p class="hero__title">Cuadros que dicen quién vive aquí</p>
           <p class="hero__sub"><b>Envío gratis</b> a todo el Perú</p>
           <div class="hero__cta"><a href="/cuadros/" class="btn btn--light">Ver colección</a></div>
         </div>
