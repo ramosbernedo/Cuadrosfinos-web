@@ -1362,3 +1362,37 @@ main > .wrap > .circs{margin:26px 0 0}
 .intro .link-btn{font-size:inherit;color:var(--fg)}
 /* Portada: en el celular la foto vertical va centrada */
 @media (max-width:700px){.hero--ref picture>.hero__slide{object-position:50% 35%}}
+
+/* ---- Títulos y textos compactos: como en la referencia, sin títulos de 3 o 4 líneas (misma letra) ---- */
+h1,h2{letter-spacing:.04em;text-wrap:balance}
+h1{font-size:clamp(1.7rem,3.4vw,2.7rem)}
+h2{font-size:clamp(1.4rem,2.6vw,2.1rem)}
+.lhero h1,.cat__head h1,.cat__head h2,.intro h1{font-size:clamp(1.7rem,3.4vw,2.7rem)}
+.vit__head h2,#faq h2,.wall-card h2{font-size:clamp(1.4rem,2.6vw,2.1rem)}
+.craft--dark h2{font-size:clamp(1.6rem,3vw,2.5rem)}
+@media (min-width:901px){.lhero__grid{grid-template-columns:1.5fr 1fr}}
+.cat__sub{margin-top:8px;font:400 1rem/1.4 var(--sans);color:var(--fg-2)}
+.hero--ref .hero__copy{max-width:min(820px,100%)}
+.hero--ref .hero__title{font-size:clamp(1.9rem,3.6vw,3.2rem);letter-spacing:.04em}
+/* Textos largos: 3 líneas y «Leer más» */
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.clamp.is-open{display:block;-webkit-line-clamp:unset;overflow:visible}
+.clamp__mas{display:inline-block;margin:6px 0 0;font-size:.86rem;color:var(--fg)}
+.cat__head .clamp__mas{display:block;margin:6px auto 0}
+.lead-txt.clamp,.lhero__intro.clamp{max-width:52em}
+@media (max-width:620px){
+  h1,.lhero h1,.cat__head h1,.intro h1{font-size:1.5rem;letter-spacing:.03em}
+  h2,.vit__head h2,#faq h2,.wall-card h2,.cta h2{font-size:1.28rem;letter-spacing:.03em}
+  .craft--dark h2{font-size:1.45rem}
+  .hero--ref .hero__title{font-size:1.65rem;letter-spacing:.03em}
+  .kicker{letter-spacing:.16em;font-size:.62rem;line-height:1.3}
+  .cat__sub{font-size:.92rem}
+}
+/* Títulos largos: un poco más chicos para quedarse en 2 líneas (tools/build.py → h1_largo) */
+h1.h1--l{font-size:clamp(1.5rem,2.7vw,2.2rem)}
+h1.h1--xl{font-size:clamp(1.35rem,2.3vw,1.85rem)}
+@media (max-width:620px){
+  h1.h1--l{font-size:1.3rem}
+  h1.h1--xl{font-size:1.12rem;letter-spacing:.02em}
+  .hero--ref .hero__title{font-size:1.4rem}
+}

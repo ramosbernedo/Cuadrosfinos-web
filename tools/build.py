@@ -555,7 +555,7 @@ def chips_formato(items):
     return out
 
 
-def catalog_section(title, kicker, items, preset_col="", preset_room="", h_tag="h2", limite=12, lead=""):
+def catalog_section(title, kicker, items, preset_col="", preset_room="", h_tag="h2", limite=12, lead="", sub=""):
     items = sorted(items, key=rank)
     sugerencias = "".join(f'<a class="pill" href="/{c["url"]}/">{e(c["nombre"])}</a>' for c in COLS[:6])
     cards = "".join(card(x).replace('<article class="card rv"', '<article class="card rv" hidden', 1) if i >= limite else card(x) for i, x in enumerate(items))
@@ -565,7 +565,7 @@ def catalog_section(title, kicker, items, preset_col="", preset_room="", h_tag="
     <section class="sec" id="catalogo" aria-labelledby="catTitle" data-limite="{limite}">
       <div class="wrap">
         <header class="cat__head"><p class="kicker">{kicker}</p><{h_tag} id="catTitle">{title}</{h_tag}>
-          {f'<p class="cat__lead">{e(lead)}</p>' if lead else ""}<p class="cat__n">{len(items)} cuadros disponibles</p>
+          {f'<p class="cat__sub">{e(sub)}</p>' if sub else ""}{f'<p class="cat__lead clamp">{e(lead)}</p>' if lead else ""}<p class="cat__n">{len(items)} cuadros disponibles</p>
           <p class="cat__help">¿Dudas con el tamaño? <a class="u" href="/cuadro/tigre-en-el-agua/" data-tab="pared">Míralo a escala en una pared</a> o <button class="link-btn" data-open-quiz>déjate ayudar a elegir</button>.</p></header>
         <div class="filters">
           <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Buscar en el catálogo</span><input type="search" id="q" placeholder="Busca: león, Jesús, abogado, Machu Picchu…" autocomplete="off" enterkeyhint="search"></label>
@@ -676,8 +676,21 @@ def wa_links(content):
     return re.sub(r'<a [^>]*data-wa="[^"]*"[^>]*>', fix, content)
 
 
+def h1_largo(content):
+    """Títulos largos un poco más chicos (h1--l / h1--xl) para que no pasen de 2 líneas. No se aplica a la ficha (pdp.js)."""
+    if "/pdp.js" in content: return content
+    def fix(m):
+        attrs, txt = m.group(1), m.group(2)
+        n = len(re.sub(r"<[^>]+>", "", html.unescape(txt)).strip())
+        cls = "h1--xl" if n > 37 else "h1--l" if n > 26 else ""
+        if not cls: return m.group(0)
+        attrs = re.sub(r'class="([^"]*)"', lambda c: f'class="{c.group(1)} {cls}"', attrs, 1) if 'class="' in attrs else attrs + f' class="{cls}"'
+        return f"<h1{attrs}>{txt}</h1>"
+    return re.sub(r"<h1([^>]*)>(.*?)</h1>", fix, content, flags=re.S)
+
+
 def write(path, content):
-    content = wa_links(content)
+    content = h1_largo(wa_links(content))
     full = os.path.join(ROOT, path.lstrip("/"))
     os.makedirs(os.path.dirname(full), exist_ok=True)
     open(full, "w", encoding="utf-8").write(content)
@@ -776,7 +789,7 @@ def build_home():
         <div class="wall-card">
           <div class="wall-card__copy">
             <p class="kicker">Míralo en tu pared · gratis</p><h2 id="wallTitle">Antes de pedir, míralo colgado</h2>
-            <p>Cada cuadro se coloca a escala real en fotos de una sala, un dormitorio, una oficina y un escritorio. Sin sorpresas al colgarlo: así se ve cada medida.</p>
+            <p class="clamp">Cada cuadro se coloca a escala real en fotos de una sala, un dormitorio, una oficina y un escritorio. Sin sorpresas al colgarlo: así se ve cada medida.</p>
             <a class="btn btn--light" href="/cuadro/tigre-en-el-agua/" data-tab="pared">Probar con un cuadro</a>
           </div>
           <div class="wall-card__scene" aria-hidden="true"><span class="wall-card__mira"></span>
@@ -790,7 +803,7 @@ def build_home():
       <div class="wrap craft__grid">
         <div class="craft__copy">
           <p class="kicker">Quién hace tus cuadros</p><h2 id="craftTitle">El taller detrás de tu pared</h2>
-          <p>No revendemos: imprimimos la obra en lienzo canvas, la tensamos a mano en su bastidor de madera y la protegemos con esquineros para el viaje. Se pide en tres pasos, sin registrarte:</p>
+          <p class="clamp">No revendemos: imprimimos la obra en lienzo canvas, la tensamos a mano en su bastidor de madera y la protegemos con esquineros para el viaje. Se pide en tres pasos, sin registrarte:</p>
           <ol class="steps steps--compact">
             <li><span>01</span><div><h3>Elige</h3><p>Guarda los que te gusten en tu selección y míralos en tu pared.</p></div></li>
             <li><span>02</span><div><h3>Pide</h3><p>Con pago al recibir en Lima, o por WhatsApp con Yape, Plin, transferencia o tarjeta.</p></div></li>
@@ -913,13 +926,13 @@ def landing(kind, obj, items):
     especificos = ('<h2 class="sub-h">Más específico</h2><div class="pills">' + "".join(f'<a class="pill" href="{u}">{e(n)}</a>' for n, u in cr) + "</div>") if cr else ""
     faqs = [FAQ[0], FAQ[1], FAQ[2], FAQ[3]]
     if kind == "virt" and obj["id"] == "personalizados": faqs = [FAQ[4]] + faqs
-    h1 = f'{e(obj["h1Corto"])}<span class="t-sub">{e(obj["h1Sub"])}</span>' if obj.get("h1Corto") else e(obj["h1"])
+    h1 = e(obj["h1Corto"]) if obj.get("h1Corto") else e(obj["h1"])
     body = f'''
   <main id="main">
     {crumbs_html(crumbs)}
     <div class="wrap">{circulos(circulos_todos(), actual=path)}</div>
-{catalog_section(h1, obj.get("titulo") or obj["nombre"], items, preset_col=preset.get("col", ""), preset_room=preset.get("room", ""), h_tag="h1", limite=LIMITE["landing"], lead=obj["bajada"])}
-    <section class="sec sec--alt"><div class="wrap"><p class="lhero__intro">{e(intro)}</p>{especificos}<h2 class="sub-h">Sigue explorando</h2><div class="pills">{links}</div></div></section>
+{catalog_section(h1, obj.get("titulo") or obj["nombre"], items, preset_col=preset.get("col", ""), preset_room=preset.get("room", ""), h_tag="h1", limite=LIMITE["landing"], lead=obj["bajada"], sub=obj.get("h1Sub", ""))}
+    <section class="sec sec--alt"><div class="wrap"><p class="lhero__intro clamp">{e(intro)}</p>{especificos}<h2 class="sub-h">Sigue explorando</h2><div class="pills">{links}</div></div></section>
 {faq_html(faqs)}
   </main>'''
     ld = [crumbs_ld(crumbs), {"@context": "https://schema.org", "@type": "CollectionPage", "name": obj["h1"], "url": h(path), "description": obj["seoDesc"],
