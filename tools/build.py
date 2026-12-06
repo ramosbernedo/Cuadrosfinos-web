@@ -763,12 +763,12 @@ def build_home():
     <section class="hero hero--ref" aria-label="Portada">
       <div class="hero__slides" id="heroSlides">{slides}</div>
       <div class="hero__shade" aria-hidden="true"></div>
-      <a class="hero__cap" id="heroCap" href="{PORTADA[0]["url"]}"><span class="sr">En la foto: </span><b id="heroCapTxt">{e(PORTADA[0]["pie"])}</b></a>
       <div class="wrap hero__in">
         <div class="hero__copy">
+          <a class="hero__cap" id="heroCap" href="{PORTADA[0]["url"]}"><span class="sr">En la foto: </span><b id="heroCapTxt">{e(PORTADA[0]["pie"])}</b></a>
           <p class="hero__title" id="heroTit">{e(S0.get("titulo", TIT0))}</p>
           <p class="hero__sub" id="heroSub">{S0.get("sub", SUB0)}</p>
-          <div class="hero__cta"><a href="{S0.get("href", "/cuadros/")}" class="btn btn--light" id="heroCta">{e(S0.get("cta", CTA0))}</a></div>
+          <div class="hero__cta"><a href="{S0.get("href", "/cuadros/")}" class="btn btn--light" id="heroCta">{e(S0.get("cta", CTA0))}</a><button type="button" class="btn btn--line" data-open-quiz>Ayúdame a elegir</button></div>
         </div>
         <div class="hero__dots" role="tablist" aria-label="Fotos de portada"{" hidden" if len(PORTADA) < 2 else ""}>{dots}</div>
       </div>

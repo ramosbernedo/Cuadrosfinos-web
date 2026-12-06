@@ -1138,7 +1138,7 @@ body.escribiendo .wa-float{display:none}
    Portada, categorías, cabecera y pie. La ficha del cuadro no usa este archivo (pdp.css).
    ========================================================= */
 :root{--bg:#fff;--bg-2:#f5f5f4;--bg-3:#f1f1f0;--radius:14px}
-.craft--dark,.wall-card{--bg:#0b0b0b;--bg-2:#121212;--bg-3:#191919;--line:#262626;--line-2:#3a3a3a;--fg:#f3f1ec;--fg-2:#b9b5ad;--muted:#8a867f;--fg-h:#fff}
+.craft--dark,.wall-card{--bg:#0b0b0b;--bg-2:#121212;--bg-3:#191919;--line:#262626;--line-2:#3a3a3a;--fg:#f2f2f2;--fg-2:#b5b5b5;--muted:#888;--fg-h:#fff}
 
 /* Barra de anuncio y cabecera con enlaces planos */
 .topbar__in{justify-content:center;text-align:center;padding:10px 0}
@@ -1156,7 +1156,7 @@ body.escribiendo .wa-float{display:none}
 }
 
 /* Cinta en movimiento */
-.cinta{background:#0b0b0b;color:#f3f1ec;overflow:hidden;border-block:1px solid #000}
+.cinta{background:#0b0b0b;color:#f2f2f2;overflow:hidden;border-block:1px solid #000}
 .cinta__in{display:flex;width:max-content;animation:cinta 38s linear infinite}
 .cinta__g{display:flex;flex:none}
 .cinta__g span{display:flex;align-items:center;gap:22px;padding:13px 0 13px 22px;font:500 .66rem/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;white-space:nowrap}
@@ -1316,26 +1316,26 @@ main > .wrap > .circs{margin:26px 0 0}
 
 /* ---- Más cerca de la referencia: cabecera blanca, portada con texto sobre la foto, títulos en negrita ---- */
 /* Barra de anuncio con botón (como el cupón de la referencia) */
-.topbar{background:#111;color:#f3f1ec}
+.topbar{background:#111;color:#f2f2f2}
 .topbar__in{display:flex;justify-content:center;align-items:center;gap:18px;padding:9px 0;font-size:.68rem;letter-spacing:.16em}
-.topbar__chip{flex:none;display:inline-flex;align-items:center;gap:8px;padding:7px 14px;background:#f6efe3;color:#111;border-radius:6px;font:600 .66rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.topbar__chip{flex:none;display:inline-flex;align-items:center;gap:8px;padding:7px 14px;background:#fff;color:#111;border-radius:6px;font:600 .66rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase}
 .topbar__chip::after{content:"→"}
 
 /* Portada: foto a todo el ancho con el texto encima */
-.hero.hero--ref{display:block;position:relative;min-height:0;height:min(80vh,720px);padding:0;background:#1a1714;overflow:hidden}
+.hero.hero--ref{display:block;position:relative;min-height:0;height:min(80vh,720px);padding:0;background:#111;overflow:hidden}
 .hero--ref .hero__slides{position:absolute;inset:0;aspect-ratio:auto}
 .hero--ref .hero__slide{object-position:var(--pos,60% 50%)}
-.hero--ref .hero__shade{inset:0;height:auto;background:linear-gradient(90deg,rgba(14,11,8,.72) 0%,rgba(14,11,8,.35) 40%,rgba(14,11,8,0) 65%),linear-gradient(0deg,rgba(14,11,8,.7) 0%,rgba(14,11,8,0) 45%)}
-.hero--ref .hero__cap{position:absolute;z-index:2;top:30px;left:max(24px,calc((100% - 1240px)/2));display:inline-block;padding-bottom:12px;font:500 .74rem/1 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:#f6efe3}
+.hero--ref .hero__shade{inset:0;height:auto;background:linear-gradient(90deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.35) 40%,rgba(0,0,0,0) 65%),linear-gradient(0deg,rgba(0,0,0,.7) 0%,rgba(0,0,0,0) 45%)}
+.hero--ref .hero__cap{position:absolute;z-index:2;top:30px;left:max(24px,calc((100% - 1240px)/2));display:inline-block;padding-bottom:12px;font:500 .74rem/1 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:#fff}
 .hero--ref .hero__cap b{font-weight:500;color:inherit}
-.hero--ref .hero__cap::after{content:"";position:absolute;left:0;bottom:0;width:72px;height:2px;background:#f6efe3}
+.hero--ref .hero__cap::after{content:"";position:absolute;left:0;bottom:0;width:72px;height:2px;background:#fff}
 .hero--ref .hero__in{position:absolute;z-index:1;left:0;right:0;bottom:0;margin:0 auto;width:min(1240px,100% - 48px);padding:0 0 52px;display:block}
-.hero--ref .hero__copy{max-width:640px;color:#f6efe3}
-.hero--ref .hero__title{font-family:var(--display);font-weight:400;font-stretch:112%;text-transform:uppercase;letter-spacing:.06em;line-height:1.05;font-size:clamp(2.1rem,4.6vw,3.8rem);color:#f6efe3;margin:0 0 18px;text-wrap:balance;text-shadow:0 2px 24px rgba(0,0,0,.35)}
-.hero__sub{font-size:clamp(1rem,1.6vw,1.25rem);color:#f6efe3;margin-bottom:28px}
+.hero--ref .hero__copy{max-width:640px;color:#fff}
+.hero--ref .hero__title{font-family:var(--display);font-weight:400;font-stretch:112%;text-transform:uppercase;letter-spacing:.06em;line-height:1.05;font-size:clamp(2.1rem,4.6vw,3.8rem);color:#fff;margin:0 0 18px;text-wrap:balance;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+.hero__sub{font-size:clamp(1rem,1.6vw,1.25rem);color:#fff;margin-bottom:28px}
 .hero__sub b{font-weight:700}
 .hero--ref .hero__cta{display:flex}
-.hero--ref .hero__cta .btn--light{flex:none;background:#f6efe3;color:#2a1d14;border-radius:2px;min-height:54px;padding:0 40px;font:700 .9rem/1 var(--sans);letter-spacing:.06em}
+.hero--ref .hero__cta .btn--light{flex:none;background:#fff;color:#111;border-radius:2px;min-height:54px;padding:0 40px;font:700 .9rem/1 var(--sans);letter-spacing:.06em}
 .hero--ref .hero__cta .btn--light:hover{background:#fff}
 .hero--ref .hero__dots{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);gap:8px}
 .hero--ref .hero__dots button{width:10px;height:10px}
@@ -1346,7 +1346,7 @@ main > .wrap > .circs{margin:26px 0 0}
 @media (max-width:900px){
   .hero.hero--ref{height:min(78svh,700px)}
   .hero--ref .hero__slide{object-position:var(--pos,70% 50%)}
-  .hero--ref .hero__shade{background:linear-gradient(0deg,rgba(14,11,8,.85) 0%,rgba(14,11,8,.55) 32%,rgba(14,11,8,0) 60%),linear-gradient(180deg,rgba(14,11,8,.45) 0%,rgba(14,11,8,0) 22%)}
+  .hero--ref .hero__shade{background:linear-gradient(0deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.55) 32%,rgba(0,0,0,0) 60%),linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 22%)}
 }
 @media (max-width:620px){
   .topbar__in{gap:10px;font-size:.6rem;letter-spacing:.1em;padding:8px 0}
@@ -1396,3 +1396,32 @@ h1.h1--xl{font-size:clamp(1.35rem,2.3vw,1.85rem)}
   h1.h1--xl{font-size:1.12rem;letter-spacing:.02em}
   .hero--ref .hero__title{font-size:1.4rem}
 }
+
+/* ---- Portada: botón «Ayúdame a elegir» y, en el celular, la foto entera con el texto debajo del cuadro ---- */
+.hero--ref .hero__cta{flex-wrap:wrap;gap:12px}
+.hero--ref .hero__cta .btn--line{flex:none;min-height:54px;padding:0 32px;border:1.5px solid rgba(255,255,255,.85);border-radius:2px;background:rgba(0,0,0,.25);color:#fff;font:700 .9rem/1 var(--sans);letter-spacing:.06em}
+.hero--ref .hero__cta .btn--line:hover{background:rgba(255,255,255,.14)}
+.hero--ref{touch-action:pan-y}
+@media (max-width:700px){
+  .hero.hero--ref{height:auto;min-height:0;aspect-ratio:2/3;max-height:none}
+  .hero--ref picture>.hero__slide,.hero--ref .hero__slide{object-position:50% 0}
+  .hero--ref .hero__shade{background:linear-gradient(0deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.6) 38%,rgba(0,0,0,0) 54%)}
+  .hero--ref .hero__cap{top:12px;padding-bottom:8px}
+  .hero--ref .hero__cap::after{width:48px}
+  .hero--ref .hero__in{padding-bottom:40px}
+  .hero--ref .hero__title{margin-bottom:10px}
+  .hero--ref .hero__sub{font-size:.92rem;line-height:1.4;margin-bottom:16px}
+  .hero--ref .hero__cta{gap:10px;flex-wrap:nowrap}
+  .hero--ref .hero__cta .btn--light,.hero--ref .hero__cta .btn--line{flex:1 1 0;min-width:0;min-height:46px;padding:0 10px;font-size:.74rem;letter-spacing:.04em;white-space:nowrap}
+  .hero--ref .hero__dots{bottom:14px}
+}
+/* La etiqueta de la foto va sobre el título (ya no arriba, donde tapaba el cuadro) */
+.hero--ref .hero__copy .hero__cap{position:relative;top:auto;left:auto;margin-bottom:18px}
+@media (max-width:700px){
+  .hero--ref .hero__copy .hero__cap{margin-bottom:12px;font-size:.62rem}
+  .hero--ref .hero__title{font-size:1.4rem}
+  .hero--ref .hero__cta{flex-direction:column;align-items:flex-start;gap:8px}
+  .hero--ref .hero__cta .btn--light,.hero--ref .hero__cta .btn--line{flex:none;width:auto;min-width:62%;max-width:calc(100% - 84px);min-height:44px;padding:0 22px;font-size:.76rem}
+}
+@media (min-width:701px){.hero--ref .hero__copy{max-width:min(720px,100%)}}
+@media (min-width:701px){.hero--ref .hero__copy{max-width:min(760px,100%)}.hero--ref .hero__title{font-size:clamp(1.9rem,3.2vw,2.8rem)}}

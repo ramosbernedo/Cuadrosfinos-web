@@ -1167,6 +1167,15 @@ function bindGeneral() {
     const hero = $(".hero");
     hero.addEventListener("mouseenter", stop); hero.addEventListener("mouseleave", play);
     hero.addEventListener("focusin", stop);
+    // Deslizar con el dedo (o arrastrar) para cambiar de foto
+    let x0 = null, y0 = 0;
+    hero.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") { x0 = e.clientX; y0 = e.clientY; } });
+    hero.addEventListener("pointerup", e => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { stop(); go(i + (dx < 0 ? 1 : -1)); }
+    });
+    hero.addEventListener("pointercancel", () => (x0 = null));
     document.addEventListener("visibilitychange", () => document.hidden ? stop() : play());
     setTimeout(() => slides.forEach(sl => (sl.loading = "eager")), 2500);
     play();
