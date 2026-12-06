@@ -201,7 +201,7 @@ addEventListener("popstate", () => { $("#zoom").hidden = true; });
 $("#cardLienzo").innerHTML = fotoTarde(LIENZO.obra, LIENZO.corto);
 // Foto real del canto (3 cm, la imagen envuelve el borde) y del reverso (bastidor de madera y colgador)
 $("#cardCanto").innerHTML = IMG.vistas ? fotoTarde(IMG.vistas, "Vista lateral y trasera del lienzo")
-  : `<div class="vistas">${fotoTarde("/img/ambiente/lienzo-vistas.webp", "El lienzo de costado, con su canto de 3 cm, y por detrás, con el bastidor de madera y el colgador")}<span class="vistas__t vistas__t--1">Canto de 3 cm, la imagen envuelve el borde</span><span class="vistas__t vistas__t--2">Por detrás: bastidor de madera y colgador</span></div>`;
+  : `<div class="vistas">${fotoTarde("/img/ambiente/lienzo-vistas.webp", "Esquinas del lienzo: de costado, con el canto de 3 cm y la imagen envolviendo el borde, y por detrás, con la tela grapada al bastidor")}<span class="vistas__t vistas__t--1">Vista lateral · canto de 3 cm</span><span class="vistas__t vistas__t--2">Vista trasera · tela grapada al bastidor</span></div>`;
 
 // ---------- Fecha estimada de entrega (días hábiles, lunes a viernes) ----------
 // Feriados nacionales (no hay reparto): fijos de cada año + Jueves y Viernes Santo
