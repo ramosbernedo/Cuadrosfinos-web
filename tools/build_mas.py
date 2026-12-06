@@ -11,6 +11,9 @@ import json, math, os, urllib.parse
 B = None  # el módulo build (se asigna en run)
 
 
+# Títulos visibles reordenados para que no pasen de 2 líneas en móvil (data.js no cambia)
+H1_VISIBLE = {"Cuadros para emprendedores y empresarios": "Cuadros para empresarios y emprendedores"}
+
 def e(s): return B.e(s)
 
 
@@ -30,7 +33,7 @@ def hero(kicker, h1, bajada, arte, extra=""):
     return f'''
     <section class="lhero">
       <div class="wrap lhero__grid">
-        <div><p class="kicker">{e(kicker)}</p><h1>{e(h1)}</h1><p class="hero__lead">{e(bajada)}</p>{extra}</div>
+        <div><p class="kicker">{e(kicker)}</p><h1>{e(h1)}</h1><p class="hero__lead clamp">{e(bajada)}</p>{extra}</div>
         <div class="lhero__art" aria-hidden="true">{arte}</div>
       </div>
     </section>'''
@@ -127,8 +130,8 @@ def build_mapa(l, lugares):
       <div class="wrap lhero__grid">
         <div>
           <p class="kicker">Mapa personalizado · {e(GRUPO_N[l["g"]])}</p>
-          <h1>{e(title)}</h1>
-          <p class="hero__lead">Las calles reales de {e(l["n"])} en blanco y negro, con el nombre del lugar y tu frase. En lienzo de 45 × 65 cm o más grande, listo para colgar.</p>
+          <h1>Mapa de {e(l["corto"])}</h1>
+          <p class="hero__lead clamp">Las calles reales de {e(l["n"])} en blanco y negro, con el nombre del lugar y tu frase. En lienzo de 45 × 65 cm o más grande, listo para colgar.</p>
           <p class="mapa__precio"><b>{soles(precio)}</b> <span class="muted">· vista previa por WhatsApp antes de imprimir</span></p>
           <div class="hero__cta"><a class="btn btn--light" href="{e(personalizar)}">Personalizar con mi texto</a><a class="btn btn--line" href="#" data-wa="Hola, quiero el cuadro con el mapa de {e(l['n'])}.">Pedir por WhatsApp</a></div>
         </div>
@@ -195,12 +198,12 @@ def tema_page(path, obj, kicker, crumbs, extra_txt, hermanos, faqs, cta_html="")
     body = f'''
   <main id="main">
     {B.crumbs_html(crumbs)}
-    {hero(kicker, obj["h1"], obj["bajada"], arte(items))}
+    {hero(kicker, H1_VISIBLE.get(obj["h1"], obj["h1"]), obj["bajada"], arte(items))}
     <section class="sec"><div class="wrap">
-      <p class="lead-txt">{e(obj["intro"])}</p>
+      <p class="lead-txt clamp">{e(obj["intro"])}</p>
       <h2 class="sub-h sub-h--top">{len(items)} cuadros para elegir</h2>
       {grid(items)}
-      {f'<div class="tip"><h2 class="sub-h">{e(extra_txt[0])}</h2><p>{e(extra_txt[1])}</p></div>' if extra_txt else ""}
+      {f'<div class="tip"><h2 class="sub-h">{e(extra_txt[0])}</h2><p class="clamp">{e(extra_txt[1])}</p></div>' if extra_txt else ""}
     </div></section>
     {cta_html}
     <section class="sec sec--alt"><div class="wrap"><h2 class="sub-h">Sigue explorando</h2>{pills(hermanos)}</div></section>

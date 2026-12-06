@@ -1176,8 +1176,26 @@ function bindGeneral() {
   if (old && BY[old[1]]) location.replace(purl(BY[old[1]]));
 }
 
+// Textos largos: se ven en 3 líneas y «Leer más» los abre (el texto completo sigue en la página)
+function bindClamp() {
+  const marcar = () => $$(".clamp").forEach(p => {
+    const corto = p.scrollHeight > p.clientHeight + 2;
+    let btn = p.nextElementSibling && p.nextElementSibling.classList.contains("clamp__mas") ? p.nextElementSibling : null;
+    if (!corto && !p.classList.contains("is-open")) { if (btn) btn.hidden = true; return; }
+    if (!btn) {
+      btn = document.createElement("button"); btn.type = "button"; btn.className = "clamp__mas link-btn"; btn.textContent = "Leer más";
+      btn.addEventListener("click", () => { const o = p.classList.toggle("is-open"); btn.textContent = o ? "Leer menos" : "Leer más"; });
+      p.after(btn);
+    }
+    btn.hidden = false;
+  });
+  marcar(); let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(marcar, 200); });
+  document.fonts?.ready?.then(marcar);
+}
+
 renderBag();
 bindGeneral();
+bindClamp();
 renderRecent();
 $("#recentClear")?.addEventListener("click", () => { store.set("cf_vistos", []); renderRecent(); });
 bindCatalog();
