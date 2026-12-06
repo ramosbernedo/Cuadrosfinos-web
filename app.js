@@ -1157,7 +1157,9 @@ function bindGeneral() {
       slides.forEach((sl, k) => sl.classList.toggle("is-on", k === i));
       dots.forEach((d, k) => d.setAttribute("aria-selected", String(k === i)));
       if (slides[i].loading === "lazy") slides[i].loading = "eager";
-      $("#heroCapTxt").textContent = slides[i].dataset.pie; $("#heroCap").href = slides[i].dataset.url;
+      const d = slides[i].dataset;
+      $("#heroCapTxt").textContent = d.pie; $("#heroCap").href = d.url;
+      if ($("#heroTit") && d.tit) { $("#heroTit").textContent = d.tit; $("#heroSub").innerHTML = d.sub; $("#heroCta").textContent = d.cta; $("#heroCta").href = d.href; }
     };
     const play = () => { if (!reduced && !timer) timer = setInterval(() => go(i + 1), 6000); };
     const stop = () => { clearInterval(timer); timer = null; };
