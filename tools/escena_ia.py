@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Escenas tipo foto real con ChatGPT (Codex con la cuenta del plan, ver .claude/skills/chatgpt): el cuadro del catálogo
-colgado en un ambiente real, dibujado completo por la IA (luz, sombra y perspectiva propias, sin montaje).
+colgado en un ambiente real, ChatGPT dibuja el cuarto con el lienzo en verde liso y encima va la obra REAL
+(la misma imagen del catálogo, con la perspectiva, luz y sombra de la foto). ChatGPT nunca redibuja el cuadro.
 De ahí salen historias en foto (JPG 1080 × 1920) o en video con un acercamiento lento (MP4, 7 s).
 
 Uso:  python3 tools/escena_ia.py salida.jpg arcos-terracota [--escena sala-angulo] [--video]
       python3 tools/escena_ia.py --escenas            # lista las escenas
 Cada imagen tarda 1–3 min y usa el cupo compartido de ChatGPT: de a una, nunca en paralelo.
 """
-import argparse, glob, os, random, subprocess, sys, tempfile
+import argparse, glob, os, random, subprocess, sys
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +27,7 @@ ESCENAS = {
     "consultorio": "un consultorio u oficina pequeña con escritorio, silla y estante con libros, foto en diagonal",
     "pasillo": "un pasillo con piso de madera y luz de ventana al fondo, el cuadro en la pared lateral, foto en perspectiva",
     "canto": "el lienzo en la pared visto en ángulo de 45 grados, de cerca pero COMPLETO, se ve el canto del bastidor y la textura de la tela",
-    "colgando": "una persona colgando el cuadro en la pared, solo se ven sus manos y brazos, sin cara",
+    "colgando": "una persona acomodando el cuadro en la pared, sus manos tocan solo los cantos del bastidor, sin tapar el frente, sin cara",
     "cafeteria": "una cafetería con pared de ladrillo, mesa de madera con un café, foto en ángulo",
     "cocina": "una cocina abierta con barra, banquetas y plantas, el cuadro en la pared junto a la barra, foto en diagonal",
     "infantil": "un cuarto de niño con cuna o cama pequeña, peluches y luz suave de ventana, foto en ángulo",
@@ -47,46 +48,111 @@ def escena_para(p, evitar=()):
 
 
 def pedido(p, escena):
+    """ChatGPT dibuja la escena con el lienzo en VERDE liso; después ponemos encima la obra real, píxel por píxel."""
     medida = "65 × 45 cm, horizontal" if p.get("o") in ("horizontal", "panoramico") else "45 × 65 cm, vertical"
+    n = len(p["set"]) if p.get("set") else 1
+    que = (f"{n} lienzos con bastidor de madera de {medida} cada uno, uno al lado del otro con 4 cm de separación" if n > 1
+           else f"un lienzo con bastidor de madera de {medida}, sin marco")
     return (f"Genera UNA sola imagen vertical (2:3), calidad alta. Una FOTO REAL tomada con celular en un departamento de Lima, Perú: {ESCENAS[escena]}. "
-            f"En la pared está colgado el cuadro de la imagen adjunta: un lienzo con bastidor de madera de {medida}, sin marco, "
-            "con EXACTAMENTE el mismo diseño, composición y colores de la referencia (no lo cambies ni lo simplifiques). "
-            "Colgado a la altura correcta, a escala real, con su sombra natural y la luz del ambiente, sin tocar muebles ni plantas. "
-            "Luz natural de ventana, pequeñas imperfecciones, objetos cotidianos; nada de catálogo perfecto ni render 3D. "
-            "Encuadre: el cuadro se ve COMPLETO (ningún borde cortado), centrado a lo ancho y lejos de los bordes laterales de la foto, con pared libre arriba de él (el 12 % de arriba de la foto sin cuadro, ahí va el logo). "
-            "Deja el tercio de abajo de la foto tranquilo (piso, mueble o mesa), sin objetos importantes, porque ahí va texto. "
-            "Sin texto, sin logos, sin marcas de agua, sin caras de personas.")
+            f"En la pared está colgado {que}. IMPORTANTE: el frente de {'cada lienzo' if n > 1 else 'el lienzo'} es VERDE CROMA PURO (#00FF00), "
+            "liso y uniforme, sin ningún dibujo, textura ni reflejo; solo recibe la luz y la sombra suave del ambiente. Los cantos del bastidor son blancos. "
+            "Nada tapa el lienzo (ni manos, ni plantas, ni objetos): sus 4 esquinas se ven completas. "
+            "Colgado a la altura correcta y a escala real, con su sombra natural en la pared, sin tocar muebles ni plantas. "
+            "Encuadre: el lienzo completo, centrado a lo ancho y lejos de los bordes laterales, con pared libre arriba de él "
+            "(el 12 % de arriba de la foto sin lienzo, ahí va el logo). Luz natural de ventana, objetos cotidianos, pequeñas imperfecciones; "
+            "nada de catálogo perfecto ni render 3D. Deja el tercio de abajo tranquilo (piso, mueble o mesa), porque ahí va texto. "
+            "Nada más en la foto es verde. Sin texto, sin logos, sin marcas de agua, sin caras de personas.")
 
 
-def generar(p, escena, salida_png):
-    """Pide la foto a ChatGPT por Codex. Devuelve la ruta del PNG (1024 × 1536)."""
-    ref = os.path.join(tempfile.mkdtemp(), "ref.png")
-    s = p["set"][0] if p.get("set") else p["s"]
-    if p.get("set"):   # tríptico o díptico: las piezas juntas como referencia
-        piezas = [C.obra(x) for x in p["set"]]; h = 900; ws = [int(im.width * h / im.height) for im in piezas]
-        ref_im = Image.new("RGB", (sum(ws) + 40 * (len(ws) - 1), h), "white"); x = 0
-        for im, w in zip(piezas, ws):
-            ref_im.paste(im.resize((w, h)), (x, 0)); x += w + 40
-        ref_im.save(ref)
+def _esquinas(cnt):
+    import cv2, numpy as np
+    per = cv2.arcLength(cnt, True)
+    for e in (.01, .02, .03, .05, .08):
+        ap = cv2.approxPolyDP(cnt, e * per, True)
+        if len(ap) == 4:
+            pts = ap.reshape(4, 2).astype("float32"); break
     else:
-        C.obra(s).save(ref)
-    antes = set(glob.glob(os.path.expanduser("~/.codex/generated_images/*/*.png")))
-    texto = pedido(p, escena)
-    if p.get("set"):
-        texto = texto.replace("el cuadro de la imagen adjunta", f"el conjunto de {len(p['set'])} lienzos de la imagen adjunta, uno al lado del otro con poca separación; foto tomada desde lejos para que entren los tres completos, con pared libre a ambos lados")
-    r = subprocess.run(["timeout", "600", "codex", "exec", "--skip-git-repo-check", "--sandbox", "read-only", "-i", ref, "-"],
-                       input=texto, capture_output=True, text=True)
-    nuevos = sorted(set(glob.glob(os.path.expanduser("~/.codex/generated_images/*/*.png"))) - antes, key=os.path.getmtime)
-    if not nuevos:
-        raise RuntimeError("ChatGPT no devolvió imagen: " + (r.stdout + r.stderr)[-300:])
-    Image.open(nuevos[-1]).convert("RGB").save(salida_png)
+        pts = cv2.boxPoints(cv2.minAreaRect(cnt)).astype("float32")
+    c = pts.mean(0); ang = np.arctan2(pts[:, 1] - c[1], pts[:, 0] - c[0])
+    pts = pts[np.argsort(ang)]                       # empieza arriba-izquierda, sentido horario
+    k = int(np.argmin(pts.sum(1))); return np.roll(pts, -k, 0)
+
+
+def componer(png, p, salida_png):
+    """Cambia el verde por la obra real con su perspectiva, y le deja la luz y sombra que dibujó ChatGPT."""
+    import cv2, numpy as np
+    im = np.array(Image.open(png).convert("RGB")).astype("float32")
+    r, g, b = im[..., 0], im[..., 1], im[..., 2]
+    verde = ((g > 70) & (g > r * 1.35 + 15) & (g > b * 1.35 + 15)).astype("uint8")
+    verde = cv2.morphologyEx(verde, cv2.MORPH_CLOSE, np.ones((7, 7), "uint8"))
+    cnts, _ = cv2.findContours(verde, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    n = len(p["set"]) if p.get("set") else 1
+    cnts = sorted(cnts, key=cv2.contourArea, reverse=True)[:n]
+    if len(cnts) < n or cv2.contourArea(cnts[-1]) < im.shape[0] * im.shape[1] * .01:
+        raise RuntimeError("no se encontró el lienzo verde en la foto")
+    cnts = sorted(cnts, key=lambda c: cv2.boundingRect(c)[0])        # de izquierda a derecha
+    slugs = p["set"] if p.get("set") else [p["s"]]
+    out = im.copy()
+    for cnt, s in zip(cnts, slugs):
+        q = _esquinas(cnt)
+        c = q.mean(0); q = c + (q - c) * (1 + 2.5 / max(1, np.abs(q - c).min()))   # 2–3 px más: tapa el borde verde suavizado
+        obra = np.array(C.obra(s).convert("RGB")).astype("float32")
+        h, w = obra.shape[:2]
+        M = cv2.getPerspectiveTransform(np.float32([[0, 0], [w, 0], [w, h], [0, h]]), q)
+        H_, W_ = im.shape[:2]
+        pintada = cv2.warpPerspective(obra, M, (W_, H_), flags=cv2.INTER_AREA if w > 1500 else cv2.INTER_CUBIC)
+        mask = cv2.warpPerspective(np.ones((h, w), "float32"), M, (W_, H_))
+        mask = cv2.GaussianBlur(mask, (3, 3), 0)[..., None]
+        # luz: el brillo del verde (normalizado) da sombras y degradados reales del cuarto
+        luz = cv2.GaussianBlur(g, (0, 0), 9)
+        zona = mask[..., 0] > .9
+        ref = np.percentile(luz[zona], 92) if zona.any() else 255
+        luz = np.clip(luz / max(ref, 1), .45, 1.06)[..., None]
+        out = out * (1 - mask) + pintada * luz * mask
+        # quita el reflejo verde que queda en el borde (por dentro y por fuera del lienzo)
+        m8 = (mask[..., 0] > .5).astype("uint8")
+        banda = (cv2.dilate(m8, np.ones((11, 11), "uint8")) > 0) & (cv2.erode(m8, np.ones((5, 5), "uint8")) == 0)
+        lim = (out[..., 0] + out[..., 2]) / 2 + 6
+        out[banda, 1] = np.minimum(out[banda, 1], lim[banda])
+    Image.fromarray(np.clip(out, 0, 255).astype("uint8")).save(salida_png)
     return salida_png
+
+
+def generar(p, escena, salida_png, intentos=2):
+    """Pide la escena (lienzo verde) a ChatGPT por Codex y pone encima la obra real. Devuelve la ruta del PNG."""
+    texto = pedido(p, escena)
+    for k in range(intentos):
+        antes = set(glob.glob(os.path.expanduser("~/.codex/generated_images/*/*.png")))
+        r = subprocess.run(["timeout", "600", "codex", "exec", "--skip-git-repo-check", "--sandbox", "read-only", "-"],
+                           input=texto, capture_output=True, text=True)
+        nuevos = sorted(set(glob.glob(os.path.expanduser("~/.codex/generated_images/*/*.png"))) - antes, key=os.path.getmtime)
+        if not nuevos:
+            raise RuntimeError("ChatGPT no devolvió imagen: " + (r.stdout + r.stderr)[-300:])
+        verde = salida_png[:-4] + "-verde.png"
+        Image.open(nuevos[-1]).convert("RGB").save(verde)
+        try:
+            return componer(verde, p, salida_png)
+        except RuntimeError:
+            if k == intentos - 1:
+                raise
+
+
+def centro(png):
+    """Centro horizontal (0–1) de los lienzos, para que el recorte 9:16 no los corte."""
+    v = png[:-4] + "-verde.png"
+    if not os.path.exists(v):
+        return .5
+    import numpy as np
+    a = np.array(Image.open(v).convert("RGB")).astype("int16")
+    m = (a[..., 1] > a[..., 0] * 1.35 + 15) & (a[..., 1] > a[..., 2] * 1.35 + 15) & (a[..., 1] > 70)
+    xs = np.where(m.any(0))[0]
+    return (xs.min() + xs.max()) / 2 / a.shape[1] if len(xs) else .5
 
 
 def a_historia(png, p):
     """Foto a pantalla completa (9:16) con degradado abajo, nombre, frase corta y precio."""
     foto = Image.open(png).convert("RGB")
-    im = Hh.llenar(foto, W, H)
+    im = Hh.llenar(foto, W, H, centro(png))
     Hh.degradado(im, 1260, 1700, 235); Hh.degradado(im, 260, 0, 90, abajo=False)
     d = ImageDraw.Draw(im)
     Hh.marca(im, 150)
@@ -100,7 +166,7 @@ def a_historia(png, p):
 def a_video(png, p, salida):
     """Acercamiento lento sobre la foto (7 s) y el texto que aparece al final."""
     import historia_video as HV
-    foto = Hh.llenar(Image.open(png).convert("RGB"), W, H)
+    foto = Hh.llenar(Image.open(png).convert("RGB"), W, H, centro(png))
     final = a_historia(png, p)
 
     def cuadro(t):
