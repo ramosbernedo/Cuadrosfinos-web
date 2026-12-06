@@ -662,3 +662,4 @@ html,body{overflow-x:clip}
 .tinder__fin{display:grid;justify-items:center;gap:14px;text-align:center;font-size:1.1rem}
 .tinder__fin svg{width:48px;height:48px;color:#3ccf7a}
 .tinder__fin .btn--p{background:#fff;color:#111;border-color:#fff}
+.hmeta{margin:-4px 0 12px}
