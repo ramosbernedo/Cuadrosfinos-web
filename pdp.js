@@ -252,7 +252,7 @@ if ("IntersectionObserver" in window) {
 }
 
 // ---------- Formulario contra entrega (simple y rápido) ----------
-const CAMPOS = ["nombre", "region", "provincia", "distrito", "direccion", "referencia"];
+const CAMPOS = ["nombre", "celular", "region", "provincia", "distrito", "direccion", "referencia"];
 const UBI = window.UBIGEO || {};
 const ULT = "cf_lienzo_ultimo";
 const PRIMERAS = ["Lima (Metropolitana)", "Callao", "Lima (Provincias)"];
@@ -433,11 +433,13 @@ $$("#openSearch,[data-open-search]").forEach(b => b.addEventListener("click", ()
 addEventListener("scroll", () => nav.classList.toggle("is-scrolled", scrollY > 10), { passive: true });
 addEventListener("keydown", e => { if (e.key === "Escape") { closeForm(); setNav(false); cerrarDd(); $("#zoom").hidden = true; } });
 // Celular: solo números, y si pegan +51 se quita
+const limpiarCel = v => { let d = String(v || "").replace(/\D/g, ""); if (d.length > 9 && d.startsWith("51")) d = d.slice(2); return d.slice(0, 9); };
 function errDe(k, v) {
   if (k === "referencia") return "";
   const agencia = !!(form.elements.region.value && !esLima(form.elements.region.value));
   if (k === "direccion" && agencia) return "";
   if (!v) return { region: "Elige tu región", provincia: "Elige tu provincia", distrito: "Elige tu distrito" }[k] || "Este campo es obligatorio";
+  if (k === "celular" && !/^9\d{8}$/.test(limpiarCel(v))) return "Escribe tu celular de 9 dígitos (empieza con 9)";
   if (k === "nombre" && (v.length < 3 || !/[a-záéíóúüñ]{2}/i.test(v))) return "Escribe tu nombre completo";
   if (k === "direccion" && v.length < 5) return "Escribe tu dirección completa";
   return "";
@@ -453,6 +455,7 @@ form.addEventListener("focusout", e => { const k = e.target.name; if (k && CAMPO
 form.addEventListener("input", e => {
   const k = e.target.name, f = e.target.closest("[data-f]");
   if (k) ultimoCampo = k;
+  if (k === "celular") { const c = limpiarCel(e.target.value); if (c !== e.target.value) e.target.value = c; }
   if (f && f.classList.contains("err")) marcar(k);
   if (k === "region" || k === "provincia") { renderForm(); if (f.classList.contains("err")) marcar(k); }
   store.set("cf_lienzo_form", Object.fromEntries(CAMPOS.map(c => [c, form.elements[c].value.trim()])));
@@ -460,7 +463,9 @@ form.addEventListener("input", e => {
 function validar() {
   const ok = CAMPOS.map(marcar).every(Boolean);
   if (!ok) { const f = $("#esForm .err input, #esForm .err select"); if (f) { f.focus({ preventScroll: true }); f.closest("[data-f]").scrollIntoView({ block: "center", behavior: "smooth" }); } return null; }
-  return Object.fromEntries(CAMPOS.map(k => [k, form.elements[k].value.trim().replace(/\s+/g, " ")]));
+  const v = Object.fromEntries(CAMPOS.map(k => [k, form.elements[k].value.trim().replace(/\s+/g, " ")]));
+  v.celular = limpiarCel(v.celular);
+  return v;
 }
 // Enter (o «Siguiente» del teclado) en un campo lleva al siguiente campo vacío en vez de enviar con errores en rojo
 form.addEventListener("keydown", e => {
@@ -482,13 +487,13 @@ form.addEventListener("submit", e => {
   const lugar = lima ? `${v.distrito}, ${regTxt}` : `${v.distrito}, ${v.provincia}, ${regTxt}`;   // «Comas, Lima Metropolitana»
   const direccion = lima ? `${v.direccion}${v.referencia ? ` (Ref.: ${v.referencia})` : ""}, ${lugar}` : `Recojo en agencia Shalom u Olva, ${lugar}`;
   // Mismo mensaje que envía la app de contra entrega al redirigir a WhatsApp
-  const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n${lin.map(l => ` *${nombreLinea(l)} - ${medidaCorta(l.t)} x ${l.qty}*${l.f ? l.f.filter(([, v]) => v).map(([k, v]) => `\n   ${k}: ${v}`).join("") : ""}`).join("\n")}\npor un importe de *${soles(tot)}*${desc ? ` (incluye ${pctDe(n)}% de descuento por ${n} cuadros)` : ""}\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : lima ? "" : `\nForma de pago : *Adelanto de ${soles(Math.min(LIENZO.adelantoProvincia, tot))} (Yape o Plin) y el resto antes de recoger*`}`;
+  const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n${lin.map(l => ` *${nombreLinea(l)} - ${medidaCorta(l.t)} x ${l.qty}*${l.f ? l.f.filter(([, v]) => v).map(([k, v]) => `\n   ${k}: ${v}`).join("") : ""}`).join("\n")}\npor un importe de *${soles(tot)}*${desc ? ` (incluye ${pctDe(n)}% de descuento por ${n} cuadros)` : ""}\nmi celular es *${v.celular}*\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : lima ? "" : `\nForma de pago : *Adelanto de ${soles(Math.min(LIENZO.adelantoProvincia, tot))} (Yape o Plin) y el resto antes de recoger*`}`;
   const waUrl = wa(msg), its = lin.map(itemDe);
   T("add_shipping_info", { currency: "PEN", value: tot, shipping_tier: lima ? "lima" : "provincia", items: its });
   T("add_payment_info", { currency: "PEN", value: tot, payment_type: pago, items: its });
   T("generate_lead", { currency: "PEN", value: tot, transaction_id: code, items: its, via: "lienzo", ...((window.CFTrack && CFTrack.origen()) || {}) });
   window.CFTrack && CFTrack.pedido({ codigo: code, via: "lienzo", lugar, pago, regalo: false,
-    cliente: v.nombre, direccion, envio_tipo: lima ? "lima" : "provincia",
+    cliente: v.nombre, telefono: v.celular, direccion, envio_tipo: lima ? "lima" : "provincia",
     items: its.map((i, k) => ({ s: i.item_id, n: i.item_name, qty: i.quantity, precio: i.price, f: lin[k].f && lin[k].f.length ? lin[k].f : null })), descuento: desc });
   // Confirmación en la página (aunque no envíe el WhatsApp, el pedido ya quedó registrado) y se abre WhatsApp
   const u = { code, ts: Date.now(), prod: n > 1 ? `${n} cuadros` : `${medidaCorta(lin[0].t)}`, total: soles(tot), lugar,
