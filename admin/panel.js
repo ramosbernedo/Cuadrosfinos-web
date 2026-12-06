@@ -548,7 +548,7 @@ const fechaPub = p => p.estado === "publicado" ? deUTC(p.publicado_en || p.actua
 let PUBS = null;
 async function cargarPubs() { const r = await api("publicaciones"); PUBS = r.lista; return PUBS; }
 
-function vistaPrevia(p) {
+function previaPub(p) {
   const f = formatoDe(p), n = p.imagenes.length;
   if (f === "reel" && p.video) return `<div class="pub__fotos pub__fotos--vert"><figure><video src="${esc(p.video)}" poster="${esc(p.imagenes[0] || "")}" controls muted playsinline loop preload="none"></video><figcaption>${fmtIc("reel")} Reel</figcaption></figure></div>`;
   return `<div class="pub__fotos ${FORMATOS[f].ratio === "9/16" ? "pub__fotos--vert" : ""}" tabindex="0" aria-label="Imágenes">${p.imagenes.map((u, i) => `<figure><img src="${esc(u)}" alt="Imagen ${i + 1} de ${n}" loading="lazy"><figcaption>${n > 1 ? `${i + 1}/${n}` : fmtIc(f) + " " + FORMATOS[f].uno}</figcaption></figure>`).join("")}</div>`;
@@ -561,7 +561,7 @@ function tarjetaPub(p) {
   const n = p.imagenes.length;
   const reprogramable = edita || p.estado === "aprobado";
   return `<article class="pub" data-id="${p.id}" id="pub-${p.id}">
-    ${vistaPrevia(p)}
+    ${previaPub(p)}
     <div class="pub__info">
       <div class="pub__cab"><span class="fmt" style="--c:${F.color}">${fmtIc(f)} ${F.uno}</span><span class="est est--${cls}">${esc(nom)}</span><b>${esc(p.titulo || F.uno + " #" + p.id)}</b>
         <span class="muted small">${f === "reel" ? "video" : `${n} ${n === 1 ? "imagen" : "imágenes"}`} · creada ${hace(p.creado)}</span></div>
