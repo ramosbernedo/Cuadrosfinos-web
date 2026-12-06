@@ -915,6 +915,37 @@ def busquedas():
     return out
 
 
+_VECES = {}
+
+
+def veces(slug):
+    """En cuántas categorías (búsquedas por tema y profesiones) está un cuadro."""
+    if not _VECES:
+        D = json.load(open(os.path.join(ROOT, "data", "crecimiento.json"), encoding="utf-8"))
+        for lst in [b["s"] for b in busquedas()] + [p["s"] for p in D["profesiones"]]:
+            for s_ in set(lst): _VECES[s_] = _VECES.get(s_, 0) + 1
+        _VECES["_"] = 0
+    return _VECES.get(slug, 0)
+
+
+def propios_primero(items):
+    """Que cada categoría abra con sus cuadros propios: los que están en pocas categorías van primero
+    (en su orden), los comodines que se repiten en muchas (Horizonte, Olivo…) van al final."""
+    return sorted(items, key=lambda x: veces(x["s"]) > 4)
+
+
+def hermanas_html(path):
+    """Bloque de texto con enlaces a las demás categorías del mismo ambiente (como el texto SEO de la referencia)."""
+    sc = seccion_de(path)
+    if not sc: return ""
+    otras = [(n, u) for n, u, _ in sc["subs"] if u != path]
+    nom = lambda n: n if n.startswith(("León", "Papa")) else n[0].lower() + n[1:]
+    links = ", ".join(f'<a class="u" href="{u}">{e(nom(n))}</a>' for n, u in otras[:-1]) + f' y <a class="u" href="{otras[-1][1]}">{e(nom(otras[-1][0]))}</a>'
+    return (f'<h2 class="sub-h">Más cuadros para {e(sc["nombre"].lower())}</h2>'
+            f'<p class="lead-txt">En <a class="u" href="{sc["url"]}">cuadros para {e(sc["nombre"].lower())}</a> también encuentras {links}. '
+            f'Todos en lienzo, hechos a pedido en Lima y con envío gratis a todo el Perú.</p>')
+
+
 def secciones():
     """Menú por ambiente (Sala / Oficina / Dormitorio) con sus subcategorías, como Sala · Escritório · Quarto de la referencia."""
     return json.load(open(os.path.join(ROOT, "data", "crecimiento.json"), encoding="utf-8")).get("secciones", [])
@@ -978,7 +1009,7 @@ def landing(kind, obj, items):
     {crumbs_html(crumbs)}
     <div class="wrap">{circulos_pagina(path)}</div>
 {catalog_section(h1, obj.get("titulo") or obj["nombre"], items, preset_col=preset.get("col", ""), preset_room=preset.get("room", ""), h_tag="h1", limite=LIMITE["landing"], lead=obj["bajada"], sub=obj.get("h1Sub", ""))}
-    <section class="sec sec--alt"><div class="wrap"><p class="lhero__intro clamp">{e(intro)}</p>{especificos}<h2 class="sub-h">Sigue explorando</h2><div class="pills">{links}</div></div></section>
+    <section class="sec sec--alt"><div class="wrap"><p class="lhero__intro clamp">{e(intro)}</p>{hermanas_html(path)}{especificos}<h2 class="sub-h">Sigue explorando</h2><div class="pills">{links}</div></div></section>
 {faq_html(faqs)}
   </main>'''
     ld = [crumbs_ld(crumbs), {"@context": "https://schema.org", "@type": "CollectionPage", "name": obj["h1"], "url": h(path), "description": obj["seoDesc"],

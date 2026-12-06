@@ -187,7 +187,7 @@ def build_mapas_hub(lugares):
 
 # ---------- profesiones y ocasiones ----------
 def tema_page(path, obj, kicker, crumbs, extra_txt, hermanos, faqs, cta_html=""):
-    items = prods(obj["s"])
+    items = B.propios_primero(prods(obj["s"])) if B.seccion_de(path) else prods(obj["s"])
     desde = min(B.precio(x) for x in items if B.precio(x))
     desc = f"{obj['h1']}: {obj['bajada'].rstrip('.')}. En lienzo desde {soles(desde)}, hechos en Lima y con envío gratis a todo el Perú."
     for k in (3, 2, 1):
@@ -207,7 +207,7 @@ def tema_page(path, obj, kicker, crumbs, extra_txt, hermanos, faqs, cta_html="")
       {f'<div class="tip"><h2 class="sub-h">{e(extra_txt[0])}</h2><p class="clamp">{e(extra_txt[1])}</p></div>' if extra_txt else ""}
     </div></section>
     {cta_html}
-    <section class="sec sec--alt"><div class="wrap"><h2 class="sub-h">Sigue explorando</h2>{pills(hermanos)}</div></section>
+    <section class="sec sec--alt"><div class="wrap">{B.hermanas_html(path)}<h2 class="sub-h">Sigue explorando</h2>{pills(hermanos)}</div></section>
 {B.faq_html(faqs)}
   </main>'''
     ld = [B.crumbs_ld(crumbs), {"@context": "https://schema.org", "@type": "CollectionPage", "name": obj["h1"], "url": B.h(path), "description": desc,
