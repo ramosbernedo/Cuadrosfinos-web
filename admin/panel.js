@@ -780,10 +780,11 @@ async function vistaHistorias() {
   const SEC = [["rev", "Por revisar", rev.length], ["cola", "En cola", cola.length], ["pub", "Publicadas", pubs.length], ["desc", "Descartadas", desc.length]];
   if (!HSEC) HSEC = rev.length ? "rev" : "cola";
   const cuerpo = {
-    rev: rev.length ? `<button class="btn btn--block tinder-ir" data-tinder="0">▶ Revisar ${rev.length === 1 ? "la historia" : `las ${rev.length}`}<small>Desliza → aprobar · ← descartar</small></button>
+    rev: (rev.length < 10 ? `<p class="muted small hmeta">Claude mantiene siempre 10 por revisar · faltan ${10 - rev.length}, llegan en la próxima hora.</p>` : "")
+      + (rev.length ? `<button class="btn btn--block tinder-ir" data-tinder="0">▶ Revisar ${rev.length === 1 ? "la historia" : `las ${rev.length}`}<small>Desliza → aprobar · ← descartar</small></button>
       <div class="hpub hpub--rev">${rev.map((p, i) => `<button data-tinder="${i}"><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy">${p.estado === "cambios" ? "<span>✎ En cambios</span>" : p.estado === "error" ? "<span>Falló</span>" : ""}</button>`).join("")}</div>
       ${rev.length > 1 ? `<p class="hcab"><span class="muted small">¿Te gustan todas?</span><button class="btn btn--sm" id="aprobarTodas">${ic("ok")} Aprobar todas</button></p>` : ""}`
-      : `<div class="vacio">${ic("ok")}Nada por revisar. Claude prepara más cada mañana.</div>`,
+      : `<div class="vacio">${ic("ok")}Nada por revisar por ahora.</div>`),
     cola: cola.length ? `<div class="cola">${cola.map(fila).join("")}</div>` : `<div class="vacio">${ic("reloj")}Vacía. Lo que apruebes se pone aquí, en la próxima hora libre.</div>`,
     pub: pubs.length ? `<div class="hpub">${pubs.map(p => `<a ${p.ig_link ? `href="${esc(p.ig_link)}" target="_blank" rel="noopener"` : ""}><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy"><span>${cuandoRel(fechaPub(p))}</span></a>`).join("")}</div>` : `<div class="vacio">${ic("web")}Todavía no hay publicadas.</div>`,
     desc: desc.length ? `<div class="hpub">${desc.map(p => `<button data-recuperar="${p.id}"><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy"><span>↺ Recuperar</span></button>`).join("")}</div>` : `<div class="vacio">${ic("ok")}No hay descartadas.</div>`,
