@@ -699,6 +699,114 @@ async function vistaFormato(fm) {
   });
   if (IR_PUB) { const el = $("#pub-" + IR_PUB); IR_PUB = null; if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("pub--foco"); } }
 }
+/* ---------- Historias: imagen grande, 3 botones y cola automática según el horario (⚙) ---------- */
+const hora12 = h => { const [a, b] = h.split(":").map(Number), d = new Date(); d.setHours(a, b, 0, 0); return horaCorta(d); };
+const diaRel = d => { const m = new Date(); m.setDate(m.getDate() + 1); return mismoDia(d, new Date()) ? "Hoy" : mismoDia(d, m) ? "Mañana" : diaLargo(d); };
+const cuandoRel = d => d ? `${diaRel(d)} · ${horaCorta(d)}` : "En cola";
+function verImagen(src) {
+  const v = document.createElement("div"); v.className = "visor"; v.innerHTML = `<img src="${esc(src)}" alt=""><button class="cerrar" aria-label="Cerrar">×</button>`;
+  v.addEventListener("click", () => v.remove()); document.body.append(v);
+}
+async function vistaHistorias() {
+  const y = scrollY;
+  shell("marketing", `<div class="top top--h"><div><h1>Historias</h1><p id="hHoras">&nbsp;</p></div>
+      <button class="btn tuerca" id="tuerca" aria-label="Horario de historias">${ic("ajustes")}<span>Horario</span></button></div>
+    ${pestanas("marketing", "historias")}<div id="pubs"><p class="cargando">Cargando…</p></div>`);
+  const [todas, { horas }] = await Promise.all([cargarPubs(), api("historias/horas")]);
+  const L = todas.filter(p => formatoDe(p) === "historia");
+  $("#hHoras").textContent = "Salen a las " + horas.map(hora12).join(" · ").replace(/ (a|p)\. m\./g, "$1m");
+  $("#tuerca").addEventListener("click", () => ajustesHoras(horas));
+  const rev = L.filter(p => ["pendiente", "cambios", "error"].includes(p.estado)).sort((a, b) => a.id - b.id);
+  const cola = L.filter(p => ["aprobado", "publicando"].includes(p.estado)).sort((a, b) => (deUTC(a.programado) || 8.64e15) - (deUTC(b.programado) || 8.64e15));
+  const pubs = L.filter(p => p.estado === "publicado").sort((a, b) => fechaPub(b) - fechaPub(a)).slice(0, 12);
+  const desc = L.filter(p => p.estado === "descartado").slice(0, 30);
+  const tarjeta = p => `<article class="hcard" id="pub-${p.id}" data-id="${p.id}">
+      <button class="hcard__img" data-ver="${esc(p.imagenes[0] || "")}" aria-label="Ver grande"><img src="${esc(p.imagenes[0] || "")}" alt="${esc(p.titulo || "Historia")}" loading="lazy">
+        ${p.estado === "cambios" ? `<span class="hcard__tag">✎ En cambios${p.nota ? ": " + esc(p.nota) : ""}</span>` : p.estado === "error" ? `<span class="hcard__tag mal">Falló${p.error ? ": " + esc(p.error) : ""}</span>` : ""}</button>
+      <div class="hcard__bar">
+        <button class="hb hb--no" data-acc="descartar">✕<span>Descartar</span></button>
+        <button class="hb" data-acc="cambios">✎<span>Cambiar</span></button>
+        <button class="hb hb--si" data-acc="aprobar">✓<span>${p.estado === "error" ? "Reintentar" : "Aprobar"}</span></button></div>
+      <div class="hcard__pide" hidden><textarea rows="2" placeholder="¿Qué cambio? Ej.: «precio más grande»"></textarea>
+        <div class="hcard__pacc"><button class="btn btn--ghost" data-acc="cancelar">Cancelar</button><button class="btn btn--p" data-acc="enviar">Enviar a Claude</button></div></div>
+    </article>`;
+  const fila = (p, i) => `<div class="cola__f" id="pub-${p.id}" data-id="${p.id}">
+      <button class="cola__img" data-ver="${esc(p.imagenes[0] || "")}"><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy"></button>
+      <div class="cola__t"><b>${p.estado === "publicando" ? "Publicando…" : cuandoRel(deUTC(p.programado))}</b><span>${esc(p.titulo || "Historia")}</span></div>
+      ${p.estado === "aprobado" ? `<div class="cola__acc">
+        ${i ? `<button data-mov="primero" title="Ponerla primero" aria-label="Ponerla primero">⇈</button><button data-mov="subir" aria-label="Subir">↑</button>` : ""}
+        ${i < cola.length - 1 ? `<button data-mov="bajar" aria-label="Bajar">↓</button>` : ""}
+        <button data-acc="volver" title="Sacar de la cola" aria-label="Sacar de la cola">✕</button></div>` : ""}</div>`;
+  $("#pubs").innerHTML = `
+    ${rev.length ? `<div class="hcab"><h2 class="pub__h">Por revisar <span class="muted">${rev.length}</span></h2>${rev.length > 1 ? `<button class="btn btn--sm hb--si" id="aprobarTodas">${ic("ok")} Aprobar todas</button>` : ""}</div><div class="hgrid">${rev.map(tarjeta).join("")}</div>`
+      : `<div class="vacio">${ic("ok")}Nada por revisar. Pídele más a Claude en el chat.</div>`}
+    <h2 class="pub__h">En cola <span class="muted">${cola.length}</span></h2>
+    ${cola.length ? `<div class="cola">${cola.map(fila).join("")}</div>` : `<p class="muted small">Vacía. Lo que apruebes se pone aquí, en la próxima hora libre.</p>`}
+    ${pubs.length ? `<h2 class="pub__h">Publicadas</h2><div class="hpub">${pubs.map(p => `<a ${p.ig_link ? `href="${esc(p.ig_link)}" target="_blank" rel="noopener"` : ""}><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy"><span>${cuandoRel(fechaPub(p))}</span></a>`).join("")}</div>` : ""}
+    ${desc.length ? `<details class="pub__mas"><summary>Descartadas (${desc.length})</summary><div class="hpub">${desc.map(p => `<button data-recuperar="${p.id}"><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy"><span>↺ Recuperar</span></button>`).join("")}</div></details>` : ""}
+`;
+  scrollTo(0, y);
+  const otra = () => vistaHistorias();
+  const accion = async (id, accion, extra = {}) => {
+    const r = await api("publicaciones/" + id, { method: "POST", body: { accion, ...extra } });
+    if (accion !== "programar") PULSO.porRevisar = Math.max(0, (PULSO.porRevisar || 0) - (accion === "volver" ? -1 : 1));
+    return r;
+  };
+  $$("[data-ver]").forEach(b => b.addEventListener("click", () => b.dataset.ver && verImagen(b.dataset.ver)));
+  $$(".hcard").forEach(el => {
+    const id = el.dataset.id, pide = $(".hcard__pide", el);
+    $$("[data-acc]", el).forEach(b => b.addEventListener("click", async () => {
+      const a = b.dataset.acc;
+      if (a === "cambios") { pide.hidden = false; $("textarea", pide).focus(); return; }
+      if (a === "cancelar") { pide.hidden = true; return; }
+      el.classList.add("saliendo"); $$("button", el).forEach(x => x.disabled = true);
+      try {
+        if (a === "aprobar") { const r = await accion(id, "aprobar"); toast(`✅ Sale ${cuandoRel(deUTC(r.programado)).replace("Hoy", "hoy").replace("Mañana", "mañana")}`); }
+        if (a === "descartar") { await accion(id, "descartar"); toast("Descartada"); }
+        if (a === "enviar") { await accion(id, "cambios", { nota: $("textarea", pide).value }); toast("Enviado a Claude"); }
+        pulso(); otra();
+      } catch (e) { toast(e.message); el.classList.remove("saliendo"); $$("button", el).forEach(x => x.disabled = false); }
+    }));
+  });
+  const orden = cola.filter(p => p.estado === "aprobado").map(p => +p.id);
+  $$(".cola__f").forEach(el => {
+    const id = +el.dataset.id;
+    $$("[data-mov]", el).forEach(b => b.addEventListener("click", async () => {
+      const i = orden.indexOf(id), o = orden.slice(); o.splice(i, 1);
+      o.splice(b.dataset.mov === "primero" ? 0 : b.dataset.mov === "subir" ? i - 1 : i + 1, 0, id);
+      try { await api("historias/orden", { method: "POST", body: { ids: o } }); toast(b.dataset.mov === "primero" ? "Ahora es la primera" : "Orden cambiado"); otra(); } catch (e) { toast(e.message); }
+    }));
+    $("[data-acc=volver]", el)?.addEventListener("click", async () => { try { await accion(id, "volver"); toast("Sacada de la cola: vuelve a «Por revisar»"); pulso(); otra(); } catch (e) { toast(e.message); } });
+  });
+  $$("[data-recuperar]").forEach(b => b.addEventListener("click", async () => { try { await accion(b.dataset.recuperar, "volver"); toast("Recuperada"); otra(); } catch (e) { toast(e.message); } }));
+  $("#aprobarTodas")?.addEventListener("click", async e => {
+    if (!confirm(`¿Aprobar las ${rev.length}? Se ponen en cola en este orden.`)) return;
+    e.target.disabled = true; let ok = 0;
+    for (const p of rev) { try { await accion(p.id, "aprobar"); ok++; e.target.textContent = `Aprobando… ${ok}/${rev.length}`; } catch {} }
+    toast(`✅ ${ok} en cola`); pulso(); otra();
+  });
+  if (IR_PUB) { const el = $("#pub-" + IR_PUB); IR_PUB = null; if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("pub--foco"); } }
+}
+function ajustesHoras(horas) {
+  const d = document.createElement("div"); d.className = "hoja";
+  const filaH = h => `<div class="hoja__h"><input type="time" value="${h}" step="3600"><button type="button" class="icon-btn" data-quitar aria-label="Quitar">✕</button></div>`;
+  d.innerHTML = `<form role="dialog" aria-label="Horario de historias"><h2>${ic("reloj")} Horario de historias</h2>
+    <p class="muted small">Lo que apruebas sale en la próxima hora libre, en orden. Usa horas en punto.</p>
+    <div id="hh">${horas.map(filaH).join("")}</div>
+    <button type="button" class="btn btn--block" id="masH">+ Agregar hora</button>
+    <div class="hoja__acc"><button type="button" class="btn" id="cerrarH">Cancelar</button><button class="btn btn--p">Guardar</button></div></form>`;
+  document.body.append(d);
+  const bind = () => $$("[data-quitar]", d).forEach(b => b.onclick = () => { if ($$("#hh input", d).length > 1) b.parentElement.remove(); });
+  bind();
+  $("#masH", d).addEventListener("click", () => { $("#hh", d).insertAdjacentHTML("beforeend", filaH("20:00")); bind(); });
+  $("#cerrarH", d).addEventListener("click", () => d.remove());
+  d.addEventListener("click", e => { if (e.target === d) d.remove(); });
+  $("form", d).addEventListener("submit", async e => {
+    e.preventDefault();
+    try { await api("historias/horas", { method: "POST", body: { horas: $$("#hh input", d).map(i => i.value).filter(Boolean) } });
+      d.remove(); toast("Horario guardado · cola reacomodada"); vistaHistorias(); } catch (er) { toast(er.message); }
+  });
+}
 function vistaKit() {
   shell("marketing", `<div class="top"><div><h1>Marketing</h1><p>Enlace, QR, textos e imágenes listos.</p></div></div>${pestanas("marketing", "kit")}${kitHTML()}`);
   bindKit();
@@ -1065,7 +1173,7 @@ async function render() {
     if (sec === "logistica") return vistaEntregas();
     if (sec === "marketing") { if (arg === "publicaciones") { history.replaceState(null, "", "#/marketing"); return render(); }
       const fm = Object.keys(FORMATOS).find(k => FORMATOS[k].tab === arg);
-      return fm ? vistaFormato(fm) : arg === "analisis" ? vistaMarketing() : arg === "kit" ? vistaKit() : arg === "anuncios" ? vistaAnuncios() : vistaContenido(); }
+      return fm === "historia" ? vistaHistorias() : fm ? vistaFormato(fm) : arg === "analisis" ? vistaMarketing() : arg === "kit" ? vistaKit() : arg === "anuncios" ? vistaAnuncios() : vistaContenido(); }
     if (sec === "productos") { if (arg === "nuevo") { if (!$(".prods")) await vistaProductos(); $$(".tabs a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#/productos/nuevo")); if (!$(".drawer")) editorProducto(null); return; } return vistaProductos(); }
     if (sec === "desarrollo") return arg === "cuenta" ? vistaCuenta() : arg === "integraciones" ? vistaIntegraciones() : vistaEquipo();
     return vistaResumen();
