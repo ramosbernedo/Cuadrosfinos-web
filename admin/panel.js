@@ -106,6 +106,7 @@ function shell(activa, contenido) {
     <div class="cont">${contenido}</div></main></div>`;
   $("#tema").addEventListener("click", () => { aplicarTema(tema() === "dark" ? "light" : "dark"); render(); });
   $("#abrirBusca").addEventListener("click", paleta);
+  const tab = $(".tabs a.on"); if (tab) tab.parentElement.scrollLeft = tab.offsetLeft - 16;
   titulo();
 }
 function titulo() { document.title = `${PULSO.nuevos ? `(${PULSO.nuevos}) ` : ""}Panel · Cuadros Finos`; }
@@ -560,14 +561,14 @@ function tarjetaPub(p) {
   const prog = deUTC(p.programado), futuro = prog && prog > new Date();
   const n = p.imagenes.length;
   const reprogramable = edita || p.estado === "aprobado";
-  return `<article class="pub" data-id="${p.id}" id="pub-${p.id}">
+  return `<article class="pub pub--${f} pub--${esc(p.estado)}" data-id="${p.id}" id="pub-${p.id}">
     ${previaPub(p)}
     <div class="pub__info">
       <div class="pub__cab"><span class="fmt" style="--c:${F.color}">${fmtIc(f)} ${F.uno}</span><span class="est est--${cls}">${esc(nom)}</span><b>${esc(p.titulo || F.uno + " #" + p.id)}</b>
         <span class="muted small">${f === "reel" ? "video" : `${n} ${n === 1 ? "imagen" : "imágenes"}`} · creada ${hace(p.creado)}</span></div>
       ${p.nota && p.estado === "cambios" ? `<p class="pub__nota">${ic("reloj")} <span><b>Pediste:</b> ${esc(p.nota)}<br><span class="muted small">Claude lo corrige y te lo vuelve a mandar.</span></span></p>` : ""}
       ${p.error && p.estado === "error" ? `<p class="pub__nota pub__nota--mal">${ic("alerta")} <span>${esc(p.error)}</span></p>` : ""}
-      ${f === "historia" ? `<p class="muted small pub__sin">Las historias se publican solo con la imagen (Instagram no permite texto aparte ni stickers por la API).${p.texto ? `<br><b>Nota interna:</b> ${esc(p.texto)}` : ""}</p><textarea class="pub__txt" hidden>${esc(p.texto || "")}</textarea>`
+      ${f === "historia" ? `${p.texto ? `<p class="muted small pub__sin"><b>Nota interna:</b> ${esc(p.texto)}</p>` : ""}<textarea class="pub__txt" hidden>${esc(p.texto || "")}</textarea>`
         : `<label class="f"><span class="muted small">${f === "reel" ? "Texto del reel" : "Texto del post"}</span>
         <textarea class="pub__txt" rows="8" maxlength="2200" ${edita ? "" : "readonly"}>${esc(p.texto || "")}</textarea></label>`}
       <div class="pub__meta">${f === "historia" ? "<span></span>" : `<span class="muted small pub__cuenta"></span>`}
@@ -650,7 +651,7 @@ async function vistaContenido() {
   const cal = `<div class="cal">${["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map(d => `<div class="cal__h">${d}</div>`).join("")}
     ${dias.map(d => { const evs = enDia(d), pasado = d < new Date(ahora.toDateString()), hoyD = mismoDia(d, ahora);
       const nHist = evs.filter(([p]) => formatoDe(p) === "historia").length;
-      return `<div class="cal__d ${pasado ? "pasado" : ""} ${hoyD ? "hoy" : ""}"><div class="cal__n">${d.getDate()}${d.getDate() === 1 || d === dias[0] ? " " + d.toLocaleDateString("es-PE", { month: "short" }) : ""}
+      return `<div class="cal__d ${pasado ? "pasado" : ""} ${hoyD ? "cal__d--hoy" : ""} ${evs.length ? "" : "vacio-d"}"><div class="cal__n"><span><span class="cal__wd">${hoyD ? "Hoy" : d.toLocaleDateString("es-PE", { weekday: "long" })}</span> ${d.getDate()}${d.getDate() === 1 || d === dias[0] ? " " + d.toLocaleDateString("es-PE", { month: "short" }) : ""}</span>
         ${!pasado && nHist < 3 ? `<span class="cal__falta" title="La meta es 3 historias al día">${nHist ? `faltan ${3 - nHist}` : "sin historias"}</span>` : ""}</div>${evs.map(evento).join("")}</div>`; }).join("")}</div>`;
   const mini = p => { const fm = formatoDe(p), F = FORMATOS[fm];
     return `<a class="mini" href="#/marketing/${F.tab}" data-ir="${p.id}">${p.imagenes[0] ? `<img src="${esc(p.imagenes[0])}" alt="" loading="lazy">` : ""}<span><span class="fmt" style="--c:${F.color}">${fmtIc(fm)} ${F.uno}</span>
@@ -662,14 +663,14 @@ async function vistaContenido() {
       <div class="kpi"><b>${pub7.length}</b><span>Publicadas en 7 días</span></div>
       <div class="kpi"><b>${L.filter(p => p.estado === "error").length}</b><span>Con error</span></div></div>
     <div class="ritmos">${ritmo}</div>
+    ${porRev.length ? `<div class="panel"><h2>Por revisar <span class="muted">${porRev.length}</span></h2><div class="minis">${porRev.map(mini).join("")}</div></div>` : ""}
     <div class="panel"><h2>Calendario <span class="muted small" style="font-weight:400">· esta semana y la próxima</span></h2>${cal}
       <p class="leyenda muted small">${Object.values(FORMATOS).map(F => `<span style="--c:${F.color}"><i></i>${F.uno}</span>`).join("")}<span class="sep"></span><span class="lg-pend">Por revisar</span><span class="lg-apr">Aprobada</span><span class="lg-pub">Publicada</span></p></div>
-    ${porRev.length ? `<div class="panel"><h2>Por revisar <span class="muted">${porRev.length}</span></h2><div class="minis">${porRev.map(mini).join("")}</div></div>` : ""}
-    <div class="panel"><h2>¿Cómo funciona?</h2><ol class="pasos">
+    <details class="panel como"><summary><h2>¿Cómo funciona?</h2></summary><ol class="pasos">
       <li><b>Claude prepara</b> 3 historias diarias (7:00, 13:00 y 19:00), 3 reels y 3 carruseles por semana, con fecha y hora. Si faltan historias aprobadas para mañana, te avisa.</li>
       <li><b>Tú revisas</b> en cada pestaña: apruebas, cambias la hora, editas el texto o pides cambios.</li>
       <li><b>Claude publica</b> lo aprobado a su hora en Instagram y Facebook (revisa cada hora en punto, de 7 a. m. a 11 p. m.).</li></ol>
-      <p class="muted small">¿Quieres algo especial? Pídeselo a Claude en el chat: «una historia del León de Judá para el viernes», «un reel de Navidad», «un carrusel de cuadros para oficina».</p></div>`;
+      <p class="muted small">¿Quieres algo especial? Pídeselo a Claude en el chat: «una historia del León de Judá para el viernes», «un reel de Navidad», «un carrusel de cuadros para oficina».</p></details>`;
   $$("#plan [data-ir]").forEach(a => a.addEventListener("click", () => { IR_PUB = a.dataset.ir; }));
 }
 let IR_PUB = null;
@@ -686,7 +687,7 @@ async function vistaFormato(fm) {
     return ests[0] === "descartado" ? `<details class="pub__mas"><summary>${t} (${l.length})</summary>${l.map(tarjetaPub).join("")}</details>`
       : `<h2 class="pub__h">${t} <span class="muted">${l.length}</span></h2>${lim.map(tarjetaPub).join("")}`; }).join("");
   const porAprobar = L.filter(p => p.estado === "pendiente" && (!p.programado || deUTC(p.programado) > new Date()));
-  $("#pubs").innerHTML = (porAprobar.length > 1 ? `<div class="pub__todas"><span><b>${porAprobar.length} ${F.n.toLowerCase()} por revisar.</b> Míralas abajo; si todas te gustan, apruébalas de una vez con su hora.</span>
+  $("#pubs").innerHTML = (porAprobar.length > 1 ? `<div class="pub__todas"><span><b>${porAprobar.length} ${F.n.toLowerCase()} por revisar.</b> <span class="pub__todas-txt">Míralas abajo; si todas te gustan, apruébalas de una vez con su hora.</span></span>
       <button class="btn btn--p" id="aprobarTodas">${ic("ok")} Aprobar las ${porAprobar.length}</button></div>` : "")
     + (html || vacio(`Todavía no hay ${F.n.toLowerCase()}. Pídele a Claude en el chat y aparecerán aquí para que las apruebes.`, "generador"));
   bindPubs($("#pubs"), () => vistaFormato(fm));
