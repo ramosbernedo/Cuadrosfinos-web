@@ -1102,7 +1102,7 @@ def build_product(x, robots="index,follow"):
            "obra": obras[0], "thumb": f"/img/cuadros/t/{x['s']}.webp" if n == 1 else f"/img/cuadros/t/{x['s']}-1.webp",
            "detalle": lz.get("detalle", "40% 30%"), "o": x["o"], "c": x["c"], "u": x.get("u", ""), "a": x["a"],
            "tamanos": ts, "stock": LZ.get("stock", ""), "oferta": LZ.get("oferta", []),
-           "img": {k: lz[k] for k in ("principal", "medidas", "vistas", "pared") if lz.get(k)}, "fotos": fotos}
+           "img": {k: lz[k] for k in ("principal", "medidas", "vistas", "pared") if lz.get(k)}, "fotos": fotos, "paredes": PAREDES, "trasera": LZ.get("trasera", "")}
     if n > 1: pdp["obras"] = obras
     if lz.get("vendidos"): pdp["vendidos"] = lz["vendidos"]
     if x.get("p"): pdp["campos"] = campos

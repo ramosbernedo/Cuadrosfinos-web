@@ -81,16 +81,32 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 .canvas__face::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 1px,transparent 1px 4px);pointer-events:none}
 .canvas__edge{position:absolute;top:0;bottom:0;left:100%;width:7%;transform-origin:left center;transform:rotateY(90deg);background:var(--art) right center/cover;filter:brightness(.6)}
 .slide--canto .canvas{--w:50%;--rot:-46deg}
+/* foto principal: el lienzo de frente, como una foto de producto (el giro se veía falso) */
+.slide--lienzo .canvas,.slide--foto>.canvas{--w:74%;--rot:0deg}
+.slide--lienzo .canvas__edge,.slide--foto>.canvas .canvas__edge{display:none}
+.slide--lienzo .canvas__face,.slide--foto>.canvas .canvas__face{box-shadow:0 1px 2px rgba(0,0,0,.2),10px 18px 28px -14px rgba(0,0,0,.38)}
 .slide--obra img{max-height:90%;width:auto;box-shadow:0 10px 30px -10px rgba(0,0,0,.35)}
 .slide--detalle{background:var(--art) var(--det,40% 25%)/260% auto no-repeat}
 .slide--foto img{width:100%;height:100%;object-fit:cover}
 .foto--contain img{object-fit:contain;background:#fff}
 .desc .card .slide{height:100%;width:100%}
 .wall{position:relative;width:100%;height:100%}
+/* en la galería la pared es cuadrada como su foto: así cx, cy y la escala en cm caen donde se calibraron */
+.slide--pared .wall{width:auto;height:100%;aspect-ratio:1;flex:none}
+/* acercamiento: la obra muy ampliada con el tejido del lienzo encima (el tema pintaba el fondo y la tapaba) */
+#track .slide--detalle{background:var(--art) var(--det,40% 25%)/260% auto no-repeat}
+.slide--detalle::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);pointer-events:none}
 .wall>img{width:100%;height:100%;object-fit:cover}
 .wall .canvas{position:absolute;--rot:0deg;transform:translate(-50%,-50%);width:calc(var(--cm) * var(--wcm) * 1%);left:calc(var(--cx) * 1%);top:calc(var(--cy) * 1%)}
 .wall .canvas__face{box-shadow:6px 10px 14px -4px rgba(0,0,0,.45),2px 3px 4px -1px rgba(0,0,0,.3)}
 .wall .canvas__edge{display:none}
+/* vista girada en la pared: la foto se mira en ángulo y el lienzo sobresale 3,5 cm con su canto */
+.slide--canto .wall--ang{width:auto;height:100%;aspect-ratio:1;flex:none;transform-style:preserve-3d;transform-origin:calc(var(--cx) * 1%) calc(var(--cy) * 1%);transform:perspective(900px) rotateY(var(--ang,38deg)) scale(var(--k))}
+.wall--ang .canvas{transform:translate(-50%,-50%) translateZ(var(--z));transform-style:preserve-3d}
+.wall--ang .canvas__edge{display:block;left:auto;right:100%;width:var(--ew);transform-origin:right center;transform:rotateY(var(--er,-90deg));background:var(--art) left center/cover;filter:brightness(.55)}
+#track .slide--canto{background:#a2876f}   /* color de la pared: tapa la esquina que deja ver el giro */
+.wall.wall--ang .cset{transform:translate(-50%,-50%) translateZ(var(--z));transform-style:preserve-3d}
+.wall--ang .canvas__face{box-shadow:-14px 16px 22px -10px rgba(0,0,0,.45),-3px 4px 6px -2px rgba(0,0,0,.3)}
 .sizes-svg{width:94%;height:auto}
 
 .proof{font:700 13px/20px var(--body);letter-spacing:.6px;text-transform:uppercase;color:var(--ink-75);margin-bottom:10px}
@@ -1400,6 +1416,7 @@ body:has(.es-ov:not([hidden])) .consent,body:has(.zoom:not([hidden])) .consent{d
 .cset{display:flex;align-items:center;justify-content:center;gap:3%;width:94%;transform:perspective(1300px) rotateY(-12deg);transform-style:preserve-3d}
 .cset .canvas{--rot:0deg;flex:1 1 0;width:auto;transform:none}
 .cset .canvas__edge{display:none}
+.slide--lienzo>.cset,.slide--foto>.cset{transform:none;width:90%}
 .wall .cset{position:absolute;transform:translate(-50%,-50%);width:calc(var(--cm) * var(--wcm) * 1%);left:calc(var(--cx) * 1%);top:calc(var(--cy) * 1%);gap:var(--gap,4%)}
 .oset{display:flex;gap:3%;align-items:center;justify-content:center;width:92%;max-height:90%}
 .oset img{flex:1 1 0;min-width:0;width:100%;height:auto;box-shadow:0 10px 30px -10px rgba(0,0,0,.35)}
@@ -1585,9 +1602,9 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;u
   <div class="zoom" id="zoom" hidden><img id="zoomImg" alt=""><button id="zoomX" aria-label="Cerrar">×</button></div>
 
   <script src="/lienzo/ubigeo.js" defer></script>
-  <script id="pdpData">window.PDP={"slug":"triptico-santisima-trinidad","nombre":"TRÍPTICO SANTÍSIMA TRINIDAD EN LIENZO","titulo":"Tríptico Santísima Trinidad","frase":"León, cordero y paloma: Padre, Hijo y Espíritu Santo, en blanco y negro con un toque de oro.","corto":"TRÍPTICO SANTÍSIMA TRINIDAD","obra":"/img/cuadros/triptico-santisima-trinidad-1.webp","thumb":"/img/cuadros/t/triptico-santisima-trinidad-1.webp","detalle":"40% 30%","o":"triptico","c":"fe","u":"simbolos","a":["sala","comedor"],"tamanos":[{"id":"45x65","nombre":"Mediano","ancho":45,"alto":65,"precio":300,"antes":600,"popular":false},{"id":"65x95","nombre":"Grande","ancho":65,"alto":95,"precio":475,"antes":950,"popular":true},{"id":"95x135","nombre":"Gigante","ancho":95,"alto":135,"precio":800,"antes":1600,"popular":false}],"stock":"Solo 19 und disponibles","oferta":[{"desde":2,"pct":15},{"desde":3,"pct":25},{"desde":4,"pct":35}],"img":{},"fotos":[],"obras":["/img/cuadros/triptico-santisima-trinidad-1.webp","/img/cuadros/triptico-santisima-trinidad-2.webp","/img/cuadros/triptico-santisima-trinidad-3.webp"]};</script>
-  <script src="/data.js?v=7606c0d2" defer></script>
+  <script id="pdpData">window.PDP={"slug":"triptico-santisima-trinidad","nombre":"TRÍPTICO SANTÍSIMA TRINIDAD EN LIENZO","titulo":"Tríptico Santísima Trinidad","frase":"León, cordero y paloma: Padre, Hijo y Espíritu Santo, en blanco y negro con un toque de oro.","corto":"TRÍPTICO SANTÍSIMA TRINIDAD","obra":"/img/cuadros/triptico-santisima-trinidad-1.webp","thumb":"/img/cuadros/t/triptico-santisima-trinidad-1.webp","detalle":"40% 30%","o":"triptico","c":"fe","u":"simbolos","a":["sala","comedor"],"tamanos":[{"id":"45x65","nombre":"Mediano","ancho":45,"alto":65,"precio":300,"antes":600,"popular":false},{"id":"65x95","nombre":"Grande","ancho":65,"alto":95,"precio":475,"antes":950,"popular":true},{"id":"95x135","nombre":"Gigante","ancho":95,"alto":135,"precio":800,"antes":1600,"popular":false}],"stock":"Solo 19 und disponibles","oferta":[{"desde":2,"pct":15},{"desde":3,"pct":25},{"desde":4,"pct":35}],"img":{},"fotos":[],"paredes":{"sala":{"nombre":"Sala","img":"pared-sala","ar":1,"cx":41.3,"cy":34.98,"cm":0.7022,"gap":2.7},"dormitorio":{"nombre":"Dormitorio","img":"pared-dormitorio","ar":1,"cx":50.35,"cy":30.25,"cm":0.7633,"gap":5.2},"oficina":{"nombre":"Oficina","img":"pared-oficina","ar":1,"cx":50.5,"cy":17.32,"cm":0.6367,"gap":5.3},"estudio":{"nombre":"Escritorio","img":"pared-estudio","ar":1,"cx":48.75,"cy":28.82,"cm":0.7789,"gap":4.5}},"trasera":"/img/lienzo/el-amor-de-cristo/vistas-lateral-trasera.webp","obras":["/img/cuadros/triptico-santisima-trinidad-1.webp","/img/cuadros/triptico-santisima-trinidad-2.webp","/img/cuadros/triptico-santisima-trinidad-3.webp"]};</script>
+  <script src="/data.js?v=d3fd3a00" defer></script>
   <script src="/medicion.js?v=1bf1a711" defer></script>
-  <script src="/pdp.js?v=ddaa8d0d" defer></script>
+  <script src="/pdp.js?v=08378e0f" defer></script>
 </body>
 </html>
