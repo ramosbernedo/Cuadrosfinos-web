@@ -7,6 +7,8 @@ Plantillas:
   versus <slug-a> <slug-b>   «¿Cuál va en tu sala? A o B»: pide respuesta por mensaje
   taller                     «Así nace tu cuadro»: hecho a mano en Lima
   regalo <slug>              regalo de Navidad / ocasión («--titulo», «--bajada»)
+  pared <slug> --cuarto sala|dormitorio|oficina|estudio
+                             el cuadro a escala (45 × 65 cm) en una pared real de «En tu pared» (catalogo.json → paredes)
 
 Uso:  python3 tools/historia.py salida.jpg producto leon-de-juda --sello "MÁS PEDIDO"
       python3 tools/historia.py salida.jpg versus leon-fuerza aguila-vision --titulo "¿Cuál va en tu oficina?"
@@ -163,6 +165,53 @@ def taller():
     return im
 
 
+LIBRE = {"sala": (.04, .62), "dormitorio": (.04, .62), "oficina": (.03, .29), "estudio": (.05, .50)}
+CUARTO = {"sala": "EN LA SALA", "dormitorio": "EN EL DORMITORIO", "oficina": "EN LA OFICINA", "estudio": "EN EL ESCRITORIO"}
+
+
+def pared(p, cuarto="sala", titulo=None):
+    """El cuadro a escala (45 × 65 cm) en una pared calibrada; se ve el cuarto completo (cx, cy: centro en %; cm: % del ancho por cm)."""
+    w = C.CAT["paredes"][cuarto]
+    S, K = 1350, 2                               # el cuarto se arma al doble y se reduce: bordes nítidos
+    fondo = Image.open(os.path.join(C.ROOT, "img", "ambiente", w["img"] + ".webp")).convert("RGB").resize((S * K, S * K), Image.LANCZOS)
+    pxcm = w["cm"] / 100 * S * K
+    piezas = [C.obra(x) for x in p["set"]] if p.get("set") else [C.obra(p["s"])]
+    horiz = p.get("o") in ("horizontal", "panoramico") and len(piezas) == 1
+    pw, ph = (65 * pxcm, 45 * pxcm) if horiz else (45 * pxcm, 65 * pxcm)
+    gap = w["gap"] * pxcm
+    total = len(piezas) * pw + (len(piezas) - 1) * gap
+    lo, hi = LIBRE[cuarto]                        # franja libre de la pared (fracción del alto): no tapar muebles ni personas
+    cyf = w["cy"] / 100
+    f = min(1, 900 * K / total, 2 * min(cyf - lo, hi - cyf) * S * K / ph)   # trípticos y paredes bajas: algo más chico
+    pw, ph, gap, total = pw * f, ph * f, gap * f, total * f
+    cx, cy = w["cx"] / 100 * S * K, w["cy"] / 100 * S * K
+    x = cx - total / 2
+    for img in piezas:
+        pz, mk = C.lienzo(img, int(pw), int(ph))
+        pz = pz.resize((pz.width, pz.height))
+        C.pegar_con_sombra(fondo, pz, mk, int(x), int(cy - ph / 2)); x += pw + gap
+    cuarto_img = fondo.resize((S, S), Image.LANCZOS)
+    cx, cy, ph = cx / K, cy / K, ph / K
+    x0 = int(min(max(0, cx - W / 2), S - W))
+    arriba = cy - ph / 2                         # borde de arriba del cuadro dentro del cuarto
+    yoff = int(min(max(230, 330 - arriba), H - S))
+    im = Image.new("RGB", (W, H), NEGRO)
+    # arriba del cuarto: la misma pared, estirada y desenfocada
+    tope = cuarto_img.crop((x0, 0, x0 + W, 60)).resize((W, yoff + 40)).filter(ImageFilter.GaussianBlur(18))
+    im.paste(tope, (0, 0))
+    im.paste(cuarto_img.crop((x0, 0, x0 + W, S)), (0, yoff))
+    fin = yoff + cy + ph / 2
+    desde = int(max(fin + 60, 1230))
+    degradado(im, desde - 160, desde + 260, 245)
+    d = ImageDraw.Draw(im)
+    marca(im, 150, color="negro" if sum(tope.getpixel((W // 2, 150))) > 450 else "blanco")
+    y = textos(d, desde + 30, C.envolver(d, (titulo or p["n"]).upper(), C.archivo(62, 640), W - 140)[:2], C.archivo(62, 640), BLANCO, 72)
+    y = textos(d, y + 4, C.envolver(d, p.get("f", ""), C.inter(33), W - 220)[:2], C.inter(33), (228, 224, 218), 44)
+    pastilla(d, y + 28, f"Desde S/ {C.precio(p)}", C.inter(38, "SemiBold"), CREMA, NEGRO, alto=86)
+    cierre(d, y + 148)
+    return im
+
+
 def regalo(p, titulo, bajada):
     try:
         return ambiente(p, titulo, bajada)
@@ -173,20 +222,22 @@ def regalo(p, titulo, bajada):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("salida"); ap.add_argument("plantilla", choices=["producto", "ambiente", "versus", "taller", "regalo"])
+    ap.add_argument("salida"); ap.add_argument("plantilla", choices=["producto", "ambiente", "versus", "taller", "regalo", "pared"])
     ap.add_argument("slugs", nargs="*"); ap.add_argument("--sello"); ap.add_argument("--titulo"); ap.add_argument("--bajada")
+    ap.add_argument("--cuarto", default="sala", choices=list(CUARTO))
     a = ap.parse_args()
     faltan = [s for s in a.slugs if s not in C.BY]
     if faltan:
         raise SystemExit("No están en el catálogo: " + ", ".join(faltan))
     P = [C.BY[s] for s in a.slugs]
-    need = {"producto": 1, "ambiente": 1, "versus": 2, "taller": 0, "regalo": 1}[a.plantilla]
+    need = {"producto": 1, "ambiente": 1, "versus": 2, "taller": 0, "regalo": 1, "pared": 1}[a.plantilla]
     if len(P) != need:
         raise SystemExit(f"La plantilla «{a.plantilla}» lleva {need} cuadro(s)")
     im = {"producto": lambda: producto(P[0], a.sello),
           "ambiente": lambda: ambiente(P[0], a.titulo, a.bajada),
           "versus": lambda: versus(P[0], P[1], a.titulo or "¿Cuál va en tu sala?"),
           "taller": taller,
+          "pared": lambda: pared(P[0], a.cuarto, a.titulo),
           "regalo": lambda: regalo(P[0], a.titulo or "Este año, regala algo que se queda", a.bajada or "Un cuadro hecho a pedido para la casa de quien quieres")}[a.plantilla]()
     os.makedirs(os.path.dirname(os.path.abspath(a.salida)), exist_ok=True)
     im.save(a.salida, "JPEG", quality=90, optimize=True, progressive=True)
