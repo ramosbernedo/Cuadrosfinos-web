@@ -740,6 +740,7 @@ function proximasHoras(horas, n) {
     x.setDate(x.getDate() + d); x.setHours(a, b, 0, 0); if (x > new Date(Date.now() + 60e3) && out.length < n) out.push(x); }
   return out;
 }
+let HSEC = null;
 async function vistaHistorias() {
   const y = scrollY;
   shell("marketing", `<div class="top top--h"><div><h1>Historias</h1><p id="hHoras">&nbsp;</p></div>
@@ -751,8 +752,9 @@ async function vistaHistorias() {
   $("#tuerca").addEventListener("click", () => ajustesHoras(horas));
   const rev = L.filter(p => ["pendiente", "cambios", "error"].includes(p.estado)).sort((a, b) => a.id - b.id);
   const cola = L.filter(p => ["aprobado", "publicando"].includes(p.estado)).sort((a, b) => (deUTC(a.programado) || 8.64e15) - (deUTC(b.programado) || 8.64e15));
-  const pubs = L.filter(p => p.estado === "publicado").sort((a, b) => fechaPub(b) - fechaPub(a)).slice(0, 12);
+  const pubs = L.filter(p => p.estado === "publicado").sort((a, b) => fechaPub(b) - fechaPub(a)).slice(0, 30);
   const desc = L.filter(p => p.estado === "descartado").slice(0, 30);
+  if (IR_PUB) { const q = L.find(p => +p.id === +IR_PUB); if (q) HSEC = ["aprobado", "publicando"].includes(q.estado) ? "cola" : q.estado === "publicado" ? "pub" : q.estado === "descartado" ? "desc" : "rev"; }
   const tarjeta = p => `<article class="hcard" id="pub-${p.id}" data-id="${p.id}">
       <button class="hcard__img" data-ver="${esc(p.imagenes[0] || "")}" aria-label="Ver grande"><img src="${esc(p.imagenes[0] || "")}" alt="${esc(p.titulo || "Historia")}" loading="lazy">
         ${p.estado === "cambios" ? `<span class="hcard__tag">✎ En cambios${p.nota ? ": " + esc(p.nota) : ""}</span>` : p.estado === "error" ? `<span class="hcard__tag mal">Falló${p.error ? ": " + esc(p.error) : ""}</span>` : ""}</button>
@@ -774,16 +776,23 @@ async function vistaHistorias() {
         <button data-mov="bajar" title="Bajar" aria-label="Bajar" ${i < libres.length - 1 ? "" : "disabled"}>↓</button>
         <button data-fijar="fijar" title="Fijar a una hora" aria-label="Fijar a una hora">📌</button>`}
         <button data-acc="volver" title="Sacar de la cola" aria-label="Sacar de la cola">✕</button></div>` : ""}</div>`; };
+  // Secciones: Por revisar · En cola · Publicadas · Descartadas (recuerda la última elegida)
+  const SEC = [["rev", "Por revisar", rev.length], ["cola", "En cola", cola.length], ["pub", "Publicadas", pubs.length], ["desc", "Descartadas", desc.length]];
+  if (!HSEC) HSEC = rev.length ? "rev" : "cola";
+  const cuerpo = {
+    rev: rev.length ? `${rev.length > 1 ? `<div class="hcab"><span class="muted small">Revisa de arriba hacia abajo: entran a la cola en ese orden.</span><button class="btn btn--sm hb--si" id="aprobarTodas">${ic("ok")} Aprobar todas</button></div>` : ""}<div class="hgrid">${rev.map(tarjeta).join("")}</div>`
+      : `<div class="vacio">${ic("ok")}Nada por revisar. Claude prepara más cada mañana.</div>`,
+    cola: cola.length ? `<div class="cola">${cola.map(fila).join("")}</div>` : `<div class="vacio">${ic("reloj")}Vacía. Lo que apruebes se pone aquí, en la próxima hora libre.</div>`,
+    pub: pubs.length ? `<div class="hpub">${pubs.map(p => `<a ${p.ig_link ? `href="${esc(p.ig_link)}" target="_blank" rel="noopener"` : ""}><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy"><span>${cuandoRel(fechaPub(p))}</span></a>`).join("")}</div>` : `<div class="vacio">${ic("web")}Todavía no hay publicadas.</div>`,
+    desc: desc.length ? `<div class="hpub">${desc.map(p => `<button data-recuperar="${p.id}"><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy"><span>↺ Recuperar</span></button>`).join("")}</div>` : `<div class="vacio">${ic("ok")}No hay descartadas.</div>`,
+  };
   $("#pubs").innerHTML = `${coberturaHist(L)}
-    ${rev.length ? `<div class="hcab"><h2 class="pub__h">Por revisar <span class="muted">${rev.length}</span></h2>${rev.length > 1 ? `<button class="btn btn--sm hb--si" id="aprobarTodas">${ic("ok")} Aprobar todas</button>` : ""}</div><div class="hgrid">${rev.map(tarjeta).join("")}</div>`
-      : `<div class="vacio">${ic("ok")}Nada por revisar. Pídele más a Claude en el chat.</div>`}
-    <h2 class="pub__h">En cola <span class="muted">${cola.length}</span></h2>
-    ${cola.length ? `<div class="cola">${cola.map(fila).join("")}</div>` : `<p class="muted small">Vacía. Lo que apruebes se pone aquí, en la próxima hora libre.</p>`}
-    ${pubs.length ? `<h2 class="pub__h">Publicadas</h2><div class="hpub">${pubs.map(p => `<a ${p.ig_link ? `href="${esc(p.ig_link)}" target="_blank" rel="noopener"` : ""}><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy"><span>${cuandoRel(fechaPub(p))}</span></a>`).join("")}</div>` : ""}
-    ${desc.length ? `<details class="pub__mas"><summary>Descartadas (${desc.length})</summary><div class="hpub">${desc.map(p => `<button data-recuperar="${p.id}"><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy"><span>↺ Recuperar</span></button>`).join("")}</div></details>` : ""}
+    <div class="hsec" role="tablist">${SEC.map(([k, n, c]) => `<button role="tab" data-sec="${k}" class="${k === HSEC ? "on" : ""}" aria-selected="${k === HSEC}">${n}<b>${c}</b></button>`).join("")}</div>
+    ${cuerpo[HSEC]}
 `;
   scrollTo(0, y);
   const otra = () => vistaHistorias();
+  $$("[data-sec]").forEach(b => b.addEventListener("click", () => { HSEC = b.dataset.sec; scrollTo(0, 0); otra(); }));
   const accion = async (id, accion, extra = {}) => {
     const r = await api("publicaciones/" + id, { method: "POST", body: { accion, ...extra } });
     if (accion !== "programar") PULSO.porRevisar = Math.max(0, (PULSO.porRevisar || 0) - (accion === "volver" ? -1 : 1));
