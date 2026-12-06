@@ -310,8 +310,11 @@ function showDone(u) {
   form.hidden = !!u; $("#esDone").hidden = !u;
   if (!u) return;
   $("#doneCode").textContent = u.code;
-  $("#doneSum").innerHTML = [["Cuadro", u.prod], ["Total", u.total], ["Entrega", u.lugar], ["Pago", u.pago]].map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
-  $("#doneTxt").innerHTML = `<b>Envíanos el mensaje de WhatsApp</b> para confirmar tu pedido. Sin él no podemos contactarte.`;
+  const tel = u.tel ? u.tel.replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3") : "";
+  $("#doneSum").innerHTML = [["Cuadro", u.prod], ["Total", u.total], ["Entrega", u.lugar], ["Pago", u.pago], ...(tel ? [["Celular", tel]] : [])].map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
+  $("#doneTxt").innerHTML = tel
+    ? `No pagas nada ahora. <b>Te escribimos o llamamos al ${tel}</b> para coordinar el día de entrega.<br><small>¿Quieres que lo preparemos de inmediato? Envíanos el mensaje por WhatsApp.</small>`
+    : `<b>Envíanos el mensaje de WhatsApp</b> para coordinar el día de entrega.`;
   $("#doneWa").href = u.wa;
 }
 let antesDelForm = null;
@@ -496,7 +499,7 @@ form.addEventListener("submit", e => {
     cliente: v.nombre, telefono: v.celular, direccion, envio_tipo: lima ? "lima" : "provincia",
     items: its.map((i, k) => ({ s: i.item_id, n: i.item_name, qty: i.quantity, precio: i.price, f: lin[k].f && lin[k].f.length ? lin[k].f : null })), descuento: desc });
   // Confirmación en la página (aunque no envíe el WhatsApp, el pedido ya quedó registrado) y se abre WhatsApp
-  const u = { code, ts: Date.now(), prod: n > 1 ? `${n} cuadros` : `${medidaCorta(lin[0].t)}`, total: soles(tot), lugar,
+  const u = { code, tel: v.celular, ts: Date.now(), prod: n > 1 ? `${n} cuadros` : `${medidaCorta(lin[0].t)}`, total: soles(tot), lugar,
     pago: pago !== "Contra entrega" ? "Adelantado (te enviamos los datos)" : lima ? `Al recibir (${LIENZO.pagosLima})` : `Adelanto de S/ ${LIENZO.adelantoProvincia} y el resto antes de recoger (te damos la clave de recojo)`,
     wa: waUrl };
   store.set(ULT, u); showDone(u); $(".es").scrollTop = 0;
@@ -510,7 +513,7 @@ const DIAS_DEV = (CFG.devoluciones && CFG.devoluciones.dias) || 7;
 const FAQ = [
   ["¿Cuándo pago?", `Al recibir tu cuadro. En Lima pagas todo cuando te lo entregamos en casa, con ${LIENZO.pagosLima}. A provincia se envía por Shalom u Olva Courier con un adelanto de S/ ${LIENZO.adelantoProvincia} (Yape o Plin); el resto lo pagas antes de recoger y te damos la clave de recojo.`],
   ["¿Cuánto demora?", `En Lima, de ${LIENZO.diasLima[0]} a ${LIENZO.diasLima[1]} días hábiles. A provincia, de ${LIENZO.diasProvincia[0]} a ${LIENZO.diasProvincia[1]} días hábiles hasta la agencia.`],
-  ["¿Cómo confirmo mi pedido?", "Al enviar el formulario se abre WhatsApp con tu pedido listo: envíanos ese mensaje y te confirmamos la dirección y la fecha de entrega. Solo enviamos pedidos confirmados, y no pagas nada en la web."],
+  ["¿Cómo confirmo mi pedido?", "Al enviar el formulario tu pedido queda tomado: te escribimos o llamamos al celular que dejaste para confirmar la dirección y el día de entrega. También se abre WhatsApp con tu pedido listo, por si quieres escribirnos de inmediato. No pagas nada en la web."],
   ["¿Viene listo para colgar?", "Sí. Llega montado en su bastidor de madera, con el kit de instalación (colgadores y pernos)."],
   ["¿Y si llega dañado?", `Lo reponemos sin costo. Además tienes ${DIAS_DEV} días desde que lo recibes para pedir un cambio o devolución.`],
 ];
