@@ -113,14 +113,6 @@ function wallHTML(k = AMBS[0] || "sala2") {
   const cx = Math.max(wt / 2 + 4, Math.min(100 - wt / 2 - 4, W.cx));   // que el cuadro o el juego de piezas no se salga de la foto
   return `<div class="wall" style="--cx:${cx};--cy:${cy};--cm:${W.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%"><img src="/img/ambiente/${W.img}.webp" alt="${esc(LIENZO.corto)} de ${medida(t)} en ${W.nombre}" loading="lazy">${canvasHTML()}</div>`;
 }
-// Vista girada (siempre en la sala amplia): el cuadro colgado en la pared y mirado de costado, con el canto de 3,5 cm a la vista (como una foto tomada en ángulo)
-function wallAngHTML() {
-  const W = MUROS.sala2, ok = LIENZO.tamanos.filter(t => entra(W, t) && anchoTotal(t) * W.cm <= 40), t = ok.includes(S.t) ? S.t : ok.pop() || LIENZO.tamanos[0];   // que entre entero al girarlo
-  const h = t.alto * W.cm, cy = W.base - h / 2, wt = anchoTotal(t) * W.cm, cx = Math.max(wt / 2 + 20, Math.min(84 - wt / 2, W.cx));   // dentro de lo que se ve de la foto (12 % a 88 %); el lado cercano se agranda al girar
-  const alto = (track && track.clientHeight) || 600, zoom = Math.max(1.35, Math.min(2.2, 52 / h, 40 / wt));
-  const z = W.cm / 100 * 3.5 * alto;   // 3,5 cm de bastidor, en px de esta foto
-  return `<div class="wall wall--ang" style="--cx:${cx};--cy:${cy};--cm:${W.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%;--z:${z.toFixed(1)}px;--ew:${(3.5 / t.ancho * 100).toFixed(2)}%;--k:${zoom.toFixed(2)}"><img src="/img/ambiente/${W.img}.webp" alt="${esc(LIENZO.corto)} visto de costado: el canto del lienzo y su grosor" loading="lazy">${canvasHTML()}</div>`;
-}
 function sizesSVG(uid) {
   // Los tamaños a escala real (1 cm = 1,6 px) colgados a la altura de la vista, con la obra impresa, junto a una persona de 1,60 m
   const k = 1.6, ts = LIENZO.tamanos, gap = 34, piso = 400, ojo = 150, x0 = 132;
@@ -188,10 +180,10 @@ const SLIDES = LIENZO.fotos.length ? [
   ...LIENZO.fotos.map((src, i) => ({ cls: "foto", src, html: () => galFoto(src, `${LIENZO.corto} en un ambiente (${i + 1})`) })),
   { cls: IMG.medidas ? "foto" : "medidas", src: IMG.medidas, html: () => IMG.medidas ? galFoto(IMG.medidas, "Medidas disponibles a escala con una persona") : sizesSVG("g") },
 ] : [
-  // 1 frontal · 2 ambiente · 3 girada · 4 otro ambiente · 5 textura de cerca · 6 medidas · 7 canto y bastidor por detrás (foto real)
+  // 1 frontal · 2 ambiente · 3 girada con el canto · 4 otro ambiente · 5 textura de cerca · 6 medidas · 7 canto y bastidor por detrás (foto real)
   { cls: "lienzo", html: canvasHTML },
   { cls: "pared", html: () => wallHTML(AMBS[0]) },
-  { cls: "canto", html: wallAngHTML },
+  { cls: "canto", html: canvasHTML },   // girada sobre fondo de estudio, con el canto a la vista (como la referencia)
   ...(AMBS[1] ? [{ cls: "pared pared--2", html: () => wallHTML(AMBS[1]) }] : []),
   { cls: "detalle", html: () => "" },
   { cls: "medidas", html: () => sizesSVG("g") },

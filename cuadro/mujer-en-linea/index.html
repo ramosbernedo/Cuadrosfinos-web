@@ -80,7 +80,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 .canvas__face{position:absolute;inset:0;background:var(--art) center/cover;box-shadow:16px 22px 30px -14px rgba(0,0,0,.35)}
 .canvas__face::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 1px,transparent 1px 4px);pointer-events:none}
 .canvas__edge{position:absolute;top:0;bottom:0;left:100%;width:7%;transform-origin:left center;transform:rotateY(90deg);background:var(--art) right center/cover;filter:brightness(.6)}
-.slide--canto .canvas{--w:50%;--rot:-46deg}
 /* foto principal: el lienzo de frente, como una foto de producto (el giro se veía falso) */
 .slide--lienzo .canvas,.slide--foto>.canvas{--w:74%;--rot:0deg}
 .slide--lienzo .canvas__edge,.slide--foto>.canvas .canvas__edge{display:none}
@@ -100,13 +99,13 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 .wall .canvas{position:absolute;--rot:0deg;transform:translate(-50%,-50%);width:calc(var(--cm) * var(--wcm) * 1%);left:calc(var(--cx) * 1%);top:calc(var(--cy) * 1%)}
 .wall .canvas__face{box-shadow:6px 10px 14px -4px rgba(0,0,0,.45),2px 3px 4px -1px rgba(0,0,0,.3)}
 .wall .canvas__edge{display:none}
-/* vista girada en la pared: la foto se mira en ángulo y el lienzo sobresale 3,5 cm con su canto */
-.slide--canto .wall--ang{width:auto;height:100%;aspect-ratio:1;flex:none;transform-style:preserve-3d;transform-origin:calc(var(--cx) * 1%) calc(var(--cy) * 1%);transform:perspective(900px) rotateY(var(--ang,38deg)) scale(var(--k))}
-.wall--ang .canvas{transform:translate(-50%,-50%) translateZ(var(--z));transform-style:preserve-3d}
-.wall--ang .canvas__edge{display:block;left:auto;right:100%;width:var(--ew);transform-origin:right center;transform:rotateY(var(--er,-90deg));background:var(--art) left center/cover;filter:brightness(.55)}
-#track .slide--canto{background:#a2876f}   /* color de la pared: tapa la esquina que deja ver el giro */
-.wall.wall--ang .cset{transform:translate(-50%,-50%) translateZ(var(--z));transform-style:preserve-3d}
-.wall--ang .canvas__face{box-shadow:-14px 16px 22px -10px rgba(0,0,0,.45),-3px 4px 6px -2px rgba(0,0,0,.3)}
+/* vista girada: el lienzo de costado sobre fondo de estudio, con el canto de 3,5 cm (foto girada de la referencia) */
+#track .slide--canto{background:radial-gradient(90% 70% at 50% 45%,#fbfaf8,#e8e5e0)}
+.slide--canto .canvas{--w:54%;--rot:-34deg}
+.slide--canto .canvas__face{box-shadow:24px 30px 40px -18px rgba(0,0,0,.4),4px 6px 10px -4px rgba(0,0,0,.25)}
+.slide--canto .canvas__edge{width:8%;filter:brightness(.5)}
+.slide--canto>.cset{transform:perspective(1300px) rotateY(-26deg);width:88%}
+.slide--canto .cset .canvas__face{box-shadow:14px 20px 26px -14px rgba(0,0,0,.4)}
 .sizes-svg{width:94%;height:auto}
 
 .proof{font:700 13px/20px var(--body);letter-spacing:.6px;text-transform:uppercase;color:var(--ink-75);margin-bottom:10px}
@@ -1605,6 +1604,6 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;u
   <script id="pdpData">window.PDP={"slug":"mujer-en-linea","nombre":"CUADRO MUJER EN LÍNEA EN LIENZO","titulo":"Mujer en línea","frase":"Una línea y dos flores.","corto":"CUADRO MUJER EN LÍNEA","obra":"/img/cuadros/mujer-en-linea.webp","thumb":"/img/cuadros/t/mujer-en-linea.webp","detalle":"40% 30%","o":"vertical","c":"abstracto","u":"linea","a":["dormitorio","sala"],"tamanos":[{"id":"45x65","nombre":"Mediano","ancho":45,"alto":65,"precio":120,"antes":240,"popular":false},{"id":"65x95","nombre":"Grande","ancho":65,"alto":95,"precio":190,"antes":380,"popular":true},{"id":"95x135","nombre":"Gigante","ancho":95,"alto":135,"precio":320,"antes":640,"popular":false}],"stock":"Solo 19 und disponibles","oferta":[{"desde":2,"pct":15},{"desde":3,"pct":25},{"desde":4,"pct":35}],"img":{},"fotos":[],"paredes":{"sala":{"nombre":"Sala","img":"pared-sala","ar":1,"cx":41.3,"cy":34.98,"cm":0.7022,"gap":2.7},"dormitorio":{"nombre":"Dormitorio","img":"pared-dormitorio","ar":1,"cx":50.35,"cy":30.25,"cm":0.7633,"gap":5.2},"oficina":{"nombre":"Oficina","img":"pared-oficina","ar":1,"cx":50.5,"cy":17.32,"cm":0.6367,"gap":5.3},"estudio":{"nombre":"Escritorio","img":"pared-estudio","ar":1,"cx":48.75,"cy":28.82,"cm":0.7789,"gap":4.5}},"trasera":"/img/lienzo/el-amor-de-cristo/vistas-lateral-trasera.webp"};</script>
   <script src="/data.js?v=d3fd3a00" defer></script>
   <script src="/medicion.js?v=1bf1a711" defer></script>
-  <script src="/pdp.js?v=08378e0f" defer></script>
+  <script src="/pdp.js?v=e9ebaa74" defer></script>
 </body>
 </html>
