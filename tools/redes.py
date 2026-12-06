@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Publicaciones para Instagram y Facebook, con aprobación en el panel.
+"""Historias, reels y carruseles para Instagram y Facebook, con aprobación y programación en el panel.
 
-Flujo: Claude arma el carrusel → `nuevo` lo sube como «Por revisar» al panel (Marketing → Publicaciones) →
-el dueño aprueba, edita el texto o pide cambios → `publicar` publica las aprobadas en Instagram y Facebook.
+Flujo: Claude arma la pieza (tools/historia.py, tools/reel.py, tools/carrusel.py) → `nuevo` la sube como «Por revisar»
+al panel (Marketing → Planificador / Historias / Reels / Posts y carruseles) con fecha y hora → el dueño aprueba, cambia
+la hora, edita el texto o pide cambios → `publicar` publica las aprobadas cuya hora ya llegó (una tarea programada lo
+corre cada hora).
 
 Necesita salir a internet por el proxy de la sesión de Claude, que agrega solo las credenciales de
 api.cloudflare.com (base de datos D1) y graph.facebook.com (token del usuario del sistema «Claude» del portafolio
@@ -10,11 +12,17 @@ Cuadros Finos). No hay claves en este archivo ni en variables de entorno.
 
 Uso:
   python3 tools/redes.py lista                                   # estado de todas
-  python3 tools/redes.py nuevo --titulo "Más pedidos" --texto texto.txt 1.jpg 2.jpg …
-  python3 tools/redes.py actualizar 3 [--texto texto.txt] [1.jpg 2.jpg …]   # tras «Pedir cambios»: vuelve a «Por revisar»
-  python3 tools/redes.py publicar [--id 3]                       # publica las aprobadas
+  python3 tools/redes.py nuevo --titulo "Más pedidos" --texto texto.txt 1.jpg 2.jpg …          # carrusel (o foto)
+  python3 tools/redes.py nuevo --formato historia --titulo "León · precio" --cuando "2026-12-07 19:30" h.jpg
+  python3 tools/redes.py nuevo --formato reel --titulo "Navidad" --texto t.txt --cuando "mañana 19:30" reel.mp4 portada.jpg
+  python3 tools/redes.py actualizar 3 [--texto texto.txt] [--cuando …] [archivos …]  # tras «Pedir cambios»: vuelve a «Por revisar»
+  python3 tools/redes.py agenda                                  # lo que viene, día por día, y los días sin historia
+  python3 tools/redes.py publicar [--id 3]                       # publica las aprobadas cuya hora ya llegó
+
+Las horas de --cuando son de Lima (UTC−5): «2026-12-07 19:30», «hoy 19:30», «mañana 12:30».
+Historias: 1 JPG 1080 × 1920 (o un MP4 vertical). Reels: MP4 vertical de 3 a 90 s y, opcional, un JPG de portada.
 """
-import argparse, json, os, subprocess, sys, time, urllib.parse
+import argparse, datetime as dt, json, os, subprocess, sys, time, urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CF_CUENTA = "8010e034e84e8ee03b4f7fd9a62d1838"
@@ -23,6 +31,7 @@ GRAPH = "https://graph.facebook.com/v23.0"
 IG_USUARIO = "17841424337636315"     # @cuadrosfinos.pe
 PAGINA = "1545163238675124"          # página de Facebook Cuadros Finos
 TROZO = 40_000                       # bytes por consulta (D1 limita cada consulta a 100 KB; en hex ocupa el doble)
+LIMA = dt.timezone(dt.timedelta(hours=-5))
 SITIO = json.load(open(os.path.join(ROOT, "data", "catalogo.json"), encoding="utf-8"))["config"]["sitio"].rstrip("/")
 
 
@@ -64,27 +73,88 @@ def graph(metodo, ruta, campos=None, token=None):
 
 
 # ---------- subir ----------
-def subir_imagen(clave, ruta):
+def es_video(ruta):
+    return ruta.lower().endswith((".mp4", ".mov"))
+
+
+def revisar_archivo(ruta):
     datos = open(ruta, "rb").read()
-    if datos[:3] != b"\xff\xd8\xff":
-        raise SystemExit(f"{ruta}: Instagram solo acepta JPG")
-    if len(datos) > 8 * 1024 * 1024:
-        raise SystemExit(f"{ruta}: pesa más de 8 MB")
+    if es_video(ruta):
+        if datos[4:8] != b"ftyp":
+            raise SystemExit(f"{ruta}: no parece un MP4")
+        if len(datos) > 25 * 1024 * 1024:
+            raise SystemExit(f"{ruta}: pesa más de 25 MB (comprímelo)")
+    else:
+        if datos[:3] != b"\xff\xd8\xff":
+            raise SystemExit(f"{ruta}: Instagram solo acepta JPG")
+        if len(datos) > 8 * 1024 * 1024:
+            raise SystemExit(f"{ruta}: pesa más de 8 MB")
+    return datos
+
+
+def subir_archivo(clave, ruta):
+    datos = revisar_archivo(ruta)
+    tipo = "video/mp4" if es_video(ruta) else "image/jpeg"
     sql("DELETE FROM media_partes WHERE clave = ?1", clave)
-    for n, i in enumerate(range(0, len(datos), TROZO)):
-        sql(f"INSERT INTO media_partes (clave, n, tipo, datos) VALUES (?1, ?2, 'image/jpeg', X'{datos[i:i + TROZO].hex()}')", clave, n)
+    partes = range(0, len(datos), TROZO)
+    for n, i in enumerate(partes):
+        sql(f"INSERT INTO media_partes (clave, n, tipo, datos) VALUES (?1, ?2, ?3, X'{datos[i:i + TROZO].hex()}')", clave, n, tipo)
+        if es_video(ruta) and n % 20 == 19:
+            print(f"    video {min(100, round((n + 1) / len(partes) * 100))} %")
     return "/media/" + clave
 
 
-def subir_imagenes(pid, rutas):
-    if not 1 <= len(rutas) <= 10:
-        raise SystemExit("Un carrusel lleva de 1 a 10 imágenes")
+def subir_archivos(pid, rutas, formato):
+    """Sube imágenes y (en reels e historias en video) el video. Devuelve (imágenes, video)."""
+    videos = [r for r in rutas if es_video(r)]
+    fotos = [r for r in rutas if not es_video(r)]
+    if formato == "reel" and len(videos) != 1:
+        raise SystemExit("Un reel lleva 1 video MP4 (y opcionalmente 1 JPG de portada)")
+    if formato == "historia" and len(videos) + len(fotos) != 1:
+        raise SystemExit("Una historia es 1 imagen JPG o 1 video MP4")
+    if formato == "carrusel" and (videos or not 1 <= len(fotos) <= 10):
+        raise SystemExit("Un carrusel lleva de 1 a 10 imágenes JPG")
+    for r in rutas:
+        revisar_archivo(r)
     v = int(time.time()) % 100000   # cada versión con su propia dirección: /media se guarda en caché para siempre
     urls = []
-    for n, ruta in enumerate(rutas, 1):
-        urls.append(subir_imagen(f"redes-{pid}/{v}-{n}.jpg", ruta))
-        print(f"  imagen {n}/{len(rutas)} subida")
-    return urls
+    for n, ruta in enumerate(fotos, 1):
+        urls.append(subir_archivo(f"redes-{pid}/{v}-{n}.jpg", ruta))
+        print(f"  imagen {n}/{len(fotos)} subida")
+    video = None
+    if videos:
+        print("  subiendo video…")
+        video = subir_archivo(f"redes-{pid}/{v}-video.mp4", videos[0])
+        print("  video subido")
+    return urls, video
+
+
+def columnas():
+    """Columnas agregadas para historias, reels y horas programadas (el panel también las crea)."""
+    cols = [c["name"] for c in sql("PRAGMA table_info(publicaciones)")[0]]
+    for c in ("programado", "video"):
+        if c not in cols:
+            sql(f"ALTER TABLE publicaciones ADD COLUMN {c} TEXT")
+
+
+def a_utc(cuando):
+    """«2026-12-07 19:30» / «hoy 19:30» / «mañana 12:30» (hora de Lima) → «2026-12-08 00:30:00» UTC."""
+    if not cuando:
+        return None
+    t = cuando.strip().lower()
+    hoy = dt.datetime.now(LIMA).date()
+    for pal, dias in (("hoy", 0), ("mañana", 1), ("manana", 1), ("pasado", 2)):
+        if t.startswith(pal):
+            t = f"{hoy + dt.timedelta(days=dias)} {t.split()[-1]}"
+    try:
+        d = dt.datetime.strptime(t, "%Y-%m-%d %H:%M").replace(tzinfo=LIMA)
+    except ValueError:
+        raise SystemExit(f"Hora no válida: «{cuando}». Usa «2026-12-07 19:30», «hoy 19:30» o «mañana 12:30»")
+    return d.astimezone(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def de_utc(f):
+    return dt.datetime.strptime(f, "%Y-%m-%d %H:%M:%S").replace(tzinfo=dt.timezone.utc).astimezone(LIMA) if f else None
 
 
 def leer_texto(arg):
@@ -95,16 +165,21 @@ def leer_texto(arg):
 
 
 def cmd_nuevo(a):
+    columnas()
     texto = leer_texto(a.texto)
-    _, meta = sql("INSERT INTO publicaciones (estado, tipo, titulo, texto, redes) VALUES ('subiendo', ?1, ?2, ?3, ?4)",
-                  "carrusel" if len(a.imagenes) > 1 else "foto", a.titulo, texto, a.redes)
+    prog = a_utc(a.cuando)
+    tipo = a.formato if a.formato != "carrusel" else ("carrusel" if len(a.archivos) > 1 else "foto")
+    _, meta = sql("INSERT INTO publicaciones (estado, tipo, titulo, texto, redes, programado) VALUES ('subiendo', ?1, ?2, ?3, ?4, ?5)",
+                  tipo, a.titulo, texto, a.redes, prog)
     pid = meta["last_row_id"]
-    urls = subir_imagenes(pid, a.imagenes)
-    sql("UPDATE publicaciones SET imagenes = ?1, estado = 'pendiente', actualizado = datetime('now') WHERE id = ?2", json.dumps(urls), pid)
-    print(f"Listo: publicación #{pid} «{a.titulo}» está en el panel → Marketing → Publicaciones (Por revisar)")
+    urls, video = subir_archivos(pid, a.archivos, a.formato)
+    sql("UPDATE publicaciones SET imagenes = ?1, video = ?2, estado = 'pendiente', actualizado = datetime('now') WHERE id = ?3", json.dumps(urls), video, pid)
+    cuando = f" para el {de_utc(prog):%d/%m %H:%M}" if prog else ""
+    print(f"Listo: {a.formato} #{pid} «{a.titulo}»{cuando} está en el panel → Marketing (Por revisar)")
 
 
 def cmd_actualizar(a):
+    columnas()
     p = sql("SELECT * FROM publicaciones WHERE id = ?1", a.id)[0]
     if not p:
         raise SystemExit("No existe")
@@ -112,24 +187,49 @@ def cmd_actualizar(a):
     if p["estado"] in ("publicado", "publicando"):
         raise SystemExit("Ya está publicada: haz una nueva")
     texto = leer_texto(a.texto) if a.texto else p["texto"]
-    urls = subir_imagenes(a.id, a.imagenes) if a.imagenes else json.loads(p["imagenes"])
+    formato = p["tipo"] if p["tipo"] in ("historia", "reel") else "carrusel"
+    urls, video = subir_archivos(a.id, a.archivos, formato) if a.archivos else (json.loads(p["imagenes"]), p["video"])
+    prog = a_utc(a.cuando) if a.cuando else p["programado"]
     sql("""UPDATE publicaciones SET texto = ?1, imagenes = ?2, titulo = COALESCE(?3, titulo), estado = 'pendiente', nota = NULL, error = NULL,
-           actualizado = datetime('now') WHERE id = ?4""", texto, json.dumps(urls), a.titulo, a.id)
+           video = ?5, programado = ?6, actualizado = datetime('now') WHERE id = ?4""", texto, json.dumps(urls), a.titulo, a.id, video, prog)
     print(f"Listo: #{a.id} vuelve a «Por revisar»")
 
 
 def cmd_lista(a):
-    filas, _ = sql("SELECT id, estado, titulo, redes, nota, error, ig_link, fb_link, creado FROM publicaciones ORDER BY id DESC LIMIT 50")
+    columnas()
+    filas, _ = sql("SELECT id, estado, tipo, titulo, redes, nota, error, ig_link, fb_link, programado, creado FROM publicaciones ORDER BY id DESC LIMIT 60")
     for f in filas:
         extra = f["nota"] and f"  ✏️ {f['nota']}" or f["error"] and f"  ⚠️ {f['error']}" or f["ig_link"] or ""
-        print(f"#{f['id']:<4} {f['estado']:<11} {f['titulo'] or '':<40} {f['redes']}{('  ' + extra) if extra else ''}")
+        prog = de_utc(f["programado"])
+        print(f"#{f['id']:<4} {f['estado']:<11} {f['tipo']:<9} {prog.strftime('%a %d/%m %H:%M') if prog else '—':<16} {f['titulo'] or '':<36} {f['redes']}{('  ' + extra) if extra else ''}")
     if not filas:
         print("Sin publicaciones")
 
 
+def cmd_agenda(a):
+    """Próximos días: qué sale cada día y dónde falta una historia."""
+    columnas()
+    filas, _ = sql("""SELECT id, estado, tipo, titulo, programado FROM publicaciones
+                      WHERE estado IN ('pendiente','cambios','aprobado','publicando','error') OR (estado = 'publicado' AND publicado_en > datetime('now','-1 day'))""")
+    hoy = dt.datetime.now(LIMA).date()
+    for i in range(a.dias):
+        d = hoy + dt.timedelta(days=i)
+        del_dia = sorted([f for f in filas if f["programado"] and de_utc(f["programado"]).date() == d], key=lambda f: f["programado"])
+        falta = "" if any(f["tipo"] == "historia" for f in del_dia) else "   ⚠️ sin historia"
+        print(f"{d:%a %d/%m}{falta}")
+        for f in del_dia:
+            print(f"   {de_utc(f['programado']):%H:%M}  #{f['id']:<4} {f['tipo']:<9} {f['estado']:<10} {f['titulo'] or ''}")
+    sin = [f for f in filas if not f["programado"] and f["estado"] != "publicado"]
+    if sin:
+        print("Sin hora:", ", ".join(f"#{f['id']} {f['tipo']} ({f['estado']})" for f in sin))
+    cambios = [f for f in filas if f["estado"] == "cambios"]
+    if cambios:
+        print("⚠️ Con cambios pedidos:", ", ".join(f"#{f['id']}" for f in cambios), "→ python3 tools/redes.py lista")
+
+
 # ---------- publicar ----------
-def esperar_ig(cid):
-    for _ in range(40):
+def esperar_ig(cid, veces=40):
+    for _ in range(veces):
         s = graph("GET", cid, {"fields": "status_code,status"})
         if s.get("status_code") == "FINISHED":
             return
@@ -139,8 +239,15 @@ def esperar_ig(cid):
     raise RuntimeError("Instagram tardó demasiado en procesar las imágenes")
 
 
-def publicar_ig(urls, texto):
-    if len(urls) == 1:
+def publicar_ig(urls, texto, tipo="carrusel", video=None):
+    if tipo == "historia":
+        c = graph("POST", f"{IG_USUARIO}/media", {"media_type": "STORIES", **({"video_url": video} if video else {"image_url": urls[0]})})["id"]
+    elif tipo == "reel":
+        campos = {"media_type": "REELS", "video_url": video, "caption": texto, "share_to_feed": "true"}
+        if urls:
+            campos["cover_url"] = urls[0]
+        c = graph("POST", f"{IG_USUARIO}/media", campos)["id"]
+    elif len(urls) == 1:
         c = graph("POST", f"{IG_USUARIO}/media", {"image_url": urls[0], "caption": texto})["id"]
     else:
         hijos = []
@@ -149,14 +256,26 @@ def publicar_ig(urls, texto):
         for h in hijos:
             esperar_ig(h)
         c = graph("POST", f"{IG_USUARIO}/media", {"media_type": "CAROUSEL", "children": ",".join(hijos), "caption": texto})["id"]
-    esperar_ig(c)
+    esperar_ig(c, 100 if video else 40)
     mid = graph("POST", f"{IG_USUARIO}/media_publish", {"creation_id": c})["id"]
     link = graph("GET", mid, {"fields": "permalink"}).get("permalink")
+    if tipo == "historia" and not link:
+        link = "https://www.instagram.com/stories/cuadrosfinos.pe/"
     return mid, link
 
 
-def publicar_fb(urls, texto):
+def publicar_fb(urls, texto, tipo="carrusel", video=None):
     tok = graph("GET", PAGINA, {"fields": "access_token"})["access_token"]   # las páginas publican con su propio token
+    if tipo == "historia":
+        if video:
+            raise RuntimeError("Facebook: las historias en video solo se publican en Instagram")
+        foto = graph("POST", f"{PAGINA}/photos", {"url": urls[0], "published": "false"}, tok)["id"]
+        r = graph("POST", f"{PAGINA}/photo_stories", {"photo_id": foto}, tok)
+        return r.get("post_id") or foto, f"https://www.facebook.com/{PAGINA}"
+    if tipo == "reel":
+        # como video de la página (los reels de Facebook piden subir a otro servidor; el video igual aparece en Reels)
+        r = graph("POST", f"{PAGINA}/videos", {"file_url": video, "description": texto}, tok)
+        return r["id"], f"https://www.facebook.com/{PAGINA}/videos/{r['id']}"
     fotos = [graph("POST", f"{PAGINA}/photos", {"url": u, "published": "false"}, tok)["id"] for u in urls]
     campos = {"message": texto}
     for i, f in enumerate(fotos):
@@ -166,7 +285,10 @@ def publicar_fb(urls, texto):
 
 
 def cmd_publicar(a):
-    q = "SELECT * FROM publicaciones WHERE estado = 'aprobado'" + (" AND id = ?1" if a.id else "") + " ORDER BY revisado_en"
+    columnas()
+    # las aprobadas cuya hora ya llegó (o sin hora); con --id, esa aunque su hora no haya llegado
+    q = ("SELECT * FROM publicaciones WHERE estado = 'aprobado'" + (" AND id = ?1" if a.id else " AND (programado IS NULL OR programado <= datetime('now'))")
+         + " ORDER BY COALESCE(programado, revisado_en)")
     filas, _ = sql(q, *([a.id] if a.id else []))
     if not filas:
         print("No hay publicaciones aprobadas por publicar")
@@ -177,18 +299,20 @@ def cmd_publicar(a):
         if not m.get("changes"):
             continue
         urls = [SITIO + u for u in json.loads(p["imagenes"])]
+        video = SITIO + p["video"] if p.get("video") else None
+        tipo = p["tipo"] if p["tipo"] in ("historia", "reel") else "carrusel"
         redes = (p["redes"] or "").split(",")
         hecho, fallas = {}, []
-        print(f"#{p['id']} «{p['titulo']}»: publicando en {', '.join(redes)}…")
+        print(f"#{p['id']} {tipo} «{p['titulo']}»: publicando en {', '.join(redes)}…")
         if "instagram" in redes and not p["ig_id"]:
             try:
-                hecho["ig_id"], hecho["ig_link"] = publicar_ig(urls, p["texto"] or "")
+                hecho["ig_id"], hecho["ig_link"] = publicar_ig(urls, p["texto"] or "", tipo, video)
                 print("  Instagram:", hecho["ig_link"])
             except Exception as e:
                 fallas.append(f"Instagram: {e}")
         if "facebook" in redes and not p["fb_id"]:
             try:
-                hecho["fb_id"], hecho["fb_link"] = publicar_fb(urls, p["texto"] or "")
+                hecho["fb_id"], hecho["fb_link"] = publicar_fb(urls, p["texto"] or "", tipo, video)
                 print("  Facebook:", hecho["fb_link"])
             except Exception as e:
                 fallas.append(f"Facebook: {e}")
@@ -205,13 +329,19 @@ def cmd_publicar(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("nuevo"); s.add_argument("--titulo", required=True); s.add_argument("--texto", required=True)
-    s.add_argument("--redes", default="instagram,facebook"); s.add_argument("imagenes", nargs="+")
-    s = sub.add_parser("actualizar"); s.add_argument("id", type=int); s.add_argument("--texto"); s.add_argument("--titulo"); s.add_argument("imagenes", nargs="*")
+    s = sub.add_parser("nuevo"); s.add_argument("--titulo", required=True); s.add_argument("--texto", default="")
+    s.add_argument("--formato", choices=["carrusel", "historia", "reel"], default="carrusel")
+    s.add_argument("--cuando", help="hora de Lima: «2026-12-07 19:30», «hoy 19:30», «mañana 12:30»")
+    s.add_argument("--redes", default="instagram,facebook"); s.add_argument("archivos", nargs="+")
+    s = sub.add_parser("actualizar"); s.add_argument("id", type=int); s.add_argument("--texto"); s.add_argument("--titulo"); s.add_argument("--cuando")
+    s.add_argument("archivos", nargs="*")
     sub.add_parser("lista")
+    s = sub.add_parser("agenda"); s.add_argument("--dias", type=int, default=14)
     s = sub.add_parser("publicar"); s.add_argument("--id", type=int)
     a = ap.parse_args()
-    {"nuevo": cmd_nuevo, "actualizar": cmd_actualizar, "lista": cmd_lista, "publicar": cmd_publicar}[a.cmd](a)
+    if a.cmd == "nuevo" and a.formato != "historia" and not a.texto:
+        raise SystemExit("Los reels y carruseles necesitan --texto")
+    {"nuevo": cmd_nuevo, "actualizar": cmd_actualizar, "lista": cmd_lista, "agenda": cmd_agenda, "publicar": cmd_publicar}[a.cmd](a)
 
 
 if __name__ == "__main__":

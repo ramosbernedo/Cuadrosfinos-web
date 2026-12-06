@@ -34,7 +34,16 @@ const SLUGIFY = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u
 const TABLA_PUBLICACIONES = `CREATE TABLE IF NOT EXISTS publicaciones (id INTEGER PRIMARY KEY AUTOINCREMENT, creado TEXT NOT NULL DEFAULT (datetime('now')),
   actualizado TEXT NOT NULL DEFAULT (datetime('now')), estado TEXT NOT NULL DEFAULT 'pendiente', tipo TEXT NOT NULL DEFAULT 'carrusel', titulo TEXT, texto TEXT,
   imagenes TEXT NOT NULL DEFAULT '[]', redes TEXT NOT NULL DEFAULT 'instagram,facebook', nota TEXT, revisado_por TEXT, revisado_en TEXT, publicado_en TEXT,
-  ig_id TEXT, ig_link TEXT, fb_id TEXT, fb_link TEXT, error TEXT)`;
+  ig_id TEXT, ig_link TEXT, fb_id TEXT, fb_link TEXT, error TEXT, programado TEXT, video TEXT)`;
+// Columnas que se agregaron después (historias, reels y publicaciones programadas)
+async function tablaPublicaciones(env) {
+  await env.DB.prepare(TABLA_PUBLICACIONES).run();
+  const cols = (await env.DB.prepare("PRAGMA table_info(publicaciones)").all()).results.map(c => c.name);
+  for (const c of ["programado", "video"]) if (!cols.includes(c)) await env.DB.prepare(`ALTER TABLE publicaciones ADD COLUMN ${c} TEXT`).run();
+}
+// «2026-12-07 19:00» o ISO → «2026-12-07 19:00:00» (UTC, como datetime('now') de SQLite); vacío = sin fecha
+const fechaUTC = v => { if (!v) return null; const d = new Date(/Z|[+-]\d\d:?\d\d$/.test(v) ? v : String(v).replace(" ", "T") + "Z");
+  return isNaN(d) ? undefined : d.toISOString().slice(0, 19).replace("T", " "); };
 const AVANZADOS = ["pagado", "produccion", "listo", "enviado", "entregado"];
 const EN_CURSO = ["pagado", "produccion", "listo", "enviado"];
 const CAMPOS = { cliente: 120, telefono: 30, direccion: 240, notas: 2000, envio_tipo: 20, agencia: 80, guia: 80, lugar: 120, pago: 30,
@@ -121,31 +130,36 @@ export async function onRequest(ctx) {
   // ---------- Publicaciones para Instagram / Facebook ----------
   // Claude las propone (tools/redes.py las sube aquí), el dueño las aprueba en el panel y Claude publica las aprobadas.
   if (ruta === "publicaciones" && m === "GET") {
-    await env.DB.prepare(TABLA_PUBLICACIONES).run();
-    const rs = await env.DB.prepare(`SELECT * FROM publicaciones ORDER BY CASE estado WHEN 'pendiente' THEN 0 WHEN 'cambios' THEN 1 WHEN 'aprobado' THEN 2
-      WHEN 'publicando' THEN 2 WHEN 'error' THEN 3 ELSE 4 END, id DESC LIMIT 60`).all();
-    return json({ ok: true, lista: rs.results.map(x => ({ ...x, imagenes: JSON.parse(x.imagenes || "[]") })) });
+    await tablaPublicaciones(env);
+    const rs = await env.DB.prepare(`SELECT * FROM publicaciones WHERE estado != 'subiendo' ORDER BY CASE estado WHEN 'pendiente' THEN 0 WHEN 'cambios' THEN 1 WHEN 'error' THEN 2
+      WHEN 'aprobado' THEN 3 WHEN 'publicando' THEN 3 ELSE 4 END, COALESCE(programado, publicado_en, creado) DESC, id DESC LIMIT 250`).all();
+    return json({ ok: true, ahora: new Date().toISOString().slice(0, 19).replace("T", " "), lista: rs.results.map(x => ({ ...x, imagenes: JSON.parse(x.imagenes || "[]") })) });
   }
   const mpub = ruta.match(/^publicaciones\/(\d+)$/);
   if (mpub && m === "POST") {
     const d = await body();
     const p = await env.DB.prepare("SELECT * FROM publicaciones WHERE id = ?1").bind(+mpub[1]).first();
     if (!p) return error("Publicación no encontrada", 404);
+    await tablaPublicaciones(env);
     const editable = ["pendiente", "cambios", "error"].includes(p.estado);
+    const programado = d.programado !== undefined ? fechaUTC(d.programado) : p.programado;
+    if (programado === undefined) return error("Fecha no válida");
+    if (d.programado !== undefined && !["pendiente", "cambios", "error", "aprobado"].includes(p.estado)) return error("Ya no se puede reprogramar: está " + p.estado);
     const texto = d.texto !== undefined ? txt(d.texto, 2200) : p.texto;
     const redes = d.redes !== undefined ? ["instagram", "facebook"].filter(r => String(d.redes).split(",").includes(r)).join(",") : p.redes;
     if (d.texto !== undefined && !editable) return error("Ya no se puede editar: está " + p.estado);
     if (!redes) return error("Elige al menos una red");
     const pasa = { aprobar: [["pendiente", "cambios", "error"], "aprobado"], cambios: [["pendiente", "aprobado", "error"], "cambios"],
-      descartar: [["pendiente", "cambios", "aprobado", "error"], "descartado"], volver: [["aprobado", "descartado"], "pendiente"], guardar: [["pendiente", "cambios", "error"], null] }[d.accion];
+      descartar: [["pendiente", "cambios", "aprobado", "error"], "descartado"], volver: [["aprobado", "descartado"], "pendiente"], guardar: [["pendiente", "cambios", "error"], null],
+      programar: [["pendiente", "cambios", "error", "aprobado"], null] }[d.accion];
     if (!pasa) return error("Acción no válida");
     if (!pasa[0].includes(p.estado)) return error(`No se puede: la publicación está «${p.estado}»`, 409);
     const estado = pasa[1] || p.estado;
     const nota = d.accion === "cambios" ? txt(d.nota, 1000) : d.accion === "aprobar" ? null : p.nota;
     if (d.accion === "cambios" && !nota) return error("Cuéntame qué cambio quieres");
     await env.DB.prepare(`UPDATE publicaciones SET estado = ?1, texto = ?2, redes = ?3, nota = ?4, error = CASE WHEN ?1 = 'aprobado' THEN NULL ELSE error END,
-      revisado_por = ?5, revisado_en = datetime('now'), actualizado = datetime('now') WHERE id = ?6`).bind(estado, texto, redes, nota, quien, p.id).run();
-    return json({ ok: true, estado });
+      revisado_por = ?5, revisado_en = datetime('now'), actualizado = datetime('now'), programado = ?7 WHERE id = ?6`).bind(estado, texto, redes, nota, quien, p.id, programado).run();
+    return json({ ok: true, estado, programado });
   }
 
   // Resumen de ventas, entregas y embudo
