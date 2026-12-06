@@ -110,17 +110,21 @@ function sizesSVG(uid) {
   // Los tamaños a escala real (1 cm = 1,6 px) colgados a la altura de la vista, con la obra impresa, junto a una persona de 1,60 m
   const k = 1.6, ts = LIENZO.tamanos, gap = 34, piso = 400, ojo = 150, x0 = 132;
   const y = cm => piso - cm * k;
+  const J = .858, AR = 2, H0 = piso + 44;   // foto de la pared (2:1): la unión con el piso está al 85,8 % de su alto
   const span = ts.reduce((a, t) => a + t.ancho * k, 0) + gap * (ts.length - 1), W = x0 + span + 46;
+  const FH = Math.max(piso / J, 44 / (1 - J), W / AR), FW = FH * AR;
   const P = 54;   // eje de la persona
   // Foto de una chica de 1,60 m (recortada, fondo transparente), a escala con los cuadros
   const PH = 160 * k, PW = PH * 0.2764;
-  const persona = `<image href="/img/ambiente/persona-160.webp" x="${P - PW / 2}" y="${y(160)}" width="${PW}" height="${PH}"/>
+  const persona = `<image href="/img/ambiente/persona-160.webp" x="${P - PW / 2}" y="${y(160) + 6}" width="${PW}" height="${PH}"/>
     <line x1="${P + 30 * k}" y1="${y(160)}" x2="${P + 30 * k}" y2="${piso}" stroke="#9a958d" stroke-width="1"/>
     <path d="M${P + 27 * k} ${y(160)}h${6 * k}M${P + 27 * k} ${piso}h${6 * k}" stroke="#9a958d" stroke-width="1"/>
     <text transform="translate(${P + 34 * k} ${y(80)}) rotate(-90)" text-anchor="middle" fill="#6f6a63" font-size="11">1,60 m</text>`;
   let x = x0, out = `<defs><linearGradient id="szW${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f4f0"/><stop offset="1" stop-color="#ebe7e0"/></linearGradient>
-    <filter id="szS${uid}" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-opacity=".25"/></filter></defs>
-    <rect width="${W}" height="${piso}" fill="url(#szW${uid})"/><rect y="${piso}" width="${W}" height="44" fill="#d9cfc2"/><rect y="${piso}" width="${W}" height="3" fill="#c8bcac"/>${persona}`;
+    <filter id="szS${uid}" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="3" dy="5" stdDeviation="4" flood-opacity=".28"/></filter>
+    <filter id="szB${uid}" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+    <image href="/img/ambiente/pared-medidas.webp" x="${(W - FW) / 2}" y="${piso - J * FH}" width="${FW}" height="${FH}" preserveAspectRatio="none"/>
+    <ellipse cx="${P + 2}" cy="${piso + 6}" rx="${22 * k}" ry="${3.2 * k}" fill="#000" opacity=".18" filter="url(#szB${uid})"/>${persona}`;
   ts.forEach((t, n) => {
     const w = t.ancho * k, h = t.alto * k, top = y(ojo) - h / 2, cy = top + h + 0;
     out += `<clipPath id="szC${uid}${n}"><rect x="${x}" y="${top}" width="${w}" height="${h}"/></clipPath>
