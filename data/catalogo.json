@@ -308,6 +308,26 @@
    }
   },
   {
+   "id": "infantil",
+   "nombre": "Infantiles",
+   "url": "cuadros-infantiles",
+   "titulo": "Para soñar bonito",
+   "bajada": "Animalitos en acuarela suave para el cuarto del bebé y de los más chiquitos.",
+   "img": "osito-en-la-luna",
+   "subs": [
+    [
+     "animalitos",
+     "Animalitos"
+    ]
+   ],
+   "h1": "Cuadros infantiles y para cuarto de bebé",
+   "h1Corto": "Cuadros infantiles",
+   "h1Sub": "Para el cuarto del bebé",
+   "seoTitle": "Cuadros infantiles y para cuarto de bebé en lienzo",
+   "seoDesc": "Cuadros infantiles en lienzo para el cuarto del bebé: osito en la luna, jirafita, elefantito, conejito y leoncito en acuarela suave. Desde S/ 120, envío a todo el Perú.",
+   "claves": "bebé bebe infantil infantiles niño niña niños cuarto de bebé nursery recién nacido baby shower animalitos tierno"
+  },
+  {
    "id": "papa",
    "nombre": "Papa León XIV",
    "url": "cuadros-del-papa-leon-xiv",
@@ -1998,6 +2018,287 @@
    "o": "vertical",
    "i": 1,
    "pts": 6
+  },
+  {
+   "s": "bitcoin-dorado",
+   "c": "oficio",
+   "u": "finanzas",
+   "n": "Bitcoin dorado",
+   "f": "La moneda que cambió las reglas, en oro sobre negro.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-criptomonedas"
+   ]
+  },
+  {
+   "s": "toro-y-oso",
+   "c": "oficio",
+   "u": "finanzas",
+   "n": "Toro y oso",
+   "f": "Las dos fuerzas del mercado, frente a frente.",
+   "a": [
+    "oficina",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-criptomonedas"
+   ]
+  },
+  {
+   "s": "velas-del-mercado",
+   "c": "oficio",
+   "u": "finanzas",
+   "n": "Velas del mercado",
+   "f": "El gráfico que solo mira hacia arriba.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-criptomonedas"
+   ]
+  },
+  {
+   "s": "paciencia-paga",
+   "c": "poder",
+   "u": "frases",
+   "n": "La paciencia paga",
+   "f": "El mercado premia al que sabe esperar.",
+   "a": [
+    "oficina"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-cultura-empresarial",
+    "cuadros-de-criptomonedas"
+   ]
+  },
+  {
+   "s": "gorila-el-jefe",
+   "c": "poder",
+   "u": "animales",
+   "n": "Gorila El Jefe",
+   "f": "Traje, sombrero y la calma del que manda.",
+   "a": [
+    "oficina",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-animales-con-traje",
+    "cuadros-para-hombre"
+   ]
+  },
+  {
+   "s": "leon-con-habano",
+   "c": "poder",
+   "u": "animales",
+   "n": "León con habano",
+   "f": "El rey también se viste para la reunión.",
+   "a": [
+    "oficina",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-leon",
+    "cuadros-de-animales-con-traje",
+    "cuadros-para-hombre"
+   ]
+  },
+  {
+   "s": "tigre-de-traje",
+   "c": "poder",
+   "u": "animales",
+   "n": "Tigre de traje",
+   "f": "Lentes oscuros y mirada fija: elegancia salvaje.",
+   "a": [
+    "oficina",
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-animales-con-traje",
+    "cuadros-juveniles"
+   ]
+  },
+  {
+   "s": "lobo-de-traje",
+   "c": "poder",
+   "u": "animales",
+   "n": "Lobo de traje",
+   "f": "Leal a los suyos, implacable en los negocios.",
+   "a": [
+    "oficina",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-animales-con-traje",
+    "cuadros-para-hombre"
+   ]
+  },
+  {
+   "s": "osito-en-la-luna",
+   "c": "infantil",
+   "u": "animalitos",
+   "n": "Osito en la luna",
+   "f": "Un osito que duerme sobre la luna, en acuarela suave.",
+   "a": [
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "jirafita",
+   "c": "infantil",
+   "u": "animalitos",
+   "n": "Jirafita",
+   "f": "Una jirafa bebé en tonos crema y miel.",
+   "a": [
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "elefantito-con-globo",
+   "c": "infantil",
+   "u": "animalitos",
+   "n": "Elefantito con globo",
+   "f": "Un elefantito que sube con su globo entre nubes.",
+   "a": [
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "conejito-dormido",
+   "c": "infantil",
+   "u": "animalitos",
+   "n": "Conejito dormido",
+   "f": "Un conejito acurrucado entre flores silvestres.",
+   "a": [
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7
+  },
+  {
+   "s": "leoncito",
+   "c": "infantil",
+   "u": "animalitos",
+   "n": "Leoncito",
+   "f": "Un pequeño rey de melena suave para el cuarto del bebé.",
+   "a": [
+    "dormitorio"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-de-leon"
+   ]
+  },
+  {
+   "s": "helecho",
+   "c": "botanico",
+   "u": "laminas",
+   "n": "Lámina de helecho",
+   "f": "Un helecho en verde profundo sobre papel crema.",
+   "a": [
+    "sala",
+    "dormitorio",
+    "comedor"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-para-aparador",
+    "cuadros-para-cocina"
+   ]
+  },
+  {
+   "s": "ramas-de-eucalipto",
+   "c": "botanico",
+   "u": "laminas",
+   "n": "Ramas de eucalipto",
+   "f": "Hojas de eucalipto en verde salvia, frescas y tranquilas.",
+   "a": [
+    "sala",
+    "dormitorio",
+    "comedor"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-para-mujer",
+    "cuadros-para-cocina",
+    "cuadros-para-arriba-de-la-cama"
+   ]
+  },
+  {
+   "s": "abrazo-en-linea",
+   "c": "abstracto",
+   "u": "linea",
+   "n": "Abrazo en línea",
+   "f": "Dos rostros que se encuentran en un solo trazo.",
+   "a": [
+    "dormitorio",
+    "sala"
+   ],
+   "o": "vertical",
+   "i": 1,
+   "nw": 1,
+   "pts": 7,
+   "g": [
+    "cuadros-para-parejas",
+    "cuadro-de-donde-nos-conocimos",
+    "cuadros-para-arriba-de-la-cama"
+   ]
   }
  ],
  "portada": [
