@@ -92,6 +92,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 .wall{position:relative;width:100%;height:100%}
 /* en la galería la pared es cuadrada como su foto: así cx, cy y la escala en cm caen donde se calibraron */
 .slide--pared .wall{width:auto;height:100%;aspect-ratio:1;flex:none}
+.slide--pared:has(.wall--der){justify-content:flex-end}
 /* acercamiento: la obra muy ampliada con el tejido del lienzo encima (el tema pintaba el fondo y la tapaba) */
 #track .slide--detalle{background:var(--art) var(--det,40% 25%)/260% auto no-repeat}
 .slide--detalle::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);pointer-events:none}
@@ -1606,6 +1607,6 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;u
   <script id="pdpData">window.PDP={"slug":"nunca-fue-suerte","nombre":"CUADRO NUNCA FUE SUERTE EN LIENZO","titulo":"Nunca fue suerte","frase":"Para quien sabe lo que costó.","corto":"CUADRO NUNCA FUE SUERTE","obra":"/img/cuadros/nunca-fue-suerte.webp","thumb":"/img/cuadros/t/nunca-fue-suerte.webp","detalle":"40% 30%","o":"vertical","c":"poder","u":"frases","a":["oficina","dormitorio"],"tamanos":[{"id":"45x65","nombre":"Mediano","ancho":45,"alto":65,"precio":120,"antes":240,"popular":false},{"id":"65x95","nombre":"Grande","ancho":65,"alto":95,"precio":190,"antes":380,"popular":true},{"id":"95x135","nombre":"Gigante","ancho":95,"alto":135,"precio":320,"antes":640,"popular":false}],"stock":"Solo 19 und disponibles","oferta":[{"desde":2,"pct":15},{"desde":3,"pct":25},{"desde":4,"pct":35}],"img":{},"fotos":[],"paredes":{"sala":{"nombre":"Sala","img":"pared-sala","ar":1,"cx":41.3,"cy":34.98,"cm":0.7022,"gap":2.7},"dormitorio":{"nombre":"Dormitorio","img":"pared-dormitorio","ar":1,"cx":50.35,"cy":30.25,"cm":0.7633,"gap":5.2},"oficina":{"nombre":"Oficina","img":"pared-oficina","ar":1,"cx":50.5,"cy":17.32,"cm":0.6367,"gap":5.3},"estudio":{"nombre":"Escritorio","img":"pared-estudio","ar":1,"cx":48.75,"cy":28.82,"cm":0.7789,"gap":4.5}},"trasera":"/img/lienzo/el-amor-de-cristo/vistas-lateral-trasera.webp"};</script>
   <script src="/data.js?v=d3fd3a00" defer></script>
   <script src="/medicion.js?v=1bf1a711" defer></script>
-  <script src="/pdp.js?v=5d4c1283" defer></script>
+  <script src="/pdp.js?v=6a62864a" defer></script>
 </body>
 </html>

@@ -100,7 +100,7 @@ const anchoTotal = t => t.ancho * NP + GAP * (NP - 1);
 const MUROS = {
   sala2: { img: "pared-sala-2", nombre: "una sala", cx: 40, cm: 0.313, base: 66.5, ancho: 66 },
   // sala: escala tomada del aparador y la lámpara; el cuadro va en la pared libre entre la planta y la persona, sin tapar nada
-  sala: { img: "pared-sala", nombre: "una sala", cx: 54.5, cm: 0.42, base: 62, ancho: 37 },
+  sala: { img: "pared-sala", nombre: "una sala", cx: 54.5, cm: 0.42, base: 62, ancho: 37, der: 1 },   // der: en pantallas angostas se recorta por la izquierda, así la persona sale entera
   dormitorio: { img: "pared-dormitorio", nombre: "un dormitorio", cx: 50.35, cm: 0.7633, base: 54.5, ancho: 80 },
 };
 // Dos ambientes según dónde va el cuadro (catalogo.json → a), sin repetir foto y solo donde entra a escala real
@@ -112,7 +112,7 @@ function wallHTML(k = AMBS[0] || "sala2") {
   const t = cabe(S.t) ? S.t : [...LIENZO.tamanos].filter(cabe).pop() || LIENZO.tamanos[0];
   const h = t.alto * W.cm, cy = W.base - h / 2, wt = anchoTotal(t) * W.cm;
   const cx = Math.max(wt / 2 + 4, Math.min(100 - wt / 2 - 4, W.cx));   // que el cuadro o el juego de piezas no se salga de la foto
-  return `<div class="wall" style="--cx:${cx};--cy:${cy};--cm:${W.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%"><img src="/img/ambiente/${W.img}.webp" alt="${esc(LIENZO.corto)} de ${medida(t)} en ${W.nombre}" loading="lazy">${canvasHTML()}</div>`;
+  return `<div class="wall${W.der ? " wall--der" : ""}" style="--cx:${cx};--cy:${cy};--cm:${W.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%"><img src="/img/ambiente/${W.img}.webp" alt="${esc(LIENZO.corto)} de ${medida(t)} en ${W.nombre}" loading="lazy">${canvasHTML()}</div>`;
 }
 function sizesSVG(uid) {
   // Los tamaños a escala real (1 cm = 1,6 px) colgados a la altura de la vista, con la obra impresa, junto a una persona de 1,60 m
