@@ -67,6 +67,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 .wall .canvas{position:absolute;--rot:0deg;transform:translate(-50%,-50%);width:calc(var(--cm) * var(--wcm) * 1%);left:calc(var(--cx) * 1%);top:calc(var(--cy) * 1%)}
 .wall .canvas__face{box-shadow:6px 10px 14px -4px rgba(0,0,0,.45),2px 3px 4px -1px rgba(0,0,0,.3)}
 .wall .canvas__edge{display:none}
+/* la luz de sol de la pared sigue sobre el cuadro (mapa de luz con «screen»: solo suma luz) */
+.canvas__luz{display:none}
+.wall[data-luz] .canvas__luz{display:block;position:absolute;inset:0;background:var(--luz) no-repeat;mix-blend-mode:screen;opacity:.85;pointer-events:none}
 /* vista girada: el lienzo de costado sobre fondo de estudio, con el canto de 3,5 cm (foto girada de la referencia) */
 #track .slide--canto{background:radial-gradient(90% 70% at 50% 45%,#fbfaf8,#e8e5e0)}
 .slide--canto .canvas{--w:54%;--rot:-34deg}
