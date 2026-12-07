@@ -1348,9 +1348,11 @@ body.nav-open .sticky{display:none}
 .juego__row{grid-auto-columns:76%!important;gap:12px!important;scroll-snap-type:x mandatory}
 .jc{scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .jc img{width:100%;aspect-ratio:4/5;object-fit:cover;background:#111;display:block}
-.rel__img{display:grid!important;place-items:center;background:#efece6!important;aspect-ratio:4/5!important;padding:8%}
+.rel__img{display:grid!important;place-items:center;background:#f1f1f0!important;aspect-ratio:1/1.05!important;padding:9% 18%}
+/* Mismo fondo que las tarjetas del catálogo (styles.css .card__stage): gris neutro, sin borde */
+:root:not([data-tema="oscuro"]) .rel__img{border:0!important;border-radius:10px!important}
 .rel__img .fr{width:100%}
-.jc__ph{aspect-ratio:4/5;display:grid;place-items:center;background:#efece6}
+.jc__ph{aspect-ratio:4/5;display:grid;place-items:center;background:#f1f1f0}
 .jc__ph{padding:7%}.jc__ph .fr{width:100%}
 .jc__ph>img{width:100%;height:100%;aspect-ratio:auto;object-fit:contain;background:#fff}
 .cart__fr{width:52px}
