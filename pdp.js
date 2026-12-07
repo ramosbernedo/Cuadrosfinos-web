@@ -99,14 +99,14 @@ const anchoTotal = t => t.ancho * NP + GAP * (NP - 1);
 // Base medida en cada foto: el borde inferior del cuadro queda ~6 cm sobre el mueble (aparador o cabecera); ancho: lo que mide el mueble
 const MUROS = {
   sala2: { img: "pared-sala-2", nombre: "una sala", cx: 40, cm: 0.313, base: 66.5, ancho: 66 },
-  // sala: escala tomada del aparador y la lámpara; el cuadro va en la pared libre entre la planta y la persona, sin tapar nada
-  sala: { img: "pared-sala-limpia", nombre: "una sala", cx: 51.3, cm: 0.449, base: 66.3, ancho: 39.6, der: 1 },   // der: en pantallas angostas se recorta por la izquierda, así la persona sale entera
+  // estudio: escala tomada del monitor (≈60 cm de ancho = 36 % de la foto); el cuadro va sobre el monitor, ~6 cm arriba
+  estudio: { img: "pared-estudio", nombre: "un escritorio", cx: 49, cm: 0.59, base: 49, ancho: 88 },
   dormitorio: { img: "pared-dormitorio", nombre: "un dormitorio", cx: 50.35, cm: 0.7633, base: 54.5, ancho: 80 },
 };
 // Dos ambientes según dónde va el cuadro (catalogo.json → a), sin repetir foto y solo donde entra a escala real
-const AMB_MURO = { sala: "sala2", oficina: "sala2", comedor: "sala", entrada: "sala", dormitorio: "dormitorio" };
+const AMB_MURO = { sala: "sala2", oficina: "estudio", comedor: "sala2", entrada: "sala2", dormitorio: "dormitorio" };
 const entra = (W, t) => t.alto * W.cm <= W.base - 3 && anchoTotal(t) * W.cm <= W.ancho;
-const AMBS = [...new Set([...(LIENZO.a || []).map(a => AMB_MURO[a]), "sala2", "sala"])].filter(k => k && entra(MUROS[k], LIENZO.tamanos[0])).slice(0, 2);
+const AMBS = [...new Set([...(LIENZO.a || []).map(a => AMB_MURO[a]), "sala2", "estudio"])].filter(k => k && entra(MUROS[k], LIENZO.tamanos[0])).slice(0, 2);
 function wallHTML(k = AMBS[0] || "sala2") {
   const W = MUROS[k], cabe = t => entra(W, t);
   const t = cabe(S.t) ? S.t : [...LIENZO.tamanos].filter(cabe).pop() || LIENZO.tamanos[0];
