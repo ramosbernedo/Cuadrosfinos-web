@@ -100,7 +100,7 @@ const anchoTotal = t => t.ancho * NP + GAP * (NP - 1);
 const MUROS = {
   sala2: { img: "pared-sala-2", luz: 1, nombre: "una sala", cx: 40, cm: 0.313, base: 66.5, ancho: 60 },
   // estudio: escala tomada del monitor (≈60 cm de ancho = 36 % de la foto); el cuadro va sobre el monitor, ~6 cm arriba
-  estudio: { img: "pared-estudio", luz: 1, nombre: "un escritorio", cx: 49, cm: 0.59, base: 49, ancho: 74 },
+  estudio: { img: "pared-estudio", luz: 1, izq: 1, nombre: "un escritorio", cx: 49, cm: 0.59, base: 49, ancho: 74 },
   dormitorio: { img: "pared-dormitorio", nombre: "un dormitorio", cx: 50.35, cm: 0.7633, base: 54.5, ancho: 80 },
 };
 // Dos ambientes según dónde va el cuadro (catalogo.json → a), sin repetir foto y solo donde entra a escala real
@@ -111,8 +111,11 @@ function wallHTML(k = AMBS[0] || "sala2") {
   const W = MUROS[k], cabe = t => entra(W, t);
   const t = cabe(S.t) ? S.t : [...LIENZO.tamanos].filter(cabe).pop() || LIENZO.tamanos[0];
   const h = t.alto * W.cm, cy = W.base - h / 2, wt = anchoTotal(t) * W.cm;
-  const cx = Math.max(wt / 2 + 12, Math.min(88 - wt / 2, W.cx));   // que el cuadro o el juego de piezas quede dentro de lo que se ve (en el celular la foto cuadrada se recorta ~10 % por lado)
-  return `<div class="wall${W.der ? " wall--der" : ""}"${W.luz ? ` data-luz style="--luz:url(/img/ambiente/luz-${W.img}.webp);` : ' style="'}--cx:${cx};--cy:${cy};--cm:${W.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%"><img src="/img/ambiente/${W.img}.webp" alt="${esc(LIENZO.corto)} de ${medida(t)} en ${W.nombre}" loading="lazy">${canvasHTML()}</div>`;
+  // que el cuadro o el juego de piezas quede dentro de lo que se ve: en el celular la foto cuadrada se recorta ~20 %,
+  // repartido a los dos lados, o todo por la derecha (izq: la ventana y sus rayas de luz quedan fuera y no se ven cortadas)
+  const [vi, vd] = W.izq ? [5, 74] : [12, 88];
+  const cx = Math.max(wt / 2 + vi, Math.min(vd - wt / 2, W.cx));
+  return `<div class="wall${W.izq ? " wall--izq" : ""}"${W.luz ? ` data-luz style="--luz:url(/img/ambiente/luz-${W.img}.webp);` : ' style="'}--cx:${cx};--cy:${cy};--cm:${W.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%"><img src="/img/ambiente/${W.img}.webp" alt="${esc(LIENZO.corto)} de ${medida(t)} en ${W.nombre}" loading="lazy">${canvasHTML()}</div>`;
 }
 function sizesSVG(uid) {
   // Los tamaños a escala real (1 cm = 1,6 px) colgados a la altura de la vista, con la obra impresa, junto a una persona de 1,60 m
