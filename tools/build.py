@@ -796,8 +796,8 @@ def build_home():
 
     <section class="intro" aria-labelledby="introT">
       <div class="wrap">
-        <h1 id="introT">Cuadros decorativos en lienzo</h1>
-        <p>Hechos a pedido en Lima, listos para colgar y con envío gratis a todo el Perú. ¿No sabes cuál? <button class="link-btn" data-open-quiz>Te ayudamos a elegir</button>.</p>
+        <h1 id="introT">Cuadros decorativos premium y exclusivos</h1>
+        <p>Hechos a pedido en Lima y con envío gratis a todo el Perú.</p>
       </div>
       <div class="wrap">{circulos(circulos_portada())}</div>
     </section>
