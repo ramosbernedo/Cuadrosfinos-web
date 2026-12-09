@@ -6,7 +6,7 @@ De ahí salen historias en foto (JPG 1080 × 1920) o en video con un acercamient
 
 Uso:  python3 tools/escena_ia.py salida.jpg arcos-terracota [--escena sala-angulo] [--video]
       python3 tools/escena_ia.py --escenas            # lista las escenas
-Cada imagen tarda 1–3 min y usa el cupo compartido de ChatGPT: de a una, nunca en paralelo.
+Cada imagen tarda 1–3 min y usa el cupo compartido de ChatGPT (2 pedidos: la escena y el remate de los cantos): de a una, nunca en paralelo.
 """
 import argparse, glob, os, random, subprocess, sys
 from PIL import Image, ImageDraw
@@ -167,7 +167,7 @@ def _fotografiar(pintada, im, mask, cv2, np):
 def _cantos(im, out, frente, caras, cv2, np):
     """Cantos del bastidor. ChatGPT los pinta en magenta, pero su forma no es confiable: de ahí solo se toma de qué
     lado se ven y qué tan anchos son. El canto se arma con la geometría del frente (un costado vertical como máximo y,
-    como mucho, uno horizontal), con la obra envuelta en espejo como el lienzo real y más oscuro que el frente.
+    como mucho, uno horizontal), con el color del borde de la obra estirado y más oscuro que el frente.
     Lo magenta que sobre se borra con la pared de alrededor."""
     r, g, b = im[..., 0], im[..., 1], im[..., 2]
     mag = ((r > 90) & (b > 90) & (r > g * 1.6 + 20) & (b > g * 1.6 + 20)).astype("uint8")
@@ -197,22 +197,28 @@ def _cantos(im, out, frente, caras, cv2, np):
                         break
                 gs.append(n)
             grosor[nom] = (np.median(gs[:5]), np.median(gs[-5:]))
-        largo = max(np.linalg.norm(q[1] - q[0]), np.linalg.norm(q[3] - q[0]))
-        tope = largo * .09                                               # 3 cm de 45: nunca más ancho que eso
+        # 3 cm de bastidor frente a 45 cm de lienzo: el costado nunca pasa del 7 % del ancho que se ve del frente
+        # (medido en el otro sentido: para un costado vertical, el ancho; para uno horizontal, el alto)
+        ancho_f = (np.linalg.norm(q[1] - q[0]) + np.linalg.norm(q[2] - q[3])) / 2
+        alto_f = (np.linalg.norm(q[3] - q[0]) + np.linalg.norm(q[2] - q[1])) / 2
         vert = max(("izq", "der"), key=lambda n: sum(grosor[n]))
         hor = max(("arriba", "abajo"), key=lambda n: sum(grosor[n]))
         for nom in (vert, hor):
+            tope = (ancho_f if nom in ("izq", "der") else alto_f) * .07
             ta, tb = (min(tope, v + 1.5) if v else 0 for v in grosor[nom])
             if max(ta, tb) < 3:
                 continue
             pa, pb, d, _ = lados[nom]
             pa, pb = pa - d * 2, pb - d * 2                               # tapa la costura verde/magenta del pliegue
             dst = np.float32([pa, pb, pb + d * (tb + 3.5), pa + d * (ta + 3.5)])
-            ancho = max(4, int(w * .067))                                # franja de 3 cm de la obra, en espejo
-            # tira: filas = hacia afuera (fila 0 = el pliegue), columnas = a lo largo del lado, de pa a pb
-            tira = {"izq": lambda: obra[:, :ancho].transpose(1, 0, 2), "der": lambda: obra[:, -ancho:][:, ::-1].transpose(1, 0, 2),
-                    "arriba": lambda: obra[:ancho], "abajo": lambda: obra[-ancho:][::-1]}[nom]()
-            tira = np.ascontiguousarray(tira)
+            ancho = max(4, int(w * .067))
+            # tira: filas = hacia afuera (fila 0 = el pliegue), columnas = a lo largo del lado, de pa a pb.
+            # El costado lleva el color del borde de la obra estirado (como los lienzos con borde de color): en espejo
+            # se veían pedazos del dibujo (el círculo, la espiral) que delataban el montaje.
+            borde = {"izq": lambda: obra[:, :3].mean(1), "der": lambda: obra[:, -3:].mean(1),
+                     "arriba": lambda: obra[:3].mean(0), "abajo": lambda: obra[-3:].mean(0)}[nom]()
+            borde = cv2.GaussianBlur(borde[None].astype("float32"), (0, 0), 2)[0]
+            tira = np.ascontiguousarray(np.repeat(borde[None], ancho, 0))
             th, tw = tira.shape[:2]
             src = np.float32([[0, 0], [tw, 0], [tw, th], [0, th]])
             M = cv2.getPerspectiveTransform(src, dst)
@@ -258,10 +264,51 @@ def generar(p, escena, salida_png, intentos=2):
         verde = salida_png[:-4] + "-verde.png"
         Image.open(nuevos[-1]).convert("RGB").save(verde)
         try:
-            return componer(verde, p, salida_png)
+            componer(verde, p, salida_png)
         except RuntimeError:
             if k == intentos - 1:
                 raise
+            continue
+        try:
+            rematar(salida_png, verde)
+        except Exception as e:                       # si ChatGPT falla, queda la versión armada
+            print("  (no se pudo rematar los cantos:", str(e)[:120], ")")
+        return salida_png
+
+
+REMATE = ("Edita esta foto y devuélvela del MISMO tamaño y encuadre. Es un lienzo colgado en la pared. Haz que se vea como una foto real: "
+          "el bastidor de madera forrado en tela tiene 3 cm de grosor; dibuja su costado visible (en perspectiva, del color del borde de la obra, "
+          "un poco más oscuro), con el borde de la tela que dobla suave, y la sombra natural del cuadro en la pared según la luz del cuarto. "
+          "NO cambies el dibujo del frente del cuadro, ni el cuarto, ni los muebles, ni el encuadre. Sin texto, sin logos.")
+
+
+def rematar(png, verde):
+    """Segunda pasada: ChatGPT dibuja los cantos del bastidor y la sombra sobre la foto armada (así se ven reales) y encima
+    se vuelve a pegar el frente exacto de nuestra foto: la obra sigue siendo la del catálogo, píxel por píxel."""
+    import cv2, numpy as np
+    antes = set(glob.glob(os.path.expanduser("~/.codex/generated_images/*/*.png")))
+    subprocess.run(["timeout", "600", "codex", "exec", "--skip-git-repo-check", "--sandbox", "read-only", "-i", png, "-"],
+                   input=REMATE, capture_output=True, text=True)
+    nuevos = sorted(set(glob.glob(os.path.expanduser("~/.codex/generated_images/*/*.png"))) - antes, key=os.path.getmtime)
+    if not nuevos:
+        raise RuntimeError("ChatGPT no devolvió imagen")
+    b = np.array(Image.open(png).convert("RGB")).astype("float32")
+    g = np.array(Image.open(nuevos[-1]).convert("RGB").resize((b.shape[1], b.shape[0]), Image.LANCZOS)).astype("float32")
+    v = np.array(Image.open(verde).convert("RGB")).astype("int16")
+    m = ((v[..., 1] > 70) & (v[..., 1] > v[..., 0] * 1.35 + 15) & (v[..., 1] > v[..., 2] * 1.35 + 15)).astype("uint8")
+    m = cv2.resize(m, (b.shape[1], b.shape[0]), interpolation=cv2.INTER_NEAREST)
+    m = cv2.erode(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((7, 7), "uint8")), np.ones((3, 3), "uint8"))
+    try:   # por si ChatGPT movió un poco el encuadre
+        w = np.eye(2, 3, dtype="float32")
+        _, w = cv2.findTransformECC(cv2.cvtColor(b.astype("uint8"), cv2.COLOR_RGB2GRAY).astype("float32"),
+                                    cv2.cvtColor(g.astype("uint8"), cv2.COLOR_RGB2GRAY).astype("float32"), w, cv2.MOTION_AFFINE,
+                                    (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 100, 1e-5), None, 5)
+        g = cv2.warpAffine(g, w, (b.shape[1], b.shape[0]), flags=cv2.INTER_LINEAR + cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+    except cv2.error:
+        pass
+    a = cv2.GaussianBlur(m.astype("float32"), (0, 0), .8)[..., None]
+    Image.fromarray(np.clip(b * a + g * (1 - a), 0, 255).astype("uint8")).save(png)
+    return png
 
 
 def centro(png):

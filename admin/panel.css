@@ -690,3 +690,10 @@ html,body{overflow-x:clip}
 .tcard__pie b{font-size:.9rem}
 .tcard__pie p{margin:0;flex:1;min-height:0;font-size:.8rem;line-height:1.4;white-space:pre-line;overflow:hidden;color:#ddd;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
 .tcard__pie span{font-size:.7rem;color:#9a968f}
+/* Visor de posts: las láminas no se aplastan (el contenedor tiene alto máximo y las encogía) y el fondo tapa el panel */
+.visor:has(.visor__in){background:#0b0b0b;display:block}
+.visor__in{width:100vw;height:100dvh;max-height:none;justify-content:flex-start}
+.visor__fotos,.visor__in video,.visor__txt{flex:none}
+.visor__fotos{width:100vw}
+.visor__fotos img{width:100vw;height:auto;max-height:80dvh}
+.visor__txt{padding-bottom:24px}
