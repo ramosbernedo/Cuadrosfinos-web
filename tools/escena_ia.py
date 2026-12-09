@@ -97,6 +97,7 @@ def componer(png, p, salida_png):
     slugs = p["set"] if p.get("set") else [p["s"]]
     out = im.copy()
     frente = np.zeros(im.shape[:2], "uint8")
+    caras = []
     for cnt, s in zip(cnts, slugs):
         q = _esquinas(cnt)
         c = q.mean(0); q = c + (q - c) * (1 + 2.5 / max(1, np.abs(q - c).min()))   # 2–3 px más: tapa el borde verde suavizado
@@ -134,39 +135,85 @@ def componer(png, p, salida_png):
         # quita el reflejo verde que queda en el borde (por dentro y por fuera del lienzo)
         m8 = (mask[..., 0] > .5).astype("uint8")
         frente |= cv2.erode(m8, np.ones((5, 5), "uint8"))
+        caras.append((q, obra, luz))
         banda = (cv2.dilate(m8, np.ones((11, 11), "uint8")) > 0) & (cv2.erode(m8, np.ones((5, 5), "uint8")) == 0)
         lim = (out[..., 0] + out[..., 2]) / 2 + 6
         out[banda, 1] = np.minimum(out[banda, 1], lim[banda])
-    out = _cantos(im, out, frente, cv2, np)
+    out = _cantos(im, out, frente, caras, cv2, np)
     Image.fromarray(np.clip(out, 0, 255).astype("uint8")).save(salida_png)
     return salida_png
 
 
-def _cantos(im, out, frente, cv2, np):
-    """Los cantos del bastidor que ChatGPT pinta en magenta se llenan con la obra que continúa por el costado
-    (el lienzo real va envuelto), con la luz que dibujó ChatGPT en ese costado."""
+def _cantos(im, out, frente, caras, cv2, np):
+    """Cantos del bastidor. ChatGPT los pinta en magenta, pero su forma no es confiable: de ahí solo se toma de qué
+    lado se ven y qué tan anchos son. El canto se arma con la geometría del frente (un costado vertical como máximo y,
+    como mucho, uno horizontal), con la obra envuelta en espejo como el lienzo real y más oscuro que el frente.
+    Lo magenta que sobre se borra con la pared de alrededor."""
     r, g, b = im[..., 0], im[..., 1], im[..., 2]
     mag = ((r > 90) & (b > 90) & (r > g * 1.6 + 20) & (b > g * 1.6 + 20)).astype("uint8")
-    mag = cv2.morphologyEx(mag, cv2.MORPH_CLOSE, np.ones((3, 3), "uint8"))
+    H_, W_ = mag.shape
     if mag.sum() < 30:
         return out
-    mag = cv2.dilate(mag, np.ones((5, 5), "uint8"))                  # cubre el borde antialias del magenta
-    # cada píxel del canto toma el color del píxel de la obra más cercano (la tela que dobla)
-    fuente = frente
-    _, lab = cv2.distanceTransformWithLabels(1 - fuente, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
-    ys, xs = np.where(fuente == 0)
-    zy, zx = np.where(fuente == 1)
-    idx = np.zeros(lab.max() + 1, "int64"); idx[lab[zy, zx]] = np.arange(len(zy))
-    rel = idx[lab[ys, xs]]
-    relleno = out.copy(); relleno[ys, xs] = out[zy[rel], zx[rel]]
-    relleno = cv2.GaussianBlur(relleno, (0, 0), 1.2)
-    # luz del costado: el brillo del magenta, más oscuro que el frente
-    lum = cv2.GaussianBlur((r + b) / 2, (0, 0), 3)
-    ref = np.percentile(lum[mag > 0], 95)
-    luz = np.clip(lum / max(ref, 1), .55, 1)[..., None] * .88
-    m = cv2.GaussianBlur(mag.astype("float32"), (0, 0), .7)[..., None]
-    return out * (1 - m) + relleno * luz * m
-
+    k = 4
+    usado = np.zeros((H_, W_), "float32")
+    for q, obra, _luz in caras:
+        h, w = obra.shape[:2]
+        # lados: (punto a, punto b, dirección hacia afuera, borde de la obra que se envuelve)
+        lados = {"izq": (q[0], q[3], np.array([-1., 0]), "izq"), "der": (q[1], q[2], np.array([1., 0]), "der"),
+                 "arriba": (q[0], q[1], np.array([0, -1.]), "arriba"), "abajo": (q[3], q[2], np.array([0, 1.]), "abajo")}
+        grosor = {}
+        for nom, (pa, pb, d, _) in lados.items():
+            gs = []
+            for t in np.linspace(.15, .85, 15):
+                p0 = pa + (pb - pa) * t
+                n = 0
+                for s_ in range(2, 80):
+                    x, y = (p0 + d * s_).round().astype(int)
+                    if not (0 <= x < W_ and 0 <= y < H_):
+                        break
+                    if mag[y, x]:
+                        n = s_
+                    elif s_ - n > 4:
+                        break
+                gs.append(n)
+            grosor[nom] = (np.median(gs[:5]), np.median(gs[-5:]))
+        largo = max(np.linalg.norm(q[1] - q[0]), np.linalg.norm(q[3] - q[0]))
+        tope = largo * .09                                               # 3 cm de 45: nunca más ancho que eso
+        vert = max(("izq", "der"), key=lambda n: sum(grosor[n]))
+        hor = max(("arriba", "abajo"), key=lambda n: sum(grosor[n]))
+        for nom in (vert, hor):
+            ta, tb = (min(tope, v + 1.5) if v else 0 for v in grosor[nom])
+            if max(ta, tb) < 3:
+                continue
+            pa, pb, d, _ = lados[nom]
+            pa, pb = pa - d * 2, pb - d * 2                               # tapa la costura verde/magenta del pliegue
+            dst = np.float32([pa, pb, pb + d * (tb + 3.5), pa + d * (ta + 3.5)])
+            ancho = max(4, int(w * .067))                                # franja de 3 cm de la obra, en espejo
+            # tira: filas = hacia afuera (fila 0 = el pliegue), columnas = a lo largo del lado, de pa a pb
+            tira = {"izq": lambda: obra[:, :ancho].transpose(1, 0, 2), "der": lambda: obra[:, -ancho:][:, ::-1].transpose(1, 0, 2),
+                    "arriba": lambda: obra[:ancho], "abajo": lambda: obra[-ancho:][::-1]}[nom]()
+            tira = np.ascontiguousarray(tira)
+            th, tw = tira.shape[:2]
+            src = np.float32([[0, 0], [tw, 0], [tw, th], [0, th]])
+            M = cv2.getPerspectiveTransform(src, dst)
+            pint = cv2.warpPerspective(tira.astype("float32"), M, (W_, H_), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+            mk = cv2.warpPerspective(np.ones((th, tw), "float32"), cv2.getPerspectiveTransform(src, dst * k), (W_ * k, H_ * k))
+            mk = cv2.GaussianBlur(cv2.resize(mk, (W_, H_), interpolation=cv2.INTER_AREA), (0, 0), .6)
+            # sombra: el costado recibe menos luz, y más oscuro hacia la pared
+            sombra = cv2.warpPerspective(np.tile(np.linspace(.78, .58, th)[:, None], (1, tw)).astype("float32"), M, (W_, H_),
+                                         borderMode=cv2.BORDER_REPLICATE)
+            pint = cv2.GaussianBlur(pint, (0, 0), .6) * sombra[..., None]
+            m3 = (mk * (1 - np.clip(usado, 0, 1)))[..., None]
+            out = out * (1 - m3) + pint * m3
+            usado = np.maximum(usado, mk)
+    # magenta que no quedó cubierto por un canto: se rellena con la pared
+    rosa = ((r + b) / 2 - g > 22) & (cv2.dilate(mag, np.ones((9, 9), "uint8")) > 0)    # el borde suavizado del magenta
+    resto = (cv2.dilate((rosa | (mag > 0)).astype("uint8"), np.ones((3, 3), "uint8")) > 0) & (usado < .5) & (frente == 0)
+    resto = resto.astype("uint8")
+    if resto.any():
+        o8 = np.clip(out, 0, 255).astype("uint8")
+        out = cv2.inpaint(o8, resto, 5, cv2.INPAINT_TELEA).astype("float32") * resto[..., None] + out * (1 - resto[..., None])
+    return out
 
 def generar(p, escena, salida_png, intentos=2):
     """Pide la escena (lienzo verde) a ChatGPT por Codex y pone encima la obra real. Devuelve la ruta del PNG."""
