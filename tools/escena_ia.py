@@ -150,7 +150,7 @@ def _cantos(im, out, frente, cv2, np):
     mag = cv2.morphologyEx(mag, cv2.MORPH_CLOSE, np.ones((3, 3), "uint8"))
     if mag.sum() < 30:
         return out
-    mag = cv2.dilate(mag, np.ones((3, 3), "uint8"))                  # cubre el borde antialias del magenta
+    mag = cv2.dilate(mag, np.ones((5, 5), "uint8"))                  # cubre el borde antialias del magenta
     # cada píxel del canto toma el color del píxel de la obra más cercano (la tela que dobla)
     fuente = frente
     _, lab = cv2.distanceTransformWithLabels(1 - fuente, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
@@ -163,7 +163,7 @@ def _cantos(im, out, frente, cv2, np):
     # luz del costado: el brillo del magenta, más oscuro que el frente
     lum = cv2.GaussianBlur((r + b) / 2, (0, 0), 3)
     ref = np.percentile(lum[mag > 0], 95)
-    luz = np.clip(lum / max(ref, 1), .35, 1)[..., None] * .78
+    luz = np.clip(lum / max(ref, 1), .55, 1)[..., None] * .88
     m = cv2.GaussianBlur(mag.astype("float32"), (0, 0), .7)[..., None]
     return out * (1 - m) + relleno * luz * m
 
