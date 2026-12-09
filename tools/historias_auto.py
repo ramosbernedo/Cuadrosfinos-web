@@ -37,16 +37,10 @@ def colorido(p):
     return float(np.hypot(rg.std(), yb.std()) + .3 * np.hypot(rg.mean(), yb.mean()))
 
 
-# Los 35 cuadros que se agregaron al catálogo el 6/12 no van en historias hasta que el dueño los confirme como suyos.
-NO_USAR = set(['abaco-antiguo', 'aguila-de-traje', 'ajies-del-peru', 'astronauta', 'auto-deportivo', 'balanza-dorada', 'ballenita', 'boceto-arquitectonico', 'bulldog-de-traje', 'cafe-peruano', 'compra-el-miedo', 'corazon-anatomico', 'cordillera-blanca', 'diente-de-oro', 'escuadra-y-compas', 'estetoscopio', 'flores-silvestres', 'hierbas-de-cocina', 'koala', 'lavanda', 'libro-mayor', 'limones', 'lingotes-de-oro', 'lobo-geometrico', 'mente-en-flor', 'oso-de-traje', 'pantera-neon', 'paracas-panoramico', 'piedras-en-equilibrio', 'reloj-de-lujo', 'sonrisa-en-linea', 'toro-dorado', 'whisky-y-habano', 'yate-al-atardecer', 'zorrito'])
-
-
 def catalogo():
     ps = []
     for p in C.CAT["productos"]:
         if not p.get("i") or p.get("q") or p.get("p"):   # sin personalizados: necesitan los datos del cliente
-            continue
-        if p["s"] in NO_USAR:
             continue
         k = colorido(p)
         if k is None:
