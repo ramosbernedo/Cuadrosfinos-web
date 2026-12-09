@@ -55,12 +55,15 @@ def pedido(p, escena):
            else f"un lienzo con bastidor de madera de {medida}, sin marco")
     return (f"Genera UNA sola imagen vertical (2:3), calidad alta. Una FOTO REAL tomada con celular en un departamento de Lima, Perú: {ESCENAS[escena]}. "
             f"En la pared está colgado {que}. IMPORTANTE: el frente de {'cada lienzo' if n > 1 else 'el lienzo'} es VERDE CROMA PURO (#00FF00), "
-            "liso y uniforme, sin ningún dibujo, textura ni reflejo; solo recibe la luz y la sombra suave del ambiente. Los cantos del bastidor son blancos. "
+            "liso y uniforme, sin ningún dibujo, textura ni reflejo; solo recibe la luz y la sombra suave del ambiente. "
+            "Los CANTOS del bastidor (los costados de 3 cm de grosor que se ven en perspectiva) son MAGENTA PURO (#FF00FF), lisos; "
+            "si se mira de frente casi no se ven. "
             "Nada tapa el lienzo (ni manos, ni plantas, ni objetos): sus 4 esquinas se ven completas. "
             "Colgado a la altura correcta y a escala real, con su sombra natural en la pared, sin tocar muebles ni plantas. "
             "Encuadre: el lienzo completo, centrado a lo ancho y lejos de los bordes laterales, con pared libre arriba de él "
             "(el 12 % de arriba de la foto sin lienzo, ahí va el logo). Luz natural de ventana, objetos cotidianos, pequeñas imperfecciones; "
-            "nada de catálogo perfecto ni render 3D. Deja el tercio de abajo tranquilo (piso, mueble o mesa), porque ahí va texto. "
+            "nada de catálogo perfecto ni render 3D: colores reales sin saturar, sin brillos mágicos ni bokeh exagerado, "
+            "como la foto que manda un cliente por WhatsApp. Deja el tercio de abajo tranquilo (piso, mueble o mesa), porque ahí va texto. "
             "Nada más en la foto es verde. Sin texto, sin logos, sin marcas de agua, sin caras de personas.")
 
 
@@ -93,6 +96,7 @@ def componer(png, p, salida_png):
     cnts = sorted(cnts, key=lambda c: cv2.boundingRect(c)[0])        # de izquierda a derecha
     slugs = p["set"] if p.get("set") else [p["s"]]
     out = im.copy()
+    frente = np.zeros(im.shape[:2], "uint8")
     for cnt, s in zip(cnts, slugs):
         q = _esquinas(cnt)
         c = q.mean(0); q = c + (q - c) * (1 + 2.5 / max(1, np.abs(q - c).min()))   # 2–3 px más: tapa el borde verde suavizado
@@ -129,11 +133,39 @@ def componer(png, p, salida_png):
         out = out * (1 - mask) + pintada * luz * mask
         # quita el reflejo verde que queda en el borde (por dentro y por fuera del lienzo)
         m8 = (mask[..., 0] > .5).astype("uint8")
+        frente |= cv2.erode(m8, np.ones((5, 5), "uint8"))
         banda = (cv2.dilate(m8, np.ones((11, 11), "uint8")) > 0) & (cv2.erode(m8, np.ones((5, 5), "uint8")) == 0)
         lim = (out[..., 0] + out[..., 2]) / 2 + 6
         out[banda, 1] = np.minimum(out[banda, 1], lim[banda])
+    out = _cantos(im, out, frente, cv2, np)
     Image.fromarray(np.clip(out, 0, 255).astype("uint8")).save(salida_png)
     return salida_png
+
+
+def _cantos(im, out, frente, cv2, np):
+    """Los cantos del bastidor que ChatGPT pinta en magenta se llenan con la obra que continúa por el costado
+    (el lienzo real va envuelto), con la luz que dibujó ChatGPT en ese costado."""
+    r, g, b = im[..., 0], im[..., 1], im[..., 2]
+    mag = ((r > 90) & (b > 90) & (r > g * 1.6 + 20) & (b > g * 1.6 + 20)).astype("uint8")
+    mag = cv2.morphologyEx(mag, cv2.MORPH_CLOSE, np.ones((3, 3), "uint8"))
+    if mag.sum() < 30:
+        return out
+    mag = cv2.dilate(mag, np.ones((3, 3), "uint8"))                  # cubre el borde antialias del magenta
+    # cada píxel del canto toma el color del píxel de la obra más cercano (la tela que dobla)
+    fuente = frente
+    _, lab = cv2.distanceTransformWithLabels(1 - fuente, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    ys, xs = np.where(fuente == 0)
+    zy, zx = np.where(fuente == 1)
+    idx = np.zeros(lab.max() + 1, "int64"); idx[lab[zy, zx]] = np.arange(len(zy))
+    rel = idx[lab[ys, xs]]
+    relleno = out.copy(); relleno[ys, xs] = out[zy[rel], zx[rel]]
+    relleno = cv2.GaussianBlur(relleno, (0, 0), 1.2)
+    # luz del costado: el brillo del magenta, más oscuro que el frente
+    lum = cv2.GaussianBlur((r + b) / 2, (0, 0), 3)
+    ref = np.percentile(lum[mag > 0], 95)
+    luz = np.clip(lum / max(ref, 1), .35, 1)[..., None] * .78
+    m = cv2.GaussianBlur(mag.astype("float32"), (0, 0), .7)[..., None]
+    return out * (1 - m) + relleno * luz * m
 
 
 def generar(p, escena, salida_png, intentos=2):
