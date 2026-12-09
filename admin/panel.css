@@ -679,3 +679,14 @@ html,body{overflow-x:clip}
 .visor__in--solo{padding:0}.visor__in--solo .visor__fotos img{max-height:100dvh}
 .tinder__pila{container-type:size}
 .tinder .tcard{max-width:none;width:min(100cqw,calc(100cqh * var(--arn,.5625)));height:calc(min(100cqw,calc(100cqh * var(--arn,.5625))) / var(--arn,.5625))}
+/* Posts en la revisión a pantalla completa: la lámina 4:5 entera, puntitos para pasar y el texto debajo */
+.tcard--post{display:flex;flex-direction:column;background:#161616}
+.tcard__fotos{position:relative;flex:none;aspect-ratio:4/5;width:100%}
+.tcard--post .tcard__fotos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tcard__puntos{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.tcard__puntos i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);box-shadow:0 0 3px rgba(0,0,0,.5)}
+.tcard__puntos i.on{background:#fff}
+.tcard__pie{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;padding:10px 14px 10px;overflow:hidden}
+.tcard__pie b{font-size:.9rem}
+.tcard__pie p{margin:0;flex:1;min-height:0;font-size:.8rem;line-height:1.4;white-space:pre-line;overflow:hidden;color:#ddd;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+.tcard__pie span{font-size:.7rem;color:#9a968f}

@@ -56,6 +56,8 @@ def tiene_escena(s):
 def estilo_de(f):
     """Estilo de una historia ya hecha, por su nota interna (las nuevas) o por su título (las primeras)."""
     t, x = f["titulo"] or "", f["texto"] or ""
+    if "· foto-ia-video" in x: return "foto-ia-video"
+    if "· foto-ia" in x: return "foto-ia"
     for k in ("video-antes", "video-acerca", "video-paneo"):
         if k.split("-")[1] in x or (k == "video-antes" and "antes y después" in x) or (k == "video-acerca" and "acercamiento" in x) or (k == "video-paneo" and "recorrido" in x):
             if "video" in x:
@@ -125,43 +127,62 @@ def elegir(pool, usados, col_antes, color):
     return random.choices(cand, weights=[(p.get("pts") or 5) ** 2 * 2 * TASA_COL.get(p["c"], .5) for p in cand])[0]
 
 
-def planear(n, pool, hist, aprende=({}, {})):
+# Cada colección tiene su propia mezcla de estilos (nada de un estilo principal). Pesos base; luego se multiplican
+# por lo que el dueño aprueba o descarta. «foto-ia»: escena tipo foto real dibujada completa por ChatGPT (tools/escena_ia.py).
+ESTILO_COL = {
+    "infantil": {"editorial": 22, "foto-ia": 20, "versus": 18, "detalle": 10, "foto-ia-video": 8, "video-paneo": 6},
+    "fe":       {"ambiente": 18, "foto-ia": 16, "video-paneo": 14, "versus": 14, "detalle": 10, "foto-ia-video": 10, "editorial": 6},
+    "poder":    {"foto-ia": 18, "detalle": 14, "versus": 14, "video-paneo": 10, "foto-ia-video": 10, "producto": 8},
+    "oficio":   {"foto-ia": 22, "versus": 14, "detalle": 12, "editorial": 10, "foto-ia-video": 8, "producto": 6},
+    "botanico": {"editorial": 22, "foto-ia": 18, "detalle": 16, "versus": 14, "foto-ia-video": 8},
+    "abstracto": {"foto-ia": 18, "editorial": 18, "detalle": 16, "versus": 14, "foto-ia-video": 10, "video-paneo": 8},
+    "lugares":  {"foto-ia": 18, "video-paneo": 16, "versus": 16, "detalle": 14, "foto-ia-video": 10},
+    "cosmos":   {"foto-ia": 16, "detalle": 16, "editorial": 14, "versus": 12, "video-paneo": 10, "foto-ia-video": 8},
+}
+OTRA = {"foto-ia": 16, "editorial": 16, "detalle": 14, "versus": 14, "video-paneo": 10, "foto-ia-video": 8, "producto": 5}
+MONTAJE = {"pared": 3, "video-antes": 3, "video-acerca": 2}   # montajes sobre fotos de cuartos: el dueño los ve falsos, casi no salen
+
+
+def planear(n, pool, hist, aprende=({}, {}), max_ia=3):
     usados = {s for _, ss in hist for s in ss}
     by = {p["s"]: p for p in pool}
     ult = [ss for _, ss in hist if ss]
     col_antes = by[ult[-1][0]]["c"] if ult and ult[-1][0] in by else None
     colores = [by[ss[0]]["color"] for ss in ult if ss[0] in by]   # True = a color
-    cuarto_antes, plan, tipo_antes = None, [], None
+    te, _ = aprende
+    cuarto_antes, escena_antes, plan, tipo_antes, ia = None, None, [], None, 0
     for _ in range(n):
-        # como mucho 1 en blanco y negro cada 4 historias
-        color = True if False in colores[-3:] else random.random() >= .25
-        # base × 2 × tasa de aprobación del dueño (0,5 = sin datos): lo que aprueba sale más, lo que descarta casi no sale.
-        # Los cuartos generados con IA (pared, video antes/acerca) quedan bajos: el dueño pidió escenarios reales.
-        base = {"pared": 6, "video-antes": 4, "video-acerca": 4, "video-paneo": 12, "editorial": 18, "detalle": 16,
-                "ambiente": 10, "versus": 20, "producto": 6}
-        te, tc = aprende
-        estilos = {k: v * 2 * te.get(k, .5) for k, v in base.items()}
-        estilos.pop(tipo_antes, None)               # nunca dos seguidas del mismo estilo
-        tipo = random.choices(list(estilos), weights=list(estilos.values()))[0]
+        color = True if False in colores[-3:] else random.random() >= .25   # como mucho 1 en blanco y negro cada 4
         p = elegir(pool, usados, col_antes, color)
         if not p:
             break
-        if tipo == "ambiente" and not tiene_escena(p["s"]):
-            esc = [q for q in pool if q["s"] not in usados and q["c"] != col_antes and tiene_escena(q["s"])]
-            p, tipo = (random.choice(esc), "ambiente") if esc else (p, "pared")
-        if tipo in ("producto", "editorial", "detalle", "video-paneo") and not p["color"]:
-            tipo = "pared" if tipo_antes != "pared" else "video-antes"
-        if tipo in ("detalle", "video-paneo") and p.get("set"):
-            tipo = "editorial"
+        estilos = {**ESTILO_COL.get(p["c"], OTRA), **MONTAJE}
+        estilos = {k: v * 2 * te.get(k, .5) for k, v in estilos.items()}
+        estilos.pop(tipo_antes, None)                               # nunca dos seguidas del mismo estilo
+        if ia >= max_ia:                                            # cupo de ChatGPT por revisión
+            estilos.pop("foto-ia", None); estilos.pop("foto-ia-video", None)
+        if not p["color"]:
+            for k in ("editorial", "detalle", "video-paneo", "producto"):
+                estilos.pop(k, None)
+        if p.get("set"):
+            for k in ("detalle", "video-paneo", "versus"):
+                estilos.pop(k, None)
+        if not tiene_escena(p["s"]):
+            estilos.pop("ambiente", None)
+        tipo = random.choices(list(estilos), weights=list(estilos.values()))[0]
         item = {"tipo": tipo, "ps": [p]}
         if tipo in ("pared", "video-antes", "video-acerca"):
             item["cuarto"] = cuarto_antes = cuarto_para(p, cuarto_antes)
+        if tipo.startswith("foto-ia"):
+            import escena_ia
+            item["escena"] = escena_antes = escena_ia.escena_para(p, (escena_antes,))
+            ia += 1
         if tipo == "versus":
             par = [q for q in pool if q["c"] == p["c"] and q["s"] not in usados and q["s"] != p["s"] and q["color"] == p["color"] and not q.get("set")]
-            if par and not p.get("set"):
+            if par:
                 item["ps"].append(random.choice(par))
             else:
-                item = {"tipo": "pared", "ps": [p], "cuarto": cuarto_para(p, cuarto_antes)}
+                item = {"tipo": "editorial" if p["color"] else "pared", "ps": [p], "cuarto": cuarto_para(p, cuarto_antes)}
         for q in item["ps"]:
             usados.add(q["s"])
         col_antes = p["c"]
@@ -181,6 +202,16 @@ def generar(item, ruta):
     ps, t = item["ps"], item["tipo"]
     p = ps[0]
     lugar = {"sala": "en la sala", "dormitorio": "en el dormitorio", "estudio": "en el escritorio"}
+    if t.startswith("foto-ia"):
+        import escena_ia
+        png = escena_ia.generar(p, item["escena"], ruta[:-4] + "-foto.png")
+        esc = item["escena"].replace("-", " ")
+        if t == "foto-ia-video":
+            mp4 = ruta[:-4] + ".mp4"
+            jpg = escena_ia.a_video(png, p, mp4)
+            return f"🎬📷 {p['n']} · {esc}", f"Cuadro: {p['n']} · foto-ia-video {item['escena']} [{p['s']}]", [mp4, jpg]
+        escena_ia.a_historia(png, p).save(ruta, "JPEG", quality=90, optimize=True, progressive=True)
+        return f"📷 {p['n']} · {esc}", f"Cuadro: {p['n']} · foto-ia {item['escena']} [{p['s']}]", [ruta]
     if t.startswith("video-"):
         mp4 = ruta[:-4] + ".mp4"
         fn, dur, tp = {"video-antes": lambda: HV.antes(p, item["cuarto"]), "video-acerca": lambda: HV.acerca(p, item["cuarto"]),
@@ -212,6 +243,7 @@ def generar(item, ruta):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--hasta", type=int, default=10); ap.add_argument("--probar", action="store_true")
+    ap.add_argument("--max-ia", type=int, default=3, help="escenas con ChatGPT por vez (cupo compartido)")
     a = ap.parse_args()
     random.seed(time.time())
     redes.columnas()
@@ -224,11 +256,16 @@ def main():
     te, tc = aprendizaje()
     TASA_COL.update(tc)
     print("Aprobación por estilo:", ", ".join(f"{k} {v:.0%}" for k, v in sorted(te.items(), key=lambda x: -x[1])))
-    plan = planear(faltan, catalogo(), hist, (te, tc))
+    plan = planear(faltan, catalogo(), hist, (te, tc), a.max_ia)
     tmp = tempfile.mkdtemp(prefix="historias-")
     for i, item in enumerate(plan, 1):
         ruta = os.path.join(tmp, f"{i:02d}.jpg")
-        titulo, nota, archivos = generar(item, ruta)
+        try:
+            titulo, nota, archivos = generar(item, ruta)
+        except RuntimeError as e:          # ChatGPT sin cupo o sin conexión: esa historia sale en otro estilo
+            print("   ChatGPT:", str(e)[:120], "→ uso diseño claro")
+            item = {"tipo": "editorial" if item["ps"][0]["color"] else "pared", "ps": item["ps"][:1], "cuarto": "sala"}
+            titulo, nota, archivos = generar(item, ruta)
         if a.probar:
             print("  ", archivos[0], "·", titulo); continue
         r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "redes.py"), "nuevo", "--formato", "historia", "--titulo", titulo, "--texto", nota]

@@ -70,23 +70,34 @@ def obra(slug):
 
 
 def lienzo(img, w, h):
-    """El cuadro como lienzo en bastidor: canto derecho e inferior más oscuros y sombra suave."""
-    img = img.resize((w, h), Image.LANCZOS)
-    canto = 10
-    pieza = Image.new("RGB", (w + canto, h + canto), PAPEL)
-    lado = img.crop((w - canto, 0, w, h)).resize((canto, h)).point(lambda v: int(v * .55))
-    abajo = img.crop((0, h - canto, w, h)).resize((w, canto)).point(lambda v: int(v * .7))
-    pieza.paste(img, (0, 0)); pieza.paste(lado, (w, canto // 2)); pieza.paste(abajo, (canto // 2, h))
-    mask = Image.new("L", pieza.size, 0)
-    ImageDraw.Draw(mask).polygon([(0, 0), (w, 0), (w + canto, canto // 2), (w + canto, h + canto), (canto // 2, h + canto), (0, h)], fill=255)
-    return pieza, mask
+    """El cuadro como lienzo en bastidor visto de frente: tela con trama fina, luz que cae suave hacia abajo y a la
+    derecha, borde apenas marcado (la tela que dobla sobre el bastidor). Sin cantos falsos."""
+    import numpy as np
+    img = img.convert("RGB").resize((w, h), Image.LANCZOS)
+    a = np.asarray(img).astype(np.float32)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    luz = 1.03 - .07 * (xx / w * .4 + yy / h * .6)                       # luz de arriba a la izquierda
+    rng = np.random.default_rng(7)
+    trama = (np.sin(xx * 2.1) * np.sin(yy * 2.1)) * 1.6 + rng.normal(0, 1.4, (h, w))   # tela
+    a = a * luz[..., None] + trama[..., None]
+    e = 5.0                                                               # la tela dobla sobre el bastidor
+    borde = np.minimum.reduce([xx, yy, w - 1 - xx, h - 1 - yy])
+    caida = np.clip(borde / e, 0, 1) ** .6
+    a *= (.84 + .16 * caida)[..., None]
+    a[:2, :] = a[:2, :] * .9 + 255 * .1                                    # brillo fino arriba
+    pieza = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    return pieza, Image.new("L", (w, h), 255)
 
 
 def pegar_con_sombra(fondo, pieza, mask, x, y):
-    sombra = Image.new("L", fondo.size, 0)
-    sombra.paste(mask, (x + 14, y + 22))
-    sombra = sombra.filter(ImageFilter.GaussianBlur(22)).point(lambda v: int(v * .38))
-    fondo.paste(Image.new("RGB", fondo.size, (60, 55, 50)), (0, 0), sombra)
+    """Dos sombras: una de contacto, corta y marcada (el bastidor separa el lienzo 3 cm de la pared), y una
+    ambiental amplia y muy suave."""
+    def capa(dx, dy, blur, fuerza):
+        s = Image.new("L", fondo.size, 0)
+        s.paste(mask, (x + dx, y + dy))
+        return s.filter(ImageFilter.GaussianBlur(blur)).point(lambda v: int(v * fuerza))
+    for dx, dy, blur, fuerza in ((10, 26, 34, .30), (3, 6, 6, .42)):
+        fondo.paste(Image.new("RGB", fondo.size, (48, 42, 36)), (0, 0), capa(dx, dy, blur, fuerza))
     fondo.paste(pieza, (x, y), mask)
 
 
