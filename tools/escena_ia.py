@@ -6,7 +6,7 @@ De ahí salen historias en foto (JPG 1080 × 1920) o en video con un acercamient
 
 Uso:  python3 tools/escena_ia.py salida.jpg arcos-terracota [--escena sala-angulo] [--video]
       python3 tools/escena_ia.py --escenas            # lista las escenas
-Cada imagen tarda 1–3 min y usa el cupo compartido de ChatGPT: de a una, nunca en paralelo.
+Cada imagen tarda 1–3 min y usa el cupo compartido de ChatGPT (2 pedidos: la escena y el remate de los cantos): de a una, nunca en paralelo.
 """
 import argparse, glob, os, random, subprocess, sys
 from PIL import Image, ImageDraw
@@ -264,10 +264,51 @@ def generar(p, escena, salida_png, intentos=2):
         verde = salida_png[:-4] + "-verde.png"
         Image.open(nuevos[-1]).convert("RGB").save(verde)
         try:
-            return componer(verde, p, salida_png)
+            componer(verde, p, salida_png)
         except RuntimeError:
             if k == intentos - 1:
                 raise
+            continue
+        try:
+            rematar(salida_png, verde)
+        except Exception as e:                       # si ChatGPT falla, queda la versión armada
+            print("  (no se pudo rematar los cantos:", str(e)[:120], ")")
+        return salida_png
+
+
+REMATE = ("Edita esta foto y devuélvela del MISMO tamaño y encuadre. Es un lienzo colgado en la pared. Haz que se vea como una foto real: "
+          "el bastidor de madera forrado en tela tiene 3 cm de grosor; dibuja su costado visible (en perspectiva, del color del borde de la obra, "
+          "un poco más oscuro), con el borde de la tela que dobla suave, y la sombra natural del cuadro en la pared según la luz del cuarto. "
+          "NO cambies el dibujo del frente del cuadro, ni el cuarto, ni los muebles, ni el encuadre. Sin texto, sin logos.")
+
+
+def rematar(png, verde):
+    """Segunda pasada: ChatGPT dibuja los cantos del bastidor y la sombra sobre la foto armada (así se ven reales) y encima
+    se vuelve a pegar el frente exacto de nuestra foto: la obra sigue siendo la del catálogo, píxel por píxel."""
+    import cv2, numpy as np
+    antes = set(glob.glob(os.path.expanduser("~/.codex/generated_images/*/*.png")))
+    subprocess.run(["timeout", "600", "codex", "exec", "--skip-git-repo-check", "--sandbox", "read-only", "-i", png, "-"],
+                   input=REMATE, capture_output=True, text=True)
+    nuevos = sorted(set(glob.glob(os.path.expanduser("~/.codex/generated_images/*/*.png"))) - antes, key=os.path.getmtime)
+    if not nuevos:
+        raise RuntimeError("ChatGPT no devolvió imagen")
+    b = np.array(Image.open(png).convert("RGB")).astype("float32")
+    g = np.array(Image.open(nuevos[-1]).convert("RGB").resize((b.shape[1], b.shape[0]), Image.LANCZOS)).astype("float32")
+    v = np.array(Image.open(verde).convert("RGB")).astype("int16")
+    m = ((v[..., 1] > 70) & (v[..., 1] > v[..., 0] * 1.35 + 15) & (v[..., 1] > v[..., 2] * 1.35 + 15)).astype("uint8")
+    m = cv2.resize(m, (b.shape[1], b.shape[0]), interpolation=cv2.INTER_NEAREST)
+    m = cv2.erode(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((7, 7), "uint8")), np.ones((3, 3), "uint8"))
+    try:   # por si ChatGPT movió un poco el encuadre
+        w = np.eye(2, 3, dtype="float32")
+        _, w = cv2.findTransformECC(cv2.cvtColor(b.astype("uint8"), cv2.COLOR_RGB2GRAY).astype("float32"),
+                                    cv2.cvtColor(g.astype("uint8"), cv2.COLOR_RGB2GRAY).astype("float32"), w, cv2.MOTION_AFFINE,
+                                    (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 100, 1e-5), None, 5)
+        g = cv2.warpAffine(g, w, (b.shape[1], b.shape[0]), flags=cv2.INTER_LINEAR + cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+    except cv2.error:
+        pass
+    a = cv2.GaussianBlur(m.astype("float32"), (0, 0), .8)[..., None]
+    Image.fromarray(np.clip(b * a + g * (1 - a), 0, 255).astype("uint8")).save(png)
+    return png
 
 
 def centro(png):
