@@ -731,7 +731,8 @@ function revisar(fm, lista, desde, accion, alCerrar) {
   const pila = lista.slice(desde).concat(lista.slice(0, desde));
   let hechas = 0, ocupado = false;
   const total = pila.length;
-  const v = document.createElement("div"); v.className = "tinder"; v.style.setProperty("--ar", F.ratio); v.style.setProperty("--arn", F.ratio.split("/").reduce((x, y) => x / y));
+  const post = fm === "carrusel", ratio = post ? "4/6.3" : F.ratio;   // posts: la lámina 4:5 y el texto debajo, sin taparla
+  const v = document.createElement("div"); v.className = "tinder"; v.style.setProperty("--ar", ratio); v.style.setProperty("--arn", ratio.split("/").reduce((x, y) => x / y));
   v.innerHTML = `<div class="tinder__top"><div class="tinder__barras"></div><div class="tinder__fila"><span class="tinder__n"></span><button class="tinder__x" aria-label="Cerrar">×</button></div></div>
     <div class="tinder__pila"></div>
     <div class="tinder__pide" hidden><textarea rows="2" placeholder="${fm === "historia" ? "¿Qué cambio? Ej.: «precio más grande»" : "¿Qué cambio? Ej.: «texto más corto» o «otro cuadro»"}"></textarea><div><button class="btn" data-t="cancelar">Cancelar</button><button class="btn btn--p" data-t="enviar">Enviar a Claude</button></div></div>
@@ -745,10 +746,12 @@ function revisar(fm, lista, desde, accion, alCerrar) {
     const [a, b] = pila;
     $(".tinder__pila", v).innerHTML = !a ? `<div class="tinder__fin">${ic("ok")}<b>¡Listo! Revisaste todo.</b><button class="btn btn--p" data-t="cola">Ver la cola</button></div>`
       : `${b ? `<div class="tcard tcard--atras">${media(b, true)}</div>` : ""}
-        <div class="tcard" id="tc">${media(a)}
+        <div class="tcard ${post ? "tcard--post" : ""}" id="tc">${post ? `<div class="tcard__fotos">${a.imagenes.map((u, i) => `<img src="${esc(u)}" alt="Imagen ${i + 1}" draggable="false" ${i ? "hidden" : ""}>`).join("")}
+            ${a.imagenes.length > 1 ? `<span class="tcard__n">1/${a.imagenes.length}</span><span class="tcard__puntos">${a.imagenes.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span>` : ""}</div>
+            <div class="tcard__pie"><b>${esc(a.titulo || F.uno)}</b>${a.texto ? `<p>${esc(a.texto)}</p>` : ""}<span>Toca aquí para leer todo · toca la imagen a los lados para pasar</span></div>` : media(a)}
           ${a.estado === "cambios" ? `<span class="tcard__tag">✎ En cambios${a.nota ? ": " + esc(a.nota) : ""}</span>` : a.estado === "error" ? `<span class="tcard__tag mal">Falló${a.error ? ": " + esc(a.error) : ""}</span>` : ""}
-          ${a.imagenes.length > 1 && !a.video ? `<span class="tcard__n">1/${a.imagenes.length} · toca para ver todas</span>` : ""}
-          ${fm !== "historia" && a.texto ? `<p class="tcard__txt">${esc(a.texto)}</p>` : ""}
+          ${!post && a.imagenes.length > 1 && !a.video ? `<span class="tcard__n">1/${a.imagenes.length} · toca para ver todas</span>` : ""}
+          ${!post && fm !== "historia" && a.texto ? `<p class="tcard__txt">${esc(a.texto)}</p>` : ""}
           <span class="tsello tsello--si">APROBAR</span><span class="tsello tsello--no">DESCARTAR</span></div>`;
     $(".tinder__bot", v).hidden = !a;
     $("[data-t=cola]", v)?.addEventListener("click", () => { HSEC[fm] = "cola"; cerrar(); });
@@ -768,15 +771,21 @@ function revisar(fm, lista, desde, accion, alCerrar) {
     ocupado = false;
   };
   function arrastre(c, p) {
-    let x0 = null, y0 = 0, dx = 0, movio = false;
-    c.addEventListener("pointerdown", e => { x0 = e.clientX; y0 = e.clientY; dx = 0; movio = false; c.setPointerCapture(e.pointerId); c.style.transition = "none"; });
+    let x0 = null, y0 = 0, dx = 0, movio = false, x0Ult = 0;
+    c.addEventListener("pointerdown", e => { x0 = x0Ult = e.clientX; y0 = e.clientY; dx = 0; movio = false; c.setPointerCapture(e.pointerId); c.style.transition = "none"; });
     c.addEventListener("pointermove", e => { if (x0 === null) return; dx = e.clientX - x0; if (Math.abs(dx) > 6 || Math.abs(e.clientY - y0) > 6) movio = true;
       c.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
       $(".tsello--si", c).style.opacity = Math.max(0, Math.min(1, dx / 90)); $(".tsello--no", c).style.opacity = Math.max(0, Math.min(1, -dx / 90)); });
     const fin = () => { if (x0 === null) return; x0 = null;
       if (dx > 90) return decidir("aprobar"); if (dx < -90) return decidir("descartar");
       c.style.transition = "transform .2s"; c.style.transform = ""; $$(".tsello", c).forEach(s => s.style.opacity = 0);
-      if (!movio) verPub(p); };
+      if (movio) return;
+      const fotos = $(".tcard__fotos", c), r = fotos?.getBoundingClientRect();
+      if (fotos && p.imagenes.length > 1 && r && y0 <= r.bottom) {   // posts: tocar la imagen pasa de lámina (izquierda = atrás)
+        const imgs = $$(".tcard__fotos img", c), i = imgs.findIndex(im => !im.hidden), j = Math.max(0, Math.min(imgs.length - 1, i + (x0Ult - r.left < r.width / 3 ? -1 : 1)));
+        imgs.forEach((im, k) => im.hidden = k !== j); $$(".tcard__puntos i", c).forEach((d, k) => d.classList.toggle("on", k === j));
+        $(".tcard__n", c).textContent = `${j + 1}/${imgs.length}`; return; }
+      verPub(p); };
     c.addEventListener("pointerup", fin); c.addEventListener("pointercancel", fin);
   }
   const pide = $(".tinder__pide", v);
