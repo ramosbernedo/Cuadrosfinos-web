@@ -95,6 +95,7 @@ async function abrirForm(p, r, via = "#cpb") {
 async function llenar(p, d, r) {
   const t0 = Date.now(); let toques = 0;
   if (d.nombre != null) { await p.fill('#esForm [name="nombre"]', d.nombre); toques++; }
+  if (d.nombre != null || d.celular != null) { await p.fill('#esForm [name="celular"]', d.celular ?? "987654321"); toques++; }
   if (d.region) { await p.selectOption("#esRegion", d.region); toques++; await p.waitForTimeout(80); }
   if (d.prov) { const dis = await p.$eval("#esProv", e => e.disabled || e.options.length === 2 && e.value); if (dis !== true && !(dis && dis === d.prov)) { await p.selectOption("#esProv", d.prov); toques++; } }
   if (d.dist) { await p.selectOption("#esDist", d.dist); toques++; }
@@ -147,7 +148,7 @@ async function compra(p, r, { url = anuncioURL(p.app, "video"), tam, datos, via,
   if (esperado != null) F(r, tot !== soles(esperado), `Total del formulario ${tot}, se esperaba ${soles(esperado)}`);
   const { done, wa } = await enviar(p, r, { alt });
   const errs = await errores(p);
-  F(r, !done, "No llegó a «¡Pedido recibido!»" + (errs.length ? ` (errores: ${errs.join(", ")})` : ""));
+  F(r, !done, "No llegó a «¡Listo, tu pedido está tomado!»" + (errs.length ? ` (errores: ${errs.join(", ")})` : ""));
   F(r, done && !wa, "Se registró el pedido pero no se abrió WhatsApp");
   if (wa) { F(r, !wa.includes(datos.nombre), "El mensaje de WhatsApp no trae el nombre"); F(r, !/CF-[A-Z0-9]{4}/.test(wa), "El mensaje no trae el número de pedido"); F(r, !wa.includes(tot), `El mensaje no trae el total ${tot}`); }
   return { tot, wa, done };
@@ -305,7 +306,7 @@ async function main() {
       const [ade, cta, fine] = await Promise.all([p.textContent("#esAde"), p.textContent("#esCta"), p.textContent("#esFine")]);
       F(r, ade !== soles(20), `Adelanto ${ade}`);
       F(r, /PAGAR AL RECIBIR/.test(cta), `El botón dice «${cta}» pero en provincia se adelanta S/ 20 y se paga el resto antes de recoger`);
-      const { done, wa } = await enviar(p, r); F(r, !done, "No llegó a «¡Pedido recibido!»");
+      const { done, wa } = await enviar(p, r); F(r, !done, "No llegó a «¡Listo, tu pedido está tomado!»");
       if (wa) { F(r, !/agencia/i.test(wa), "El mensaje no dice que es recojo en agencia"); F(r, !wa.includes(dist), "El mensaje no trae el distrito"); F(r, /S\/ 20|adelanto/i.test(wa) === false, "El mensaje de WhatsApp no menciona el adelanto de S/ 20"); }
       const done_txt = await p.textContent("#doneSum").catch(() => ""); F(r, done && !/Adelanto/.test(done_txt), "La confirmación no recuerda el adelanto"); });
   await esc("Provincia: busca en la ficha si llega a su ciudad", "la ficha dice que hay envío a provincia y cuánto adelanta", { app: "fb_and", dev: "Galaxy A55" }, async (p, r) => {
@@ -377,7 +378,7 @@ async function main() {
     await llegar(p, anuncioURL("fb_and", "video"), r); await abrirForm(p, r); F(r, (await p.$eval("#esDist", s => s.value)) !== "Surquillo", "No recordó el distrito"); F(r, (await p.inputValue('#esForm [name="direccion"]')) !== "Av. Tomás Marsano 900", "No recordó la dirección"); });
   await esc("Pidió hace 10 min y quiere otro de regalo", "puede hacer un segundo pedido", { app: "ig_ios", storage: { cf_lienzo_ultimo: { code: "CF-AB23", ts: Date.now() - 600000, prod: "45 x 65 cm", total: "S/ 139.90", lugar: "Lince, Lima, Lima Metropolitana", pago: "Al recibir", wa: "https://wa.me/51944136347?text=hola" } } }, async (p, r) => {
     await llegar(p, anuncioURL("ig_ios", "reel"), r); await p.click("#cpb", { force: true }); await p.waitForTimeout(300); r.etapa = 3;
-    const done = await p.isVisible("#esDone"); r.ok.push(done ? "Ve «¡Pedido recibido!» del anterior" : "Ve el formulario"); if (done) { const vis = await enPantalla(p, "#doneNew"); F(r, !vis, "«Hacer otro pedido» no se ve sin bajar"); await p.click("#doneNew"); }
+    const done = await p.isVisible("#esDone"); r.ok.push(done ? "Ve «¡Listo, tu pedido está tomado!» del anterior" : "Ve el formulario"); if (done) { const vis = await enPantalla(p, "#doneNew"); F(r, !vis, "«Hacer otro pedido» no se ve sin bajar"); await p.click("#doneNew"); }
     F(r, !(await p.isVisible("#esForm")), "No puede volver al formulario"); });
   await esc("Volvió y no envió el WhatsApp del pedido anterior", "puede reenviarlo desde la confirmación", { app: "fb_ios", storage: { cf_lienzo_ultimo: { code: "CF-ZX45", ts: Date.now() - 120000, prod: "65 x 95 cm", total: "S/ 229.90", lugar: "Comas, Lima, Lima Metropolitana", pago: "Al recibir", wa: "https://wa.me/51944136347?text=hola" } } }, async (p, r) => {
     await llegar(p, anuncioURL("fb_ios", "video"), r); await p.click("#cpb", { force: true }); await p.waitForTimeout(300); F(r, !(await p.isVisible("#doneWa")), "No ve el botón de WhatsApp"); F(r, !(await enPantalla(p, "#doneWa")), "El botón de WhatsApp queda fuera de la vista"); });

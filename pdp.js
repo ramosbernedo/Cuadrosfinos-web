@@ -89,21 +89,33 @@ $("#pagosTxt").innerHTML = `Efectivo, Yape o Plin<br>Provincias: adelanto de S/ 
 $("#esFine").textContent = "🔒 No pagas nada ahora.";
 if (TRAMOS.length) { $("#dto").hidden = false; $("#dto").innerHTML = `Lleva ${TRAMOS[0].desde} o más y ahorra <b>hasta ${TRAMOS[TRAMOS.length - 1].pct} %</b>`; }
 
-// ---------- Galería (6 vistas desde una sola imagen) ----------
+// ---------- Galería (7 vistas desde una sola imagen: frontal, 2 ambientes, girada, textura, medidas y bastidor) ----------
 // Una pieza usa --art; en trípticos y dípticos cada pieza lleva su propia obra
-const unCanvas = (u, cls = "") => `<div class="canvas${cls}"${u ? ` style="--art:${esc(urlCss(u))}"` : ""}><div class="canvas__face"></div><div class="canvas__edge"></div></div>`;
+const unCanvas = (u, cls = "") => `<div class="canvas${cls}"${u ? ` style="--art:${esc(urlCss(u))}"` : ""}><div class="canvas__face"><i class="canvas__luz"></i></div><div class="canvas__edge"></div></div>`;
 const canvasHTML = () => NP > 1 ? `<div class="cset">${OBRAS.map(u => unCanvas(u)).join("")}</div>` : unCanvas();
 const GAP = 6;   // cm entre piezas colgadas
 const anchoTotal = t => t.ancho * NP + GAP * (NP - 1);
-// Escala tomada de la persona de la foto (1,65 m = 51,7 % del alto): 0,313 % por cm. El aparador es bajo y solo tiene
-// objetos bajos, así que ningún cuadro tapa nada. Todos cuelgan con el borde inferior ~20 cm sobre el aparador (66,5 %).
-const PARED = { img: "/img/ambiente/pared-sala-2.webp", cx: 40, cm: 0.313, techo: 3, base: 66.5, tope: 66.5, ancho: 66 };
-function wallHTML() {
-  const cabe = t => t.alto * PARED.cm <= PARED.tope - PARED.techo && anchoTotal(t) * PARED.cm <= PARED.ancho;
+// Paredes reales vacías a escala (cm = % del ancho de la foto por cm). sala2: escala tomada de la persona (1,65 m = 51,7 % del alto).
+// Base medida en cada foto: el borde inferior del cuadro queda ~6 cm sobre el mueble (aparador o cabecera); ancho: lo que mide el mueble
+const MUROS = {
+  sala2: { img: "pared-sala-2", luz: 1, nombre: "una sala", cx: 40, cm: 0.313, base: 66.5, ancho: 60 },
+  // estudio: escala tomada del monitor (≈60 cm de ancho = 36 % de la foto); el cuadro va sobre el monitor, ~6 cm arriba
+  estudio: { img: "pared-estudio", luz: 1, izq: 1, nombre: "un escritorio", cx: 49, cm: 0.59, base: 49, ancho: 74 },
+  dormitorio: { img: "pared-dormitorio", nombre: "un dormitorio", cx: 50.35, cm: 0.7633, base: 54.5, ancho: 80 },
+};
+// Dos ambientes según dónde va el cuadro (catalogo.json → a), sin repetir foto y solo donde entra a escala real
+const AMB_MURO = { sala: "sala2", oficina: "estudio", comedor: "sala2", entrada: "sala2", dormitorio: "dormitorio" };
+const entra = (W, t) => t.alto * W.cm <= W.base - 3 && anchoTotal(t) * W.cm <= W.ancho;
+const AMBS = [...new Set([...(LIENZO.a || []).map(a => AMB_MURO[a]), "sala2", "estudio"])].filter(k => k && entra(MUROS[k], LIENZO.tamanos[0])).slice(0, 2);
+function wallHTML(k = AMBS[0] || "sala2") {
+  const W = MUROS[k], cabe = t => entra(W, t);
   const t = cabe(S.t) ? S.t : [...LIENZO.tamanos].filter(cabe).pop() || LIENZO.tamanos[0];
-  const h = t.alto * PARED.cm, cy = PARED.base - h / 2;
-  const cx = Math.max(PARED.cx, Math.min(PARED.ancho, anchoTotal(t) * PARED.cm) / 2 + 4);   // que el juego de piezas no se salga por la izquierda
-  return `<div class="wall" style="--cx:${cx};--cy:${cy};--cm:${PARED.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%"><img src="${PARED.img}" alt="${esc(LIENZO.corto)} de ${medida(t)} en una sala" loading="lazy">${canvasHTML()}</div>`;
+  const h = t.alto * W.cm, cy = W.base - h / 2, wt = anchoTotal(t) * W.cm;
+  // que el cuadro o el juego de piezas quede dentro de lo que se ve: en el celular la foto cuadrada se recorta ~20 %,
+  // repartido a los dos lados, o todo por la derecha (izq: la ventana y sus rayas de luz quedan fuera y no se ven cortadas)
+  const [vi, vd] = W.izq ? [5, 74] : [12, 88];
+  const cx = Math.max(wt / 2 + vi, Math.min(vd - wt / 2, W.cx));
+  return `<div class="wall${W.izq ? " wall--izq" : ""}"${W.luz ? ` data-luz style="--luz:url(/img/ambiente/luz-${W.img}.webp);` : ' style="'}--cx:${cx};--cy:${cy};--cm:${W.cm};--wcm:${anchoTotal(t)};--gap:${(GAP / anchoTotal(t) * 100).toFixed(2)}%"><img src="/img/ambiente/${W.img}.webp" alt="${esc(LIENZO.corto)} de ${medida(t)} en ${W.nombre}" loading="lazy">${canvasHTML()}</div>`;
 }
 function sizesSVG(uid) {
   // Los tamaños a escala real (1 cm = 1,6 px) colgados a la altura de la vista, con la obra impresa, junto a una persona de 1,60 m
@@ -172,15 +184,22 @@ const SLIDES = LIENZO.fotos.length ? [
   ...LIENZO.fotos.map((src, i) => ({ cls: "foto", src, html: () => galFoto(src, `${LIENZO.corto} en un ambiente (${i + 1})`) })),
   { cls: IMG.medidas ? "foto" : "medidas", src: IMG.medidas, html: () => IMG.medidas ? galFoto(IMG.medidas, "Medidas disponibles a escala con una persona") : sizesSVG("g") },
 ] : [
+  // 1 frontal · 2 ambiente · 3 girada con el canto · 4 otro ambiente · 5 textura de cerca · 6 medidas · 7 canto y bastidor por detrás (foto real)
   { cls: "lienzo", html: canvasHTML },
-  { cls: "pared", html: wallHTML },
-  { cls: "canto", html: () => unCanvas(OBRAS[0]) },
+  { cls: "pared", html: () => wallHTML(AMBS[0]) },
+  { cls: "canto", html: canvasHTML },   // girada sobre fondo de estudio, con el canto a la vista (como la referencia)
+  ...(AMBS[1] ? [{ cls: "pared pared--2", html: () => wallHTML(AMBS[1]) }] : []),
   { cls: "detalle", html: () => "" },
-  { cls: "obra", src: LIENZO.obra, html: () => NP > 1 ? `<div class="oset">${OBRAS.map((u, i) => `<img src="${u}" alt="${esc(LIENZO.corto)} (pieza ${i + 1})">`).join("")}</div>` : `<img src="${LIENZO.obra}" alt="${esc(LIENZO.corto)}">` },
   { cls: "medidas", html: () => sizesSVG("g") },
+  ...(LIENZO.trasera ? [{ cls: "foto foto--contain", src: LIENZO.trasera, html: () => galFoto(LIENZO.trasera, "El canto del lienzo y el bastidor de madera por detrás") }] : []),
 ];
 const track = $("#track");
-const renderSlides = () => { track.innerHTML = SLIDES.map((s, i) => `<div class="slide ${s.cls.split(" ").map((c, j) => j ? c : "slide--" + c).join(" ")}" role="group" aria-label="${i + 1} de ${SLIDES.length}">${s.html()}</div>`).join(""); track.scrollLeft = S.i * track.clientWidth; };
+// La luz de sol de la pared también cae en el cuadro: cada cara muestra su pedazo del mapa de luz (tools/luz_paredes.py)
+const luzParedes = () => $$(".wall[data-luz]").forEach(w => { const r = w.getBoundingClientRect(); if (!r.width) return;
+  w.querySelectorAll(".canvas__luz").forEach(l => { const q = l.parentNode.getBoundingClientRect();
+    l.style.backgroundSize = `${r.width}px ${r.height}px`; l.style.backgroundPosition = `${r.left - q.left}px ${r.top - q.top}px`; }); });
+addEventListener("resize", () => requestAnimationFrame(luzParedes));
+const renderSlides = () => { track.innerHTML = SLIDES.map((s, i) => `<div class="slide ${s.cls.split(" ").map((c, j) => j ? c : "slide--" + c).join(" ")}" role="group" aria-label="${i + 1} de ${SLIDES.length}">${s.html()}</div>`).join(""); track.scrollLeft = S.i * track.clientWidth; requestAnimationFrame(luzParedes); };
 const go = i => { S.i = (i + SLIDES.length) % SLIDES.length; track.scrollTo({ left: S.i * track.clientWidth, behavior: "smooth" }); };
 let st;
 track.addEventListener("scroll", () => { clearTimeout(st); st = setTimeout(() => {
@@ -231,7 +250,8 @@ function render() {
   $("#stPrice").textContent = "· " + soles(totales().tot);
   $("#cpbPrice").textContent = "· " + soles(totales().tot);
   $("#eta").innerHTML = `<b>Envío gratis</b><span class="bl">Lima: llega ${rango(LIMA[0])}<br>Provincias: a agencia Olva o Shalom</span>`;
-  $("#cardPared").innerHTML = IMG.pared ? fotoTarde(IMG.pared, `${LIENZO.corto} en una sala`) : wallHTML();
+  $("#cardPared").innerHTML = IMG.pared ? fotoTarde(IMG.pared, `${LIENZO.corto} en una sala`) : wallHTML("sala2");
+  requestAnimationFrame(luzParedes);
   if (IMG.medidas) { $("#cardMedidas").classList.remove("card--auto"); $("#cardMedidas").innerHTML = fotoTarde(IMG.medidas, "Medidas disponibles a escala con una persona"); }
   else $("#cardMedidas").innerHTML = sizesSVG("d");
   tarde();
@@ -252,7 +272,7 @@ if ("IntersectionObserver" in window) {
 }
 
 // ---------- Formulario contra entrega (simple y rápido) ----------
-const CAMPOS = ["nombre", "region", "provincia", "distrito", "direccion", "referencia"];
+const CAMPOS = ["nombre", "celular", "region", "provincia", "distrito", "direccion", "referencia"];
 const UBI = window.UBIGEO || {};
 const ULT = "cf_lienzo_ultimo";
 const PRIMERAS = ["Lima (Metropolitana)", "Callao", "Lima (Provincias)"];
@@ -310,19 +330,21 @@ function showDone(u) {
   form.hidden = !!u; $("#esDone").hidden = !u;
   if (!u) return;
   $("#doneCode").textContent = u.code;
-  $("#doneSum").innerHTML = [["Cuadro", u.prod], ["Total", u.total], ["Entrega", u.lugar], ["Pago", u.pago]].map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
-  $("#doneTxt").innerHTML = `<b>Envíanos el mensaje de WhatsApp</b> para confirmar tu pedido. Sin él no podemos contactarte.`;
+  const tel = u.tel ? u.tel.replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3") : "";
+  $("#doneSum").innerHTML = [["Cuadro", u.prod], ["Total", u.total], ["Entrega", u.lugar], ["Pago", u.pago], ...(tel ? [["Celular", tel]] : [])].map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
+  $("#doneTxt").innerHTML = tel
+    ? `No pagas nada ahora. <b>Te escribimos o llamamos al ${tel}</b> para coordinar el día de entrega.<br><small>¿Quieres que lo preparemos de inmediato? Envíanos el mensaje por WhatsApp.</small>`
+    : `<b>Envíanos el mensaje de WhatsApp</b> para coordinar el día de entrega.`;
   $("#doneWa").href = u.wa;
 }
 let antesDelForm = null;
 function openForm(origen) {
   antesDelForm = document.activeElement;
-  const u = store.get(ULT, null), reciente = u && Date.now() - u.ts < 30 * 60 * 1000;
-  showDone(reciente ? u : null);
+  // Contra entrega: el botón siempre abre el formulario (con los datos ya llenos), aunque haya pedido hace poco
+  showDone(null);
   renderForm(); $("#esOv").hidden = false; document.body.style.overflow = "hidden"; $(".es").scrollTop = 0; $(".es__scroll").scrollTop = 0;
   if (!history.state || !history.state.pedido) history.pushState({ pedido: 1 }, "");
   sticky.classList.remove("is-on"); document.body.classList.remove("sb-on");
-  if (reciente) return;
   T("add_to_cart", { currency: "PEN", value: totales().tot, items: items(), via: "lienzo-" + origen });
   T("begin_checkout", { currency: "PEN", value: totales().tot, items: items(), via: "lienzo" });
   // En computadora el cursor va al primer campo vacío; en el celular no, para no tapar el resumen con el teclado
@@ -433,11 +455,13 @@ $$("#openSearch,[data-open-search]").forEach(b => b.addEventListener("click", ()
 addEventListener("scroll", () => nav.classList.toggle("is-scrolled", scrollY > 10), { passive: true });
 addEventListener("keydown", e => { if (e.key === "Escape") { closeForm(); setNav(false); cerrarDd(); $("#zoom").hidden = true; } });
 // Celular: solo números, y si pegan +51 se quita
+const limpiarCel = v => { let d = String(v || "").replace(/\D/g, ""); if (d.length > 9 && d.startsWith("51")) d = d.slice(2); return d.slice(0, 9); };
 function errDe(k, v) {
   if (k === "referencia") return "";
   const agencia = !!(form.elements.region.value && !esLima(form.elements.region.value));
   if (k === "direccion" && agencia) return "";
   if (!v) return { region: "Elige tu región", provincia: "Elige tu provincia", distrito: "Elige tu distrito" }[k] || "Este campo es obligatorio";
+  if (k === "celular" && !/^9\d{8}$/.test(limpiarCel(v))) return "Escribe tu celular de 9 dígitos (empieza con 9)";
   if (k === "nombre" && (v.length < 3 || !/[a-záéíóúüñ]{2}/i.test(v))) return "Escribe tu nombre completo";
   if (k === "direccion" && v.length < 5) return "Escribe tu dirección completa";
   return "";
@@ -453,6 +477,7 @@ form.addEventListener("focusout", e => { const k = e.target.name; if (k && CAMPO
 form.addEventListener("input", e => {
   const k = e.target.name, f = e.target.closest("[data-f]");
   if (k) ultimoCampo = k;
+  if (k === "celular") { const c = limpiarCel(e.target.value); if (c !== e.target.value) e.target.value = c; }
   if (f && f.classList.contains("err")) marcar(k);
   if (k === "region" || k === "provincia") { renderForm(); if (f.classList.contains("err")) marcar(k); }
   store.set("cf_lienzo_form", Object.fromEntries(CAMPOS.map(c => [c, form.elements[c].value.trim()])));
@@ -460,7 +485,9 @@ form.addEventListener("input", e => {
 function validar() {
   const ok = CAMPOS.map(marcar).every(Boolean);
   if (!ok) { const f = $("#esForm .err input, #esForm .err select"); if (f) { f.focus({ preventScroll: true }); f.closest("[data-f]").scrollIntoView({ block: "center", behavior: "smooth" }); } return null; }
-  return Object.fromEntries(CAMPOS.map(k => [k, form.elements[k].value.trim().replace(/\s+/g, " ")]));
+  const v = Object.fromEntries(CAMPOS.map(k => [k, form.elements[k].value.trim().replace(/\s+/g, " ")]));
+  v.celular = limpiarCel(v.celular);
+  return v;
 }
 // Enter (o «Siguiente» del teclado) en un campo lleva al siguiente campo vacío en vez de enviar con errores en rojo
 form.addEventListener("keydown", e => {
@@ -482,16 +509,16 @@ form.addEventListener("submit", e => {
   const lugar = lima ? `${v.distrito}, ${regTxt}` : `${v.distrito}, ${v.provincia}, ${regTxt}`;   // «Comas, Lima Metropolitana»
   const direccion = lima ? `${v.direccion}${v.referencia ? ` (Ref.: ${v.referencia})` : ""}, ${lugar}` : `Recojo en agencia Shalom u Olva, ${lugar}`;
   // Mismo mensaje que envía la app de contra entrega al redirigir a WhatsApp
-  const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n${lin.map(l => ` *${nombreLinea(l)} - ${medidaCorta(l.t)} x ${l.qty}*${l.f ? l.f.filter(([, v]) => v).map(([k, v]) => `\n   ${k}: ${v}`).join("") : ""}`).join("\n")}\npor un importe de *${soles(tot)}*${desc ? ` (incluye ${pctDe(n)}% de descuento por ${n} cuadros)` : ""}\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : lima ? "" : `\nForma de pago : *Adelanto de ${soles(Math.min(LIENZO.adelantoProvincia, tot))} (Yape o Plin) y el resto antes de recoger*`}`;
+  const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n${lin.map(l => ` *${nombreLinea(l)} - ${medidaCorta(l.t)} x ${l.qty}*${l.f ? l.f.filter(([, v]) => v).map(([k, v]) => `\n   ${k}: ${v}`).join("") : ""}`).join("\n")}\npor un importe de *${soles(tot)}*${desc ? ` (incluye ${pctDe(n)}% de descuento por ${n} cuadros)` : ""}\nmi celular es *${v.celular}*\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : lima ? "" : `\nForma de pago : *Adelanto de ${soles(Math.min(LIENZO.adelantoProvincia, tot))} (Yape o Plin) y el resto antes de recoger*`}`;
   const waUrl = wa(msg), its = lin.map(itemDe);
   T("add_shipping_info", { currency: "PEN", value: tot, shipping_tier: lima ? "lima" : "provincia", items: its });
   T("add_payment_info", { currency: "PEN", value: tot, payment_type: pago, items: its });
   T("generate_lead", { currency: "PEN", value: tot, transaction_id: code, items: its, via: "lienzo", ...((window.CFTrack && CFTrack.origen()) || {}) });
   window.CFTrack && CFTrack.pedido({ codigo: code, via: "lienzo", lugar, pago, regalo: false,
-    cliente: v.nombre, direccion, envio_tipo: lima ? "lima" : "provincia",
+    cliente: v.nombre, telefono: v.celular, direccion, envio_tipo: lima ? "lima" : "provincia",
     items: its.map((i, k) => ({ s: i.item_id, n: i.item_name, qty: i.quantity, precio: i.price, f: lin[k].f && lin[k].f.length ? lin[k].f : null })), descuento: desc });
   // Confirmación en la página (aunque no envíe el WhatsApp, el pedido ya quedó registrado) y se abre WhatsApp
-  const u = { code, ts: Date.now(), prod: n > 1 ? `${n} cuadros` : `${medidaCorta(lin[0].t)}`, total: soles(tot), lugar,
+  const u = { code, tel: v.celular, ts: Date.now(), prod: n > 1 ? `${n} cuadros` : `${medidaCorta(lin[0].t)}`, total: soles(tot), lugar,
     pago: pago !== "Contra entrega" ? "Adelantado (te enviamos los datos)" : lima ? `Al recibir (${LIENZO.pagosLima})` : `Adelanto de S/ ${LIENZO.adelantoProvincia} y el resto antes de recoger (te damos la clave de recojo)`,
     wa: waUrl };
   store.set(ULT, u); showDone(u); $(".es").scrollTop = 0;
@@ -505,7 +532,7 @@ const DIAS_DEV = (CFG.devoluciones && CFG.devoluciones.dias) || 7;
 const FAQ = [
   ["¿Cuándo pago?", `Al recibir tu cuadro. En Lima pagas todo cuando te lo entregamos en casa, con ${LIENZO.pagosLima}. A provincia se envía por Shalom u Olva Courier con un adelanto de S/ ${LIENZO.adelantoProvincia} (Yape o Plin); el resto lo pagas antes de recoger y te damos la clave de recojo.`],
   ["¿Cuánto demora?", `En Lima, de ${LIENZO.diasLima[0]} a ${LIENZO.diasLima[1]} días hábiles. A provincia, de ${LIENZO.diasProvincia[0]} a ${LIENZO.diasProvincia[1]} días hábiles hasta la agencia.`],
-  ["¿Cómo confirmo mi pedido?", "Al enviar el formulario se abre WhatsApp con tu pedido listo: envíanos ese mensaje y te confirmamos la dirección y la fecha de entrega. Solo enviamos pedidos confirmados, y no pagas nada en la web."],
+  ["¿Cómo confirmo mi pedido?", "Al enviar el formulario tu pedido queda tomado: te escribimos o llamamos al celular que dejaste para confirmar la dirección y el día de entrega. También se abre WhatsApp con tu pedido listo, por si quieres escribirnos de inmediato. No pagas nada en la web."],
   ["¿Viene listo para colgar?", "Sí. Llega montado en su bastidor de madera, con el kit de instalación (colgadores y pernos)."],
   ["¿Y si llega dañado?", `Lo reponemos sin costo. Además tienes ${DIAS_DEV} días desde que lo recibes para pedir un cambio o devolución.`],
 ];

@@ -527,11 +527,11 @@ const PUB_EST = { pendiente: ["Por revisar", "nuevo"], cambios: ["En cambios", "
 const RED_NOM = { instagram: "Instagram", facebook: "Facebook" };
 // Formatos: pestaña, nombre, proporción de la vista previa, meta semanal y buenas prácticas
 const FORMATOS = {
-  historia: { tab: "historias", n: "Historias", uno: "Historia", ratio: "9/16", meta: 21, color: "#e1306c",
+  historia: { tab: "historias", n: "Historias", uno: "Historia", fem: true, ratio: "9/16", meta: 21, color: "#e1306c",
     guia: "3 al día. Revisa y aprueba." },
-  reel: { tab: "reels", n: "Reels", uno: "Reel", ratio: "9/16", meta: 3, color: "#8b5cf6",
+  reel: { tab: "reels", n: "Reels", uno: "Reel", fem: false, ratio: "9/16", meta: 3, color: "#8b5cf6",
     guia: "3 por semana. Revisa y aprueba." },
-  carrusel: { tab: "carruseles", n: "Posts", uno: "Post", ratio: "4/5", meta: 3, color: "#0e9fb3",
+  carrusel: { tab: "carruseles", n: "Posts", uno: "Post", fem: false, ratio: "4/5", meta: 3, color: "#0e9fb3",
     guia: "2 a 3 por semana. Revisa y aprueba." },
 };
 const formatoDe = p => p.tipo === "historia" || p.tipo === "reel" ? p.tipo : "carrusel";
@@ -565,85 +565,6 @@ const fhBind = root => $$(".fh", root).forEach(w => { const [d, h, o] = [$(".fh_
 const fhSet = (o, v) => { const w = o.closest(".fh"); o.value = v; $(".fh__d", w).value = v.slice(0, 10); if (v) $(".fh__h", w).value = v.slice(11, 13); };
 let PUBS = null;
 async function cargarPubs() { const r = await api("publicaciones"); PUBS = r.lista; return PUBS; }
-
-function previaPub(p) {
-  const f = formatoDe(p), n = p.imagenes.length;
-  if (f === "reel" && p.video) return `<div class="pub__fotos pub__fotos--vert"><figure><video src="${esc(p.video)}" poster="${esc(p.imagenes[0] || "")}" controls muted playsinline loop preload="none"></video><figcaption>${fmtIc("reel")} Reel</figcaption></figure></div>`;
-  return `<div class="pub__fotos ${FORMATOS[f].ratio === "9/16" ? "pub__fotos--vert" : ""}" tabindex="0" aria-label="Imágenes">${p.imagenes.map((u, i) => `<figure><img src="${esc(u)}" alt="Imagen ${i + 1} de ${n}" loading="lazy"><figcaption>${n > 1 ? `${i + 1}/${n}` : fmtIc(f) + " " + FORMATOS[f].uno}</figcaption></figure>`).join("")}</div>`;
-}
-function tarjetaPub(p) {
-  const [nom, cls] = PUB_EST[p.estado] || [p.estado, "cancelado"];
-  const f = formatoDe(p), F = FORMATOS[f];
-  const edita = ["pendiente", "cambios", "error"].includes(p.estado), redes = (p.redes || "").split(",");
-  const prog = enPuntoLocal(deUTC(p.programado)), futuro = prog && prog > new Date();
-  const n = p.imagenes.length;
-  const reprogramable = edita || p.estado === "aprobado";
-  return `<article class="pub pub--${f} pub--${esc(p.estado)}" data-id="${p.id}" id="pub-${p.id}">
-    ${previaPub(p)}
-    <div class="pub__info">
-      <div class="pub__cab"><span class="fmt" style="--c:${F.color}">${fmtIc(f)} ${F.uno}</span><span class="est est--${cls}">${esc(nom)}</span><b>${esc(p.titulo || F.uno + " #" + p.id)}</b>
-        ${f === "carrusel" && n > 1 ? `<span class="muted small">${n} imágenes</span>` : ""}</div>
-      ${p.nota && p.estado === "cambios" ? `<p class="pub__nota">${ic("reloj")} <span><b>Pediste:</b> ${esc(p.nota)}</span></p>` : ""}
-      ${p.error && p.estado === "error" ? `<p class="pub__nota pub__nota--mal">${ic("alerta")} <span>${esc(p.error)}</span></p>` : ""}
-      ${f === "historia" ? `${p.texto ? `<p class="muted small pub__sin"><b>Nota interna:</b> ${esc(p.texto)}</p>` : ""}<textarea class="pub__txt" hidden>${esc(p.texto || "")}</textarea>`
-        : `<label class="f"><span class="muted small">${f === "reel" ? "Texto del reel" : "Texto del post"}</span>
-        <textarea class="pub__txt" rows="8" maxlength="2200" ${edita ? "" : "readonly"}>${esc(p.texto || "")}</textarea></label>`}
-      <div class="pub__meta">${f === "historia" ? "<span></span>" : `<span class="muted small pub__cuenta"></span>`}
-        <span class="pub__redes">${Object.entries(RED_NOM).map(([k, v]) => `<label class="chip ${redes.includes(k) ? "on" : ""}"><input type="checkbox" value="${k}" ${redes.includes(k) ? "checked" : ""} ${edita ? "" : "disabled"} hidden>${v}</label>`).join("")}</span></div>
-      ${reprogramable ? `<div class="pub__prog"><label class="f"><span class="muted small">${ic("reloj")} Sale el</span>${fhHTML("pub__fecha", prog)}</label>
-        <div class="pub__rapido">${[["hoy 12:00", 0, 12, 0], ["hoy 6:00 p. m.", 0, 18, 0], ["mañana 12:00", 1, 12, 0], ["mañana 6:00 p. m.", 1, 18, 0]].map(([t, dd, h, mi]) => `<button type="button" class="chip" data-rap="${dd},${h},${mi}">${t}</button>`).join("")}<button type="button" class="chip" data-rap="ya">ahora</button></div>
-        ${p.estado === "aprobado" ? `<button class="btn btn--sm" data-acc="programar">Guardar hora</button>` : ""}</div>`
-        : prog && p.estado !== "publicado" ? `<p class="muted small">${ic("reloj")} Programada para ${cuando(prog)}</p>` : ""}
-      <div class="pub__acc">${
-        edita ? `<button class="btn btn--p" data-acc="aprobar">${ic("ok")} <span class="pub__lbl">${p.estado === "error" ? "Reintentar" : "Aprobar"}</span></button>
-          <button class="btn" data-acc="cambios">Cambiar</button><button class="btn btn--ghost" data-acc="descartar">Descartar</button>`
-        : p.estado === "aprobado" ? `<span class="muted small">${futuro ? `Sale el <b>${cuando(prog)}</b>` : "Sale en menos de 1 hora"}</span><button class="btn btn--sm btn--ghost" data-acc="volver">Deshacer</button>`
-        : p.estado === "publicado" ? `${p.ig_link ? `<a class="btn btn--sm" href="${esc(p.ig_link)}" target="_blank" rel="noopener">${ic("web")} Ver en Instagram</a>` : ""}${p.fb_link ? `<a class="btn btn--sm" href="${esc(p.fb_link)}" target="_blank" rel="noopener">${ic("web")} Ver en Facebook</a>` : ""}<span class="muted small">${p.publicado_en ? "Publicada " + hace(p.publicado_en) : ""}</span>`
-        : p.estado === "descartado" ? `<button class="btn btn--sm" data-acc="volver">Recuperar</button>` : ""}</div>
-      <div class="pub__pide" hidden><textarea rows="3" placeholder="¿Qué cambio? Ej.: «precio más grande»"></textarea>
-        <div class="pub__acc"><button class="btn btn--p" data-acc="enviar-cambios">Enviar</button><button class="btn btn--ghost" data-acc="cancelar">Cancelar</button></div></div>
-      ${p.revisado_por && p.estado !== "pendiente" ? `<p class="muted small">Revisó: ${esc(p.revisado_por)} · ${hace(p.revisado_en)}</p>` : ""}
-    </div></article>`;
-}
-function bindPubs(cont, recargar) {
-  $$(".pub", cont).forEach(el => {
-    const id = el.dataset.id, txt = $(".pub__txt", el), cuenta = $(".pub__cuenta", el), fecha = $(".pub__fecha", el), lbl = $(".pub__lbl", el);
-    const contar = () => { if (!cuenta) return; const h = (txt.value.match(/#[\p{L}\p{N}_]+/gu) || []).length; cuenta.textContent = `${txt.value.length}/2200 caracteres · ${h}/30 hashtags`; cuenta.classList.toggle("mal", txt.value.length > 2200 || h > 30); };
-    contar(); txt.addEventListener("input", contar);
-    const fechaCambio = () => { if (lbl && !/Reintentar/.test(lbl.textContent)) lbl.textContent = "Aprobar"; };
-    fhBind(el); if (fecha) fecha.addEventListener("change", fechaCambio);
-    $$("[data-rap]", el).forEach(b => b.addEventListener("click", () => {
-      if (b.dataset.rap === "ya") fhSet(fecha, "");
-      else { const [dd, h, mi] = b.dataset.rap.split(",").map(Number), d = new Date(); d.setDate(d.getDate() + dd); d.setHours(h, mi, 0, 0);
-        if (d < new Date()) d.setDate(d.getDate() + 1); fhSet(fecha, aInputLocal(d)); }
-      fechaCambio(); }));
-    $$(".pub__redes input", el).forEach(i => i.addEventListener("change", () => i.parentElement.classList.toggle("on", i.checked)));
-    const redes = () => $$(".pub__redes input:checked", el).map(i => i.value).join(",");
-    const enviar = async (accion, extra = {}) => {
-      $$("button", el).forEach(b => b.disabled = true);
-      try { const r = await api("publicaciones/" + id, { method: "POST", body: { accion, ...extra } });
-        const prog = deUTC(r.programado), fut = prog && prog > new Date();
-        toast({ aprobar: fut ? `✅ Programada para ${cuando(prog)}` : "✅ Aprobada", cambios: "Enviado a Claude", descartar: "Descartada",
-          volver: "Deshecho", programar: fut ? `Hora: ${cuando(prog)}` : "Sale ahora" }[accion] || "Guardado");
-        if (accion !== "programar") PULSO.porRevisar = Math.max(0, (PULSO.porRevisar || 0) - (accion === "volver" ? -1 : 1));
-        pulso(); recargar(); }
-      catch (e) { toast(e.message); $$("button", el).forEach(b => b.disabled = false); }
-    };
-    const prog = () => fecha ? { programado: deInputLocal(fecha.value) } : {};
-    $$("[data-acc]", el).forEach(b => b.addEventListener("click", () => {
-      const a = b.dataset.acc, edits = txt.readOnly ? {} : { texto: txt.value, redes: redes() };
-      if (a === "aprobar") { if (!redes()) return toast("Elige Instagram, Facebook o los dos");
-        if (fecha && fecha.value && new Date(fecha.value) < new Date(Date.now() - 60000)) return toast("Esa hora ya pasó");
-        return enviar("aprobar", { ...edits, ...prog() }); }
-      if (a === "programar") return enviar("programar", prog());
-      if (a === "cambios") { $(".pub__pide", el).hidden = false; $(".pub__pide textarea", el).focus(); return; }
-      if (a === "cancelar") { $(".pub__pide", el).hidden = true; return; }
-      if (a === "enviar-cambios") return enviar("cambios", { ...edits, nota: $(".pub__pide textarea", el).value });
-      if (a === "descartar") { if (confirm("¿Descartar esta publicación?")) enviar("descartar"); return; }
-      enviar(a);
-    }));
-  });
-}
 
 // Planificador: ritmo de la semana, calendario de 2 semanas y lo que falta revisar
 async function vistaContenido() {
@@ -692,47 +613,30 @@ async function vistaContenido() {
   $$("#plan [data-ir]").forEach(a => a.addEventListener("click", () => { IR_PUB = a.dataset.ir; }));
 }
 let IR_PUB = null;
-async function vistaFormato(fm) {
-  const F = FORMATOS[fm];
-  shell("marketing", `<div class="top"><div><h1>Marketing</h1><p>${F.guia}</p></div></div>${pestanas("marketing", F.tab)}<div id="pubs"><p class="cargando">Cargando…</p></div>`);
-  const L = (await cargarPubs()).filter(p => formatoDe(p) === fm);
-  const porFecha = (a, b) => (deUTC(a.programado) || new Date(8.64e15)) - (deUTC(b.programado) || new Date(8.64e15));
-  const grupos = [["Por revisar", ["pendiente", "cambios", "error"], porFecha], ["En cola", ["aprobado", "publicando"], porFecha],
-    ["Publicadas", ["publicado"], (a, b) => fechaPub(b) - fechaPub(a)], ["Descartadas", ["descartado"], null]];
-  const html = grupos.map(([t, ests, ord]) => { const l = L.filter(p => ests.includes(p.estado)); if (!l.length) return "";
-    if (ord) l.sort(ord);
-    const lim = ests[0] === "publicado" ? l.slice(0, 12) : l;
-    return ests[0] === "descartado" ? `<details class="pub__mas"><summary>${t} (${l.length})</summary>${l.map(tarjetaPub).join("")}</details>`
-      : `<h2 class="pub__h">${t} <span class="muted">${l.length}</span></h2>${lim.map(tarjetaPub).join("")}`; }).join("");
-  const porAprobar = L.filter(p => p.estado === "pendiente" && (!p.programado || deUTC(p.programado) > new Date()));
-  $("#pubs").innerHTML = (porAprobar.length > 1 ? `<div class="pub__todas"><span><b>${porAprobar.length} por revisar</b> <span class="pub__todas-txt">· cada una sale a su hora</span></span>
-      <button class="btn btn--p" id="aprobarTodas">${ic("ok")} Aprobar todas</button></div>` : "")
-    + (html || vacio(`Nada por aquí. Pídele a Claude en el chat.`, "generador"));
-  bindPubs($("#pubs"), () => vistaFormato(fm));
-  $("#aprobarTodas")?.addEventListener("click", async e => {
-    if (!confirm(`¿Aprobar las ${porAprobar.length}?`)) return;
-    e.target.disabled = true; let ok = 0;
-    for (const p of porAprobar) { try { await api("publicaciones/" + p.id, { method: "POST", body: { accion: "aprobar" } }); ok++; e.target.textContent = `Aprobando… ${ok}/${porAprobar.length}`; } catch {} }
-    toast(`✅ ${ok} aprobadas: salen a su hora`); PULSO.porRevisar = Math.max(0, (PULSO.porRevisar || 0) - ok); pulso(); vistaFormato(fm);
-  });
-  if (IR_PUB) { const el = $("#pub-" + IR_PUB); IR_PUB = null; if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("pub--foco"); } }
-}
-/* ---------- Historias: imagen grande, 3 botones y cola automática según el horario (⚙) ---------- */
+/* ---------- Historias, reels y posts: la misma pantalla. Imagen grande, revisión tipo Tinder y cola automática según el horario (⚙) de cada formato ---------- */
 const hora12 = h => { const [a, b] = h.split(":").map(Number), d = new Date(); d.setHours(a, b, 0, 0); return horaCorta(d); };
 const diaRel = d => { const m = new Date(); m.setDate(m.getDate() + 1); return mismoDia(d, new Date()) ? "Hoy" : mismoDia(d, m) ? "Mañana" : diaLargo(d); };
 const cuandoRel = d => d ? `${diaRel(d)} · ${horaCorta(d)}` : "En cola";
-function verImagen(src) {
-  const v = document.createElement("div"); v.className = "visor"; v.innerHTML = `<img src="${esc(src)}" alt=""><button class="cerrar" aria-label="Cerrar">×</button>`;
-  v.addEventListener("click", () => v.remove()); document.body.append(v);
+// Visor a pantalla completa: la imagen, el video del reel o todas las imágenes del post (deslizando), con su texto debajo
+function verImagen(src) { verPub({ imagenes: [src] }); }
+function verPub(p) {
+  const v = document.createElement("div"); v.className = "visor";
+  const n = p.imagenes.length, fm = p.tipo ? formatoDe(p) : "historia";
+  const solo = !p.video && n === 1 && !(fm !== "historia" && p.texto);
+  v.innerHTML = `<div class="visor__in ${solo ? "visor__in--solo" : ""}">${p.video ? `<video src="${esc(p.video)}" poster="${esc(p.imagenes[0] || "")}" controls autoplay playsinline loop></video>`
+      : `<div class="visor__fotos">${p.imagenes.map((u, i) => `<figure><img src="${esc(u)}" alt="">${n > 1 ? `<figcaption>${i + 1}/${n}</figcaption>` : ""}</figure>`).join("")}</div>`}
+    ${fm !== "historia" && p.texto ? `<p class="visor__txt">${esc(p.texto)}</p>` : ""}</div><button class="cerrar" aria-label="Cerrar">×</button>`;
+  v.addEventListener("click", e => { if (!e.target.closest("video, .visor__txt")) v.remove(); }); document.body.append(v);
 }
-// ¿Hasta cuándo hay historias aprobadas? Avisa si la cola está vacía, corta o demasiado larga
-function coberturaHist(L) {
-  const cola = L.filter(p => formatoDe(p) === "historia" && ["aprobado", "publicando"].includes(p.estado) && p.programado).map(p => enPuntoLocal(deUTC(p.programado))).sort((a, b) => a - b);
-  if (!cola.length) return `<a class="cober mal" href="#/marketing/historias">${ic("alerta")}<span><b>Cola vacía.</b> Aprueba historias para no quedarte sin publicar.</span></a>`;
+// ¿Hasta cuándo hay contenido aprobado de este formato? Avisa si la cola está vacía, corta o demasiado larga
+function coberturaHist(L, fm = "historia") {
+  const F = FORMATOS[fm], pl = F.n.toLowerCase(), url = `#/marketing/${F.tab}`;
+  const cola = L.filter(p => formatoDe(p) === fm && ["aprobado", "publicando"].includes(p.estado) && p.programado).map(p => enPuntoLocal(deUTC(p.programado))).sort((a, b) => a - b);
+  if (!cola.length) return `<a class="cober mal" href="${url}">${ic("alerta")}<span><b>Cola vacía.</b> Aprueba ${pl} para no quedarte sin publicar.</span></a>`;
   const hasta = cola[cola.length - 1], dias = (hasta - Date.now()) / 864e5, n = cola.length;
-  if (dias < 1) return `<a class="cober reg" href="#/marketing/historias">${ic("alerta")}<span><b>Solo hasta ${cuandoRel(hasta).toLowerCase()}.</b> Aprueba más para mañana.</span></a>`;
-  if (dias > 7) return `<a class="cober reg" href="#/marketing/historias">${ic("reloj")}<span><b>${n} en cola, hasta ${cuandoRel(hasta).toLowerCase()}.</b> Las últimas pueden quedar viejas.</span></a>`;
-  return `<a class="cober bien" href="#/marketing/historias">${ic("ok")}<span><b>Tienes historias hasta ${cuandoRel(hasta).toLowerCase()}</b> · ${n} en cola</span></a>`;
+  if (dias < 1) return `<a class="cober reg" href="${url}">${ic("alerta")}<span><b>Solo hasta ${cuandoRel(hasta).toLowerCase()}.</b> Aprueba más para mañana.</span></a>`;
+  if (dias > 7) return `<a class="cober reg" href="${url}">${ic("reloj")}<span><b>${n} en cola, hasta ${cuandoRel(hasta).toLowerCase()}.</b> ${F.fem ? "Las últimas" : "Los últimos"} pueden quedar ${F.fem ? "viejas" : "viejos"}.</span></a>`;
+  return `<a class="cober bien" href="${url}">${ic("ok")}<span><b>Tienes ${pl} hasta ${cuandoRel(hasta).toLowerCase()}</b> · ${n} en cola</span></a>`;
 }
 // Próximas horas del horario (para los atajos de 📌 Fijar)
 function proximasHoras(horas, n) {
@@ -740,132 +644,115 @@ function proximasHoras(horas, n) {
     x.setDate(x.getDate() + d); x.setHours(a, b, 0, 0); if (x > new Date(Date.now() + 60e3) && out.length < n) out.push(x); }
   return out;
 }
-let HSEC = null;
-async function vistaHistorias() {
-  const y = scrollY;
-  shell("marketing", `<div class="top top--h"><div><h1>Historias</h1><p id="hHoras">&nbsp;</p></div>
-      <button class="btn tuerca" id="tuerca" aria-label="Horario de historias">${ic("ajustes")}<span>Horario</span></button></div>
-    ${pestanas("marketing", "historias")}<div id="pubs"><p class="cargando">Cargando…</p></div>`);
-  const [todas, { horas }] = await Promise.all([cargarPubs(), api("historias/horas")]);
-  const L = todas.filter(p => formatoDe(p) === "historia");
+const HSEC = {};
+const apiCola = fm => "cola/" + fm;
+// miniatura: la primera imagen, con ▶ si es un reel y el número de imágenes si es un post de varias
+const marcaMini = p => p.video ? `<i class="mmark">▶</i>` : p.imagenes.length > 1 ? `<i class="mmark">${p.imagenes.length} fotos</i>` : "";
+async function vistaCola(fm) {
+  const F = FORMATOS[fm], o = F.fem ? "a" : "o", uno = F.uno.toLowerCase(), pl = F.n.toLowerCase(), y = scrollY;
+  shell("marketing", `<div class="top top--h"><div><h1>${F.n}</h1><p id="hHoras">&nbsp;</p></div>
+      <button class="btn tuerca" id="tuerca" aria-label="Horario de ${pl}">${ic("ajustes")}<span>Horario</span></button></div>
+    ${pestanas("marketing", F.tab)}<div id="pubs" style="--ar:${F.ratio}"><p class="cargando">Cargando…</p></div>`);
+  const [todas, { horas }] = await Promise.all([cargarPubs(), api(apiCola(fm) + "/horas")]);
+  const L = todas.filter(p => formatoDe(p) === fm);
   $("#hHoras").textContent = "Salen a las " + horas.map(hora12).join(" · ").replace(/ (a|p)\. m\./g, "$1m");
-  $("#tuerca").addEventListener("click", () => ajustesHoras(horas));
+  $("#tuerca").addEventListener("click", () => ajustesHoras(fm, horas));
   const rev = L.filter(p => ["pendiente", "cambios", "error"].includes(p.estado)).sort((a, b) => a.id - b.id);
   const cola = L.filter(p => ["aprobado", "publicando"].includes(p.estado)).sort((a, b) => (deUTC(a.programado) || 8.64e15) - (deUTC(b.programado) || 8.64e15));
   const pubs = L.filter(p => p.estado === "publicado").sort((a, b) => fechaPub(b) - fechaPub(a)).slice(0, 30);
   const desc = L.filter(p => p.estado === "descartado").slice(0, 30);
-  if (IR_PUB) { const q = L.find(p => +p.id === +IR_PUB); if (q) HSEC = ["aprobado", "publicando"].includes(q.estado) ? "cola" : q.estado === "publicado" ? "pub" : q.estado === "descartado" ? "desc" : "rev"; }
-  const tarjeta = p => `<article class="hcard" id="pub-${p.id}" data-id="${p.id}">
-      <button class="hcard__img" data-ver="${esc(p.imagenes[0] || "")}" aria-label="Ver grande"><img src="${esc(p.imagenes[0] || "")}" alt="${esc(p.titulo || "Historia")}" loading="lazy">
-        ${p.estado === "cambios" ? `<span class="hcard__tag">✎ En cambios${p.nota ? ": " + esc(p.nota) : ""}</span>` : p.estado === "error" ? `<span class="hcard__tag mal">Falló${p.error ? ": " + esc(p.error) : ""}</span>` : ""}</button>
-      <div class="hcard__bar">
-        <button class="hb hb--no" data-acc="descartar">✕<span>Descartar</span></button>
-        <button class="hb" data-acc="cambios">✎<span>Cambiar</span></button>
-        <button class="hb hb--si" data-acc="aprobar">✓<span>${p.estado === "error" ? "Reintentar" : "Aprobar"}</span></button></div>
-      <div class="hcard__pide" hidden><textarea rows="2" placeholder="¿Qué cambio? Ej.: «precio más grande»"></textarea>
-        <div class="hcard__pacc"><button class="btn btn--ghost" data-acc="cancelar">Cancelar</button><button class="btn btn--p" data-acc="enviar">Enviar a Claude</button></div></div>
-    </article>`;
+  if (IR_PUB) { const q = L.find(p => +p.id === +IR_PUB); if (q) HSEC[fm] = ["aprobado", "publicando"].includes(q.estado) ? "cola" : q.estado === "publicado" ? "pub" : q.estado === "descartado" ? "desc" : "rev"; }
   const libres = cola.filter(p => p.estado === "aprobado" && !p.fijada);
   const fila = p => { const i = libres.indexOf(p); return `<div class="cola__f ${p.fijada ? "fija" : ""}" id="pub-${p.id}" data-id="${p.id}">
-      <button class="cola__img" data-ver="${esc(p.imagenes[0] || "")}"><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy"></button>
-      <div class="cola__t"><b>${p.estado === "publicando" ? "Publicando…" : (p.fijada ? "📌 " : "") + cuandoRel(enPuntoLocal(deUTC(p.programado)))}</b><span>${p.fijada ? "Fijada: no se mueve" : esc(p.titulo || "Historia")}</span></div>
+      <button class="cola__img" data-ver="${p.id}"><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy">${marcaMini(p)}</button>
+      <div class="cola__t"><b>${p.estado === "publicando" ? "Publicando…" : (p.fijada ? "📌 " : "") + cuandoRel(enPuntoLocal(deUTC(p.programado)))}</b><span>${p.fijada ? `Fijad${o}: no se mueve` : esc(p.titulo || F.uno)}</span></div>
       ${p.estado === "aprobado" ? `<div class="cola__acc">
         ${p.fijada ? `<button class="ancho" data-fijar="soltar" title="Soltar: vuelve a la cola">Soltar</button>` : `
-        <button data-mov="primero" title="Ponerla primero" aria-label="Ponerla primero" ${i > 0 ? "" : "disabled"}>⇈</button>
+        <button data-mov="primero" title="Ponerl${o} primero" aria-label="Ponerl${o} primero" ${i > 0 ? "" : "disabled"}>⇈</button>
         <button data-mov="subir" title="Subir" aria-label="Subir" ${i > 0 ? "" : "disabled"}>↑</button>
         <button data-mov="bajar" title="Bajar" aria-label="Bajar" ${i < libres.length - 1 ? "" : "disabled"}>↓</button>
         <button data-fijar="fijar" title="Fijar a una hora" aria-label="Fijar a una hora">📌</button>`}
         <button data-acc="volver" title="Sacar de la cola" aria-label="Sacar de la cola">✕</button></div>` : ""}</div>`; };
-  // Secciones: Por revisar · En cola · Publicadas · Descartadas (recuerda la última elegida)
-  const SEC = [["rev", "Por revisar", rev.length], ["cola", "En cola", cola.length], ["pub", "Publicadas", pubs.length], ["desc", "Descartadas", desc.length]];
-  if (!HSEC) HSEC = rev.length ? "rev" : "cola";
+  // Secciones: Por revisar · En cola · Publicadas · Descartadas (recuerda la última elegida en cada formato)
+  const SEC = [["rev", "Por revisar", rev.length], ["cola", "En cola", cola.length], ["pub", `Publicad${o}s`, pubs.length], ["desc", `Descartad${o}s`, desc.length]];
+  if (!HSEC[fm]) HSEC[fm] = rev.length ? "rev" : "cola";
+  const sec = HSEC[fm];
   const cuerpo = {
-    rev: (rev.length < 10 ? `<p class="muted small hmeta">Claude mantiene siempre 10 por revisar · faltan ${10 - rev.length}, llegan en la próxima hora.</p>` : "")
-      + (rev.length ? `<button class="btn btn--block tinder-ir" data-tinder="0">▶ Revisar ${rev.length === 1 ? "la historia" : `las ${rev.length}`}<small>Desliza → aprobar · ← descartar</small></button>
-      <div class="hpub hpub--rev">${rev.map((p, i) => `<button data-tinder="${i}"><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy">${p.estado === "cambios" ? "<span>✎ En cambios</span>" : p.estado === "error" ? "<span>Falló</span>" : ""}</button>`).join("")}</div>
-      ${rev.length > 1 ? `<p class="hcab"><span class="muted small">¿Te gustan todas?</span><button class="btn btn--sm" id="aprobarTodas">${ic("ok")} Aprobar todas</button></p>` : ""}`
-      : `<div class="vacio">${ic("ok")}Nada por revisar por ahora.</div>`),
+    rev: (fm === "historia" && rev.length < 10 ? `<p class="muted small hmeta">Claude mantiene siempre 10 por revisar · faltan ${10 - rev.length}, llegan en la próxima hora.</p>` : "")
+      + (rev.length ? `<button class="btn btn--block tinder-ir" data-tinder="0">▶ Revisar ${rev.length === 1 ? `${F.fem ? "la" : "el"} ${uno}` : `${F.fem ? "las" : "los"} ${rev.length}`}<small>Desliza → aprobar · ← descartar</small></button>
+      <div class="hpub hpub--rev">${rev.map((p, i) => `<button data-tinder="${i}"><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy">${marcaMini(p)}${p.estado === "cambios" ? "<span>✎ En cambios</span>" : p.estado === "error" ? "<span>Falló</span>" : ""}</button>`).join("")}</div>
+      ${rev.length > 1 ? `<p class="hcab"><span class="muted small">¿Te gustan ${F.fem ? "todas" : "todos"}?</span><button class="btn btn--sm" id="aprobarTodas">${ic("ok")} Aprobar ${F.fem ? "todas" : "todos"}</button></p>` : ""}`
+      : `<div class="vacio">${ic("ok")}Nada por revisar por ahora.${fm === "historia" ? "" : ` Pídele ${F.fem ? "una" : "uno"} a Claude en el chat.`}</div>`),
     cola: cola.length ? `<div class="cola">${cola.map(fila).join("")}</div>` : `<div class="vacio">${ic("reloj")}Vacía. Lo que apruebes se pone aquí, en la próxima hora libre.</div>`,
-    pub: pubs.length ? `<div class="hpub">${pubs.map(p => `<a ${p.ig_link ? `href="${esc(p.ig_link)}" target="_blank" rel="noopener"` : ""}><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy"><span>${cuandoRel(fechaPub(p))}</span></a>`).join("")}</div>` : `<div class="vacio">${ic("web")}Todavía no hay publicadas.</div>`,
-    desc: desc.length ? `<div class="hpub">${desc.map(p => `<button data-recuperar="${p.id}"><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy"><span>↺ Recuperar</span></button>`).join("")}</div>` : `<div class="vacio">${ic("ok")}No hay descartadas.</div>`,
+    pub: pubs.length ? `<div class="hpub">${pubs.map(p => `<a ${p.ig_link ? `href="${esc(p.ig_link)}" target="_blank" rel="noopener"` : ""}><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy">${marcaMini(p)}<span>${cuandoRel(fechaPub(p))}</span></a>`).join("")}</div>` : `<div class="vacio">${ic("web")}Todavía no hay ${pl} publicad${o}s.</div>`,
+    desc: desc.length ? `<div class="hpub">${desc.map(p => `<button data-recuperar="${p.id}"><img src="${esc(p.imagenes[0] || "")}" alt="" loading="lazy">${marcaMini(p)}<span>↺ Recuperar</span></button>`).join("")}</div>` : `<div class="vacio">${ic("ok")}No hay ${pl} descartad${o}s.</div>`,
   };
-  $("#pubs").innerHTML = `${coberturaHist(L)}
-    <div class="hsec" role="tablist">${SEC.map(([k, n, c]) => `<button role="tab" data-sec="${k}" class="${k === HSEC ? "on" : ""}" aria-selected="${k === HSEC}">${n}<b>${c}</b></button>`).join("")}</div>
-    ${cuerpo[HSEC]}
+  $("#pubs").innerHTML = `${coberturaHist(L, fm)}
+    <div class="hsec" role="tablist">${SEC.map(([k, n, c]) => `<button role="tab" data-sec="${k}" class="${k === sec ? "on" : ""}" aria-selected="${k === sec}">${n}<b>${c}</b></button>`).join("")}</div>
+    ${cuerpo[sec]}
 `;
   scrollTo(0, y);
-  const otra = () => vistaHistorias();
-  $$("[data-sec]").forEach(b => b.addEventListener("click", () => { HSEC = b.dataset.sec; scrollTo(0, 0); otra(); }));
+  const otra = () => vistaCola(fm);
+  $$("[data-sec]").forEach(b => b.addEventListener("click", () => { HSEC[fm] = b.dataset.sec; scrollTo(0, 0); otra(); }));
   const accion = async (id, accion, extra = {}) => {
     const r = await api("publicaciones/" + id, { method: "POST", body: { accion, ...extra } });
     if (accion !== "programar") PULSO.porRevisar = Math.max(0, (PULSO.porRevisar || 0) - (accion === "volver" ? -1 : 1));
     return r;
   };
-  $$("[data-ver]").forEach(b => b.addEventListener("click", () => b.dataset.ver && verImagen(b.dataset.ver)));
-  $$("[data-tinder]").forEach(b => b.addEventListener("click", () => revisar(rev, +b.dataset.tinder, accion, otra)));
-  $$(".hcard").forEach(el => {
-    const id = el.dataset.id, pide = $(".hcard__pide", el);
-    $$("[data-acc]", el).forEach(b => b.addEventListener("click", async () => {
-      const a = b.dataset.acc;
-      if (a === "cambios") { pide.hidden = false; $("textarea", pide).focus(); return; }
-      if (a === "cancelar") { pide.hidden = true; return; }
-      el.classList.add("saliendo"); $$("button", el).forEach(x => x.disabled = true);
-      try {
-        const deshacer = ["Deshacer", async () => { try { await accion(id, "volver"); toast("Deshecho"); pulso(); otra(); } catch (e) { toast(e.message); } }];
-        if (a === "aprobar") { const r = await accion(id, "aprobar"); toast(`✅ Sale ${cuandoRel(deUTC(r.programado)).toLowerCase()}`, deshacer); }
-        if (a === "descartar") { await accion(id, "descartar"); toast("Descartada", deshacer); }
-        if (a === "enviar") { await accion(id, "cambios", { nota: $("textarea", pide).value }); toast("Enviado a Claude"); }
-        pulso(); otra();
-      } catch (e) { toast(e.message); el.classList.remove("saliendo"); $$("button", el).forEach(x => x.disabled = false); }
-    }));
-  });
+  $$("[data-ver]").forEach(b => b.addEventListener("click", () => { const p = L.find(x => +x.id === +b.dataset.ver); if (p) verPub(p); }));
+  $$("[data-tinder]").forEach(b => b.addEventListener("click", () => revisar(fm, rev, +b.dataset.tinder, accion, otra)));
   const orden = libres.map(p => +p.id);
   $$(".cola__f").forEach(el => {
     const id = +el.dataset.id;
     $$("[data-mov]", el).forEach(b => b.addEventListener("click", async () => {
-      const i = orden.indexOf(id), o = orden.slice(); o.splice(i, 1);
-      o.splice(b.dataset.mov === "primero" ? 0 : b.dataset.mov === "subir" ? i - 1 : i + 1, 0, id);
-      try { await api("historias/orden", { method: "POST", body: { ids: o } }); toast(b.dataset.mov === "primero" ? "Ahora es la primera" : "Orden cambiado"); otra(); } catch (e) { toast(e.message); }
+      const i = orden.indexOf(id), ord = orden.slice(); ord.splice(i, 1);
+      ord.splice(b.dataset.mov === "primero" ? 0 : b.dataset.mov === "subir" ? i - 1 : i + 1, 0, id);
+      try { await api(apiCola(fm) + "/orden", { method: "POST", body: { ids: ord } }); toast(b.dataset.mov === "primero" ? `Ahora es ${F.fem ? "la primera" : "el primero"}` : "Orden cambiado"); otra(); } catch (e) { toast(e.message); }
     }));
     $("[data-fijar]", el)?.addEventListener("click", async b => {
-      if (b.currentTarget.dataset.fijar === "soltar") { try { await accion(id, "soltar"); toast("Soltada: vuelve a la cola"); otra(); } catch (e) { toast(e.message); } return; }
-      const p = cola.find(x => +x.id === id); fijarHora(p, horas, async iso => { const r = await accion(id, "fijar", { programado: iso }); toast(`📌 Fijada: ${cuandoRel(deUTC(r.programado)).toLowerCase()}`); otra(); });
+      if (b.currentTarget.dataset.fijar === "soltar") { try { await accion(id, "soltar"); toast(`Soltad${o}: vuelve a la cola`); otra(); } catch (e) { toast(e.message); } return; }
+      const p = cola.find(x => +x.id === id); fijarHora(fm, p, horas, async iso => { const r = await accion(id, "fijar", { programado: iso }); toast(`📌 Fijad${o}: ${cuandoRel(deUTC(r.programado)).toLowerCase()}`); otra(); });
     });
-    $("[data-acc=volver]", el)?.addEventListener("click", async () => { try { await accion(id, "volver"); toast("Sacada de la cola: vuelve a «Por revisar»"); pulso(); otra(); } catch (e) { toast(e.message); } });
+    $("[data-acc=volver]", el)?.addEventListener("click", async () => { try { await accion(id, "volver"); toast(`Sacad${o} de la cola: vuelve a «Por revisar»`); pulso(); otra(); } catch (e) { toast(e.message); } });
   });
-  $$("[data-recuperar]").forEach(b => b.addEventListener("click", async () => { try { await accion(b.dataset.recuperar, "volver"); toast("Recuperada"); otra(); } catch (e) { toast(e.message); } }));
+  $$("[data-recuperar]").forEach(b => b.addEventListener("click", async () => { try { await accion(b.dataset.recuperar, "volver"); toast(`Recuperad${o}`); otra(); } catch (e) { toast(e.message); } }));
   $("#aprobarTodas")?.addEventListener("click", async e => {
-    if (!confirm(`¿Aprobar las ${rev.length}? Se ponen en cola en este orden.`)) return;
+    if (!confirm(`¿Aprobar ${F.fem ? "las" : "los"} ${rev.length}? Se ponen en cola en este orden.`)) return;
     e.target.disabled = true; let ok = 0;
     for (const p of rev) { try { await accion(p.id, "aprobar"); ok++; e.target.textContent = `Aprobando… ${ok}/${rev.length}`; } catch {} }
     toast(`✅ ${ok} en cola`); pulso(); otra();
   });
   if (IR_PUB) { const el = $("#pub-" + IR_PUB); IR_PUB = null; if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("pub--foco"); } }
 }
-/* Revisión tipo Tinder: una historia a pantalla completa; → aprueba, ← descarta, ✎ pide cambios. Con «Deshacer». */
-function revisar(lista, desde, accion, alCerrar) {
+/* Revisión tipo Tinder: una pieza a pantalla completa; → aprueba, ← descarta, ✎ pide cambios. Con «Deshacer».
+   Reels: el video corre en silencio. Posts: la primera imagen y cuántas lleva; tocar abre todas con su texto. */
+function revisar(fm, lista, desde, accion, alCerrar) {
+  const F = FORMATOS[fm], o = F.fem ? "a" : "o";
   const pila = lista.slice(desde).concat(lista.slice(0, desde));
   let hechas = 0, ocupado = false;
   const total = pila.length;
-  const v = document.createElement("div"); v.className = "tinder";
+  const v = document.createElement("div"); v.className = "tinder"; v.style.setProperty("--ar", F.ratio); v.style.setProperty("--arn", F.ratio.split("/").reduce((x, y) => x / y));
   v.innerHTML = `<div class="tinder__top"><div class="tinder__barras"></div><div class="tinder__fila"><span class="tinder__n"></span><button class="tinder__x" aria-label="Cerrar">×</button></div></div>
     <div class="tinder__pila"></div>
-    <div class="tinder__pide" hidden><textarea rows="2" placeholder="¿Qué cambio? Ej.: «precio más grande»"></textarea><div><button class="btn" data-t="cancelar">Cancelar</button><button class="btn btn--p" data-t="enviar">Enviar a Claude</button></div></div>
+    <div class="tinder__pide" hidden><textarea rows="2" placeholder="${fm === "historia" ? "¿Qué cambio? Ej.: «precio más grande»" : "¿Qué cambio? Ej.: «texto más corto» o «otro cuadro»"}"></textarea><div><button class="btn" data-t="cancelar">Cancelar</button><button class="btn btn--p" data-t="enviar">Enviar a Claude</button></div></div>
     <div class="tinder__bot"><button class="tb tb--no" data-t="descartar" aria-label="Descartar">✕</button><button class="tb tb--ed" data-t="cambios" aria-label="Pedir cambios">✎</button><button class="tb tb--si" data-t="aprobar" aria-label="Aprobar">✓</button></div>`;
   document.body.append(v); document.body.style.overflow = "hidden";
   const cerrar = () => { v.remove(); document.body.style.overflow = ""; document.removeEventListener("keydown", tecla); alCerrar(); };
+  const media = (p, atras) => p.video && !atras ? `<video src="${esc(p.video)}" poster="${esc(p.imagenes[0] || "")}" autoplay muted loop playsinline></video>` : `<img src="${esc(p.imagenes[0] || "")}" alt="${esc(p.titulo || F.uno)}" draggable="false">`;
   const pintar = () => {
     $(".tinder__barras", v).innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i < hechas ? "ok" : i === hechas ? "on" : ""}"></i>`).join("");
     $(".tinder__n", v).textContent = pila.length ? `${hechas + 1} de ${total}` : "";
     const [a, b] = pila;
     $(".tinder__pila", v).innerHTML = !a ? `<div class="tinder__fin">${ic("ok")}<b>¡Listo! Revisaste todo.</b><button class="btn btn--p" data-t="cola">Ver la cola</button></div>`
-      : `${b ? `<div class="tcard tcard--atras"><img src="${esc(b.imagenes[0] || "")}" alt=""></div>` : ""}
-        <div class="tcard" id="tc"><img src="${esc(a.imagenes[0] || "")}" alt="${esc(a.titulo || "Historia")}" draggable="false">
+      : `${b ? `<div class="tcard tcard--atras">${media(b, true)}</div>` : ""}
+        <div class="tcard" id="tc">${media(a)}
           ${a.estado === "cambios" ? `<span class="tcard__tag">✎ En cambios${a.nota ? ": " + esc(a.nota) : ""}</span>` : a.estado === "error" ? `<span class="tcard__tag mal">Falló${a.error ? ": " + esc(a.error) : ""}</span>` : ""}
+          ${a.imagenes.length > 1 && !a.video ? `<span class="tcard__n">1/${a.imagenes.length} · toca para ver todas</span>` : ""}
+          ${fm !== "historia" && a.texto ? `<p class="tcard__txt">${esc(a.texto)}</p>` : ""}
           <span class="tsello tsello--si">APROBAR</span><span class="tsello tsello--no">DESCARTAR</span></div>`;
     $(".tinder__bot", v).hidden = !a;
-    $("[data-t=cola]", v)?.addEventListener("click", () => { HSEC = "cola"; cerrar(); });
-    if (a) arrastre($("#tc", v));
+    $("[data-t=cola]", v)?.addEventListener("click", () => { HSEC[fm] = "cola"; cerrar(); });
+    if (a) arrastre($("#tc", v), a);
   };
   const decidir = async (acc, extra = {}) => {
     const p = pila[0]; if (!p || ocupado) return; ocupado = true;
@@ -876,11 +763,11 @@ function revisar(lista, desde, accion, alCerrar) {
       pila.shift(); hechas++; pintar(); pulso();
       const deshacer = ["Deshacer", async () => { try { await accion(p.id, "volver"); pila.unshift(p); hechas--; pintar(); pulso(); } catch (e) { toast(e.message); } }];
       if (acc === "aprobar") toast(`✅ Sale ${cuandoRel(enPuntoLocal(deUTC(r.programado))).toLowerCase()}`, deshacer);
-      else if (acc === "descartar") toast("Descartada", deshacer); else toast("Enviado a Claude");
+      else if (acc === "descartar") toast(`Descartad${o}`, deshacer); else toast("Enviado a Claude");
     } catch (e) { toast(e.message); pintar(); }
     ocupado = false;
   };
-  function arrastre(c) {
+  function arrastre(c, p) {
     let x0 = null, y0 = 0, dx = 0, movio = false;
     c.addEventListener("pointerdown", e => { x0 = e.clientX; y0 = e.clientY; dx = 0; movio = false; c.setPointerCapture(e.pointerId); c.style.transition = "none"; });
     c.addEventListener("pointermove", e => { if (x0 === null) return; dx = e.clientX - x0; if (Math.abs(dx) > 6 || Math.abs(e.clientY - y0) > 6) movio = true;
@@ -889,7 +776,7 @@ function revisar(lista, desde, accion, alCerrar) {
     const fin = () => { if (x0 === null) return; x0 = null;
       if (dx > 90) return decidir("aprobar"); if (dx < -90) return decidir("descartar");
       c.style.transition = "transform .2s"; c.style.transform = ""; $$(".tsello", c).forEach(s => s.style.opacity = 0);
-      if (!movio) verImagen($("img", c).src); };
+      if (!movio) verPub(p); };
     c.addEventListener("pointerup", fin); c.addEventListener("pointercancel", fin);
   }
   const pide = $(".tinder__pide", v);
@@ -899,14 +786,15 @@ function revisar(lista, desde, accion, alCerrar) {
     if (t === "cancelar") pide.hidden = true;
     if (t === "enviar") { const n = $("textarea", pide).value.trim(); if (!n) return toast("Escribe qué cambio quieres"); pide.hidden = true; decidir("cambios", { nota: n }); } });
   $(".tinder__x", v).addEventListener("click", cerrar);
-  function tecla(e) { if (!pide.hidden) return; if (e.key === "ArrowRight") decidir("aprobar"); if (e.key === "ArrowLeft") decidir("descartar"); if (e.key === "Escape") cerrar(); }
+  function tecla(e) { if (!pide.hidden || document.querySelector(".visor")) return; if (e.key === "ArrowRight") decidir("aprobar"); if (e.key === "ArrowLeft") decidir("descartar"); if (e.key === "Escape") cerrar(); }
   document.addEventListener("keydown", tecla);
   pintar();
 }
-function fijarHora(p, horas, guardar) {
+function fijarHora(fm, p, horas, guardar) {
+  const F = FORMATOS[fm];
   const d = document.createElement("div"); d.className = "hoja"; const ahora = p.programado ? deUTC(p.programado) : new Date();
-  d.innerHTML = `<form role="dialog" aria-label="Fijar historia"><h2>📌 Fijar a una hora</h2>
-    <p class="muted small">Esta historia se queda en su hora aunque muevas las demás. Ideal para ofertas o fechas especiales.</p>
+  d.innerHTML = `<form role="dialog" aria-label="Fijar ${F.uno.toLowerCase()}"><h2>📌 Fijar a una hora</h2>
+    <p class="muted small">${F.fem ? "Esta" : "Este"} ${F.uno.toLowerCase()} se queda en su hora aunque muevas ${F.fem ? "las demás" : "los demás"}. Ideal para ofertas o fechas especiales.</p>
     <div class="hoja__rap">${proximasHoras(horas, 9).map(x => `<button type="button" class="chip" data-t="${aInputLocal(x)}">${cuandoRel(x)}</button>`).join("")}</div>
     <label class="f"><span>U otro día y hora</span>${fhHTML("fh-v", ahora)}</label>
     <div class="hoja__acc"><button type="button" class="btn" id="cerrarF">Cancelar</button><button class="btn btn--p">📌 Fijar</button></div></form>`;
@@ -918,12 +806,13 @@ function fijarHora(p, horas, guardar) {
   $("form", d).addEventListener("submit", async e => { e.preventDefault(); const v = $(".fh-v", d).value; if (!v) return toast("Elige el día y la hora");
     try { await guardar(deInputLocal(v)); d.remove(); } catch (er) { toast(er.message); } });
 }
-function ajustesHoras(horas) {
+function ajustesHoras(fm, horas) {
+  const F = FORMATOS[fm];
   const d = document.createElement("div"); d.className = "hoja";
   const filaH = h => `<div class="hoja__h"><select>${HORAS_PUB.map(x => { const t = new Date(); t.setHours(x, 0, 0, 0); const v = String(x).padStart(2, "0") + ":00";
     return `<option value="${v}" ${v === h.slice(0, 2) + ":00" ? "selected" : ""}>${horaCorta(t)}</option>`; }).join("")}</select><button type="button" class="icon-btn" data-quitar aria-label="Quitar">✕</button></div>`;
-  d.innerHTML = `<form role="dialog" aria-label="Horario de historias"><h2>${ic("reloj")} Horario de historias</h2>
-    <p class="muted small">Lo que apruebas sale en la próxima hora libre, en orden, a la hora exacta.</p>
+  d.innerHTML = `<form role="dialog" aria-label="Horario de ${F.n.toLowerCase()}"><h2>${ic("reloj")} Horario de ${F.n.toLowerCase()}</h2>
+    <p class="muted small">Lo que apruebas sale en la próxima hora libre, en orden, a la hora exacta. Cada hora es ${F.fem ? "una" : "un"} ${F.uno.toLowerCase()} al día.</p>
     <div id="hh">${horas.map(filaH).join("")}</div>
     <button type="button" class="btn btn--block" id="masH">+ Agregar hora</button>
     <div class="hoja__acc"><button type="button" class="btn" id="cerrarH">Cancelar</button><button class="btn btn--p">Guardar</button></div></form>`;
@@ -935,8 +824,8 @@ function ajustesHoras(horas) {
   d.addEventListener("click", e => { if (e.target === d) d.remove(); });
   $("form", d).addEventListener("submit", async e => {
     e.preventDefault();
-    try { await api("historias/horas", { method: "POST", body: { horas: $$("#hh select", d).map(i => i.value).filter(Boolean) } });
-      d.remove(); toast("Horario guardado · cola reacomodada"); vistaHistorias(); } catch (er) { toast(er.message); }
+    try { await api(apiCola(fm) + "/horas", { method: "POST", body: { horas: $$("#hh select", d).map(i => i.value).filter(Boolean) } });
+      d.remove(); toast("Horario guardado · cola reacomodada"); vistaCola(fm); } catch (er) { toast(er.message); }
   });
 }
 function vistaKit() {
@@ -1305,7 +1194,7 @@ async function render() {
     if (sec === "logistica") return vistaEntregas();
     if (sec === "marketing") { if (arg === "publicaciones") { history.replaceState(null, "", "#/marketing"); return render(); }
       const fm = Object.keys(FORMATOS).find(k => FORMATOS[k].tab === arg);
-      return fm === "historia" ? vistaHistorias() : fm ? vistaFormato(fm) : arg === "analisis" ? vistaMarketing() : arg === "kit" ? vistaKit() : arg === "anuncios" ? vistaAnuncios() : vistaContenido(); }
+      return fm ? vistaCola(fm) : arg === "analisis" ? vistaMarketing() : arg === "kit" ? vistaKit() : arg === "anuncios" ? vistaAnuncios() : vistaContenido(); }
     if (sec === "productos") { if (arg === "nuevo") { if (!$(".prods")) await vistaProductos(); $$(".tabs a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#/productos/nuevo")); if (!$(".drawer")) editorProducto(null); return; } return vistaProductos(); }
     if (sec === "desarrollo") return arg === "cuenta" ? vistaCuenta() : arg === "integraciones" ? vistaIntegraciones() : vistaEquipo();
     return vistaResumen();

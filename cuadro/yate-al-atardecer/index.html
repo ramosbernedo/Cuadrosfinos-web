@@ -80,17 +80,36 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 .canvas__face{position:absolute;inset:0;background:var(--art) center/cover;box-shadow:16px 22px 30px -14px rgba(0,0,0,.35)}
 .canvas__face::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 1px,transparent 1px 4px);pointer-events:none}
 .canvas__edge{position:absolute;top:0;bottom:0;left:100%;width:7%;transform-origin:left center;transform:rotateY(90deg);background:var(--art) right center/cover;filter:brightness(.6)}
-.slide--canto .canvas{--w:50%;--rot:-46deg}
+/* foto principal: el lienzo de frente, como una foto de producto (el giro se veía falso) */
+.slide--lienzo .canvas,.slide--foto>.canvas{--w:74%;--rot:0deg}
+.slide--lienzo .canvas__edge,.slide--foto>.canvas .canvas__edge{display:none}
+.slide--lienzo .canvas__face,.slide--foto>.canvas .canvas__face{box-shadow:0 1px 2px rgba(0,0,0,.2),10px 18px 28px -14px rgba(0,0,0,.38)}
 .slide--obra img{max-height:90%;width:auto;box-shadow:0 10px 30px -10px rgba(0,0,0,.35)}
 .slide--detalle{background:var(--art) var(--det,40% 25%)/260% auto no-repeat}
 .slide--foto img{width:100%;height:100%;object-fit:cover}
 .foto--contain img{object-fit:contain;background:#fff}
 .desc .card .slide{height:100%;width:100%}
 .wall{position:relative;width:100%;height:100%}
+/* en la galería la pared es cuadrada como su foto: así cx, cy y la escala en cm caen donde se calibraron */
+.slide--pared .wall{width:auto;height:100%;aspect-ratio:1;flex:none}
+.slide--pared:has(.wall--izq){justify-content:flex-start}
+/* acercamiento: la obra muy ampliada con el tejido del lienzo encima (el tema pintaba el fondo y la tapaba) */
+#track .slide--detalle{background:var(--art) var(--det,40% 25%)/260% auto no-repeat}
+.slide--detalle::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);pointer-events:none}
 .wall>img{width:100%;height:100%;object-fit:cover}
 .wall .canvas{position:absolute;--rot:0deg;transform:translate(-50%,-50%);width:calc(var(--cm) * var(--wcm) * 1%);left:calc(var(--cx) * 1%);top:calc(var(--cy) * 1%)}
 .wall .canvas__face{box-shadow:6px 10px 14px -4px rgba(0,0,0,.45),2px 3px 4px -1px rgba(0,0,0,.3)}
 .wall .canvas__edge{display:none}
+/* la luz de sol de la pared sigue sobre el cuadro (mapa de luz con «screen»: solo suma luz) */
+.canvas__luz{display:none}
+.wall[data-luz] .canvas__luz{display:block;position:absolute;inset:0;background:var(--luz) no-repeat;mix-blend-mode:screen;opacity:.85;pointer-events:none}
+/* vista girada: el lienzo de costado sobre fondo de estudio, con el canto de 3,5 cm (foto girada de la referencia) */
+#track .slide--canto{background:radial-gradient(90% 70% at 50% 45%,#fbfaf8,#e8e5e0)}
+.slide--canto .canvas{--w:54%;--rot:-34deg}
+.slide--canto .canvas__face{box-shadow:24px 30px 40px -18px rgba(0,0,0,.4),4px 6px 10px -4px rgba(0,0,0,.25)}
+.slide--canto .canvas__edge{width:8%;filter:brightness(.5)}
+.slide--canto>.cset{transform:perspective(1300px) rotateY(-26deg);width:88%}
+.slide--canto .cset .canvas__face{box-shadow:14px 20px 26px -14px rgba(0,0,0,.4)}
 .sizes-svg{width:94%;height:auto}
 
 .proof{font:700 13px/20px var(--body);letter-spacing:.6px;text-transform:uppercase;color:var(--ink-75);margin-bottom:10px}
@@ -1333,9 +1352,11 @@ body.nav-open .sticky{display:none}
 .juego__row{grid-auto-columns:76%!important;gap:12px!important;scroll-snap-type:x mandatory}
 .jc{scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .jc img{width:100%;aspect-ratio:4/5;object-fit:cover;background:#111;display:block}
-.rel__img{display:grid!important;place-items:center;background:#efece6!important;aspect-ratio:4/5!important;padding:8%}
+.rel__img{display:grid!important;place-items:center;background:#f1f1f0!important;aspect-ratio:1/1.05!important;padding:9% 18%}
+/* Mismo fondo que las tarjetas del catálogo (styles.css .card__stage): gris neutro, sin borde */
+:root:not([data-tema="oscuro"]) .rel__img{border:0!important;border-radius:10px!important}
 .rel__img .fr{width:100%}
-.jc__ph{aspect-ratio:4/5;display:grid;place-items:center;background:#efece6}
+.jc__ph{aspect-ratio:4/5;display:grid;place-items:center;background:#f1f1f0}
 .jc__ph{padding:7%}.jc__ph .fr{width:100%}
 .jc__ph>img{width:100%;height:100%;aspect-ratio:auto;object-fit:contain;background:#fff}
 .cart__fr{width:52px}
@@ -1400,6 +1421,7 @@ body:has(.es-ov:not([hidden])) .consent,body:has(.zoom:not([hidden])) .consent{d
 .cset{display:flex;align-items:center;justify-content:center;gap:3%;width:94%;transform:perspective(1300px) rotateY(-12deg);transform-style:preserve-3d}
 .cset .canvas{--rot:0deg;flex:1 1 0;width:auto;transform:none}
 .cset .canvas__edge{display:none}
+.slide--lienzo>.cset,.slide--foto>.cset{transform:none;width:90%}
 .wall .cset{position:absolute;transform:translate(-50%,-50%);width:calc(var(--cm) * var(--wcm) * 1%);left:calc(var(--cx) * 1%);top:calc(var(--cy) * 1%);gap:var(--gap,4%)}
 .oset{display:flex;gap:3%;align-items:center;justify-content:center;width:92%;max-height:90%}
 .oset img{flex:1 1 0;min-width:0;width:100%;height:auto;box-shadow:0 10px 30px -10px rgba(0,0,0,.35)}
@@ -1430,6 +1452,7 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;u
 .vistas{position:relative;width:100%;height:100%}.vistas img{width:100%;height:100%;object-fit:cover;display:block}
 .vistas__t{position:absolute;right:3%;background:rgba(255,255,255,.94);color:#1a1a1a;font:600 10.5px/1.25 var(--body,Inter,sans-serif);padding:4px 8px;border-radius:5px;box-shadow:0 1px 6px rgba(0,0,0,.1);white-space:nowrap}
 .vistas__t--1{top:45%;right:3%}.vistas__t--2{bottom:3%;right:3%}
+.es__done #doneTxt small{display:block;margin-top:10px;font-size:14px;opacity:.8}
   </style>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Yate al atardecer en lienzo","description":"Mar abierto y libertad: la meta de todo emprendedor. De la colección Motivacionales · Símbolos. Impreso en lienzo canvas de algodón y montado en bastidor de madera.","sku":"yate-al-atardecer","mpn":"yate-al-atardecer","url":"https://cuadrosfinos.plantify.pe/cuadro/yate-al-atardecer/","category":"Cuadros decorativos > Motivacionales","brand":{"@type":"Brand","name":"Cuadros Finos"},"material":"Lienzo canvas de algodón con bastidor de madera","size":"45 x 65 cm, 65 x 95 cm, 95 x 135 cm","image":["https://cuadrosfinos.plantify.pe/img/cuadros/yate-al-atardecer.webp","https://cuadrosfinos.plantify.pe/img/og/yate-al-atardecer.jpg"],"offers":[{"@type":"Offer","url":"https://cuadrosfinos.plantify.pe/cuadro/yate-al-atardecer/","priceCurrency":"PEN","price":"120","availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition","seller":{"@id":"https://cuadrosfinos.plantify.pe/#tienda"},"priceValidUntil":"2027-12-31","shippingDetails":{"@type":"OfferShippingDetails","shippingRate":{"@type":"MonetaryAmount","value":"0","currency":"PEN"},"shippingDestination":{"@type":"DefinedRegion","addressCountry":"PE"},"deliveryTime":{"@type":"ShippingDeliveryTime","handlingTime":{"@type":"QuantitativeValue","minValue":4,"maxValue":6,"unitCode":"DAY"},"transitTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":4,"unitCode":"DAY"}}},"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"PE","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":7,"returnMethod":"https://schema.org/ReturnByMail"},"name":"45 x 65 cm","sku":"yate-al-atardecer-45x65"},{"@type":"Offer","url":"https://cuadrosfinos.plantify.pe/cuadro/yate-al-atardecer/","priceCurrency":"PEN","price":"190","availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition","seller":{"@id":"https://cuadrosfinos.plantify.pe/#tienda"},"priceValidUntil":"2027-12-31","shippingDetails":{"@type":"OfferShippingDetails","shippingRate":{"@type":"MonetaryAmount","value":"0","currency":"PEN"},"shippingDestination":{"@type":"DefinedRegion","addressCountry":"PE"},"deliveryTime":{"@type":"ShippingDeliveryTime","handlingTime":{"@type":"QuantitativeValue","minValue":4,"maxValue":6,"unitCode":"DAY"},"transitTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":4,"unitCode":"DAY"}}},"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"PE","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":7,"returnMethod":"https://schema.org/ReturnByMail"},"name":"65 x 95 cm","sku":"yate-al-atardecer-65x95"},{"@type":"Offer","url":"https://cuadrosfinos.plantify.pe/cuadro/yate-al-atardecer/","priceCurrency":"PEN","price":"320","availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition","seller":{"@id":"https://cuadrosfinos.plantify.pe/#tienda"},"priceValidUntil":"2027-12-31","shippingDetails":{"@type":"OfferShippingDetails","shippingRate":{"@type":"MonetaryAmount","value":"0","currency":"PEN"},"shippingDestination":{"@type":"DefinedRegion","addressCountry":"PE"},"deliveryTime":{"@type":"ShippingDeliveryTime","handlingTime":{"@type":"QuantitativeValue","minValue":4,"maxValue":6,"unitCode":"DAY"},"transitTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":4,"unitCode":"DAY"}}},"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"PE","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":7,"returnMethod":"https://schema.org/ReturnByMail"},"name":"95 x 135 cm","sku":"yate-al-atardecer-95x135"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://cuadrosfinos.plantify.pe/"},{"@type":"ListItem","position":2,"name":"Motivacionales","item":"https://cuadrosfinos.plantify.pe/cuadros-motivacionales/"},{"@type":"ListItem","position":3,"name":"Yate al atardecer","item":"https://cuadrosfinos.plantify.pe/cuadro/yate-al-atardecer/"}]}</script>
@@ -1555,6 +1578,7 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;u
             <div id="esSalR" class="split" hidden><span>Resto (antes de recoger)</span><b id="esSal"></b></div>
           </div>
           <label class="f" data-f="nombre"><span>Nombre<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.5c1.5-2.4 3.6-3.5 6-3.5s4.5 1.1 6 3.5"/></svg></i><input name="nombre" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Nombre Completo"></div></label>
+          <label class="f" data-f="celular"><span>Celular (WhatsApp)<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg></i><input name="celular" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="15" enterkeyhint="next" placeholder="9XX XXX XXX"></div></label>
           <label class="f" data-f="region"><span>Región<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></i><select name="region" id="esRegion" autocomplete="address-level1"></select></div></label>
           <label class="f" data-f="provincia"><span>Provincia<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><select name="provincia" id="esProv" autocomplete="address-level2"></select></div></label>
           <label class="f" data-f="distrito"><span>Distrito<em>*</em></span><div class="ig"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><select name="distrito" id="esDist" autocomplete="address-level3"></select></div></label>
@@ -1571,11 +1595,11 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;u
       </form>
       <div class="es__done" id="esDone" hidden role="status">
         <div class="es__ok" aria-hidden="true">✓</div>
-        <h3>¡Pedido recibido!</h3>
+        <h3>¡Listo, tu pedido está tomado!</h3>
         <p>Tu número de pedido es <b id="doneCode"></b></p>
         <div class="es__sum" id="doneSum"></div>
         <p id="doneTxt"></p>
-        <a class="go" id="doneWa" href="#" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4.1A8 8 0 1 1 20 12Z"/></svg>Confirmar por WhatsApp</a>
+        <a class="go" id="doneWa" href="#" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4.1A8 8 0 1 1 20 12Z"/></svg>Enviar mensaje por WhatsApp</a>
         <button type="button" class="es__link" id="doneNew">Hacer otro pedido</button>
       </div>
     </div>
@@ -1583,9 +1607,9 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;u
   <div class="zoom" id="zoom" hidden><img id="zoomImg" alt=""><button id="zoomX" aria-label="Cerrar">×</button></div>
 
   <script src="/lienzo/ubigeo.js" defer></script>
-  <script id="pdpData">window.PDP={"slug":"yate-al-atardecer","nombre":"CUADRO YATE AL ATARDECER EN LIENZO","titulo":"Yate al atardecer","frase":"Mar abierto y libertad: la meta de todo emprendedor.","corto":"CUADRO YATE AL ATARDECER","obra":"/img/cuadros/yate-al-atardecer.webp","thumb":"/img/cuadros/t/yate-al-atardecer.webp","detalle":"40% 30%","o":"vertical","c":"poder","u":"simbolos","a":["oficina","sala"],"tamanos":[{"id":"45x65","nombre":"Mediano","ancho":45,"alto":65,"precio":120,"antes":240,"popular":false},{"id":"65x95","nombre":"Grande","ancho":65,"alto":95,"precio":190,"antes":380,"popular":true},{"id":"95x135","nombre":"Gigante","ancho":95,"alto":135,"precio":320,"antes":640,"popular":false}],"stock":"Solo 19 und disponibles","oferta":[{"desde":2,"pct":15},{"desde":3,"pct":25},{"desde":4,"pct":35}],"img":{},"fotos":[]};</script>
-  <script src="/data.js?v=7606c0d2" defer></script>
+  <script id="pdpData">window.PDP={"slug":"yate-al-atardecer","nombre":"CUADRO YATE AL ATARDECER EN LIENZO","titulo":"Yate al atardecer","frase":"Mar abierto y libertad: la meta de todo emprendedor.","corto":"CUADRO YATE AL ATARDECER","obra":"/img/cuadros/yate-al-atardecer.webp","thumb":"/img/cuadros/t/yate-al-atardecer.webp","detalle":"40% 30%","o":"vertical","c":"poder","u":"simbolos","a":["oficina","sala"],"tamanos":[{"id":"45x65","nombre":"Mediano","ancho":45,"alto":65,"precio":120,"antes":240,"popular":false},{"id":"65x95","nombre":"Grande","ancho":65,"alto":95,"precio":190,"antes":380,"popular":true},{"id":"95x135","nombre":"Gigante","ancho":95,"alto":135,"precio":320,"antes":640,"popular":false}],"stock":"Solo 19 und disponibles","oferta":[{"desde":2,"pct":15},{"desde":3,"pct":25},{"desde":4,"pct":35}],"img":{},"fotos":[],"paredes":{"sala":{"nombre":"Sala","img":"pared-sala","ar":1,"cx":41.3,"cy":34.98,"cm":0.7022,"gap":2.7},"dormitorio":{"nombre":"Dormitorio","img":"pared-dormitorio","ar":1,"cx":50.35,"cy":30.25,"cm":0.7633,"gap":5.2},"oficina":{"nombre":"Oficina","img":"pared-oficina","ar":1,"cx":50.5,"cy":17.32,"cm":0.6367,"gap":5.3},"estudio":{"nombre":"Escritorio","img":"pared-estudio","ar":1,"cx":48.75,"cy":28.82,"cm":0.7789,"gap":4.5}},"trasera":"/img/lienzo/el-amor-de-cristo/vistas-lateral-trasera.webp"};</script>
+  <script src="/data.js?v=d3fd3a00" defer></script>
   <script src="/medicion.js?v=1bf1a711" defer></script>
-  <script src="/pdp.js?v=7b5f46a6" defer></script>
+  <script src="/pdp.js?v=37afc2c5" defer></script>
 </body>
 </html>

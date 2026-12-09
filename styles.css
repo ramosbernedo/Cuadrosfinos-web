@@ -118,7 +118,7 @@ h3{font-size:1rem;letter-spacing:.14em}
 .card{position:relative;display:flex;flex-direction:column;text-align:left;cursor:pointer}
 .card__stage{position:relative;aspect-ratio:1/1.05;display:grid;place-items:center;background:var(--bg-3);overflow:hidden;transition:background .4s}
 .card__stage::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 42%,rgba(255,245,230,.07),transparent 70%)}
-.card__stage .pf{width:58%;transition:transform .6s var(--ease)}
+.card__stage .pf{width:58%;transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
 .card__stage .pf--h{width:72%}
 .card__stage .set{width:86%}
 .card__stage .set .pf{width:auto}
@@ -538,15 +538,13 @@ html.lock{overflow:hidden}
 .trust b{font-family:var(--display);font-stretch:112%;font-weight:400;font-size:.86rem;letter-spacing:.08em;text-transform:uppercase}
 .trust span{font-size:.78rem;color:var(--muted)}
 
-/* Tarjetas: al pasar el mouse, el cuadro aparece en una pared */
+/* Tarjetas: al pasar el mouse el lienzo se acerca un poco, como al mirarlo de cerca (sin muebles dibujados) */
 .card__stage{transition:background .5s var(--ease)}
-.card__stage::after{content:"";position:absolute;left:14%;right:14%;bottom:0;height:13%;background:linear-gradient(#8d867c,#6e685f);border-radius:6px 6px 0 0;transform:translateY(105%);transition:transform .55s var(--ease);box-shadow:0 -6px 18px -8px rgba(0,0,0,.4)}
+.card__stage .pf{box-shadow:0 1px 2px rgba(0,0,0,.22),0 12px 22px -10px rgba(0,0,0,.4)}
 @media (hover:hover){
-  .card:hover .card__stage{background:#d9d4ca}
-  .card:hover .card__stage::before{opacity:0}
-  .card:hover .card__stage::after{transform:none}
-  .card:hover .card__stage .pf{transform:translateY(-10%) scale(.82)}
-  .card:hover .card__stage .set{transform:translateY(-10%) scale(.86)}
+  .card:hover .card__stage{background:#e8e7e4}
+  .card:hover .card__stage .pf{transform:translateY(-3px) scale(1.035);box-shadow:0 2px 3px rgba(0,0,0,.2),0 20px 30px -12px rgba(0,0,0,.42)}
+  .card:hover .card__stage .set{transform:scale(1.03)}
   .card:hover .tag{background:var(--bg);color:var(--fg);border-color:var(--bg)}
 }
 .card__stage .set{transition:transform .6s var(--ease)}
