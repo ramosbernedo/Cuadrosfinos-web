@@ -167,7 +167,7 @@ def _fotografiar(pintada, im, mask, cv2, np):
 def _cantos(im, out, frente, caras, cv2, np):
     """Cantos del bastidor. ChatGPT los pinta en magenta, pero su forma no es confiable: de ahí solo se toma de qué
     lado se ven y qué tan anchos son. El canto se arma con la geometría del frente (un costado vertical como máximo y,
-    como mucho, uno horizontal), con la obra envuelta en espejo como el lienzo real y más oscuro que el frente.
+    como mucho, uno horizontal), con el color del borde de la obra estirado y más oscuro que el frente.
     Lo magenta que sobre se borra con la pared de alrededor."""
     r, g, b = im[..., 0], im[..., 1], im[..., 2]
     mag = ((r > 90) & (b > 90) & (r > g * 1.6 + 20) & (b > g * 1.6 + 20)).astype("uint8")
@@ -197,22 +197,28 @@ def _cantos(im, out, frente, caras, cv2, np):
                         break
                 gs.append(n)
             grosor[nom] = (np.median(gs[:5]), np.median(gs[-5:]))
-        largo = max(np.linalg.norm(q[1] - q[0]), np.linalg.norm(q[3] - q[0]))
-        tope = largo * .09                                               # 3 cm de 45: nunca más ancho que eso
+        # 3 cm de bastidor frente a 45 cm de lienzo: el costado nunca pasa del 7 % del ancho que se ve del frente
+        # (medido en el otro sentido: para un costado vertical, el ancho; para uno horizontal, el alto)
+        ancho_f = (np.linalg.norm(q[1] - q[0]) + np.linalg.norm(q[2] - q[3])) / 2
+        alto_f = (np.linalg.norm(q[3] - q[0]) + np.linalg.norm(q[2] - q[1])) / 2
         vert = max(("izq", "der"), key=lambda n: sum(grosor[n]))
         hor = max(("arriba", "abajo"), key=lambda n: sum(grosor[n]))
         for nom in (vert, hor):
+            tope = (ancho_f if nom in ("izq", "der") else alto_f) * .07
             ta, tb = (min(tope, v + 1.5) if v else 0 for v in grosor[nom])
             if max(ta, tb) < 3:
                 continue
             pa, pb, d, _ = lados[nom]
             pa, pb = pa - d * 2, pb - d * 2                               # tapa la costura verde/magenta del pliegue
             dst = np.float32([pa, pb, pb + d * (tb + 3.5), pa + d * (ta + 3.5)])
-            ancho = max(4, int(w * .067))                                # franja de 3 cm de la obra, en espejo
-            # tira: filas = hacia afuera (fila 0 = el pliegue), columnas = a lo largo del lado, de pa a pb
-            tira = {"izq": lambda: obra[:, :ancho].transpose(1, 0, 2), "der": lambda: obra[:, -ancho:][:, ::-1].transpose(1, 0, 2),
-                    "arriba": lambda: obra[:ancho], "abajo": lambda: obra[-ancho:][::-1]}[nom]()
-            tira = np.ascontiguousarray(tira)
+            ancho = max(4, int(w * .067))
+            # tira: filas = hacia afuera (fila 0 = el pliegue), columnas = a lo largo del lado, de pa a pb.
+            # El costado lleva el color del borde de la obra estirado (como los lienzos con borde de color): en espejo
+            # se veían pedazos del dibujo (el círculo, la espiral) que delataban el montaje.
+            borde = {"izq": lambda: obra[:, :3].mean(1), "der": lambda: obra[:, -3:].mean(1),
+                     "arriba": lambda: obra[:3].mean(0), "abajo": lambda: obra[-3:].mean(0)}[nom]()
+            borde = cv2.GaussianBlur(borde[None].astype("float32"), (0, 0), 2)[0]
+            tira = np.ascontiguousarray(np.repeat(borde[None], ancho, 0))
             th, tw = tira.shape[:2]
             src = np.float32([[0, 0], [tw, 0], [tw, th], [0, th]])
             M = cv2.getPerspectiveTransform(src, dst)
