@@ -233,6 +233,16 @@ def _cantos(im, out, frente, caras, cv2, np):
     if resto.any():
         o8 = np.clip(out, 0, 255).astype("uint8")
         out = cv2.inpaint(o8, resto, 5, cv2.INPAINT_TELEA).astype("float32") * resto[..., None] + out * (1 - resto[..., None])
+    # reflejo rosado del magenta en la pared junto al canto: se le devuelve el tono de la pared
+    cerca = (cv2.dilate((frente | (mag > 0)).astype("uint8"), np.ones((61, 61), "uint8")) > 0) & (frente == 0) & (usado < .5)
+    lejos = (cv2.dilate(frente, np.ones((141, 141), "uint8")) > 0) & ~cerca & (frente == 0)
+    R, G, B = out[..., 0], out[..., 1], out[..., 2]
+    if lejos.sum() > 500:
+        drg, dbg = np.median((R - G)[lejos]), np.median((B - G)[lejos])
+        rosado = np.clip(((B - G) - dbg - 1.5) / 6, 0, 1) * cerca
+        rosado = cv2.GaussianBlur(rosado.astype("float32"), (0, 0), 1.5)
+        out[..., 0] = R * (1 - rosado) + np.minimum(R, G + drg) * rosado
+        out[..., 2] = B * (1 - rosado) + (G + dbg) * rosado
     return out
 
 def generar(p, escena, salida_png, intentos=2):
