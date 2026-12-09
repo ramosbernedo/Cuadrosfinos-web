@@ -117,7 +117,7 @@ def componer(png, p, salida_png):
         mask = cv2.GaussianBlur(mask, (0, 0), .6)[..., None]          # la misma suavidad de la foto
         pintada = cv2.warpPerspective(obra, M, (W_, H_), flags=cv2.INTER_CUBIC,
                                       borderMode=cv2.BORDER_REPLICATE)
-        pintada = cv2.GaussianBlur(pintada, (0, 0), .55)               # la obra no puede ser más nítida que la cámara
+        pintada = _fotografiar(pintada, im, mask[..., 0], cv2, np)       # la luz, el color y la cámara de la foto
         # grano de la foto: se mide en la pared alrededor del lienzo y se le pone igual a la obra
         anillo = (cv2.dilate((mask[..., 0] > .5).astype("uint8"), np.ones((41, 41), "uint8")) > 0) & (mask[..., 0] < .01)
         gris = im.mean(2)
@@ -142,6 +142,26 @@ def componer(png, p, salida_png):
     out = _cantos(im, out, frente, caras, cv2, np)
     Image.fromarray(np.clip(out, 0, 255).astype("uint8")).save(salida_png)
     return salida_png
+
+
+def _fotografiar(pintada, im, mask, cv2, np):
+    """La obra es un archivo digital perfecto; en una foto real se ve con la luz del cuarto y la cámara del celular:
+    toma el tinte de la luz (medido en la pared), negros lavados como el resto de la foto, menos saturación,
+    trama de tela y la misma suavidad de lente."""
+    m = mask > .5
+    anillo = (cv2.dilate(m.astype("uint8"), np.ones((61, 61), "uint8")) > 0) & ~(cv2.dilate(m.astype("uint8"), np.ones((9, 9), "uint8")) > 0)
+    pared = im[anillo].reshape(-1, 3) if anillo.any() else im.reshape(-1, 3)
+    tinte = np.median(pared, 0); tinte = tinte / tinte.mean()
+    pintada = pintada * (1 + .65 * (tinte - 1))                       # luz cálida, fría o mixta, como la pared
+    gris = pintada.mean(2, keepdims=True)
+    pintada = gris + (pintada - gris) * .86                             # el celular no satura como el archivo
+    negro = np.percentile(im.mean(2), 1.5)                              # el negro más profundo de la foto
+    pintada = negro * .85 + pintada * (1 - negro * .85 / 255)           # sin negros puros
+    hh, ww = pintada.shape[:2]
+    yy, xx = np.mgrid[0:hh, 0:ww].astype("float32")
+    trama = (np.sin(xx * 2.4) + np.sin(yy * 2.4)) * .9                  # trama de la tela, apenas
+    pintada = pintada + trama[..., None]
+    return cv2.GaussianBlur(pintada, (0, 0), .85)                       # la suavidad de la lente del celular
 
 
 def _cantos(im, out, frente, caras, cv2, np):
