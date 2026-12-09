@@ -106,7 +106,7 @@ CREATE TABLE IF NOT EXISTS publicaciones (
   fijada INTEGER NOT NULL DEFAULT 0          -- historia 📌 fijada a su hora: la cola no la mueve
 );
 
--- Ajustes del panel (p. ej. horas_historias = ["10:00","13:00","19:00"], hora de Lima)
+-- Ajustes del panel (horas_historias, horas_reels y horas_posts, p. ej. ["10:00","13:00","19:00"], hora de Lima)
 CREATE TABLE IF NOT EXISTS ajustes (clave TEXT PRIMARY KEY, valor TEXT);
 
 -- Correos de «Suscríbete a nuestra red de clientes» (también la crea /api/suscripcion al recibir el primero)
