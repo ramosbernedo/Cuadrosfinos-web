@@ -32,6 +32,13 @@ ESCENAS = {
     "cocina": "una cocina abierta con barra, banquetas y plantas, el cuadro en la pared junto a la barra, foto en diagonal",
     "infantil": "un cuarto de niño con cuna o cama pequeña, peluches y luz suave de ventana, foto en ángulo",
     "estudio-juridico": "un estudio de abogados con escritorio de madera oscura y libros, foto en diagonal",
+    # Navidad: decoración real de casa limeña, sin exagerar (nada de catálogo navideño)
+    "navidad-sala": "una sala decorada para Navidad: árbol natural con luces cálidas y adornos a un costado (sin tapar el cuadro), regalos envueltos al pie, mantita a cuadros en el sofá, foto en diagonal desde un costado del sofá, el cuadro sobre el sofá",
+    "navidad-comedor": "un comedor puesto para la cena de Navidad: mesa de madera con mantel, velas, un centro de mesa con piñas y ramitas, panetón en su caja, foto en diagonal desde una esquina de la mesa",
+    "navidad-entrada": "un recibidor decorado para Navidad: consola de madera con un pequeño nacimiento, una guirnalda con lucecitas y una corona en la puerta, foto en ángulo",
+    "navidad-dormitorio": "un dormitorio con un toque navideño: lucecitas cálidas, una manta roja a los pies de la cama, un pequeño arbolito en el velador, foto en ángulo desde los pies de la cama",
+    "navidad-infantil": "un cuarto de niño en Navidad: cama pequeña con peluches, una media navideña colgada, lucecitas suaves y un arbolito bajito, foto en ángulo",
+    "navidad-estudio": "un escritorio en casa en época navideña: laptop, taza de café, una vela y una ramita de pino con adornos, un arbolito al fondo con luces, foto desde un costado de la silla",
 }
 POR_COLECCION = {"infantil": ["infantil", "infantil", "colgando", "canto"], "oficio": ["consultorio", "escritorio", "estudio-juridico", "canto"],
                  "poder": ["escritorio", "sala-angulo", "consultorio", "pasillo"], "fe": ["sala-angulo", "comedor", "entrada", "dormitorio"],
