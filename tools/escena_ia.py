@@ -39,11 +39,27 @@ ESCENAS = {
     "navidad-dormitorio": "un dormitorio con un toque navideño: lucecitas cálidas, una manta roja a los pies de la cama, un pequeño arbolito en el velador, foto en ángulo desde los pies de la cama",
     "navidad-infantil": "un cuarto de niño en Navidad: cama pequeña con peluches, una media navideña colgada, lucecitas suaves y un arbolito bajito, foto en ángulo",
     "navidad-estudio": "un escritorio en casa en época navideña: laptop, taza de café, una vela y una ramita de pino con adornos, un arbolito al fondo con luces, foto desde un costado de la silla",
+    "terraza": "una terraza techada de departamento con vista a la ciudad, sillones de exterior, plantas en macetas de barro, el cuadro en la pared techada, foto en diagonal",
+    "sala-moderna": "una sala moderna de departamento nuevo: sofá gris en L, piso de porcelanato claro, mueble bajo de TV y una alfombra, foto en ángulo, el cuadro sobre el sofá",
+    "loft": "un loft con pared de concreto expuesto, sillón de cuero marrón, lámpara de pie negra y una planta grande, foto en diagonal",
+    "matrimonial": "un dormitorio matrimonial con cama grande, cabecero tapizado, cojines, mesas de noche con lámparas encendidas, el cuadro sobre el cabecero, foto desde un costado",
+    "juvenil": "el cuarto de un adolescente: escritorio con computadora, una guitarra apoyada, estante con libros y una cama con edredón, foto en ángulo",
+    "gimnasio": "un gimnasio en casa: mancuernas en su rack, una banca, un mat de yoga y un espejo, foto en diagonal",
+    "barberia": "una barbería con sillón clásico de cuero, espejo, repisas con productos sin marcas visibles, foto en ángulo",
+    "recepcion": "la recepción de una oficina pequeña: counter de madera, dos sillas de espera y una planta, foto en diagonal",
+    "sala-reuniones": "una sala de reuniones con mesa larga de madera, sillas ejecutivas negras y una ventana con persianas, foto desde una esquina",
+    "biblioteca": "un rincón de lectura con sillón de tela, estante lleno de libros, lámpara de pie encendida y una manta, foto en ángulo",
+    "escalera": "la pared junto a una escalera de casa con pasamanos de madera, luz natural de arriba, foto en perspectiva desde abajo de la escalera",
+    "casa-playa": "un departamento de playa al sur de Lima: muebles de ratán, cojines claros, luz brillante y el mar al fondo por la ventana, foto en diagonal",
+    "oratorio": "un rincón de oración en casa: mesita de madera con una vela encendida, una Biblia abierta, un rosario y flores, el cuadro en la pared encima, foto en ángulo",
 }
-POR_COLECCION = {"infantil": ["infantil", "infantil", "colgando", "canto"], "oficio": ["consultorio", "escritorio", "estudio-juridico", "canto"],
-                 "poder": ["escritorio", "sala-angulo", "consultorio", "pasillo"], "fe": ["sala-angulo", "comedor", "entrada", "dormitorio"],
-                 "botanico": ["cocina", "comedor", "dormitorio", "cafeteria"], "lugares": ["sala-angulo", "pasillo", "comedor", "dormitorio"],
-                 "abstracto": ["sala-angulo", "sala-frente", "entrada", "comedor", "dormitorio"], "cosmos": ["dormitorio", "sala-frente", "pasillo", "escritorio"]}
+POR_COLECCION = {"infantil": ["infantil", "infantil", "colgando", "canto"], "oficio": ["consultorio", "escritorio", "estudio-juridico", "canto", "recepcion", "sala-reuniones"],
+                 "poder": ["escritorio", "sala-angulo", "consultorio", "pasillo", "loft", "gimnasio", "sala-reuniones", "barberia"],
+                 "fe": ["sala-angulo", "comedor", "entrada", "dormitorio", "oratorio", "matrimonial", "escalera"],
+                 "botanico": ["cocina", "comedor", "dormitorio", "cafeteria", "terraza", "casa-playa"],
+                 "lugares": ["sala-angulo", "pasillo", "comedor", "dormitorio", "sala-moderna", "casa-playa", "escalera"],
+                 "abstracto": ["sala-angulo", "sala-frente", "entrada", "comedor", "dormitorio", "sala-moderna", "loft", "matrimonial"],
+                 "cosmos": ["dormitorio", "sala-frente", "pasillo", "escritorio", "juvenil", "biblioteca"]}
 
 
 def escena_para(p, evitar=()):
