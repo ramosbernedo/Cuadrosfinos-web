@@ -267,11 +267,14 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     await q.click("#opts [data-id] >> nth=0"); await q.waitForTimeout(200);
     await q.click("#cpb"); await q.waitForTimeout(400);
     await q.fill("#esForm [name=nombre]", "Prueba Medición");
+    await q.fill("#esForm [name=celular]", "987654321");
     await q.selectOption("#esForm [name=region]", "Lima (Metropolitana)"); await q.waitForTimeout(200);
+    const provM = await q.$$eval("#esForm [name=provincia] option", o => o.map(x => x.value).filter(Boolean));
+    if (provM.length) await q.selectOption("#esForm [name=provincia]", provM[0]);
     const dist = await q.$$eval("#esForm [name=distrito] option", o => o.map(x => x.value).filter(Boolean));
     await q.selectOption("#esForm [name=distrito]", dist[0]);
     await q.fill("#esForm [name=direccion]", "Av. Siempre Viva 123");
-    await q.click('#esForm button.go', { force: true }); await q.waitForTimeout(600);
+    await q.click('#esForm button[data-pago="Contra entrega"]', { force: true }); await q.waitForTimeout(600);
     const codigo = (await q.textContent("#doneCode")) || "";
     const need = ["view_item_list", "select_item", "view_item", "add_to_cart", "begin_checkout", "add_shipping_info", "add_payment_info", "generate_lead"];
     const miss = need.filter(n => !ev.includes(n));
