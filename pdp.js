@@ -29,6 +29,9 @@ const T = (n, p) => { try { window.CFTrack && CFTrack.track(n, p); } catch {} };
 const soles = n => { n = Number(n); return `S/ ${Number.isInteger(n) ? n : n.toFixed(2)}`; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const wa = msg => `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(msg)}`;
+// En el celular WhatsApp se abre directo en la app (sin la página intermedia de wa.me, que confundía y hacía retroceder)
+const waApp = msg => `whatsapp://send?phone=${CFG.whatsapp}&text=${encodeURIComponent(msg)}`;
+const MOVIL = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const byId = (id, lista = LIENZO.tamanos) => lista.find(t => t.id === id) || lista[{ "67x47": 0, "97x67": 1, "135x97": 2 }[id]];
 // Tamaño elegido al abrir: el de la URL (?t=), si no el «más elegido», si no el por defecto
 const S = { t: byId(new URLSearchParams(location.search).get("t")) || LIENZO.tamanos.find(x => x.popular) || LIENZO.tamanos[0], qty: 1, i: 0 };
@@ -61,6 +64,7 @@ const lineas = () => [{ s: LIENZO.slug, n: LIENZO.titulo || LIENZO.nombre, img: 
 const piezas = (lin = lineas()) => lin.reduce((a, l) => a + l.qty, 0);
 const totales = (lin = lineas()) => { const sub = Math.round(lin.reduce((a, l) => a + l.t.precio * l.qty, 0) * 100) / 100, desc = Math.round(sub * pctDe(piezas(lin)) / 100); return { sub, desc, tot: Math.round((sub - desc) * 100) / 100 }; };
 const tipoDe = o => o === "triptico" ? "TRÍPTICO" : o === "diptico" ? "DÍPTICO" : "CUADRO";
+const nombreMsg = l => `${l.o === "triptico" ? "Tríptico " : l.o === "diptico" ? "Díptico " : ""}${String(l.n).replace(/^(tríptico|díptico)\s+/i, "")}`;
 const nombreLinea = l => `${tipoDe(l.o)} ${String(l.n).replace(/^(tríptico|díptico)\s+/i, "").toUpperCase()} EN LIENZO`;
 const itemDe = l => ({ item_id: `${l.s}-${l.t.id}`, item_name: `${nombreLinea(l)} ${medida(l.t)}`, item_category: "Lienzos", item_variant: l.t.id, price: l.t.precio, quantity: l.qty });
 // ---------- Personalizados: campos del cliente (nombre, fecha, lugar…) y vista previa en vivo ----------
@@ -332,10 +336,26 @@ function showDone(u) {
   $("#doneCode").textContent = u.code;
   const tel = u.tel ? u.tel.replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3") : "";
   $("#doneSum").innerHTML = [["Cuadro", u.prod], ["Total", u.total], ["Entrega", u.lugar], ["Pago", u.pago], ...(tel ? [["Celular", tel]] : [])].map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
+  const alRecibir = /^Al recibir/.test(u.pago || "Al recibir"), adelantado = /^Adelantado/.test(u.pago || "");
   $("#doneTxt").innerHTML = tel
-    ? `No pagas nada ahora. <b>Te escribimos o llamamos al ${tel}</b> para coordinar el día de entrega.<br><small>¿Quieres que lo preparemos de inmediato? Envíanos el mensaje por WhatsApp.</small>`
+    ? `${alRecibir ? "No pagas nada ahora. " : ""}<b>Te escribimos o llamamos al ${tel}</b> ${alRecibir ? "para coordinar el día de entrega." : adelantado ? "para enviarte los datos de pago." : "para enviarte los datos del adelanto y coordinar el envío."}<br><small>¿Quieres que lo preparemos de inmediato? Envíanos el mensaje por WhatsApp.</small>`
     : `<b>Envíanos el mensaje de WhatsApp</b> para coordinar el día de entrega.`;
   $("#doneWa").href = u.wa;
+  $("#doneWa").onclick = MOVIL && u.app ? e => { e.preventDefault(); abrirWhatsApp(u); } : null;
+  let alt = $("#doneWaAlt");
+  if (!alt) { $("#doneWa").insertAdjacentHTML("afterend", `<a class="es__link" id="doneWaAlt" hidden>¿No se abrió WhatsApp? Toca aquí</a>`); alt = $("#doneWaAlt"); }
+  alt.href = u.wa; alt.hidden = true;
+}
+// Abre WhatsApp con el pedido. En el celular va directo a la app y la página se queda en la confirmación
+// (así, al volver, el cliente ve su pedido tomado y no una página en blanco ni la ficha de nuevo).
+// Si la app no se abre en 2,5 s, aparece un enlace de respaldo; nunca se navega solo a otra página.
+function abrirWhatsApp(u) {
+  if (!MOVIL || !u.app) { const w = window.open(u.wa, "_blank"); if (!w) location.href = u.wa; return; }
+  let salio = false; const marca = () => { salio = true; };
+  addEventListener("blur", marca, { once: true }); addEventListener("pagehide", marca, { once: true });
+  document.addEventListener("visibilitychange", marca, { once: true });
+  location.href = u.app;
+  setTimeout(() => { const alt = $("#doneWaAlt"); if (!salio && alt) alt.hidden = false; }, 2500);
 }
 let antesDelForm = null;
 function openForm(origen) {
@@ -508,8 +528,25 @@ form.addEventListener("submit", e => {
   const regTxt = NOMBRE_REG[v.region] || v.region;
   const lugar = lima ? `${v.distrito}, ${regTxt}` : `${v.distrito}, ${v.provincia}, ${regTxt}`;   // «Comas, Lima Metropolitana»
   const direccion = lima ? `${v.direccion}${v.referencia ? ` (Ref.: ${v.referencia})` : ""}, ${lugar}` : `Recojo en agencia Shalom u Olva, ${lugar}`;
-  // Mismo mensaje que envía la app de contra entrega al redirigir a WhatsApp
-  const msg = `Hola 😊 soy *${v.nombre}* , \nAcabo de comprar :\n${lin.map(l => ` *${nombreLinea(l)} - ${medidaCorta(l.t)} x ${l.qty}*${l.f ? l.f.filter(([, v]) => v).map(([k, v]) => `\n   ${k}: ${v}`).join("") : ""}`).join("\n")}\npor un importe de *${soles(tot)}*${desc ? ` (incluye ${pctDe(n)}% de descuento por ${n} cuadros)` : ""}\nmi celular es *${v.celular}*\ny quiero *Confirmar* que mi dirección es \n*${direccion}* , Muchas Gracias.\nNumero de pedido : *${code}*${pago !== "Contra entrega" ? `\nForma de pago : *${pago}*` : lima ? "" : `\nForma de pago : *Adelanto de ${soles(Math.min(LIENZO.adelantoProvincia, tot))} (Yape o Plin) y el resto antes de recoger*`}`;
+  // Mensaje de WhatsApp: corto, ordenado y fácil de leer para el cliente y para quien lo atiende
+  const celTxt = v.celular.replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3");
+  const pagoMsg = pago !== "Contra entrega" ? "por adelantado (Yape, Plin o transferencia)"
+    : lima ? `al recibir (${LIENZO.pagosLima})`
+    : `adelanto de ${soles(Math.min(LIENZO.adelantoProvincia, tot))} por Yape o Plin y el resto (${soles(tot - Math.min(LIENZO.adelantoProvincia, tot))}) antes de recoger`;
+  const cierre = pago !== "Contra entrega" ? "¿Me envían los datos para pagar? ¡Gracias!" : lima ? "¿Me confirman el día de entrega? ¡Gracias!" : "¿Me envían los datos para el adelanto? ¡Gracias!";
+  const msg = [
+    `Hola, soy *${v.nombre}* 😊`,
+    "Acabo de hacer este pedido en la web:",
+    "",
+    ...lin.map(l => `• *${nombreMsg(l)}*, lienzo de ${medida(l.t)}${l.qty > 1 ? ` (${l.qty} unidades)` : ""}${l.f ? l.f.filter(([, x]) => x).map(([k, x]) => `\n   ${k}: ${x}`).join("") : ""}`),
+    "",
+    `*Total:* ${soles(tot)}${desc ? ` (ya incluye ${pctDe(n)} % de descuento por ${n} cuadros)` : ""}`,
+    `*Entrega:* ${direccion}`,
+    `*Pago:* ${pagoMsg}`,
+    `*Celular:* ${celTxt}`,
+    `*N.° de pedido:* ${code}`,
+    "",
+    cierre].join("\n");
   const waUrl = wa(msg), its = lin.map(itemDe);
   T("add_shipping_info", { currency: "PEN", value: tot, shipping_tier: lima ? "lima" : "provincia", items: its });
   T("add_payment_info", { currency: "PEN", value: tot, payment_type: pago, items: its });
@@ -520,10 +557,9 @@ form.addEventListener("submit", e => {
   // Confirmación en la página (aunque no envíe el WhatsApp, el pedido ya quedó registrado) y se abre WhatsApp
   const u = { code, tel: v.celular, ts: Date.now(), prod: n > 1 ? `${n} cuadros` : `${medidaCorta(lin[0].t)}`, total: soles(tot), lugar,
     pago: pago !== "Contra entrega" ? "Adelantado (te enviamos los datos)" : lima ? `Al recibir (${LIENZO.pagosLima})` : `Adelanto de S/ ${LIENZO.adelantoProvincia} y el resto antes de recoger (te damos la clave de recojo)`,
-    wa: waUrl };
+    wa: waUrl, app: waApp(msg) };
   store.set(ULT, u); showDone(u); $(".es").scrollTop = 0;
-  const w = window.open(waUrl, "_blank");
-  if (!w) setTimeout(() => { location.href = waUrl; }, 400);
+  abrirWhatsApp(u);
   enviando = false;
 });
 
@@ -612,4 +648,8 @@ if (PERS) {
 render(); renderSlides();
 T("view_item", { currency: "PEN", value: S.t.precio, items: [item()], via: "lienzo" });
 recordar();
+// Si vuelve a la página (o se recarga) hasta 20 min después de pedir, ve su pedido tomado y no la ficha como si nada
+(() => { const u = store.get(ULT); if (!u || !u.ts || Date.now() - u.ts > 20 * 60e3) return;
+  renderForm(); showDone(u); $("#esOv").hidden = false; document.body.style.overflow = "hidden";
+  if (!history.state || !history.state.pedido) history.pushState({ pedido: 1 }, ""); })();
 });
