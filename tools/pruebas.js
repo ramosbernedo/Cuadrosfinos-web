@@ -158,35 +158,28 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     await q.close();
   }
 
-  /* 5. Selección / pedido por WhatsApp entre páginas */
+  /* 5. Un solo camino de compra: todo llega a la ficha del cuadro (sin carrito) */
   {
     const q = await newPage(b, { width: 390, height: 844 });
     await q.goto(BASE + "/cuadros/", { waitUntil: "networkidle" });
     await q.evaluate(() => localStorage.clear()); await q.reload({ waitUntil: "networkidle" });
-    await q.click('#grid [data-add="gorila-respeto"]');
-    ok("«+» agrega a la selección y actualiza el contador", (await q.textContent("#bagCount")) === "1");
-    await q.goto(BASE + "/cuadros-religiosos/", { waitUntil: "networkidle" });
-    ok("La selección se mantiene al cambiar de página", (await q.textContent("#bagCount")) === "1");
-    await q.goto(BASE + "/cuadros/?c=poder", { waitUntil: "networkidle" });
-    for (const sl of ["triptico-fuerza-vision-lealtad", "leon-fuerza"]) { const a = q.locator(`#grid [data-add="${sl}"]`); await a.scrollIntoViewIfNeeded(); await a.click(); await q.waitForTimeout(150); }
-    ok("Se agregan más cuadros desde el catálogo", (await q.textContent("#bagCount")) === "3");
-    await q.click("#openBag"); await q.waitForTimeout(400);
-    const msg = decodeURIComponent((await q.getAttribute("#bagWa", "href")).split("text=")[1]);
-    await q.evaluate(() => { document.getElementById("bagDet").open = true; }); await q.fill("#bagLugar", "Surco, Lima"); await q.selectOption("#bagPago", "Yape"); await q.check("#bagRegalo");
-    const msg2 = decodeURIComponent((await q.getAttribute("#bagWa", "href")).split("text=")[1]);
-    ok("Entrega, pago y regalo van en el mensaje", /Entrega en: Surco, Lima/.test(msg2) && /Pago: Yape/.test(msg2) && /regalo/.test(msg2));
-    ok("Mensaje de WhatsApp con los 3 cuadros y el total", /Gorila/.test(msg) && /Tríptico/.test(msg) && /León/.test(msg) && /Total: S\/ \d/.test(msg));
-    ok("El número de WhatsApp es el de la tienda", (await q.getAttribute("#bagWa", "href")).startsWith("https://wa.me/51944136347"));
-    await q.click(".rm >> nth=0"); await q.waitForTimeout(200);
-    ok("Quitar un cuadro funciona", (await q.textContent("#bagCount")) === "2");
-    await q.click("#toast button"); await q.waitForTimeout(300);
-    ok("«Deshacer» lo devuelve", (await q.textContent("#bagCount")) === "3");
-    await q.keyboard.press("Escape"); await q.waitForTimeout(300);
-    ok("Escape cierra la selección", (await q.getAttribute("#bag", "aria-hidden")) === "true");
-    const antesSel = +(await q.textContent("#bagCount"));
-    await q.goto(BASE + "/?seleccion=leon-fuerza*2,aguila-vision", { waitUntil: "networkidle" }); await q.waitForTimeout(500);
-    ok("Enlace de selección compartida se carga", +(await q.textContent("#bagCount")) > antesSel && (await q.evaluate(() => localStorage.getItem("cf_bag") || "")).includes("aguila-vision"), `${antesSel} → ${await q.textContent("#bagCount")}`);
-    ok("Sin errores en la selección", !q._errors.length, q._errors.join(" | "));
+    ok("Las tarjetas no tienen «+» ni hay carrito", !(await q.$$eval("[data-add], .card__add", c => c.length)) && !(await q.$("#openBag")) && !(await q.$("#bag")));
+    await Promise.all([q.waitForURL("**/cuadro/gorila-respeto/"), q.click('#grid .card[data-s="gorila-respeto"] .card__open')]);
+    ok("Tocar el cuadro abre su ficha", q.url().endsWith("/cuadro/gorila-respeto/"));
+    // Varios cuadros (desde la guía o un enlace): la ficha del primero con el formulario abierto y los demás en el pedido
+    await q.goto(BASE + "/cuadro/gorila-respeto/?con=leon-fuerza,aguila-vision", { waitUntil: "networkidle" }); await q.waitForTimeout(300);
+    ok("?con= abre el formulario con los 3 cuadros", !(await q.$eval("#esOv", e => e.hidden)) && (await q.$$eval("#cart .cart__row", r => r.length)) === 3, String(await q.$$eval("#cart .cart__row", r => r.length)));
+    ok("?con= aplica el descuento por cantidad y se quita de la dirección", !(await q.$eval("#esDescR", e => e.hidden)) && !q.url().includes("con="));
+    await q.goto(BASE + "/?seleccion=leon-fuerza*2,aguila-vision", { waitUntil: "networkidle" }); await q.waitForTimeout(300);
+    ok("Enlace viejo de selección compartida va a la ficha con el pedido", q.url().includes("/cuadro/leon-fuerza/") && (await q.$$eval("#cart .cart__row", r => r.length)) === 2, q.url());
+    // Quien tenía cuadros en el carrito viejo: salen primero en «Combina con», sin meterse solos al pedido
+    await q.evaluate(() => { localStorage.removeItem("cf_lienzo_ultimo"); localStorage.setItem("cf_bag", JSON.stringify([{ s: "aguila-vision", f: null, qty: 1 }])); });
+    await q.goto(BASE + "/cuadro/gorila-respeto/", { waitUntil: "networkidle" });
+    await q.click("#cpb"); await q.waitForTimeout(300);
+    ok("El carrito viejo no cambia el pedido", (await q.$$eval("#cart .cart__row", r => r.length)) === 1);
+    await q.click("#addMore"); await q.waitForTimeout(200);
+    ok("…y sus cuadros salen primero en «Combina con»", (await q.$$eval("#esThumbs .jc b", b => b.map(x => x.textContent)))[1] === "Águila visión" || (await q.$eval("#esThumbs .jc:nth-child(2)", e => e.innerHTML)).includes("aguila-vision"));
+    ok("Sin errores en el camino de compra", !q._errors.length, q._errors.join(" | "));
     await q.close();
   }
 
@@ -241,6 +234,12 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     await q.click("#qAgain"); await q.click('#qOpts [data-v="mi"]'); await q.click('#qOpts [data-v="sala"]'); await q.click('#qOpts [data-v="3"]'); await q.click('#qOpts [data-v="fe"]');
     await Promise.all([q.waitForURL("**/cuadro/**"), q.click("#qRes .card__open >> nth=0")]);
     ok("Guía: tocar una recomendación abre su página", q.url().includes("/cuadro/"));
+    await q.goto(BASE + "/", { waitUntil: "networkidle" }); await q.locator("[data-open-quiz]:visible").first().click();
+    await q.click('#qOpts [data-v="mi"]'); await q.click('#qOpts [data-v="sala"]'); await q.click('#qOpts [data-v="3"]'); await q.click('#qOpts [data-v="fe"]');
+    const precioGuia = (await q.textContent("#qRes .quiz__price b")).trim();
+    await Promise.all([q.waitForURL("**/cuadro/**"), q.click("#qAddAll")]); await q.waitForTimeout(400);
+    ok("Guía: «Pedir los 3» abre la ficha con el formulario y los 3 cuadros", !(await q.$eval("#esOv", e => e.hidden)) && (await q.$$eval("#cart .cart__row", r => r.length)) === 3);
+    ok("Guía: el precio de la guía es el mismo del formulario", precioGuia === (await q.textContent("#esTot")).trim(), `${precioGuia} vs ${await q.textContent("#esTot")}`);
     await q.goto(BASE + "/#cuadro/tigre-en-el-agua", { waitUntil: "networkidle" });
     ok("Enlaces antiguos #cuadro/… redirigen", q.url().endsWith("/cuadro/tigre-en-el-agua/"));
     await q.goto(BASE + "/cuadro/leon-fuerza/", { waitUntil: "networkidle" });
@@ -260,7 +259,6 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     ctx2.on("request", r => { if (/googletagmanager|facebook\.net|clarity\.ms/.test(r.url())) ext.push(r.url()); });
     ctx2.on("page", np => np.close().catch(() => {}));
     await q.goto(BASE + "/?medir=debug", { waitUntil: "networkidle" });
-    await q.evaluate(() => { localStorage.removeItem("cf_bag"); });
     await q.goto(BASE + "/cuadros/?c=poder", { waitUntil: "networkidle" });
     await Promise.all([q.waitForURL("**/cuadro/gorila-respeto/"), q.click('#grid .card[data-s="gorila-respeto"] .card__open')]);
     await q.waitForLoadState("networkidle");

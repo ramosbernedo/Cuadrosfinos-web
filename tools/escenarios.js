@@ -142,11 +142,11 @@ async function llegadaFicha(r, slug, dev = PHONE) {
     F(r, !vis, "Tras tocar el botón principal aún no se ve ningún cuadro (lleva a una lista de temas)");
     await p.ctx.close();
   });
-  await esc(n++, "Entra a la portada (celular)", "agregar un más pedido con un toque", async r => {
+  await esc(n++, "Entra a la portada (celular)", "tocar un más pedido y llegar a su ficha", async r => {
     const p = await page(); await go(p, "/");
-    await p.locator("#topGrid .card__add").first().scrollIntoViewIfNeeded(); await p.locator("#topGrid .card__add").first().click();
-    await p.waitForTimeout(500); const c = await textOf(p, "#bagCount"); F(r, c.trim() !== "1", "El contador de la selección no subió");
-    F(r, !(await visibleNow(p, "#toast")), "No hay confirmación visible");
+    await p.locator("#topGrid .card__open").first().scrollIntoViewIfNeeded();
+    await Promise.all([p.waitForURL("**/cuadro/**"), p.locator("#topGrid .card__open").first().click()]);
+    F(r, !p.url().includes("/cuadro/") || !(await p.$("#cpb")), "No llega a la ficha con el botón para pedir");
     await p.ctx.close();
   });
   await esc(n++, "Escritorio: portada", "ver precio en la primera pantalla", async r => {
@@ -196,11 +196,10 @@ async function llegadaFicha(r, slug, dev = PHONE) {
     F(r, !p.url().includes("religiosos"), "No llegó"); F(r, r.metricas.toques === 3, "Necesita 3 toques (submenú)");
     await p.ctx.close();
   });
-  await esc(n++, "Abre el menú (celular)", "ver la selección/carrito desde el menú", async r => {
-    const p = await page(); await go(p, "/");
-    F(r, !(await visibleNow(p, "#openBag")), "El ícono de selección no se ve");
-    const txt = await textOf(p, "#openBag"); const bolsa = await p.$("#openBag svg path");
-    F(r, !/selecci|carrito|bolsa/i.test(txt) || !bolsa, "El ícono de «selección» es un cuadradito sin texto: no se entiende que es el carrito");
+  await esc(n++, "Un solo camino de compra", "no hay carrito ni «+» que lo saquen de la ficha", async r => {
+    const p = await page(); await go(p, "/cuadros/");
+    F(r, await p.$("#openBag, #bag"), "Todavía hay carrito («Mi selección»)");
+    F(r, (await p.$$eval("[data-add], .card__add", c => c.length)) > 0, "Las tarjetas todavía tienen «+»");
     await p.ctx.close();
   });
   await esc(n++, "Escritorio: menú con enlaces a la vista", "elegir Religiosos en 1 clic", async r => {
@@ -227,43 +226,12 @@ async function llegadaFicha(r, slug, dev = PHONE) {
   });
 
   // 67–76: Selección (carrito) y pedido
-  await esc(n++, "Arma una selección de 3 cuadros", "pedir todo en un mensaje con el precio por cantidad", async r => {
-    const p = await page(); await go(p, "/cuadros-religiosos/");
-    for (let i = 0; i < 3; i++) { const b = p.locator("#grid .card__add").nth(i); await b.scrollIntoViewIfNeeded(); await b.click(); }
-    await p.click("#openBag"); await p.waitForTimeout(300);
-    const msg = msgOf(await p.getAttribute("#bagWa", "href"));
-    F(r, !/Total: S\/ 149/.test(msg), "3 cuadros sueltos no salen al precio del tríptico (S/ 149): " + (msg.match(/Total: [^\n]+/) || [""])[0]);
-    F(r, !(await visibleNow(p, "#bagWa")), "El botón «Enviar pedido» no se ve sin scroll en el cajón");
+  await esc(n++, "Pide 3 cuadros juntos", "sumarlos en el formulario de la ficha con el descuento por cantidad", async r => {
+    const p = await page(); await go(p, "/cuadro/leon-fuerza/"); await p.click("#cpb"); await p.waitForTimeout(300);
+    for (let i = 0; i < 2; i++) { await p.click("#addMore"); await p.waitForTimeout(150); await p.locator("#esThumbs .jc:not(.on) [data-o]").nth(1).click(); await p.waitForTimeout(200); }
+    F(r, (await p.$$eval("#cart .cart__row", c => c.length)) !== 3, "No quedan los 3 cuadros en el pedido");
+    F(r, await p.$eval("#esDescR", e => e.hidden), "No aplica el descuento por cantidad");
     await p.ctx.close();
-  });
-  await esc(n++, "Agrega desde la tarjeta", "ver un aviso que lo lleve a pedir", async r => {
-    const p = await page(); await go(p, "/cuadros-religiosos/"); const b = p.locator("#grid .card__add").first(); await b.scrollIntoViewIfNeeded(); await b.click();
-    const t = await textOf(p, "#toast"); F(r, !/Ver selecci|Pedir/i.test(t), "El aviso no ofrece ir a pedir"); await p.ctx.close();
-  });
-  await esc(n++, "Agrega 2 iguales", "subir cantidad en la selección", async r => {
-    const p = await page(); await go(p, "/cuadro/leon-fuerza/"); await p.click("#pAdd"); await p.click("#pAdd");
-    await p.click("#openBag"); await p.waitForTimeout(200); const q = await textOf(p, ".qty span"); F(r, q !== "2", `Cantidad ${q}`); await p.ctx.close();
-  });
-  await esc(n++, "Selección con 1 cuadro", "ver sugerencia de completar (tríptico / otro)", async r => {
-    const p = await page(PHONE, { storage: { cf_bag: [{ s: "leon-fuerza", f: null, qty: 1 }] } }); await go(p, "/"); await p.click("#openBag"); await p.waitForTimeout(200);
-    const t = await p.evaluate(() => document.querySelector("#bag").innerText);
-    F(r, !/combina|tambi|completa|agrega|sugerido|tríptico/i.test(t), "El carrito no sugiere nada para subir el ticket (p. ej. armar el tríptico)");
-    await p.ctx.close();
-  });
-  await esc(n++, "Selección con 3 cuadros sueltos del tríptico", "enterarse que el tríptico sale más barato", async r => {
-    const p = await page(PHONE, { storage: { cf_bag: [{ s: "leon-fuerza", f: null, qty: 1 }, { s: "aguila-vision", f: null, qty: 1 }, { s: "lobo-lealtad", f: null, qty: 1 }] } });
-    await go(p, "/"); await p.click("#openBag"); await p.waitForTimeout(200);
-    const t = await p.evaluate(() => document.querySelector("#bag").innerText);
-    F(r, !/ahorr|149|tríptico/i.test(t), "Paga S/ 252 por 3 piezas que como tríptico cuestan S/ 149 y nadie se lo avisa");
-    await p.ctx.close();
-  });
-  await esc(n++, "Selección vacía", "saber qué hacer", async r => {
-    const p = await page(); await go(p, "/"); await p.click("#openBag"); await p.waitForTimeout(200);
-    F(r, !(await visibleNow(p, ".bag-empty a")), "No hay camino para seguir"); await p.ctx.close();
-  });
-  await esc(n++, "Quita un cuadro por error", "deshacer", async r => {
-    const p = await page(PHONE, { storage: { cf_bag: [{ s: "leon-fuerza", f: null, qty: 1 }] } }); await go(p, "/"); await p.click("#openBag"); await p.click("[data-rm]");
-    const t = await textOf(p, "#toast"); F(r, !/Deshacer/.test(t), "No hay deshacer"); await p.ctx.close();
   });
   await esc(n++, "Compra de 2+ cuadros", "ver incentivo (envío/descuento) por llevar más", async r => {
     const p = await page(); await go(p, "/cuadro/leon-fuerza/");
@@ -271,15 +239,17 @@ async function llegadaFicha(r, slug, dev = PHONE) {
     F(r, !/(2|dos|3|tres) cuadros|por volumen|lleva|descuento|envío gratis/i.test(t), "No hay ningún incentivo para llevar más de uno");
     await p.ctx.close();
   });
-  await esc(n++, "Comparte su selección con su pareja", "enlace que la reconstruye", async r => {
+  await esc(n++, "Abre un enlace viejo de «selección» compartida", "llega a la ficha con esos cuadros en el pedido", async r => {
     const p = await page(); await go(p, "/?seleccion=leon-fuerza,tigre-en-el-agua*2"); await p.waitForTimeout(600);
-    const c = await textOf(p, "#bagCount"); F(r, c.trim() !== "3", `Contador ${c}`); await p.ctx.close();
+    F(r, !p.url().includes("/cuadro/leon-fuerza/"), "No llega a la ficha del primer cuadro");
+    F(r, (await p.$$eval("#cart .cart__row", c => c.length)) !== 2, "El pedido no trae los 2 cuadros"); await p.ctx.close();
   });
-  await esc(n++, "Llega con el cajón abierto", "ver el total claro y medios de pago", async r => {
-    const p = await page(PHONE, { storage: { cf_bag: [{ s: "leon-fuerza", f: null, qty: 1 }] } }); await go(p, "/"); await p.click("#openBag"); await p.waitForTimeout(200);
-    const t = await p.evaluate(() => document.querySelector("#bag").innerText); F(r, !/Yape|Plin/i.test(t), "No muestra medios de pago en el cajón"); await p.ctx.close();
+  await esc(n++, "Tenía cuadros en el carrito viejo", "le salen primero en «Combina con», sin cambiarle el pedido", async r => {
+    const p = await page(PHONE, { storage: { cf_bag: [{ s: "aguila-vision", f: null, qty: 1 }] } }); await go(p, "/cuadro/leon-fuerza/"); await p.click("#cpb"); await p.waitForTimeout(300);
+    F(r, (await p.$$eval("#cart .cart__row", c => c.length)) !== 1, "Se le metieron cuadros al pedido sin pedirlos");
+    await p.click("#addMore"); await p.waitForTimeout(150);
+    F(r, !(await p.$eval("#esThumbs .jc:nth-child(2)", e => e.innerHTML)).includes("aguila-vision"), "Lo que había guardado no sale primero"); await p.ctx.close();
   });
-
   // 77–84: Ficha: confianza, objeciones, venta cruzada
   await esc(n++, "Duda del tamaño", "ver el cuadro a escala en su pared", async r => {
     const p = await page(); await go(p, "/cuadro/leon-fuerza/"); await p.click('[data-tab="pared"]'); await p.waitForTimeout(400);
@@ -323,7 +293,7 @@ async function llegadaFicha(r, slug, dev = PHONE) {
       for (const v of [room, style, fmt]) await p.click(`#qOpts [data-v="${v}"]`);
       const k = await p.$$eval("#qRes .card", c => c.length); F(r, k < 3, `Solo ${k} recomendaciones`);
       const precios = await p.$$eval("#qRes .card__price", c => c.length); F(r, !precios, "Las recomendaciones no muestran precio");
-      const add = await p.$$eval("#qRes [data-add]", c => c.length); F(r, !add, "No se puede agregar desde las recomendaciones (obliga a abrir cada uno)");
+      const fuera = await p.$$eval("#qRes .card__open", c => c.filter(a => !a.getAttribute("href").startsWith("/cuadro/")).length); F(r, fuera, "Hay recomendaciones que no llevan a la ficha");
       if (fmt === "set") { const t = await p.$$eval("#qRes h3", h => h.map(x => x.textContent).join("|")); F(r, !/Tríptico|Díptico/.test(t), "Pidió conjunto y no le sale ningún tríptico"); }
       await p.ctx.close();
     });
@@ -345,11 +315,10 @@ async function llegadaFicha(r, slug, dev = PHONE) {
     const p = await page(); await go(p, "/"); await p.locator("#more").scrollIntoViewIfNeeded(); const y0 = await p.evaluate(() => scrollY); await p.click("#more"); await p.waitForTimeout(200);
     const y1 = await p.evaluate(() => scrollY); F(r, Math.abs(y1 - y0) > 300, "Salta de posición"); await p.ctx.close();
   });
-  await esc(n++, "Tarjetas del catálogo", "precio legible y botón + fácil de tocar (≥40px)", async r => {
-    const p = await page(); await go(p, "/cuadros-motivacionales/"); const b = await p.locator("#grid .card__add").first().boundingBox();
-    F(r, b.width < 40 || b.height < 40, `Botón + de ${Math.round(b.width)}×${Math.round(b.height)} px`); await p.ctx.close();
+  await esc(n++, "Tarjetas del catálogo", "toda la tarjeta se puede tocar para ir a la ficha", async r => {
+    const p = await page(); await go(p, "/cuadros-motivacionales/"); const b = await p.locator("#grid .card__open").first().boundingBox();
+    F(r, !b || b.width < 100 || b.height < 100, `Zona para tocar de ${b ? Math.round(b.width) + "×" + Math.round(b.height) : 0} px`); await p.ctx.close();
   });
-
   // 96–100: Contacto / WhatsApp / confianza general
   await esc(n++, "Quiere hablar con alguien", "encontrar WhatsApp en todo momento", async r => {
     const p = await page(); await go(p, "/cuadros-religiosos/"); F(r, !(await visibleNow(p, ".wa-float")), "No hay WhatsApp visible"); await p.ctx.close();
@@ -395,21 +364,6 @@ async function llegadaFicha(r, slug, dev = PHONE) {
     await esc(n++, "Velocidad con 4G lento", `${n_vel(u)} carga en menos de 3 s`, r => velocidad(r, u));
 
   // Mensaje de WhatsApp completo
-  await esc(n++, "Pedido mixto por WhatsApp", "3 sueltos + tríptico + personalizado + datos de entrega en el mensaje", async r => {
-    const bag = [{ s: "leon-fuerza", f: null, qty: 1 }, { s: "tigre-en-el-agua", f: null, qty: 1 }, { s: "monstera", f: null, qty: 1 },
-      { s: "triptico-fuerza-vision-lealtad", f: null, qty: 1 }, { s: "bendice-este-hogar", f: [["Apellido de la familia", "Familia Quispe"]], qty: 1 }];
-    const p = await page(PHONE, { storage: { cf_bag: bag, cf_entrega: { lugar: "Surco, Lima", pago: "Yape", regalo: true } } });
-    await go(p, "/"); await p.click("#openBag"); await p.waitForTimeout(200);
-    const msg = msgOf(await p.getAttribute("#bagWa", "href"));
-    for (const b of bag) { const x = prods.find(y => y.s === b.s); F(r, !msg.includes(x.n), `Falta «${x.n}» en el mensaje`); F(r, !msg.includes(`/cuadro/${b.s}/`), `Falta el enlace de «${x.n}»`); }
-    const esperado = 3 * PR.pieza + PR.triptico + PR.pieza + PR.personalizar - (3 * PR.pieza - PR.triptico);
-    F(r, !msg.includes("Descuento por cantidad"), "No muestra el descuento por cantidad");
-    F(r, !msg.includes(`Total: ${soles(esperado)}`), `El total no es ${soles(esperado)}: ${(msg.match(/Total: [^\n]+/) || [""])[0]}`);
-    F(r, !/Familia Quispe/.test(msg), "No lleva el apellido del personalizado");
-    F(r, !/Surco/.test(msg) || !/Yape/.test(msg) || !/regalo/i.test(msg), "No lleva lugar, pago o regalo");
-    F(r, !/envío gratis/i.test(msg), "No recuerda el envío gratis");
-    await p.ctx.close();
-  });
   await esc(n++, "Pedido directo desde la ficha", "el mensaje lleva nombre, medida, precio y enlace", async r => {
     const p = await page(); await go(p, "/cuadro/ultima-cena/"); await p.click("#pWa").catch(() => {});
     const msg = msgOf(await waHref(p));
@@ -482,7 +436,7 @@ async function llegadaFicha(r, slug, dev = PHONE) {
   });
 
   // Precios: tarjeta = ficha = selección = mensaje (los 79 cuadros)
-  await esc(n++, "Compara precios en todo el recorrido", `tarjeta, ficha, selección y mensaje coinciden en los ${prods.length} cuadros`, async r => {
+  await esc(n++, "Compara precios en todo el recorrido", `tarjeta y ficha coinciden en los ${prods.length} cuadros`, async r => {
     const p = await page(); await go(p, "/");
     while (await p.isVisible("#more")) { await p.click("#more"); await p.waitForTimeout(80); }
     const tarjetas = Object.fromEntries(await p.$$eval("#grid .card", cs => cs.map(c => [c.dataset.s, c.querySelector(".card__price").textContent.trim()])));
@@ -492,14 +446,6 @@ async function llegadaFicha(r, slug, dev = PHONE) {
       if (tarjetas[x.s] !== espTxt) malos.push(`${x.n}: tarjeta «${tarjetas[x.s]}» ≠ ${espTxt}`);
       await go(p, `/cuadro/${x.s}/`); const ficha = (await textOf(p, "#pPrice")).trim();
       if (esp !== null && ficha !== espTxt) malos.push(`${x.n}: ficha «${ficha}» ≠ ${espTxt}`);
-    }
-    // Selección y mensaje: un cuadro de cada tipo
-    for (const s of ["leon-fuerza", "triptico-fuerza-vision-lealtad", "caballo-negro", "niebla-diptico"].filter(s => prods.some(x => x.s === s))) {
-      const x = prods.find(y => y.s === s), q = await page(PHONE, { storage: { cf_bag: [{ s, f: null, qty: 1 }] } }); await go(q, "/"); await q.click("#openBag"); await q.waitForTimeout(150);
-      const tot = (await textOf(q, "#bagTotal")).trim(), msg = msgOf(await q.getAttribute("#bagWa", "href"));
-      if (tot !== soles(precioEsperado(x))) malos.push(`${x.n}: selección «${tot}» ≠ ${soles(precioEsperado(x))}`);
-      if (!msg.includes(`Total: ${soles(precioEsperado(x))}`)) malos.push(`${x.n}: el mensaje no dice ${soles(precioEsperado(x))}`);
-      await q.ctx.close();
     }
     malos.slice(0, 8).forEach(m => r.friccion.push(m)); if (malos.length > 8) r.friccion.push(`…y ${malos.length - 8} más`);
     await p.ctx.close();
