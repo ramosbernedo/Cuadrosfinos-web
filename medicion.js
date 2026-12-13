@@ -32,13 +32,14 @@ const origen = () => { try { return JSON.parse(store.get(ORIGEN_KEY) || "{}"); }
 // ---------- Consentimiento (Ley 29733) ----------
 const CONSENT_KEY = "cf_consent";
 const consent = () => store.get(CONSENT_KEY);   // "si" | "no" | null
-gtag("consent", "default", { analytics_storage: "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", wait_for_update: 500 });
+const permitido = () => consent() !== "no";
+const G = s => ({ analytics_storage: s, ad_storage: s, ad_user_data: s, ad_personalization: s });
+gtag("consent", "default", G(permitido() ? "granted" : "denied"));
 
 function loadScript(src) { const s = document.createElement("script"); s.async = true; s.src = src; document.head.append(s); return s; }
 let metaReady = false, clarityReady = false;
 function startProviders() {
-  const ok = consent() === "si";
-  if (ok) gtag("consent", "update", { analytics_storage: "granted", ad_storage: "granted", ad_user_data: "granted", ad_personalization: "granted" });
+  const ok = permitido();
   if (IDS.meta && ok && !metaReady) {
     metaReady = true;
     /* Píxel de Meta (código oficial) */
@@ -57,12 +58,31 @@ if (IDS.ga4) {
 }
 startProviders();
 
+function rechazar() {
+  store.set(CONSENT_KEY, "no");
+  gtag("consent", "update", G("denied"));
+  if (window.fbq) fbq("consent", "revoke");
+}
+function elegir(c) {
+  if (c === "no") rechazar(); else store.set(CONSENT_KEY, "si");
+  track("consentimiento", { respuesta: c });
+}
+const estado = () => document.querySelectorAll("[data-cookies-estado]").forEach(el => { el.textContent = permitido() ? "Activadas" : "Desactivadas"; });
+// Cualquier botón con data-cookies (p. ej. en /privacidad/) cambia la elección
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-cookies]"); if (!el) return;
+  elegir(el.dataset.cookies === "si" ? "si" : "no");
+  document.querySelector(".consent")?.remove();
+  estado();
+});
+
 function banner() {
+  estado();
   if (!ANY || consent()) return;
   const b = document.createElement("div");
-  b.className = "consent"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", "Cookies");
-  b.innerHTML = '<p>Usamos cookies para entender qué cuadros te interesan y mejorar la tienda. ¿Nos das permiso?</p><div><button class="btn btn--sm btn--line" data-c="no">No, gracias</button><button class="btn btn--sm btn--light" data-c="si">Aceptar</button></div>';
-  b.addEventListener("click", e => { const c = e.target.closest("[data-c]"); if (!c) return; store.set(CONSENT_KEY, c.dataset.c); b.remove(); startProviders(); track("consentimiento", { respuesta: c.dataset.c }); });
+  b.className = "consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Aviso de cookies");
+  b.innerHTML = '<p>Usamos cookies (Google y Meta) para medir visitas y mostrarte ofertas. Puedes desactivarlas. <a class="u" href="/privacidad/#cookies">Más info</a></p><div><button class="btn btn--sm btn--line" data-c="no">No acepto</button><button class="btn btn--sm btn--light" data-c="si">Entendido</button></div>';
+  b.addEventListener("click", e => { const c = e.target.closest("[data-c]"); if (!c) return; elegir(c.dataset.c); b.remove(); });
   document.body.append(b);
   // Nunca tapar la barra de compra del celular: el aviso se apoya encima de ella
   const bb = document.querySelector(".bb");

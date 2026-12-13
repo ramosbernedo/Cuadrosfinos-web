@@ -6,7 +6,7 @@ Si cambia lo que se guarda, actualiza este texto y ACTUALIZADO.
 import datetime
 
 B = None
-ACTUALIZADO = "30 de noviembre de 2026"
+ACTUALIZADO = "13 de diciembre de 2026"
 
 
 def e(s): return B.e(s)
@@ -36,24 +36,26 @@ def privacidad():
          "<p><b>Si presentas un reclamo.</b> Los datos que escribas en el Libro de Reclamaciones, para poder responderte."),
         ("Para qué los usamos", "Para preparar, cobrar y enviar tu pedido; para responder tus consultas, reclamos y garantías; y para mejorar la tienda con estadísticas de conjunto. <b>No vendemos ni alquilamos tus datos</b> y no te enviaremos publicidad sin tu permiso."),
         ("Con quién los compartimos", "Solo con quienes necesitamos para atenderte: Cloudflare (aloja esta web y nuestra base de datos), WhatsApp de Meta (donde conversamos contigo), la agencia de transporte que lleva tu pedido y el medio de pago que elijas (Yape, Plin, banco o tarjeta). Algunos de estos servicios guardan la información fuera del Perú."),
-        ("Cookies", "Hoy la web no usa cookies de seguimiento. Si en el futuro activamos herramientas como Google Analytics, el píxel de Meta o Microsoft Clarity, te pediremos permiso con un aviso antes de usarlas, y podrás decir que no."),
+        ("Cookies", "Usamos cookies de Google Analytics y del píxel de Meta (Facebook e Instagram) para medir qué visitas llegan desde nuestros anuncios, qué cuadros interesan y si terminan en un pedido, y para mostrarte nuestras ofertas en esas redes. Se activan al entrar y te lo avisamos con un cartel en la parte de abajo de la página. <b>Puedes desactivarlas cuando quieras</b>: toca «No acepto» en ese cartel o el botón de aquí abajo; dejamos de usarlas en ese navegador y no se vuelven a cargar.</p>"
+         "<p>Estado en este navegador: <b data-cookies-estado>Activadas</b>. <button type=\"button\" class=\"btn btn--sm btn--line\" data-cookies=\"no\">Desactivar cookies</button>"),
         ("Cuánto tiempo los guardamos", "Los datos de tus pedidos, mientras sean necesarios para entregarlos, atender la garantía y cumplir obligaciones contables y legales. Las estadísticas de navegación se usan de forma agrupada."),
         ("Tus derechos", f"Puedes pedirnos en cualquier momento ver, corregir o eliminar tus datos, u oponerte a que los usemos (derechos ARCO de la Ley N.° 29733 de Protección de Datos Personales). Escríbenos a <a class=\"u\" href=\"mailto:{m}\">{m}</a> y te respondemos en los plazos de la ley. Si no quedas conforme, puedes acudir a la Autoridad Nacional de Protección de Datos Personales del Ministerio de Justicia y Derechos Humanos."),
         ("Menores de edad", "La tienda está pensada para mayores de edad. Si eres menor, pide a tu padre, madre o apoderado que haga el pedido."),
         ("Cambios", f"Si cambiamos esta política, publicaremos aquí la nueva versión. Última actualización: {ACTUALIZADO}."),
     ]
-    txt = "".join(f'<h2>{e(t)}</h2><p>{p}</p>' for t, p in secs)
+    ids = {"Cookies": ' id="cookies"'}
+    txt = "".join(f'<h2{ids.get(t, "")}>{e(t)}</h2><p>{p}</p>' for t, p in secs)
     body = f'''
   <main id="main">
     {B.crumbs_html(crumbs)}
     <article class="sec guia legal"><div class="wrap guia__in">
       <p class="kicker">Legal</p>
       <h1>Política de privacidad</h1>
-      <p class="guia__resumen">En corto: usamos tus datos solo para hacerte llegar tus cuadros y mejorar la tienda. No usamos cookies de seguimiento, no guardamos tu IP y no vendemos tus datos.</p>
+      <p class="guia__resumen">En corto: usamos tus datos solo para hacerte llegar tus cuadros y mejorar la tienda. Usamos cookies de Google y Meta para medir nuestros anuncios (puedes desactivarlas), no guardamos tu IP y no vendemos tus datos.</p>
       <div class="guia__txt">{txt}</div>
     </div></article>
   </main>'''
-    return pagina(path, f"Política de privacidad · {marca}", f"Qué datos guarda {marca}, para qué los usa y cómo pedir que los corrijas o elimines. Sin cookies de seguimiento.", body)
+    return pagina(path, f"Política de privacidad · {marca}", f"Qué datos guarda {marca}, para qué los usa y cómo pedir que los corrijas o elimines.", body)
 
 
 LIBRO_JS = r"""

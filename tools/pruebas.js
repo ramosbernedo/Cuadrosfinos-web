@@ -283,12 +283,23 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     const ids = await q.evaluate(() => { const m = (window.CATALOGO && CATALOGO.config.medicion) || {}; return !!(m.ga4 || m.metaPixel || m.clarity); });
     if (!ids) ok("Medición: sin IDs configurados no se carga nada de terceros ni aviso de cookies", !ext.length && !(await q.$(".consent")));
     else {
-      // Con IDs: hay aviso de cookies, el Píxel y Clarity no cargan sin permiso, y el aviso no tapa la barra de compra
+      // Con IDs: hay aviso de cookies, el Píxel carga al entrar (se puede rechazar) y el aviso no tapa la barra de compra
       await q.goto(BASE + "/cuadro/leon-fuerza/", { waitUntil: "networkidle" }); await q.waitForTimeout(1600);
       const tapa = await q.evaluate(() => { const c = document.querySelector(".consent"), b = document.querySelector("#sticky.is-on, .bb");
         if (!c) return "sin aviso"; if (!b || getComputedStyle(b).display === "none") return "";
         const r1 = c.getBoundingClientRect(), r2 = b.getBoundingClientRect(); return r1.bottom > r2.top + 1 ? "tapa la barra de compra" : ""; });
-      ok("Medición: con IDs hay aviso de cookies, sin Píxel ni Clarity antes de aceptar, y no tapa la compra", !tapa && !ext.some(u => /facebook\.net|clarity\.ms/.test(u)), tapa);
+      const pixel = await q.evaluate(() => typeof fbq === "function");
+      ok("Medición: con IDs hay aviso de cookies, el Píxel carga al entrar y el aviso no tapa la compra", !tapa && pixel, tapa || (pixel ? "" : "sin fbq"));
+      // «No acepto»: se guarda el rechazo y al recargar no hay Píxel ni aviso (click por evaluate: el formulario de compra puede tapar el aviso)
+      await q.evaluate(() => document.querySelector('.consent [data-c="no"]').click());
+      const guardado = await q.evaluate(() => localStorage.getItem("cf_consent"));
+      await q.reload({ waitUntil: "networkidle" }); await q.waitForTimeout(400);
+      const tras = await q.evaluate(() => ({ fbq: typeof fbq, aviso: !!document.querySelector(".consent") }));
+      ok("Medición: «No acepto» guarda el rechazo y al recargar no carga el Píxel ni el aviso", guardado === "no" && tras.fbq === "undefined" && !tras.aviso, `cf_consent=${guardado} fbq=${tras.fbq} aviso=${tras.aviso}`);
+      await q.goto(BASE + "/privacidad/", { waitUntil: "networkidle" });
+      const priv = await q.evaluate(() => ({ estado: document.querySelector("[data-cookies-estado]")?.textContent, boton: !!document.querySelector('[data-cookies="no"]') }));
+      ok("Medición: /privacidad/ muestra «Desactivadas» y tiene el botón para desactivar cookies", priv.estado === "Desactivadas" && priv.boton, JSON.stringify(priv));
+      await q.evaluate(() => localStorage.removeItem("cf_consent"));
     }
     await q.goto(BASE + "/cuadro/leon-fuerza/?utm_source=instagram&utm_campaign=prueba", { waitUntil: "networkidle" });
     ok("Medición: guarda el origen de la visita (UTM) para atribuir el pedido", (await q.evaluate(() => CFTrack.origen().utm_source)) === "instagram");

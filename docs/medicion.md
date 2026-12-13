@@ -16,7 +16,7 @@ Pon los IDs en `data/catalogo.json` → `config.medicion`, ejecuta `python3 tool
 | **Píxel de Meta** | Anuncios en Facebook/Instagram y audiencias («vio un cuadro y no pidió») | business.facebook.com → Administrador de eventos → Conectar orígenes de datos → Web → «Identificador del píxel» |
 | **Microsoft Clarity** (gratis) | Grabaciones de sesiones y mapas de calor: *ver* dónde se traba la gente | clarity.microsoft.com → Nuevo proyecto → Configuración → «ID del proyecto» |
 
-Sin IDs no se carga nada. Con IDs aparece un aviso de cookies (Ley 29733): Analytics funciona sin cookies hasta que el visitante acepta; el Píxel y Clarity solo se cargan si acepta.
+Sin IDs no se carga nada. Con IDs la medición se activa al entrar (Analytics con cookies, Píxel de Meta y Clarity) y aparece un aviso de cookies abajo (Ley 29733) con «No acepto» y «Entendido». Si el visitante toca «No acepto» (en el aviso o en el botón «Desactivar cookies» de /privacidad/#cookies) se guarda `cf_consent="no"`: se revoca el consentimiento de Google y Meta y en las siguientes visitas no se carga nada.
 
 **Probar sin ensuciar los datos:** abre cualquier página con `?medir=debug` y mira la consola del navegador (cada evento aparece en verde). `?medir=off` lo apaga.
 
