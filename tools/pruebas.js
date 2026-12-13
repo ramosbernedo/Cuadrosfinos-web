@@ -285,11 +285,11 @@ async function newPage(b, vp = { width: 1366, height: 860 }) {
     else {
       // Con IDs: hay aviso de cookies, el Píxel carga al entrar (se puede rechazar) y el aviso no tapa la barra de compra
       await q.goto(BASE + "/cuadro/leon-fuerza/", { waitUntil: "networkidle" }); await q.waitForTimeout(1600);
-      const tapa = await q.evaluate(() => { const c = document.querySelector(".consent"), b = document.querySelector("#sticky.is-on, .bb");
-        if (!c) return "sin aviso"; if (!b || getComputedStyle(b).display === "none") return "";
-        const r1 = c.getBoundingClientRect(), r2 = b.getBoundingClientRect(); return r1.bottom > r2.top + 1 ? "tapa la barra de compra" : ""; });
+      const tapa = await q.evaluate(() => { const c = document.querySelector(".consent");
+        if (!c) return "sin aviso"; if (!c.closest("footer")) return "no está en el pie de página";
+        return ["fixed", "sticky"].includes(getComputedStyle(c).position) ? "es flotante" : ""; });
       const pixel = await q.evaluate(() => typeof fbq === "function");
-      ok("Medición: con IDs hay aviso de cookies, el Píxel carga al entrar y el aviso no tapa la compra", !tapa && pixel, tapa || (pixel ? "" : "sin fbq"));
+      ok("Medición: con IDs hay aviso de cookies, el Píxel carga al entrar y el aviso va en el pie de página (no flota)", !tapa && pixel, tapa || (pixel ? "" : "sin fbq"));
       // «No acepto»: se guarda el rechazo y al recargar no hay Píxel ni aviso (click por evaluate: el formulario de compra puede tapar el aviso)
       await q.evaluate(() => document.querySelector('.consent [data-c="no"]').click());
       const guardado = await q.evaluate(() => localStorage.getItem("cf_consent"));

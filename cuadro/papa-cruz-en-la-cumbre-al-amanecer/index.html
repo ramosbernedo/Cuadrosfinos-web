@@ -270,8 +270,7 @@ h1{font:700 26px/1.25 var(--head);color:var(--ink);text-transform:uppercase;lett
 .zoom img{max-height:100%;max-width:100%}
 .zoom button{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 1px var(--line);font-size:1.5rem;background:#fff;color:var(--ink)}
 /* aviso de cookies (lo crea medicion.js) */
-.consent{position:fixed;left:12px;right:12px;bottom:12px;z-index:90;max-width:560px;margin:auto;background:#fff;border:1px solid var(--line);padding:14px 16px;display:flex;gap:12px;flex-wrap:wrap;box-shadow:0 18px 40px -18px rgba(0,0,0,.35);font-size:.85rem}
-body.sb-on .consent{bottom:80px}
+.consent{margin:24px auto 0;max-width:560px;background:#fff;border:1px solid var(--line);padding:14px 16px;display:flex;gap:12px;flex-wrap:wrap;text-align:left;font-size:.85rem}
 .consent p{flex:1 1 240px}
 .consent div{display:flex;gap:8px;width:100%}
 .consent .btn{flex:1;min-height:42px;font-size:.85rem;box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink);background:#fff}
@@ -847,8 +846,7 @@ body.nav-open .sticky{display:none}
 .zoom img{max-height:100%;max-width:100%}
 .zoom button{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 1px var(--line);font-size:1.5rem;background:#fff;color:var(--ink)}
 /* aviso de cookies (lo crea medicion.js) */
-.consent{position:fixed;left:12px;right:12px;bottom:12px;z-index:90;max-width:560px;margin:auto;background:#fff;border:1px solid var(--line);padding:14px 16px;display:flex;gap:12px;flex-wrap:wrap;box-shadow:0 18px 40px -18px rgba(0,0,0,.35);font-size:.85rem}
-body.sb-on .consent{bottom:80px}
+.consent{margin:24px auto 0;max-width:560px;background:#fff;border:1px solid var(--line);padding:14px 16px;display:flex;gap:12px;flex-wrap:wrap;text-align:left;font-size:.85rem}
 .consent p{flex:1 1 240px}
 .consent div{display:flex;gap:8px;width:100%}
 .consent .btn{flex:1;min-height:42px;font-size:.85rem;box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink);background:#fff}
@@ -1383,10 +1381,8 @@ body.nav-open .sticky{display:none}
 /* ===== El aviso de cookies nunca tapa la compra: el formulario y la foto grande van encima; en el celular el aviso es una franja baja ===== */
 .es-ov{z-index:95}
 .zoom{z-index:96}
-body:has(.es-ov:not([hidden])) .consent,body:has(.zoom:not([hidden])) .consent{display:none}
 @media (max-width:600px){
-  .consent{left:8px;right:8px;bottom:8px;padding:10px 12px;gap:10px;flex-wrap:nowrap;align-items:center}
-  body.sb-on .consent{bottom:76px}
+  .consent{padding:10px 12px;gap:10px;flex-wrap:nowrap;align-items:center}
   .consent p{flex:1 1 auto;font-size:12px;line-height:1.35}
   .consent div{width:auto;flex:none;flex-direction:column;gap:6px}
   .consent .btn{min-height:34px;padding:0 12px;font-size:12px;white-space:nowrap}
@@ -1609,7 +1605,7 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;u
   <script src="/lienzo/ubigeo.js" defer></script>
   <script id="pdpData">window.PDP={"slug":"papa-cruz-en-la-cumbre-al-amanecer","nombre":"CUADRO CRUZ EN LA CUMBRE AL AMANECER EN LIENZO","titulo":"Cruz en la cumbre al amanecer","frase":"La primera luz sobre la cruz de los Andes.","corto":"CUADRO CRUZ EN LA CUMBRE AL AMANECER","obra":"/img/cuadros/papa-cruz-en-la-cumbre-al-amanecer.webp","thumb":"/img/cuadros/t/papa-cruz-en-la-cumbre-al-amanecer.webp","detalle":"40% 30%","o":"vertical","c":"papa","u":"visita","a":["sala","dormitorio"],"tamanos":[{"id":"45x65","nombre":"Mediano","ancho":45,"alto":65,"precio":120,"antes":240,"popular":false},{"id":"65x95","nombre":"Grande","ancho":65,"alto":95,"precio":190,"antes":380,"popular":true},{"id":"95x135","nombre":"Gigante","ancho":95,"alto":135,"precio":320,"antes":640,"popular":false}],"stock":"Solo 19 und disponibles","oferta":[{"desde":2,"pct":15},{"desde":3,"pct":25},{"desde":4,"pct":35}],"img":{},"fotos":[],"paredes":{"sala":{"nombre":"Sala","img":"pared-sala","ar":1,"cx":41.3,"cy":34.98,"cm":0.7022,"gap":2.7},"dormitorio":{"nombre":"Dormitorio","img":"pared-dormitorio","ar":1,"cx":50.35,"cy":30.25,"cm":0.7633,"gap":5.2},"oficina":{"nombre":"Oficina","img":"pared-oficina","ar":1,"cx":50.5,"cy":17.32,"cm":0.6367,"gap":5.3},"estudio":{"nombre":"Escritorio","img":"pared-estudio","ar":1,"cx":48.75,"cy":28.82,"cm":0.7789,"gap":4.5}},"trasera":"/img/lienzo/el-amor-de-cristo/vistas-lateral-trasera.webp"};</script>
   <script src="/data.js?v=d3fd3a00" defer></script>
-  <script src="/medicion.js?v=db23aabd" defer></script>
+  <script src="/medicion.js?v=018864b2" defer></script>
   <script src="/pdp.js?v=8564f50d" defer></script>
 </body>
 </html>

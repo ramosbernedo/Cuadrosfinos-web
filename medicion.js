@@ -83,12 +83,8 @@ function banner() {
   b.className = "consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Aviso de cookies");
   b.innerHTML = '<p>Usamos cookies (Google y Meta) para medir visitas y mostrarte ofertas. Puedes desactivarlas. <a class="u" href="/privacidad/#cookies">Más info</a></p><div><button class="btn btn--sm btn--line" data-c="no">No acepto</button><button class="btn btn--sm btn--light" data-c="si">Entendido</button></div>';
   b.addEventListener("click", e => { const c = e.target.closest("[data-c]"); if (!c) return; elegir(c.dataset.c); b.remove(); });
-  document.body.append(b);
-  // Nunca tapar la barra de compra del celular: el aviso se apoya encima de ella
-  const bb = document.querySelector(".bb");
-  const sube = () => { const r = bb && getComputedStyle(bb).display !== "none" ? bb.getBoundingClientRect() : null; b.style.bottom = r && r.height ? `${Math.round(innerHeight - r.top + 8)}px` : ""; };
-  sube(); setTimeout(sube, 400); setTimeout(sube, 1500);
-  addEventListener("resize", sube, { passive: true }); addEventListener("scroll", sube, { passive: true });
+  // Va dentro del pie de página (no flotante, no tapa nada)
+  (document.querySelector("footer.footer, footer.ft") || document.body).append(b);
 }
 document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", banner) : banner();
 
