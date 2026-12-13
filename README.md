@@ -82,7 +82,9 @@ node tools/escenarios.js   # 134 escenarios de compra: fricción, velocidad 4G, 
 - “En tu pared”: el cuadro a escala sobre fotos reales de sala, dormitorio, oficina y escritorio.
 - **3D y realidad aumentada**: el cuadro en 3D girable y «Ver en mi pared» con la cámara del celular, a tamaño real (model-viewer 4.3.1, alojado en `vendor/`).
 - Personalizados con vista previa en vivo.
-- Selección de varios cuadros → un solo pedido por WhatsApp; se puede compartir por enlace (`?seleccion=`).
+- **Un solo camino de compra, el del anuncio:** tocar un cuadro abre su ficha; «Agregar» abre el formulario contra entrega, donde se suman más cuadros al mismo pedido. No hay carrito ni «+» en las tarjetas.
+  - Varios cuadros de una vez (botón «Pedir los 3» de «Ayúdame a elegir»): `/cuadro/<primero>/?con=slug,slug` abre la ficha del primero con el formulario abierto y los demás ya en el pedido.
+  - Los enlaces viejos de selección compartida (`/?seleccion=…`) llevan a esa misma ficha. Lo que alguien tenía en el carrito viejo (`cf_bag`) le sale primero en «Combina con», sin meterse solo al pedido.
 - **Categorías como la referencia:** menú Sala / Oficina / Dormitorio con subcategorías (`data/crecimiento.json → secciones`), círculos de portada (`circulosPortada`) y cuadros reclasificados por grupos (`productos[].g`); cada categoría tiene al menos 5 cuadros. Tabla completa en `docs/analisis-referencia-quadrosdecorativos.md` §9.
 - **Diseño del sitio (portada, categorías, cabecera y pie)** tomado de la estructura de quadrosdecorativos.com (análisis en `docs/analisis-referencia-quadrosdecorativos.md`); la ficha del cuadro no se toca:
   - **Cabecera y portada:** cabecera con enlaces a la vista (Sala, Dormitorio, Oficina, Religiosos, Motivacionales, Personalizados, Todos), cinta en movimiento y `h1` centrado con categorías en círculos.

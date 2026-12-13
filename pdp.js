@@ -394,8 +394,10 @@ const YO = (CAT.productos || []).find(x => x.s === LIENZO.slug) || { c: LIENZO.c
 const SETS = (CAT.productos || []).filter(x => x.set).map(x => ({ n: x.n, piezas: x.set }));
 const setDe = s => SETS.find(x => x.piezas.includes(s));
 const BASE = (CAT.productos || []).filter(x => x.s !== LIENZO.slug && x.i && !x.set && !x.p && !x.baja && !x.q && (x.o === "vertical" || x.o === "horizontal"));
+// Lo que el cliente guardó en el carrito antiguo («Mi selección», ya retirado) sale primero en «Combina con»
+const PREVIOS = new Set((store.get("cf_bag", []) || []).map(b => b && b.s).filter(s => s && s !== LIENZO.slug));
 function afinidad(x) {
-  let p = 0;
+  let p = PREVIOS.has(x.s) ? 2000 : 0;
   const st = setDe(x.s);
   if (st && (st.piezas.includes(LIENZO.slug) || S.extra.some(e => st.piezas.includes(e.s)))) p += 1000;
   if (x.c === YO.c) p += 300 + (x.u && x.u === YO.u ? 80 : 0);
@@ -558,7 +560,7 @@ form.addEventListener("submit", e => {
   const u = { code, tel: v.celular, ts: Date.now(), prod: n > 1 ? `${n} cuadros` : `${medidaCorta(lin[0].t)}`, total: soles(tot), lugar,
     pago: pago !== "Contra entrega" ? "Adelantado (te enviamos los datos)" : lima ? `Al recibir (${LIENZO.pagosLima})` : `Adelanto de S/ ${LIENZO.adelantoProvincia} y el resto antes de recoger (te damos la clave de recojo)`,
     wa: waUrl, app: waApp(msg) };
-  store.set(ULT, u); showDone(u); $(".es").scrollTop = 0;
+  store.set(ULT, u); store.set("cf_bag", []); showDone(u); $(".es").scrollTop = 0;
   abrirWhatsApp(u);
   enviando = false;
 });
@@ -645,9 +647,21 @@ if (PERS) {
   if (guardado.some(Boolean)) { dibujar(); vale && P.cargar(LIENZO.slug, guardado).then(n => n && dibujar()); }
 }
 
+// Varios cuadros de una vez (desde «Ayúdame a elegir» o un enlace compartido): ?con=slug,slug llega con el formulario
+// abierto y esos cuadros ya en el pedido, en el mismo tamaño que este
+const CON = (new URLSearchParams(location.search).get("con") || "").split(",").filter(Boolean);
+if (CON.length) {
+  const u = new URL(location.href); u.searchParams.delete("con"); history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+  CON.forEach(s => {
+    const x = (CAT.productos || []).find(y => y.s === s);
+    if (!x || s === LIENZO.slug || x.p || x.q || x.baja || S.extra.some(e => e.s === s) || piezas() >= MAX) return;
+    const tam = tamanosDe(x); S.extra.push({ s, n: x.n, img: imgDe(x), o: x.o, tamanos: tam, t: parecido(tam), f: null });
+  });
+}
 render(); renderSlides();
 T("view_item", { currency: "PEN", value: S.t.precio, items: [item()], via: "lienzo" });
 recordar();
+if (S.extra.length && !PERS) openForm("varios");
 // Si vuelve a la página (o se recarga) hasta 20 min después de pedir, ve su pedido tomado y no la ficha como si nada
 (() => { const u = store.get(ULT); if (!u || !u.ts || Date.now() - u.ts > 20 * 60e3) return;
   renderForm(); showDone(u); $("#esOv").hidden = false; document.body.style.overflow = "hidden";

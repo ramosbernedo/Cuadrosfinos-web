@@ -115,8 +115,8 @@ def nombre_html(n):
 
 def card(x, mini=False, add=None):
     """Tarjeta del catálogo: obra, nombre y precio (sin etiquetas ni frase, como la galería de referencia). Igual que card() en app.js."""
-    add = "" if (x.get("q") or (mini if add is None else not add)) else f'<button class="card__add" data-add="{x["s"]}" aria-label="Agregar a mi selección: {e(x["n"])}">+</button>'
-    return (f'<article class="card{"" if mini else " rv"}" data-s="{x["s"]}"><div class="card__stage">{pf(x, thumb=True)}{add}</div>'
+    # Sin botón «+»: tocar la tarjeta lleva a la ficha, donde se pide (un solo camino de compra, el del anuncio)
+    return (f'<article class="card{"" if mini else " rv"}" data-s="{x["s"]}"><div class="card__stage">{pf(x, thumb=True)}</div>'
             f'<h3>{nombre_html(x["n"])}</h3><span class="card__price">{precio_txt(x)}</span>'
             f'<a class="card__open" href="{purl(x)}" aria-label="Ver {e(x["n"])}"></a></article>')
 
@@ -304,7 +304,6 @@ def header(page):
       <nav class="nav__links nav__links--flat" id="navLinks" aria-label="Principal">{site_nav()}</nav>
       <div class="nav__actions">
         <button class="icon-btn" id="openSearch" aria-label="Buscar cuadro" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
-        <button class="icon-btn icon-btn--bag" id="openBag" aria-label="Mi selección" aria-controls="bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="icon-btn__lbl">Mi selección</span><span class="badge" id="bagCount" hidden>0</span></button>
         <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
       </div>
     </div>
@@ -507,27 +506,6 @@ def overlays(with_product_dialog=False):
     return f'''
   <a class="wa-float" href="#" data-wa="Hola, quiero ayuda con un cuadro." aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" class="fill"><path d="M16 3C9 3 3.3 8.7 3.3 15.7c0 2.5.7 4.8 2 6.9L3 29l6.6-2.2c2 1.1 4.2 1.7 6.4 1.7 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.2c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1.3 1.3-3.8-.3-.4a10.4 10.4 0 1 1 9 4.7zm5.7-7.8c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.5 8.5 0 0 1-4.2-3.7c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.5 1.1 2.9 1.2 3.1 2.1 3.2 5.1 4.5c1.9.8 2.6.9 3.6.7.6-.1 1.8-.7 2-1.4s.3-1.3.2-1.4l-.5-.3z"/></svg></a>
   {pdlg}
-  <aside class="drawer" id="bag" aria-hidden="true" inert>
-    <div class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="bagTitle">
-      <header class="drawer__head"><h2 id="bagTitle">Mi selección</h2><button class="modal__close" data-close-bag aria-label="Cerrar selección">×</button></header>
-      <div class="drawer__body" id="bagList"></div>
-      <footer class="drawer__foot" id="bagFoot" hidden>
-        <details class="bag-det" id="bagDet"><summary>Datos de entrega <span class="muted">(opcional)</span></summary>
-        <form class="bag-form" id="bagForm" autocomplete="on">
-          <label class="field"><span>Distrito o ciudad de entrega</span><input name="lugar" id="bagLugar" placeholder="Ej.: Surco, Lima · Arequipa" autocomplete="address-level2"></label>
-          <label class="field"><span>Forma de pago</span><select name="pago" id="bagPago"><option value="">Lo veo por WhatsApp</option><option>Yape</option><option>Plin</option><option>Transferencia</option><option>Tarjeta</option></select></label>
-          <label class="check"><input type="checkbox" id="bagRegalo"> <span>Es para regalo</span></label>
-        </form>
-        </details>
-        <div class="bag-total bag-total--dsc" id="bagDsc" hidden><span>Descuento por cantidad</span><strong id="bagDscN"></strong></div>
-        <div class="bag-total"><span>Total</span><strong id="bagTotal">S/ 0</strong></div>
-        <p class="muted small" id="bagEta">Envío y pago se confirman por WhatsApp. No pagas nada en la web.</p>
-        <a class="btn btn--wa btn--block" id="bagWa" href="{e(wa_url("Hola, quiero hacer un pedido de cuadros."))}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
-        <button class="link-btn small" id="bagShare">Compartir mi selección</button>
-      </footer>
-    </div>
-    <div class="drawer__scrim" data-close-bag></div>
-  </aside>
   <dialog class="modal modal--quiz" id="quiz" aria-labelledby="qTitle">
     <button class="modal__close" data-close aria-label="Cerrar">×</button>
     <div class="quiz"><p class="kicker" id="qStep">Te ayudo a elegir</p><h2 id="qTitle">¿Es para ti o para regalar?</h2><div class="quiz__opts" id="qOpts"></div><div class="quiz__res" id="qRes" hidden></div></div>
@@ -824,7 +802,7 @@ def build_home():
           <p class="kicker">Quién hace tus cuadros</p><h2 id="craftTitle">El taller detrás de tu pared</h2>
           <p class="clamp">No revendemos: imprimimos la obra en lienzo canvas, la tensamos a mano en su bastidor de madera y la protegemos con esquineros para el viaje. Se pide en tres pasos, sin registrarte:</p>
           <ol class="steps steps--compact">
-            <li><span>01</span><div><h3>Elige</h3><p>Guarda los que te gusten en tu selección y míralos en tu pared.</p></div></li>
+            <li><span>01</span><div><h3>Elige</h3><p>Toca el que te guste, elige la medida y míralo en tu pared.</p></div></li>
             <li><span>02</span><div><h3>Pide</h3><p>Con pago al recibir en Lima, o por WhatsApp con Yape, Plin, transferencia o tarjeta.</p></div></li>
             <li><span>03</span><div><h3>Recíbelo listo</h3><p>En 4 a 6 días hábiles en Lima, con envío gratis a todo el Perú.</p></div></li>
           </ol>
@@ -990,7 +968,7 @@ def landing(kind, obj, items):
     rango = f"desde {soles(min(precio(x) for x in con_precio))}" if con_precio else "a cotizar"
     ejemplos = ", ".join(x["n"] for x in sorted(items, key=rank)[:4])
     intro = (f"{n} cuadros en lienzo, {rango}, hechos a pedido en Lima en 4 a 6 días hábiles y enviados a todo el Perú. "
-             f"Entre los más pedidos: {ejemplos}. Puedes verlos a escala en tu pared antes de pedir y armar tu selección para pedirla en un solo WhatsApp.")
+             f"Entre los más pedidos: {ejemplos}. Puedes verlos a escala en tu pared antes de pedir y sumar varios en un solo pedido.")
     otros = [c for c in COLS if c["id"] != obj["id"]][:8]
     links = "".join(f'<a class="pill" href="/{c["url"]}/">{e(c["nombre"])}</a>' for c in otros) + \
             "".join(f'<a class="pill" href="/{a["url"]}/">Para {a["nombre"].lower()}</a>' for a in AMB if a["id"] != obj["id"])

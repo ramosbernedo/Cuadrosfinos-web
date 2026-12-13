@@ -124,10 +124,9 @@ const precioTxt = x => x.q ? "Cotizar" : desdeLienzo(x) != null ? `Desde ${soles
 // «Nuevo» solo en los más recientes (igual que tools/build.py → NUEVO_TAG)
 const NUEVO_TAG = new Set(CAT.productos.filter(x => x.nw && x.i && !x.t && !x.baja).slice(0, 8).map(x => x.s));
 // Tarjeta: obra, nombre y precio (igual que card() en tools/build.py)
-function card(x, { mini = false, add: conAdd = !mini } = {}) {
-  const inBag = bag.some(b => b.s === x.s);
-  const add = x.q || !conAdd ? "" : `<button class="card__add${inBag ? " is-in" : ""}" data-add="${x.s}" aria-label="${inBag ? "Ya está en tu selección" : "Agregar a mi selección"}: ${esc(x.n)}">${inBag ? "✓" : "+"}</button>`;
-  return `<article class="card${mini ? "" : " rv"}" data-s="${x.s}"><div class="card__stage">${pf(x, { thumb: true })}${add}</div>` +
+// Sin botón «+»: tocar la tarjeta lleva a la ficha, donde se pide (un solo camino de compra)
+function card(x, { mini = false } = {}) {
+  return `<article class="card${mini ? "" : " rv"}" data-s="${x.s}"><div class="card__stage">${pf(x, { thumb: true })}</div>` +
     `<h3>${nombreHtml(x.n)}</h3><span class="card__price">${precioTxt(x)}</span>` +
     `<a class="card__open" href="${purl(x)}" aria-label="Ver ${esc(x.n)}"></a></article>`;
 }
@@ -411,11 +410,7 @@ function productMsg(code = "") {
   return `Hola, quiero pedir este cuadro:\n• ${x.n} — ${medida(x)} — ${$("#pPrice").textContent}` + (f ? `\n${f}` : "") + `\n${absUrl(x)}` + (code ? `\nCódigo: ${code}` : "") + `\n\n¿Me confirman el envío a mi dirección?`;
 }
 function updateProductWa() { $("#pWa").href = waLink(productMsg(), S.x.q ? CONFIG.whatsappPapa : CONFIG.whatsapp); }
-function refreshAddBtn() {
-  const n = bag.filter(b => b.s === S.x.s).reduce((a, b) => a + b.qty, 0);
-  $("#pAdd").textContent = n && !S.x.p ? `En tu selección (${n}) · Agregar otro` : "Agregar a mi selección";
-  const bb = $("#bbAdd"); if (bb) { bb.textContent = n && !S.x.p ? "✓" : "+"; bb.classList.toggle("is-in", !!n); }
-}
+function refreshAddBtn() { $("#pAdd").textContent = "Pedir este cuadro"; }
 function setTab(t, btn) {
   S.tab = t;
   const views = $$("#pViews .view");
@@ -581,8 +576,7 @@ function bindProduct() {
   const firstMissing = () => $$("#pFieldList input[required]").find(i => !i.value.trim());
   $("#pAdd").addEventListener("click", () => {
     if (S.x.p && firstMissing()) { firstMissing().focus(); toast("Completa los datos para personalizar"); return; }
-    addToBag(S.x.s, S.x.p ? camposPedido() : null);
-    refreshAddBtn();
+    pedirEnFicha([S.x.s]);
   });
   $("#pWa").addEventListener("click", e => {
     if (S.x.p && firstMissing()) { e.preventDefault(); firstMissing().focus(); toast("Completa los datos para personalizar"); return; }
@@ -643,7 +637,7 @@ function cerrarCapa(k) { if (capa !== k) return; capa = null; if (!navegando && 
 document.addEventListener("click", e => {
   if (!capa || !history.state || !history.state.capa) return;
   const a = e.target.closest("a[href]"); if (!a || e.defaultPrevented || a.target === "_blank" || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-  if (!a.closest("dialog, .drawer")) return;
+  if (!a.closest("dialog")) return;
   const u = new URL(a.href, location.href); if (u.origin !== location.origin) return;
   e.preventDefault(); navegando = true; location.replace(u.href);
 });
@@ -651,7 +645,7 @@ addEventListener("popstate", () => {
   if (popPropio) { popPropio = false; return; }
   if (!capa) return;
   const k = capa; capa = null;
-  if (k === "bag") closeBag(); else { const d = { search: sdlg, quiz, zoom: $("#zoom") }[k]; if (d && d.open) d.close(); }
+  const d = { search: sdlg, quiz, zoom: $("#zoom") }[k]; if (d && d.open) d.close();
 });
 
 document.addEventListener("focusin", e => { if (e.target.matches("input:not([type=checkbox]), textarea, select")) document.body.classList.add("escribiendo"); });
@@ -671,171 +665,38 @@ function renderRecent() {
   if (!sec.hidden) { $("#recentGrid").innerHTML = list.map(x => card(x)).join(""); reveal(sec); }
 }
 
-/* ---------- selección (carrito por WhatsApp) ---------- */
+/* ---------- pedir: un solo camino de compra ----------
+   Todo pedido se hace en la ficha del cuadro (/cuadro/<slug>/): «Agregar» abre el formulario contra entrega,
+   el mismo circuito del anuncio. Ya no hay carrito («Mi selección»): para varios cuadros, la ficha recibe
+   los demás en ?con=slug,slug y los pone en el formulario como «otros cuadros del pedido». */
 // Un doble toque en «Pedir» abre WhatsApp una vez y registra un solo pedido
 let ultimoPedido = 0;
 const pedidoReciente = () => { const r = Date.now() - ultimoPedido < 4000; ultimoPedido = Date.now(); return r; };
-const MAX_QTY = 50;
-let bag = store.get("cf_bag", []).filter(b => b && BY[b.s] && !BY[b.s].q && b.qty > 0);
-const unit = b => precioBase(BY[b.s]) + (b.f && b.f.length ? P.personalizar : 0);
-/* Precio por cantidad: cuadros sueltos (lienzo de 45 × 65) se cobran de 3 en 3 al precio del tríptico y 2 al del díptico */
+/* Precio por cantidad de la ficha emergente antigua (cuadros sueltos de 3 en 3 al precio del tríptico) */
 const enPack = x => !!x && !x.q && !x.p && !x.pr && piezas(x) === 1;
 const packPrecio = n => Math.floor(n / 3) * P.triptico + (n % 3 === 2 ? Math.min(P.diptico, 2 * P.pieza) : (n % 3) * P.pieza);
-function packs() { const n = bag.filter(b => enPack(BY[b.s])).reduce((a, b) => a + b.qty, 0); return { n, ahorro: Math.max(0, n * P.pieza - packPrecio(n)) }; }
 const packTxt = () => `Lleva 3 por ${soles(P.triptico)}` + (P.diptico < 2 * P.pieza ? ` · 2 por ${soles(P.diptico)}` : "");
-function saveBag() { store.set("cf_bag", bag); renderBag(); }
-function addToBag(s, f = null) {
-  const x = BY[s]; if (!x || x.q) return;
-  if (x.p && !f) { openProduct(s); toast("Escribe los datos para personalizarlo"); return; }
-  const key = JSON.stringify(f);
-  const ex = bag.find(b => b.s === s && JSON.stringify(b.f) === key);
-  if (ex && ex.qty >= MAX_QTY) { toast(`Para más de ${MAX_QTY}, escríbenos por WhatsApp`); return; }
-  ex ? ex.qty++ : bag.push({ s, f, qty: 1 });
-  T("add_to_cart", { currency: "PEN", value: unit({ s, f }), items: [item(x, { price: unit({ s, f }) })], lista: LISTA });
-  saveBag(); syncAddButtons();
-  const badge = $("#bagCount"); badge.classList.remove("pop"); void badge.offsetWidth; badge.classList.add("pop");
-  if ($("#bag").getAttribute("aria-hidden") !== "false") toast(`«${x.n}» está en tu selección`, { label: "Ver selección", fn: openBag });
+// Descuento por cantidad del formulario de la ficha (config.lienzo.oferta: desde 2 cuadros, % menos)
+const pctOferta = n => ((CONFIG.lienzo && CONFIG.lienzo.oferta) || []).filter(o => n >= o.desde).reduce((a, o) => Math.max(a, o.pct), 0);
+// Medida más chica (mediano) de un cuadro, como la escribe la ficha en ?t= (ancho x alto)
+const tamChico = x => { const z = CONFIG.lienzo && CONFIG.lienzo.tamanos && CONFIG.lienzo.tamanos[0]; if (!z) return ""; const h = x.o === "horizontal" || x.o === "panoramico"; return h ? `${z.largo}x${z.corto}` : `${z.corto}x${z.largo}`; };
+// Lleva a la ficha del primero con los demás ya en el pedido (un personalizado va primero: sus datos se escriben en su ficha)
+function urlPedido(slugs, extra = {}) {
+  const l = [...new Set(slugs)].map(s => BY[s]).filter(x => x && !x.q && !x.baja).sort((a, b) => (b.p ? 1 : 0) - (a.p ? 1 : 0));
+  if (!l.length) return null;
+  const u = new URL(purl(l[0]), location.origin);
+  if (l.length > 1) u.searchParams.set("con", l.slice(1).filter(x => !x.p).map(x => x.s).join(","));
+  Object.entries(extra).forEach(([k, v]) => v && u.searchParams.set(k, v));
+  return u.pathname + u.search;
 }
-function bagMessage(code = "") {
-  const { ahorro } = packs(), total = bagTotal();
-  const lines = bag.map(b => {
-    const x = BY[b.s];
-    const f = b.f && b.f.length ? "\n" + b.f.map(([l, v]) => `    · ${l}: ${v}`).join("\n") : "";
-    return `• ${b.qty} × ${x.n} (${medida(x)}) — ${soles(unit(b) * b.qty)}${f}\n  ${absUrl(x)}`;
-  });
-  const d = store.get("cf_entrega", {});
-  const extra = [d.lugar && `Entrega en: ${d.lugar}`, d.pago && `Pago: ${d.pago}`, d.regalo && "Es para regalo 🎁"].filter(Boolean).join("\n");
-  return `Hola, quiero pedir estos cuadros:\n${lines.join("\n")}\n\n` + (ahorro ? `Descuento por cantidad: − ${soles(ahorro)}\n` : "") + `Total: ${soles(total)} (envío gratis)` + (extra ? `\n${extra}` : "") + (code ? `\nCódigo: ${code}` : "") + `\n¿Me confirman el envío${d.lugar ? "" : " a mi dirección"}?`;
+function pedirEnFicha(slugs, { reemplazar = false, ...extra } = {}) {
+  const u = urlPedido(slugs, extra); if (!u) return;
+  reemplazar ? location.replace(u) : (location.href = u);
 }
-/* Sugerencia en la selección: armar el tríptico (más barato que 3 sueltos) o un cuadro que combine */
-function bagUpsell() {
-  const { n } = packs(), falta = n % 3 ? 3 - (n % 3) : 0;
-  const head = n && falta ? `<p class="bag-up__msg">Agrega ${falta} cuadro${falta > 1 ? "s" : ""} más y los 3 te salen <b>${soles(P.triptico)}</b> (pagas ${soles(packPrecio(n + falta) - packPrecio(n))} más). Envío gratis.</p>` : "";
-  const cols = new Set(bag.map(b => BY[b.s].c));
-  const enSet = new Set(bag.flatMap(b => BY[b.s].set || []));
-  const sug = DATA.filter(x => cols.has(x.c) && enPack(x) && x.i && !enSet.has(x.s) && !bag.some(b => b.s === x.s)).sort((a, b) => rank(a) - rank(b)).slice(0, 2);
-  return sug.length ? `<div class="bag-up"><p class="kicker">${head ? "Te conviene" : "Combinan con tu selección"}</p>${head}<div class="cards cards--mini">${sug.map(x => card(x, { mini: true, add: true })).join("")}</div></div>` : "";
-}
-function renderBag() {
-  const n = bag.reduce((a, b) => a + b.qty, 0);
-  const badge = $("#bagCount"); badge.hidden = !n; badge.textContent = n;
-  $("#openBag").setAttribute("aria-label", n ? `Mi selección: ${n} cuadro${n > 1 ? "s" : ""}` : "Mi selección");
-  const total = bagTotal(), { ahorro } = packs();
-  $("#bagTotal").textContent = soles(total);
-  if ($("#bagDsc")) { $("#bagDsc").hidden = !ahorro; $("#bagDscN").textContent = "− " + soles(ahorro); }
-  $("#bagFoot").hidden = !n;
-  $("#bagList").innerHTML = n ? bag.map((b, i) => {
-    const x = BY[b.s];
-    const f = b.f && b.f.length ? b.f.map(([l, v]) => `${esc(l)}: ${esc(v)}`).join(" · ") : medida(x);
-    return `<div class="bag-item">
-      <a href="${purl(x)}" aria-label="Ver ${esc(x.n)}">${pf(x, { thumb: true })}</a>
-      <div><h3>${esc(x.n)}</h3><p>${f}</p>
-        <div class="qty"><button data-q="${i}" data-d="-1" aria-label="Quitar uno de ${esc(x.n)}">−</button><span aria-live="polite">${b.qty}</span><button data-q="${i}" data-d="1" aria-label="Agregar uno de ${esc(x.n)}">+</button></div></div>
-      <div class="bag-item__r"><strong>${soles(unit(b) * b.qty)}</strong><button class="rm" data-rm="${i}">Quitar</button></div>
-    </div>`;
-  }).join("") + bagUpsell() : `<div class="bag-empty"><p>Aún no guardas cuadros.</p><p class="muted small">Toca “+” en cualquier cuadro para armar tu selección y pedir todo en un solo mensaje.</p><a href="/cuadros/" class="btn btn--line" data-close-bag>Ver cuadros</a></div>`;
-  $("#bagWa").href = waLink(bagMessage());
-  if ($("#bagEta")) $("#bagEta").textContent = `Envío gratis. Pide hoy y llega ${eta()} en Lima. Pagas al confirmar por WhatsApp (Yape, Plin, transferencia o tarjeta): nada en la web.`;
-}
-const drawer = $("#bag");
-let lastFocus = null;
-const bagItems = () => bag.map(b => item(BY[b.s], { price: unit(b), quantity: b.qty }));
-function bagTotal() { return bag.reduce((a, b) => a + unit(b) * b.qty, 0) - packs().ahorro; }
-function openBag() {
-  if (dlg && dlg.open) closeProduct();
-  abrirCapa("bag");
-  T("view_cart", { currency: "PEN", value: bagTotal(), items: bagItems() });
-  lastFocus = document.activeElement;
-  $("#toast").classList.remove("is-on");
-  drawer.removeAttribute("inert"); drawer.setAttribute("aria-hidden", "false");
-  document.documentElement.classList.add("lock");
-  setTimeout(() => $(".drawer__head [data-close-bag]").focus(), 60);
-}
-function closeBag() {
-  cerrarCapa("bag");
-  drawer.setAttribute("aria-hidden", "true"); drawer.setAttribute("inert", "");
-  document.documentElement.classList.remove("lock");
-  lastFocus && lastFocus.focus && lastFocus.focus();
-}
-function bindBag() {
-  $("#openBag").addEventListener("click", openBag);
-  // Barra fija con el total y «Enviar pedido» mientras el botón grande no se ve (la selección se desplaza entera)
-  const panel = $("#bag .drawer__panel"), wa = $("#bagWa");
-  if (panel && wa && "IntersectionObserver" in window) {
-    const bar = document.createElement("button");
-    bar.type = "button"; bar.className = "bag-bar"; bar.hidden = true;
-    panel.appendChild(bar);
-    const pintar = () => { bar.innerHTML = `<span>Total <b>${esc($("#bagTotal").textContent)}</b></span><span>Enviar pedido →</span>`; };
-    let visto = true;
-    const ver = () => { bar.hidden = visto || $("#bagFoot").hidden; if (!bar.hidden) pintar(); };
-    new IntersectionObserver(([e]) => { visto = e.isIntersecting; ver(); }, { root: panel }).observe(wa);
-    new MutationObserver(ver).observe($("#bagTotal"), { childList: true, characterData: true, subtree: true });
-    bar.addEventListener("click", () => wa.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "end" }));
-  }
-  drawer.addEventListener("click", e => {
-    const q = e.target.closest("[data-q]");
-    if (q && +q.dataset.d > 0 && bag[+q.dataset.q].qty >= MAX_QTY) { toast(`Para más de ${MAX_QTY} cuadros iguales, escríbenos por WhatsApp`); return; }
-    if (q) { const b = bag[+q.dataset.q]; if (+q.dataset.d < 0) T("remove_from_cart", { currency: "PEN", value: unit(b), items: [item(BY[b.s], { price: unit(b) })] }); b.qty += +q.dataset.d; if (b.qty < 1) bag.splice(+q.dataset.q, 1); saveBag(); syncAddButtons(); return; }
-    const rm = e.target.closest("[data-rm]");
-    if (rm) {
-      const [gone] = bag.splice(+rm.dataset.rm, 1); saveBag(); syncAddButtons();
-      T("remove_from_cart", { currency: "PEN", value: unit(gone) * gone.qty, items: [item(BY[gone.s], { price: unit(gone), quantity: gone.qty })] });
-      toast(`Quitaste «${BY[gone.s].n}»`, { label: "Deshacer", fn: () => { bag.push(gone); saveBag(); syncAddButtons(); openBag(); } });
-      return;
-    }
-    const enl = e.target.closest("a[href]");
-    if (enl && enl.target !== "_blank") {
-      if (capa && history.state && history.state.capa && new URL(enl.href, location.href).origin === location.origin) { e.preventDefault(); navegando = true; closeBag(); location.replace(enl.href); return; }
-      closeBag(); }
-    else if (e.target.closest("[data-close-bag]")) closeBag();
-  });
-  drawer.addEventListener("keydown", e => {
-    if (e.key === "Escape") return closeBag();
-    if (e.key !== "Tab") return;
-    const f = $$("a[href],button:not([disabled])", $(".drawer__panel")).filter(el => el.offsetParent);
-    if (!f.length) return;
-    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
-    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
-  });
-  $("#bagShare").addEventListener("click", async () => {
-    T("share", { method: "seleccion", content_type: "seleccion" });
-    const u = new URL("/", location.origin); u.searchParams.set("seleccion", bag.map(b => b.s + (b.qty > 1 ? "*" + b.qty : "")).join(","));
-    try { if (navigator.share) await navigator.share({ title: "Mi selección de cuadros", url: u.href }); else { await navigator.clipboard.writeText(u.href); toast("Enlace de tu selección copiado"); } } catch {}
-  });
-  // Datos de entrega: se recuerdan y van en el mensaje
-  const ent = store.get("cf_entrega", {});
-  $("#bagLugar").value = ent.lugar || ""; $("#bagPago").value = ent.pago || ""; $("#bagRegalo").checked = !!ent.regalo;
-  const saveEnt = () => { store.set("cf_entrega", { lugar: $("#bagLugar").value.trim(), pago: $("#bagPago").value, regalo: $("#bagRegalo").checked }); $("#bagWa").href = waLink(bagMessage()); };
-  $("#bagForm").addEventListener("input", saveEnt); $("#bagForm").addEventListener("change", saveEnt);
-  $("#bagLugar").addEventListener("change", () => $("#bagLugar").value.trim() && T("add_shipping_info", { currency: "PEN", value: bagTotal(), shipping_tier: $("#bagLugar").value.trim(), items: bagItems() }));
-  $("#bagPago").addEventListener("change", () => $("#bagPago").value && T("add_payment_info", { currency: "PEN", value: bagTotal(), payment_type: $("#bagPago").value, items: bagItems() }));
-  $("#bagWa").addEventListener("click", () => {
-    if (pedidoReciente()) return;
-    const code = window.CFTrack ? CFTrack.codigo() : "";
-    $("#bagWa").href = waLink(bagMessage(code));
-    T("begin_checkout", { currency: "PEN", value: bagTotal(), items: bagItems(), via: "seleccion" });
-    T("generate_lead", { currency: "PEN", value: bagTotal(), transaction_id: code, items: bagItems(), via: "seleccion", piezas: bag.reduce((a, b) => a + b.qty, 0), ...((window.CFTrack && CFTrack.origen()) || {}) });
-    window.CFTrack && CFTrack.pedido({ codigo: code, via: "seleccion", lugar: $("#bagLugar").value.trim(), pago: $("#bagPago").value, regalo: $("#bagRegalo").checked,
-      descuento: packs().ahorro, items: bag.map(b => ({ s: b.s, n: BY[b.s].n, qty: b.qty, precio: unit(b), f: b.f && b.f.length ? b.f : null })) });
-  });
-  $("#bagForm").addEventListener("submit", e => e.preventDefault());
-  // Selección compartida por enlace (?seleccion=slug,slug*2)
-  const shared = new URLSearchParams(location.search).get("seleccion");
-  if (shared) {
-    shared.split(",").forEach(t => { const [s, q] = t.split("*"); const x = BY[s]; if (x && !x.q && !x.p && !bag.some(b => b.s === s)) bag.push({ s, f: null, qty: Math.max(1, Math.min(20, +q || 1)) }); });
-    saveBag(); const u = new URL(location.href); u.searchParams.delete("seleccion"); history.replaceState(null, "", u.pathname + u.search);
-    setTimeout(openBag, 300);
-  }
-  renderBag();
-}
-function syncAddButtons() {
-  $$("[data-add]").forEach(b => {
-    const on = bag.some(x => x.s === b.dataset.add);
-    b.classList.toggle("is-in", on); b.textContent = on ? "✓" : "+";
-    b.setAttribute("aria-label", `${on ? "Ya está en tu selección" : "Agregar a mi selección"}: ${BY[b.dataset.add]?.n || ""}`);
-  });
-  if (S.x) refreshAddBtn();
-}
+// Enlaces viejos de «selección compartida» (?seleccion=slug,slug*2): van a la ficha del primero con los demás en el pedido
+(() => { const sel = new URLSearchParams(location.search).get("seleccion"); if (!sel) return;
+  const l = sel.split(",").map(t => t.split("*")[0]).filter(s => BY[s]);
+  if (l.length) { T("share_abrir", { content_type: "seleccion", piezas: l.length }); pedirEnFicha(l, { reemplazar: true }); } })();
 
 /* ---------- ayúdame a elegir ----------
    Un asesor, no un filtro: según dónde va y cuánto mide lo de abajo, arma la combinación
@@ -953,7 +814,9 @@ function quizResult() {
 }
 function renderPropuesta() {
   const r = $("#qRes"), { set, n } = QS, k = set.length, rm = QROOM[qRoom()], w = PAREDES[rm.pared];
-  const ancho = k * 45 + (k - 1) * 5, total = k === 1 ? P.pieza : packPrecio(k), suelto = k * P.pieza;
+  // Mismo precio que verá en el formulario de la ficha: lienzo mediano (el de la pared a escala) y el descuento por cantidad
+  const suelto = set.reduce((a, x) => a + (desdeLienzo(x) ?? P.pieza), 0), dsc = Math.round(suelto * pctOferta(k) / 100);
+  const ancho = k * 45 + (k - 1) * 5, total = suelto - dsc;
   const porque = {
     "1": "En un espacio chico, un solo lienzo de 45 × 65 cm llena sin recargar.",
     "2": "Sobre una cómoda o un aparador, dos juntos (unos 95 cm) quedan en la proporción justa.",
@@ -970,11 +833,11 @@ function renderPropuesta() {
   const otras = DATA.filter(x => !x.q && x.i && qPool()(x) && !set.includes(x)).sort((a, b) => qScore(b) - qScore(a) - (b.p ? 1 : 0) + (a.p ? 1 : 0)).slice(0, 6);
   const col = colDe(set[0].c);
   r.innerHTML = `<div class="quiz__prop">
-      <div class="scene quiz__scene" style="--cx:${w.cx};--cy:${w.cy};--cm:${w.cm};--gap:${w.gap}"><img class="scene__bg" src="/img/ambiente/${w.img}.webp" alt="La combinación a escala en una pared de ${w.nombre.toLowerCase()}"><div class="scene__art">${set.map(x => pf(x, { scene: true })).join("")}</div><span class="scene__measure">${k > 1 ? `${k} × 30 × 37 cm · ≈ ${(ancho / 100).toFixed(2).replace(".", ",")} m` : medida(set[0]).replace(" con marco", "")}</span></div>
+      <div class="scene quiz__scene" style="--cx:${w.cx};--cy:${w.cy};--cm:${w.cm};--gap:${w.gap}"><img class="scene__bg" src="/img/ambiente/${w.img}.webp" alt="La combinación a escala en una pared de ${w.nombre.toLowerCase()}"><div class="scene__art">${set.map(x => pf(x, { scene: true })).join("")}</div><span class="scene__measure">${k > 1 ? `${k} × 45 × 65 cm · ≈ ${(ancho / 100).toFixed(2).replace(".", ",")} m` : medida(set[0]).replace(" con marco", "")}</span></div>
       <div class="quiz__side">
         <ol class="qset">${set.map((x, i) => `<li><a class="qset__img" href="${purl(x)}">${pf(x, { thumb: true })}</a><span><a href="${purl(x)}"><b>${esc(x.n)}</b></a><small>${esc(x.f)}</small></span>${QS.alt.length > k ? `<button class="link-btn small" data-swap="${i}">Cambiar</button>` : ""}</li>`).join("")}</ol>
         <p class="quiz__price"><b>${soles(total)}</b>${k > 1 ? ` los ${k}` : ""} en lienzo${total < suelto ? ` <s>${soles(suelto)}</s> · ahorras ${soles(suelto - total)}` : ""}<br><small>Envío gratis · llega ${eta()}</small></p>
-        <div class="quiz__actions"><button class="btn btn--light" id="qAddAll">${k > 1 ? `Agregar los ${k}` : "Agregar"} a mi selección</button></div>
+        <div class="quiz__actions"><button class="btn btn--light" id="qAddAll">${k > 1 ? `Pedir los ${k}` : "Pedirlo"}</button></div>
       </div>
     </div>
     <h3 class="label quiz__h">Cómo colgarlos</h3>
@@ -993,9 +856,8 @@ function renderPropuesta() {
       return;
     }
     if (e.target.closest("#qAddAll")) {
-      QS.set.filter(x => !bag.some(b => b.s === x.s)).forEach(x => addToBag(x.s));
       T("ayuda_agregar", { piezas: QS.set.length });
-      quiz.close(); openBag(); return;
+      pedirEnFicha(QS.set.map(x => x.s), { t: tamChico(QS.set[0]) }); return;
     }
     if (e.target.closest("[data-qwa]")) T("contacto_whatsapp", { ubicacion: "ayuda" });
     if (e.target.closest("#qAgain")) { QA = {}; QH = []; quizStep("para"); }
@@ -1010,7 +872,7 @@ function regaloResult(r) {
   const [[x0, why0], ...otros] = picks, w = PAREDES[g.pared];
   $("#qStep").textContent = "Mi recomendación";
   $("#qTitle").textContent = g.t;
-  const accion = x => x.p ? `<a class="btn btn--light" href="${purl(x)}">Personalizarlo</a>` : `<button class="btn btn--light" data-add-one="${x.s}">Agregar a mi selección</button>`;
+  const accion = x => x.p ? `<a class="btn btn--light" href="${purl(x)}">Personalizarlo</a>` : `<a class="btn btn--light" href="${urlPedido([x.s])}" data-add-one="${x.s}">Pedirlo</a>`;
   const tips = [
     x0.p ? "Escribes los nombres, la fecha o la frase y ves cómo queda al instante, antes de pedirlo." : "Va en lienzo, listo para colgar en su pared.",
     "Si no conoces su pared, un solo lienzo de 45 × 65 cm va en cualquier lado.",
@@ -1033,7 +895,7 @@ function regaloResult(r) {
     <div class="quiz__actions">${g.col && g.col.url ? `<a class="btn btn--line" href="/${g.col.url}/">Ver más ideas</a>` : ""}<button class="btn btn--line" id="qAgain">Empezar de nuevo</button></div>`;
   r.onclick = e => {
     const one = e.target.closest("[data-add-one]");
-    if (one) { if (!bag.some(b => b.s === one.dataset.addOne)) addToBag(one.dataset.addOne); T("ayuda_agregar", { piezas: piezas(BY[one.dataset.addOne]) }); quiz.close(); openBag(); return; }
+    if (one) { T("ayuda_agregar", { piezas: piezas(BY[one.dataset.addOne]) }); return; }
     if (e.target.closest("[data-qwa]")) T("contacto_whatsapp", { ubicacion: "ayuda" });
     if (e.target.closest("#qAgain")) { QA = {}; QH = []; quizStep("para"); }
   };
@@ -1091,8 +953,6 @@ function bindGeneral() {
     if (card) { const slug = card.getAttribute("href").split("/")[2], x = BY[slug];
       if (x) T("select_item", { item_list_id: e.target.closest("#qRes") ? "ayuda" : e.target.closest("#sRes") ? "busqueda" : e.target.closest("#recent") ? "vistos" : e.target.closest("#topGrid") ? "mas_pedidos" : e.target.closest(".pd__related, .sec--tight") ? "relacionados" : LISTA, items: [item(x)] }); }
     if (e.target.closest("[data-open-quiz]")) { e.preventDefault(); return openQuiz(); }
-    const add = e.target.closest("[data-add]");
-    if (add) { e.preventDefault(); e.stopPropagation(); return addToBag(add.dataset.add); }
     const a = e.target.closest('a[href^="/cuadro/"]');
     // Sin ficha emergente se abre la página del cuadro: se corta lo que el catálogo aún descarga para que toda la conexión vaya a la ficha
     if (a && !dlg && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0 && a.target !== "_blank") {
@@ -1203,14 +1063,12 @@ function bindClamp() {
   document.fonts?.ready?.then(marcar);
 }
 
-renderBag();
 bindGeneral();
 bindClamp();
 renderRecent();
 $("#recentClear")?.addEventListener("click", () => { store.set("cf_vistos", []); renderRecent(); });
 bindCatalog();
 bindProduct();
-bindBag();
 progresivo(document, "img[data-full]");
 bindPrecarga();
 bindProteccion();

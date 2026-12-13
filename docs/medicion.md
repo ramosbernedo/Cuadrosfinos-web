@@ -28,13 +28,14 @@ Sin IDs no se carga nada. Con IDs la medición se activa al entrar (Analytics co
 | 2 | `select_item` | — | Toca un cuadro (dice desde dónde: colección, búsqueda, guía, relacionados…) |
 | 3 | `view_item` | ViewContent | Abre la página del cuadro |
 | 4 | `ver_pared`, `ver_3d`, `ver_foto`, `zoom`, `personalizar`, `realidad_aumentada` | (personalizado) | Interactúa con el cuadro |
-| 5 | `add_to_cart` | AddToCart | Lo agrega a «Mi selección» |
-| 6 | `view_cart` | — | Abre «Mi selección» |
-| 7 | `add_shipping_info`, `add_payment_info` | AddPaymentInfo | Escribe su distrito / elige pago |
-| 8 | `begin_checkout` | InitiateCheckout | Toca «Enviar pedido por WhatsApp» (o «Pedir este por WhatsApp») |
-| 9 | **`generate_lead`** | **Lead** | Mismo clic: **es la conversión**. Lleva valor en S/, cuadros y código de pedido |
+| 5 | `add_to_cart` + `begin_checkout` | AddToCart, InitiateCheckout | Toca «Agregar» en la ficha y se abre el formulario contra entrega |
+| 6 | `oferta_cantidad` | — | Suma otro cuadro al mismo pedido |
+| 7 | `add_shipping_info`, `add_payment_info` | AddPaymentInfo | Elige su región / forma de pago |
+| 8 | **`generate_lead`** | **Lead** | Envía el formulario: **es la conversión**. Lleva valor en S/, cuadros y código de pedido |
 
-Otros: `search` (qué buscan), `filtrar`, `share` (WhatsApp / Facebook / copiar), `ayuda_inicio` / `ayuda_resultado` (guía), `contacto_whatsapp` (botón flotante), `remove_from_cart`, `consentimiento`.
+Otros: `search` (qué buscan), `filtrar`, `share` (WhatsApp / Facebook / copiar), `ayuda_inicio` / `ayuda_resultado` (guía), `contacto_whatsapp` (botón flotante), `formulario_cerrar`, `formulario_error`, `consentimiento`.
+
+Ya no hay carrito («Mi selección»): todo pedido se hace en la ficha del cuadro, así que `view_cart` y `remove_from_cart` dejaron de registrarse.
 
 ## 3. Configurar GA4 (10 minutos)
 

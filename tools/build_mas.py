@@ -133,7 +133,7 @@ def build_mapa(l, lugares):
           <h1>Mapa de {e(l["corto"])}</h1>
           <p class="hero__lead clamp">Las calles reales de {e(l["n"])} en blanco y negro, con el nombre del lugar y tu frase. En lienzo de 45 × 65 cm o más grande, listo para colgar.</p>
           <p class="mapa__precio"><b>{soles(precio)}</b> <span class="muted">· vista previa por WhatsApp antes de imprimir</span></p>
-          <div class="hero__cta"><a class="btn btn--light" href="{e(personalizar)}">Personalizar con mi texto</a><a class="btn btn--line" href="#" data-wa="Hola, quiero el cuadro con el mapa de {e(l['n'])}.">Pedir por WhatsApp</a></div>
+          <div class="hero__cta"><a class="btn btn--light" href="{e(personalizar)}">Pedirlo con mi texto</a><a class="btn btn--line" href="#" data-wa="Hola, tengo una consulta sobre el cuadro con el mapa de {e(l['n'])}.">Consultar por WhatsApp</a></div>
         </div>
         <div class="mapa__art"><span class="pf"><img src="/img/mapas/{l['s']}.webp" alt="Cuadro con el mapa de {e(l['n'])} en blanco y negro" width="480" height="624" fetchpriority="high"></span></div>
       </div>
