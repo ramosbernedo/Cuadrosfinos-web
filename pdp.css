@@ -1350,10 +1350,10 @@ body.nav-open .sticky{display:none}
 .es-ov{z-index:95}
 .zoom{z-index:96}
 @media (max-width:600px){
-  .consent{padding:10px 12px;gap:10px;flex-wrap:nowrap;align-items:center}
-  .consent p{flex:1 1 auto;font-size:12px;line-height:1.35}
-  .consent div{width:auto;flex:none;flex-direction:column;gap:6px}
-  .consent .btn{min-height:34px;padding:0 12px;font-size:12px;white-space:nowrap}
+  .consent{padding:14px;gap:12px;flex-wrap:wrap;text-align:center}
+  .consent p{flex:1 1 100%;font-size:13px;line-height:1.45}
+  .consent div{width:100%;flex-direction:row;gap:8px}
+  .consent .btn{flex:1;min-height:40px;padding:0 12px;font-size:13px;white-space:nowrap}
 }
 .cart__sel{font-size:16px!important;min-height:40px}
 .es__hd .es__back{min-height:44px;height:44px}

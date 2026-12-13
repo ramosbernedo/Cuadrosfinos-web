@@ -83,8 +83,9 @@ function banner() {
   b.className = "consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Aviso de cookies");
   b.innerHTML = '<p>Usamos cookies (Google y Meta) para medir visitas y mostrarte ofertas. Puedes desactivarlas. <a class="u" href="/privacidad/#cookies">Más info</a></p><div><button class="btn btn--sm btn--line" data-c="no">No acepto</button><button class="btn btn--sm btn--light" data-c="si">Entendido</button></div>';
   b.addEventListener("click", e => { const c = e.target.closest("[data-c]"); if (!c) return; elegir(c.dataset.c); b.remove(); });
-  // Va dentro del pie de página (no flotante, no tapa nada)
-  (document.querySelector("footer.footer, footer.ft") || document.body).append(b);
+  // Va dentro del pie de página (no flotante, no tapa nada), justo antes del ©
+  const pie = document.querySelector("footer.footer, footer.ft"), copy = pie && pie.querySelector(".footer__bottom, :scope > small");
+  copy ? copy.before(b) : (pie || document.body).append(b);
 }
 document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", banner) : banner();
 
