@@ -241,6 +241,22 @@ def esperar_ig(cid, veces=40):
     raise RuntimeError("Instagram tardó demasiado en procesar las imágenes")
 
 
+def ya_publicado_ig(texto, horas=48):
+    """(id, link) si en las últimas `horas` ya hay un post en Instagram con este mismo texto."""
+    if not texto.strip():
+        return None
+    try:
+        r = graph("GET", f"{IG_USUARIO}/media", {"fields": "id,caption,timestamp,permalink", "limit": 15})
+    except RuntimeError:
+        return None
+    limite = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=horas)
+    for m in r.get("data", []):
+        cuando = dt.datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
+        if cuando >= limite and (m.get("caption") or "").strip() == texto.strip():
+            return m["id"], m.get("permalink")
+    return None
+
+
 def publicar_ig(urls, texto, tipo="carrusel", video=None):
     if tipo == "historia":
         c = graph("POST", f"{IG_USUARIO}/media", {"media_type": "STORIES", **({"video_url": video} if video else {"image_url": urls[0]})})["id"]
@@ -259,7 +275,19 @@ def publicar_ig(urls, texto, tipo="carrusel", video=None):
             esperar_ig(h)
         c = graph("POST", f"{IG_USUARIO}/media", {"media_type": "CAROUSEL", "children": ",".join(hijos), "caption": texto})["id"]
     esperar_ig(c, 100 if video else 40)
-    mid = graph("POST", f"{IG_USUARIO}/media_publish", {"creation_id": c})["id"]
+    if tipo != "historia":
+        ya = ya_publicado_ig(texto)
+        if ya:
+            return ya
+    try:
+        mid = graph("POST", f"{IG_USUARIO}/media_publish", {"creation_id": c})["id"]
+    except RuntimeError:
+        # Instagram a veces responde con error (código 4) aunque SÍ publicó: revisar antes de dar error,
+        # si no, el reintento lo publica repetido
+        ya = ya_publicado_ig(texto) if tipo != "historia" else None
+        if ya:
+            return ya
+        raise
     link = graph("GET", mid, {"fields": "permalink"}).get("permalink")
     if tipo == "historia" and not link:
         link = "https://www.instagram.com/stories/cuadrosfinos.pe/"
