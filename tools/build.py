@@ -1044,7 +1044,7 @@ def build_product(x, robots="index,follow"):
     col = COL[x["c"]]
     lz = x.get("lz", {})
     ts = tamanos_lienzo(x)
-    t0 = next((t for t in ts if t["popular"]), ts[0])
+    t0 = ts[0]   # la ficha abre con el tamaño más barato (pdp.js hace lo mismo)
     n = piezas(x)
     obras = [f"/img/cuadros/{x['s']}-{i + 1}.webp" for i in range(n)] if n > 1 else [lz.get("obra") or f"/img/cuadros/{x['s']}.webp"]
     fotos = lz.get("fotos", [])
@@ -1111,7 +1111,7 @@ def build_product(x, robots="index,follow"):
         "slide1": slide1, "nslides": str(nslides),
         "proof": e(f"Colección {col['nombre']} · Lienzo"), "h1": e(x["n"]), "frase": e(x["f"]),
         "pnow": s2(t0["precio"]).replace(".00", ""), "pwas": s2(t0["antes"]).replace(".00", ""), "pbadge": f"-{round((1 - t0['precio'] / t0['antes']) * 100)}%",
-        "pnote": e(pnote), "optsel": med(t0), "opts": opts, "pers": pers, "pnow2": s2(t0["precio"]),
+        "pnote": e(pnote), "optsel": med(t0), "optpop": (lambda pop: "" if not pop else "★ El más elegido" if pop is t0 else "Más elegido: " + med(pop).replace(" x ", " × "))(next((t for t in ts if t["popular"]), None)), "opts": opts, "pers": pers, "pnow2": s2(t0["precio"]),
         "descmid": descmid,
         "personaliza": f'<script src="/personaliza.js?v={ver("personaliza.js")}" defer></script>\n  ' if x.get("p") else "",
         "pdp": json.dumps(pdp, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
