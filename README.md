@@ -8,7 +8,7 @@ Catálogo e imágenes tomados de cuadros.plantify.pe (mismos dueños), con marca
 ## Cómo está armado
 | Archivo / carpeta | Qué es |
 |---|---|
-| `data/catalogo.json` | **Única fuente de datos**: precios, WhatsApp, dominio, colecciones, ambientes y los 105 cuadros (con sus grupos `g`) |
+| `data/catalogo.json` | **Única fuente de datos**: precios, WhatsApp, dominio, colecciones, ambientes y los 141 cuadros (con sus grupos `g`) |
 | `tools/build.py` | Genera todas las páginas, `data.js`, `sitemap.xml`, `robots.txt`, `llms.txt`… |
 | `tools/logo.py`, `tools/logo-png.js` | Logo (marco con destello): SVG con letras en trazos y PNG en blanco, negro y dorado en `img/marca/`, y `img/favicon.svg` |
 | `tools/imagenes.py` | Genera miniaturas (`img/cuadros/t/`), imágenes para compartir (`img/og/`) e íconos |
