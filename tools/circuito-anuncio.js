@@ -130,6 +130,11 @@ async function cliente(c) {
     await p.goto(BASE + PDP + "?" + q, { waitUntil: "networkidle" });
     await p.waitForTimeout(1500);
     F.push(...await revisarPantalla(p, "Llegada")); await cap("llegada");
+    {   // abre con el tamaño más barato, salvo que el anuncio pida otro con ?t=
+      const ini = c.t || "45x65", sel = await p.getAttribute('#opts [aria-checked="true"]', "data-id"), cpb = await p.locator("#cpb").innerText();
+      if (sel !== ini) F.push(`Al llegar está marcado ${sel}, debía ser ${ini}`);
+      if (!cpb.includes(soles(PRECIO[ini]))) F.push(`Al llegar el botón dice «${cpb.replace(/\s+/g, " ")}», debía decir ${soles(PRECIO[ini])}`);
+    }
     // cookies
     const ck = p.locator(".consent [data-c=" + (c.cookies || "si") + "]");
     if (c.cookies !== "ignora" && await ck.count()) await ck.click();

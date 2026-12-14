@@ -33,8 +33,8 @@ const wa = msg => `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(msg)}
 const waApp = msg => `whatsapp://send?phone=${CFG.whatsapp}&text=${encodeURIComponent(msg)}`;
 const MOVIL = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const byId = (id, lista = LIENZO.tamanos) => lista.find(t => t.id === id) || lista[{ "67x47": 0, "97x67": 1, "135x97": 2 }[id]];
-// Tamaño elegido al abrir: el de la URL (?t=), si no el «más elegido», si no el por defecto
-const S = { t: byId(new URLSearchParams(location.search).get("t")) || LIENZO.tamanos.find(x => x.popular) || LIENZO.tamanos[0], qty: 1, i: 0 };
+// Tamaño elegido al abrir: el de la URL (?t=), si no el más barato (decisión del dueño, dic 2026)
+const S = { t: byId(new URLSearchParams(location.search).get("t")) || LIENZO.tamanos[0], qty: 1, i: 0 };
 const root = document.documentElement.style;
 const OBRAS = LIENZO.obras && LIENZO.obras.length ? LIENZO.obras : [LIENZO.obra];   // tríptico o díptico: una obra por pieza
 const NP = OBRAS.length;
