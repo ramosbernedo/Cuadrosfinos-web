@@ -3,7 +3,8 @@
 
 1) publica lo aprobado cuya hora llegó; 2) completa hasta 10 historias «Por revisar»;
 3) avisa si hay publicaciones en error o con cambios pedidos; 4) a las 9 y 16 h (Lima) avisa si la cola
-de historias aprobadas no llega a mañana en la noche.
+de historias aprobadas no llega a mañana en la noche; 5) achica los archivos de las descartadas (regla del dueño:
+no se borran, se comprimen) y avisa si recuperaron alguna ya achicada.
 Si la línea empieza con «AVISO», hay algo que Claude debe atender; si no, no hay nada que hacer.
 """
 import datetime as dt, os, re, subprocess, sys
@@ -35,6 +36,15 @@ def main():
     ia = re.findall(r"#(\d+) «📷", out) + re.findall(r"#(\d+) «🎬📷", out)
     if ia:
         avisos.append("revisar fotos ChatGPT #" + ", #".join(ia))
+
+    try:
+        n, b = R.comprimir_descartadas(15)
+        if n:
+            partes.append(f"{n} descartadas achicadas ({b / 1e6:.0f} MB)")
+    except Exception as e:
+        avisos.append(f"no pude achicar descartadas ({str(e)[:80]})")
+    for m in R.sql("SELECT id FROM publicaciones WHERE comprimido IS NOT NULL AND estado NOT IN ('descartado', 'publicado')")[0]:
+        avisos.append(f"#{m['id']} recuperada pero con archivos achicados: rehacer y `redes.py actualizar`")
 
     malos = R.sql("SELECT id, estado FROM publicaciones WHERE estado IN ('error', 'cambios')")[0]
     for m in malos:

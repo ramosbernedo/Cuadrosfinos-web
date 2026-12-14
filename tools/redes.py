@@ -18,6 +18,7 @@ Uso:
   python3 tools/redes.py actualizar 3 [--texto texto.txt] [--cuando …] [archivos …]  # tras «Pedir cambios»: vuelve a «Por revisar»
   python3 tools/redes.py agenda                                  # lo que viene, día por día, y los días sin historia
   python3 tools/redes.py publicar [--id 3]                       # publica las aprobadas cuya hora ya llegó
+  python3 tools/redes.py comprimir [--max 40]                    # achica los archivos de las descartadas (lo hace la revisión horaria)
 
 Las horas de --cuando son de Lima (UTC−5): «2026-12-07 19:30», «hoy 19:30», «mañana 12:30».
 Historias: 1 JPG 1080 × 1920 (o un MP4 vertical). Reels: MP4 vertical de 3 a 90 s y, opcional, un JPG de portada.
@@ -132,7 +133,7 @@ def subir_archivos(pid, rutas, formato):
 def columnas():
     """Columnas agregadas para historias, reels y horas programadas (el panel también las crea)."""
     cols = [c["name"] for c in sql("PRAGMA table_info(publicaciones)")[0]]
-    for c in ("programado", "video"):
+    for c in ("programado", "video", "comprimido"):
         if c not in cols:
             sql(f"ALTER TABLE publicaciones ADD COLUMN {c} TEXT")
 
@@ -191,7 +192,8 @@ def cmd_actualizar(a):
     urls, video = subir_archivos(a.id, a.archivos, formato) if a.archivos else (json.loads(p["imagenes"]), p["video"])
     prog = a_utc(a.cuando) if a.cuando else p["programado"]
     sql("""UPDATE publicaciones SET texto = ?1, imagenes = ?2, titulo = COALESCE(?3, titulo), estado = 'pendiente', nota = NULL, error = NULL,
-           video = ?5, programado = ?6, actualizado = datetime('now') WHERE id = ?4""", texto, json.dumps(urls), a.titulo, a.id, video, prog)
+           video = ?5, programado = ?6, actualizado = datetime('now'),
+           comprimido = CASE WHEN ?7 THEN NULL ELSE comprimido END WHERE id = ?4""", texto, json.dumps(urls), a.titulo, a.id, video, prog, 1 if a.archivos else 0)
     print(f"Listo: #{a.id} vuelve a «Por revisar»")
 
 
@@ -331,6 +333,81 @@ def cmd_publicar(a):
             print("  ⚠️", f)
 
 
+# ---------- descartadas: archivos livianos ----------
+# Regla del dueño: las descartadas no se borran (historias_auto.py aprende de ellas y el panel las sigue mostrando),
+# pero sus archivos se achican: imágenes a 540 px de ancho, videos a 360 × 640. Las versiones viejas de una
+# descartada que ya nada usa se borran. Si el dueño recupera una («Volver a revisar»), hay que rehacer sus
+# archivos con `actualizar`: la revisión horaria lo avisa.
+def bajar(url):
+    r = subprocess.run(["curl", "-sSf", "--max-time", "300", SITIO + url], capture_output=True)
+    if r.returncode:
+        raise RuntimeError(f"No pude bajar {url}: " + r.stderr.decode()[:200])
+    return r.stdout
+
+
+def achicar(datos, video):
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        ent, sal = os.path.join(d, "e"), os.path.join(d, "s.mp4" if video else "s.jpg")
+        open(ent, "wb").write(datos)
+        if video:
+            cmd = ["ffmpeg", "-v", "error", "-y", "-i", ent, "-vf", "scale=360:-2", "-c:v", "libx264", "-preset", "veryfast",
+                   "-crf", "32", "-c:a", "aac", "-b:a", "48k", "-movflags", "+faststart", sal]
+            if subprocess.run(cmd, capture_output=True).returncode:
+                return None
+        else:
+            from PIL import Image
+            im = Image.open(ent).convert("RGB")
+            if im.width > 540:
+                im = im.resize((540, round(im.height * 540 / im.width)), Image.LANCZOS)
+            im.save(sal, "JPEG", quality=60, optimize=True, progressive=True)
+        nuevo = open(sal, "rb").read()
+    return nuevo if len(nuevo) < len(datos) * 0.9 else None
+
+
+def guardar_partes(clave, datos, tipo):
+    sql("DELETE FROM media_partes WHERE clave = ?1", clave)
+    for n, i in enumerate(range(0, len(datos), TROZO)):
+        sql(f"INSERT INTO media_partes (clave, n, tipo, datos) VALUES (?1, ?2, ?3, X'{datos[i:i + TROZO].hex()}')", clave, n, tipo)
+
+
+def comprimir_descartadas(maximo=40):
+    """Achica hasta `maximo` descartadas por vuelta. Devuelve (publicaciones, bytes ahorrados)."""
+    columnas()
+    filas, _ = sql("SELECT id, imagenes, video FROM publicaciones WHERE estado = 'descartado' AND comprimido IS NULL ORDER BY id LIMIT ?1", maximo)
+    hechas = ahorro = 0
+    for p in filas:
+        usadas = json.loads(p["imagenes"] or "[]") + ([p["video"]] if p["video"] else [])
+        claves = {u.split("/media/", 1)[1] for u in usadas if u.startswith("/media/redes-")}
+        guardadas = sql("SELECT clave, COUNT(*) n, SUM(LENGTH(datos)) b, MIN(tipo) tipo FROM media_partes WHERE clave LIKE ?1 GROUP BY clave",
+                        f"redes-{p['id']}/%")[0]
+        for g in guardadas:
+            if g["clave"] not in claves:            # versión vieja que ninguna publicación usa
+                sql("DELETE FROM media_partes WHERE clave = ?1", g["clave"])
+                ahorro += g["b"]
+                continue
+            video = g["tipo"].startswith("video")
+            nuevo = achicar(bajar("/media/" + g["clave"]), video)
+            if nuevo:
+                guardar_partes(g["clave"], nuevo, g["tipo"])
+                ahorro += g["b"] - len(nuevo)
+        sql("UPDATE publicaciones SET comprimido = datetime('now') WHERE id = ?1", p["id"])
+        hechas += 1
+    return hechas, ahorro
+
+
+def cmd_comprimir(a):
+    total = ahorro = 0
+    while True:
+        n, b = comprimir_descartadas(a.max)
+        total, ahorro = total + n, ahorro + b
+        if n:
+            print(f"  {total} descartadas listas · {ahorro / 1e6:.1f} MB menos")
+        if n < a.max or not a.todas:
+            break
+    print(f"Listo: {total} descartadas achicadas, {ahorro / 1e6:.1f} MB menos en D1")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -343,10 +420,11 @@ def main():
     sub.add_parser("lista")
     s = sub.add_parser("agenda"); s.add_argument("--dias", type=int, default=14)
     s = sub.add_parser("publicar"); s.add_argument("--id", type=int)
+    s = sub.add_parser("comprimir"); s.add_argument("--max", type=int, default=40); s.add_argument("--todas", action="store_true")
     a = ap.parse_args()
     if a.cmd == "nuevo" and a.formato != "historia" and not a.texto:
         raise SystemExit("Los reels y carruseles necesitan --texto")
-    {"nuevo": cmd_nuevo, "actualizar": cmd_actualizar, "lista": cmd_lista, "agenda": cmd_agenda, "publicar": cmd_publicar}[a.cmd](a)
+    {"nuevo": cmd_nuevo, "actualizar": cmd_actualizar, "lista": cmd_lista, "agenda": cmd_agenda, "publicar": cmd_publicar, "comprimir": cmd_comprimir}[a.cmd](a)
 
 
 if __name__ == "__main__":
